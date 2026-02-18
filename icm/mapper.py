@@ -5,7 +5,7 @@ Converted from Mapper.java
 
 from datetime import date
 from typing import List, Optional
-from utils import Utils
+from model.utils import Utils
 
 
 class Mapper:
@@ -45,6 +45,7 @@ class Mapper:
         """
         from model import (
             Input, InputPersonalia, InputIncome, InputProduct, InputProject,
+            InputExpectedResults,
         )
 
         input_obj = Input()
@@ -107,7 +108,7 @@ class Mapper:
         project.income_list = []
         input_obj.project = project
 
-        input_obj.expected_results = None  # use default
+        input_obj.expected_results = InputExpectedResults()  # make_usable() will add defaults
 
         return input_obj
 

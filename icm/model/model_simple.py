@@ -11,7 +11,7 @@ These are all small data-carrier classes with no heavy logic.
 from __future__ import annotations
 from datetime import date, datetime
 from typing import List, Optional
-from utils import Utils
+from .utils import Utils
 
 
 # ======================================================================

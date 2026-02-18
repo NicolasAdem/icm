@@ -3,23 +3,10 @@ simulator.py
 Converted from Simulator.java
 """
 
-from utils import Utils
+from model.utils import Utils
+from model.model_simple import HelpLabel
 from simulator_life_of_person import SimulatorLifeOfPerson
 from simulator_finances_of_person import SimulatorFinancesOfPerson
-
-
-class HelpLabel:
-    """Small helper to accumulate a label string during a simulation step."""
-
-    def __init__(self, base_label: str):
-        self._label = base_label
-
-    def add(self, suffix: str) -> None:
-        self._label = self._label + suffix
-
-    @property
-    def label(self) -> str:
-        return self._label
 
 
 class Simulator:

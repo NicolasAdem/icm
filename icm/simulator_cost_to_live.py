@@ -4,7 +4,7 @@ Converted from SimulatorCostToLive.java
 """
 
 import math
-from utils import Utils
+from model.utils import Utils
 
 
 class SimulatorCostToLive:

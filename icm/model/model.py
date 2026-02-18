@@ -8,7 +8,7 @@ Usage:
     from model import Input, Parameters, Output, OutputResults, BiSection, ...
 """
 
-from model_simple import (
+from .model_simple import (
     HelpLabel,
     HelpResultsLiability,
     PairXY,
@@ -19,7 +19,7 @@ from model_simple import (
     InputExpectedResults,
 )
 
-from model_parameters import (
+from .model_parameters import (
     ParametersProfession,
     ParametersIncome,
     ParametersProduct,
@@ -28,13 +28,13 @@ from model_parameters import (
     Parameters,
 )
 
-from model_io import (
+from .model_io import (
     Input,
     OutputResults,
     Output,
 )
 
-from model_bisection import BiSection
+from .model_bisection import BiSection
 
 __all__ = [
     # Helpers

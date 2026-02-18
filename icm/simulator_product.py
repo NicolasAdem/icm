@@ -3,16 +3,8 @@ simulator_product.py
 Converted from SimulatorProduct.java
 """
 
-from utils import Utils
-
-
-class HelpResultsLiability:
-    """Small DTO to carry liability cost results out of move_to_next_month_liability."""
-
-    def __init__(self):
-        self.cost_of_interest: float = 0.0
-        self.cost_of_liabilities_that_cannot_be_carried_over: float = 0.0
-        self.cost_of_liabilities_that_can_be_carried_over: float = 0.0
+from model.utils import Utils
+from model.model_simple import HelpResultsLiability
 
 
 class SimulatorProduct:

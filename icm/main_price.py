@@ -11,52 +11,8 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-from model import Input, Parameters, Output, OutputResults
+from model import Input, Parameters, Output, OutputResults, BiSection, PairXY
 from simulator import Simulator
-
-
-class PairXY:
-    """Holds one (x, y) data point used by the bisection algorithm."""
-    def __init__(self, x: Decimal = Decimal("0"), y: bool = False):
-        self.x = x   # rate candidate
-        self.y = y   # True  ↔  ROE ≤ 14 %  (i.e. this rate is "OK")
-
-
-class BiSection:
-    """
-    Simple bisection helper that tracks (rate, is_ok) pairs and suggests the
-    next candidate rate to try, converging on the highest rate that is still OK.
-    """
-
-    def __init__(self):
-        self._pairs: list[PairXY] = []
-
-    def add_new_result(self, pair: PairXY) -> None:
-        self._pairs.append(pair)
-
-    def has_converged_sufficiently(self, tolerance: Decimal) -> bool:
-        """True when the interval [highest_ok, lowest_not_ok] is narrower than tolerance."""
-        ok_values    = [p.x for p in self._pairs if     p.y]
-        not_ok_values = [p.x for p in self._pairs if not p.y]
-        if not ok_values or not not_ok_values:
-            return False
-        return (min(not_ok_values) - max(ok_values)) <= tolerance
-
-    def get_highest_x_that_is_ok(self) -> Decimal:
-        ok_values = [p.x for p in self._pairs if p.y]
-        return max(ok_values) if ok_values else Decimal("0")
-
-    def suggest_new_x_value(self) -> Decimal:
-        """Return the midpoint of [highest_ok, lowest_not_ok]."""
-        ok_values    = [p.x for p in self._pairs if     p.y]
-        not_ok_values = [p.x for p in self._pairs if not p.y]
-        if ok_values and not_ok_values:
-            return (max(ok_values) + min(not_ok_values)) / Decimal("2")
-        if not_ok_values:
-            # No OK value yet — try half of the current not-OK rate
-            return min(not_ok_values) / Decimal("2")
-        # All OK so far — double the current rate
-        return max(ok_values) * Decimal("2")
 
 
 def _to_rate_as_decimal(x: Decimal) -> str:
@@ -102,7 +58,7 @@ def main():
     input_preprocessed.check_if_future_income_there_and_if_so_move_to_project()
     simulator.get_acquired(input_preprocessed, parameters, output_results_acquired, output)
     input_preprocessed.check_if_acquired_is_somewhere_and_if_not_add_it(
-        output_results_acquired.total_balance_of_assets, parameters
+        output_results_acquired.total_balance_of_assets or 0.0, parameters
     )
 
     # step 2: prepare 'after' input
@@ -136,7 +92,8 @@ def main():
         if bi_section.has_converged_sufficiently(Decimal("0.0001")):
             print("INFO: iterations have converged")
             best_rate = bi_section.get_highest_x_that_is_ok()
-            print(f"INFO: ROE rate: {_to_rate_as_decimal(best_rate)}")
+            if best_rate is not None:
+                print(f"INFO: ROE rate: {_to_rate_as_decimal(best_rate)}")
             break
         else:
             if iteration >= maximum_iterations:

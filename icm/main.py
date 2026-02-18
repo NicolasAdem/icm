@@ -62,7 +62,7 @@ def main():
     input_preprocessed.check_if_future_income_there_and_if_so_move_to_project()
     simulator.get_acquired(input_preprocessed, parameters, output_results_acquired, output)
     input_preprocessed.check_if_acquired_is_somewhere_and_if_not_add_it(
-        output_results_acquired.total_balance_of_assets, parameters
+        output_results_acquired.total_balance_of_assets or 0.0, parameters
     )
 
     # step 2: before (current situation)

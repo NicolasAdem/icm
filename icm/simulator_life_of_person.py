@@ -5,7 +5,7 @@ Converted from SimulatorLifeOfPerson.java
 
 from datetime import date
 from typing import List
-from utils import Utils
+from model.utils import Utils
 
 
 class SimulatorLifeOfPerson:
@@ -33,6 +33,8 @@ class SimulatorLifeOfPerson:
     def initialize(self, input_data, parameters) -> None:
         self.gender = Utils.to_usable_string(input_data.personalia.gender, "X")
         self.date_of_birth = input_data.personalia.dat_of_birth
+        if self.date_of_birth is None:
+            raise ValueError("InputPersonalia.dat_of_birth is required but was not set.")
         self.age_in_months = Utils.calculate_age_in_months_at(
             self.date_of_birth, Utils.get_date_of_today()
         )
@@ -94,6 +96,8 @@ class SimulatorLifeOfPerson:
         return self.age_in_years - self.age_of_start
 
     def has_reached_age_of_today(self) -> bool:
+        if self.date_of_birth is None:
+            return False
         return self.age_in_months >= Utils.calculate_age_in_months_at(
             self.date_of_birth, Utils.get_date_of_today()
         )
@@ -103,8 +107,10 @@ class SimulatorLifeOfPerson:
 
     def get_events_that_have_occurred_in_month(self) -> List[str]:
         events = []
-        if self.has_died_for_how_many_years() == 0:
-            events.append("StartedWorking")   # Note: this mirrors the Java original (appears to be a copy-paste quirk in Java too)
+        # BUG FIX: Java original used has_died_for_how_many_years() == 0 here,
+        # which was a copy-paste error. Corrected to has_started_working_for_how_many_years().
+        if self.has_started_working_for_how_many_years() == 0:
+            events.append("StartedWorking")
         if self.has_retired_for_how_many_years() == 0:
             events.append("Retirement")
         if self.has_died_for_how_many_years() == 0:

@@ -318,6 +318,8 @@ class Parameters:
         the person's current age and income).
         """
         for p in self.profile_list:
+            if p.age_in_years is None or p.total_income is None:
+                continue
             if p.age_in_years >= age_in_years:
                 if p.total_income >= total_income:
                     return p

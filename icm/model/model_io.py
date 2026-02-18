@@ -9,12 +9,12 @@ output models that hold simulation results.
 from __future__ import annotations
 import math
 from typing import List, Optional
-from utils import Utils
-from model_simple import (
+from .utils import Utils
+from .model_simple import (
     InputPersonalia, InputIncome, InputProduct,
     InputProject, InputExpectedResults,
 )
-from model_parameters import Parameters
+from .model_parameters import Parameters
 
 
 # ======================================================================

@@ -9,8 +9,8 @@ and suggestion of the next candidate X value.
 from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List, Optional
-from model_simple import PairXY
-from utils import Utils
+from .model_simple import PairXY
+from .utils import Utils
 
 
 class BiSection:
@@ -64,12 +64,17 @@ class BiSection:
         - Otherwise                 → return the midpoint (getBestX).
         """
         if self.lowest_x_that_is_not_ok is None:
+            # highest_x_that_is_ok must be set here — we always seed with at least one result
+            assert self.highest_x_that_is_ok is not None, "BiSection has no data points"
             suggestion = self.highest_x_that_is_ok * Decimal("2.0")
             return Decimal(str(Utils.to_euro_amount(float(suggestion))))
         if self.highest_x_that_is_ok is None:
+            # lowest_x_that_is_not_ok must be set here (checked above)
             suggestion = self.lowest_x_that_is_not_ok * Decimal("0.5")
             return Decimal(str(Utils.to_euro_amount(float(suggestion))))
-        return Decimal(str(self.get_best_x()))
+        best = self.get_best_x()
+        assert best is not None  # both bounds are set at this point
+        return Decimal(str(best))
 
     def are_last_results_the_same(self, number_of_results_to_check: int) -> bool:
         """True when the last N history entries all have the same X value."""

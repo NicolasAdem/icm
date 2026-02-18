@@ -3,7 +3,7 @@ simulator_income.py
 Converted from SimulatorIncome.java
 """
 
-from utils import Utils
+from model.utils import Utils
 
 
 class SimulatorIncome:

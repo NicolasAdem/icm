@@ -5,7 +5,7 @@ Converted from SimulatorFinancesOfPerson.java
 
 import math
 from typing import List, Optional
-from utils import Utils
+from model.utils import Utils
 from simulator_income import SimulatorIncome
 from simulator_product import SimulatorProduct
 from simulator_cost_to_live import SimulatorCostToLive
@@ -428,7 +428,7 @@ class SimulatorFinancesOfPerson:
         if simulator_life_of_person.has_retired_for_how_many_years() == 0:
             self.income_that_was_put_in_savings += self.calculate_total_balance_of_group_insurances_employer()
             for product in self.product_list:
-                if product.name.upper() == "GROUP INSURANCE EMPLOYER":
+                if (product.name or "").upper() == "GROUP INSURANCE EMPLOYER":
                     product.balance = 0.0
 
         # step 8: update products
@@ -627,12 +627,13 @@ class SimulatorFinancesOfPerson:
                 product.balance = Utils.to_euro_amount(product.balance + reduction_for_one_product)
 
     def put_amount_on_current_account(self, amount: float) -> None:
+        # Deposits a positive amount onto the current account → balance increases.
         amount = Utils.to_euro_amount(amount)
         if amount < 0.000001:
             return
         for product in self.product_list:
             if product.is_current_account():
-                product.balance = Utils.to_euro_amount(product.balance - amount)
+                product.balance = Utils.to_euro_amount(product.balance + amount)
                 break
 
     def put_amount_on_savings_account(self, amount: float) -> None:
@@ -641,7 +642,7 @@ class SimulatorFinancesOfPerson:
             return
         for product in self.product_list:
             if product.is_savings_account():
-                product.balance = Utils.to_euro_amount(product.balance - amount)
+                product.balance = Utils.to_euro_amount(product.balance + amount)
                 break
 
     def put_amount_on_investment(self, amount: float) -> None:
@@ -650,7 +651,7 @@ class SimulatorFinancesOfPerson:
             return
         for product in self.product_list:
             if product.is_investment():
-                product.balance = Utils.to_euro_amount(product.balance - amount)
+                product.balance = Utils.to_euro_amount(product.balance + amount)
                 break
 
     # ------------------------------------------------------------------ #
@@ -665,11 +666,11 @@ class SimulatorFinancesOfPerson:
         exclude_upper = exclude_if_contains.upper()
         index1 = len(self.product_list) - 1
         while index1 > 0:
-            if exclude_upper not in self.product_list[index1].name.upper():
+            if exclude_upper not in (self.product_list[index1].name or "").upper():
                 found = False
                 index2 = index1 - 1
                 while not found and index2 >= 0:
-                    if self.product_list[index1].name.upper() == self.product_list[index2].name.upper():
+                    if (self.product_list[index1].name or "").upper() == (self.product_list[index2].name or "").upper():
                         found = True
                     else:
                         index2 -= 1
@@ -683,4 +684,4 @@ class SimulatorFinancesOfPerson:
             index1 -= 1
 
     def does_product_exist(self, name: str) -> bool:
-        return any(p.name.upper() == name.upper() for p in self.product_list)
+        return any((p.name or "").upper() == name.upper() for p in self.product_list)
