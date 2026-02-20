@@ -61,7 +61,16 @@ class SimulatorLifeOfPerson:
     def move_to_next_month(self) -> None:
         self.age_in_months += 1
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
-        # Simple model: person gets their first child at age 30
+        # Simplified dependant model (mirrors Java original):
+        # If the person has NO dependants and turns 30 during the simulation,
+        # they automatically acquire 1 dependant.  This affects cost-to-live.
+        #
+        # Known limitation (reported, medium priority):
+        # - Does not apply if the person is already past age 30 at simulation start.
+        # - Cannot model multiple children, different ages, or children leaving the home.
+        # - For a person starting the simulation before age 30 with 0 dependants,
+        #   1 dependant will always be added at 30 regardless of user intent.
+        # Future improvement: accept child_birth_years as an explicit input parameter.
         if self.number_of_dependants == 0 and self.age_in_years == 30:
             self.number_of_dependants = 1
 
@@ -107,8 +116,10 @@ class SimulatorLifeOfPerson:
 
     def get_events_that_have_occurred_in_month(self) -> List[str]:
         events = []
-        # BUG FIX: Java original used has_died_for_how_many_years() == 0 here,
-        # which was a copy-paste error. Corrected to has_started_working_for_how_many_years().
+        # Checks whether the person started working THIS year (years-since-start == 0).
+        # NOTE: The Java original had a copy-paste error here, calling
+        # has_died_for_how_many_years() == 0 instead of the correct check below.
+        # That bug has been corrected in this Python translation.
         if self.has_started_working_for_how_many_years() == 0:
             events.append("StartedWorking")
         if self.has_retired_for_how_many_years() == 0:

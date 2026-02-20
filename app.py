@@ -272,6 +272,25 @@ def _build_input(data: dict) -> Input:
 # Simulation runner
 # ══════════════════════════════════════════════════════════════════════════════
 
+# ── Score rescaling constant ──────────────────────────────────────────────────
+# The raw simulation score is an accumulated discounted-profit figure expressed
+# in euros, accumulated across ~40 years of monthly steps at a ~10 % discount
+# rate.  For a typical Belgian mortgage client this sum lands in the tens of
+# thousands of euros.  Dividing by SCORE_RESCALE_DIVISOR converts it to a
+# dimensionless index in the range [0, ~10] that is easier to display and
+# compare across products and clients.
+#
+# This constant must stay consistent with three locations:
+#   1. OutputResults.calculate_score_rescaled() in the model layer (divides here)
+#   2. The frontend getVal() in icm_frontend.html (multiplies by 100_000 to undo
+#      the scaling before charting raw euro values in the score view)
+#   3. Simulator.get_return_on_equity() which uses the raw score directly and
+#      must NOT apply this divisor.
+#
+# If the monetary units of the simulation ever change, update all three locations.
+SCORE_RESCALE_DIVISOR: float = 100_000.0
+
+
 def _run_simulation(input_obj: Input) -> dict:
     """Run the three-step ICM simulation and return a rich result dict."""
     # PARAMETERS is guaranteed non-None here (checked by the /simulate route).
@@ -323,7 +342,7 @@ def _run_simulation(input_obj: Input) -> dict:
                 "savings":    r.total_balance_of_savings_accounts or 0.0,
                 "investments":r.total_balance_of_investments or 0.0,
                 "groupIns":   r.total_balance_of_group_insurances_employer or 0.0,
-                "score":      (r.score or 0.0) / 100_000.0,
+                "score":      (r.score or 0.0) / SCORE_RESCALE_DIVISOR,
             })
 
     def _fmt(r: OutputResults) -> Optional[dict]:

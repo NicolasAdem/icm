@@ -675,7 +675,11 @@ class SimulatorFinancesOfPerson:
                     else:
                         index2 -= 1
                 if found:
-                    # Merge: add balance of index1 into index2, keep index2's rate
+                    # Merge: add balance of index1 (user-supplied product) into index2
+                    # (the parameter-initialised placeholder), then adopt index1's rate.
+                    # The user-supplied rate is preferred because it reflects the actual
+                    # product the client holds (e.g. a negotiated mortgage rate), whereas
+                    # the placeholder was initialised with a generic parameter default.
                     self.product_list[index2].balance += self.product_list[index1].balance
                     self.product_list[index2].if_asset_rate_per_month = (
                         self.product_list[index1].if_asset_rate_per_month
