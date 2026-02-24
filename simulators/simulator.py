@@ -5,8 +5,8 @@ Converted from Simulator.java
 
 from model.utils import Utils
 from model.model_simple import HelpLabel
-from simulator_life_of_person import SimulatorLifeOfPerson
-from simulator_finances_of_person import SimulatorFinancesOfPerson
+from simulators.simulator_life_of_person import SimulatorLifeOfPerson
+from simulators.simulator_finances_of_person import SimulatorFinancesOfPerson
 
 
 class Simulator:
@@ -45,7 +45,7 @@ class Simulator:
             finances.move_to_next_month(index_of_month, "Potential", life, True, parameters)
             self._debug_print(index_of_month, life, finances)
 
-        output_results_acquired.set_from("Acquired", finances)
+        output_results_acquired.set_from("Acquired", finances, use_net_balance=False)
         output_results_acquired.apply_discounting_to_all(
             Utils.year_to_month(parameters.discount_rate_per_year),
             -(index_of_month - 1),

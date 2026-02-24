@@ -62,18 +62,29 @@ class BiSection:
         - If no 'not OK' value yet  → double the current OK value.
         - If no 'OK' value yet      → halve the current not-OK value.
         - Otherwise                 → return the midpoint (getBestX).
+
+        Raises
+        ------
+        ValueError
+            If no data points have been recorded yet.
         """
         if self.lowest_x_that_is_not_ok is None:
-            # highest_x_that_is_ok must be set here — we always seed with at least one result
-            assert self.highest_x_that_is_ok is not None, "BiSection has no data points"
+            if self.highest_x_that_is_ok is None:
+                raise ValueError(
+                    "BiSection.suggest_new_x_value() called with no data points.  "
+                    "Call add_new_result() with at least one PairXY before requesting a suggestion."
+                )
             suggestion = self.highest_x_that_is_ok * Decimal("2.0")
             return Decimal(str(Utils.to_euro_amount(float(suggestion))))
         if self.highest_x_that_is_ok is None:
-            # lowest_x_that_is_not_ok must be set here (checked above)
             suggestion = self.lowest_x_that_is_not_ok * Decimal("0.5")
             return Decimal(str(Utils.to_euro_amount(float(suggestion))))
         best = self.get_best_x()
-        assert best is not None  # both bounds are set at this point
+        if best is None:
+            raise ValueError(
+                "BiSection.suggest_new_x_value() could not compute midpoint.  "
+                "Both bounds are set but get_best_x() returned None — this indicates an internal error."
+            )
         return Decimal(str(best))
 
     def are_last_results_the_same(self, number_of_results_to_check: int) -> bool:

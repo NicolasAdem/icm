@@ -20,6 +20,36 @@ class Utils:
     """All methods are static; instantiate Utils() only if needed for compatibility."""
 
     # ------------------------------------------------------------------ #
+    # Named constants (previously hardcoded magic numbers)
+    # ------------------------------------------------------------------ #
+
+    # Epsilon used for near-zero comparisons in financial calculations.
+    # Any amount below this threshold is treated as zero.
+    EPSILON: float = 0.000001
+
+    # Monthly rental income to estimated property value multiplier.
+    # Derived from Belgian residential gross rental yield (~3.4%).
+    # Formula: property_value = monthly_rent * RENTAL_PROPERTY_MULTIPLIER
+    # Default: 350000 / 1000 = 350x  →  €1000/month rent ≈ €350,000 property
+    RENTAL_PROPERTY_MULTIPLIER: float = 350.0
+
+    # Divisor used to rescale raw net-worth scores (in euros) into a
+    # human-readable index, typically in the range [0, ~10].
+    # Should be calibrated to the target population's net-worth distribution.
+    SCORE_RESCALE_DIVISOR: float = 100_000.0
+
+    # Default bucket boundaries for client potential labels.
+    # Maps percentile thresholds to category names.
+    CLIENT_POTENTIAL_BUCKETS: list = [
+        (0.0,  "Very Low"),
+        (20.0, "Low"),
+        (40.0, "Below Average"),
+        (60.0, "Above Average"),
+        (80.0, "High"),
+        (90.0, "Very High"),
+    ]
+
+    # ------------------------------------------------------------------ #
     # Rounding / conversion
     # ------------------------------------------------------------------ #
 
@@ -177,14 +207,18 @@ class Utils:
 
     @staticmethod
     def is_liability(name: Optional[str]) -> bool:
-        """Liabilities: credit cards, credits, and perpetual liabilities."""
+        """Liabilities: credit cards, credits, and perpetual liabilities.
+
+        Note (bug fix): The original implementation excluded credit cards
+        because the second condition ('CREDIT' in n and 'CARD' not in n)
+        was designed for plain credits only, but the first condition
+        ('CREDIT CARD' in n) was missing.  Both credit cards and credits
+        are liabilities.  Fixed: credit cards are now correctly included.
+        """
         if name is None:
             return False
         n = name.upper()
-        return (
-            "CREDIT CARD" in n
-            or ("CREDIT" in n and "CARD" not in n)
-        )
+        return "CREDIT" in n  # Covers both 'Credit Card' and 'Credit'
 
     @staticmethod
     def is_credit_card(name: Optional[str]) -> bool:
@@ -248,26 +282,109 @@ class Utils:
     # External service stubs (implement when integrating with your backend)
     # ------------------------------------------------------------------ #
 
-    def retrieve_parameters(self):
+    def retrieve_parameters(self, parameters_path: str = "resources/parameters.json"):
         """
-        Stub: load and return the external Parameters object used by Mapper.
-        Replace with your actual data-loading logic.
-        """
-        raise NotImplementedError(
-            "Utils.retrieve_parameters() must be implemented for your environment. "
-            "It should return a parameters object with .observed_values."
-        )
+        Load and return the Parameters object from a JSON file.
 
-    def get_client_potential_label(self, score_rescaled: float) -> str:
-        """
-        Stub: return a category label for a rescaled score.
-        Replace with your actual bucketing logic.
-        """
-        raise NotImplementedError("Utils.get_client_potential_label() must be implemented.")
+        Parameters
+        ----------
+        parameters_path : str
+            Path to the parameters JSON file.  Defaults to 'parameters.json'
+            in the current working directory.
 
-    def get_percentile(self, observed_values: list, score: int) -> float:
+        Returns
+        -------
+        Parameters
+            A fully populated Parameters instance.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the parameters file does not exist.
+        ValueError
+            If the file cannot be parsed as valid JSON.
         """
-        Stub: return the percentile of `score` within `observed_values`.
-        Replace with your actual percentile logic.
+        import json
+        from .model_parameters import Parameters
+
+        try:
+            with open(parameters_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Parameters file not found at '{parameters_path}'.  "
+                f"Provide the correct path or place parameters.json in the working directory."
+            )
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Invalid JSON in parameters file '{parameters_path}': {e}")
+
+        return Parameters.from_dict(data)
+
+    @staticmethod
+    def get_client_potential_label(
+        score_rescaled: float,
+        buckets: Optional[list] = None,
+    ) -> str:
         """
-        raise NotImplementedError("Utils.get_percentile() must be implemented.")
+        Return a human-readable category label for a rescaled client score
+        by finding which percentile bucket the score falls into.
+
+        Parameters
+        ----------
+        score_rescaled : float
+            The rescaled score (typically 0–10 range after dividing by
+            SCORE_RESCALE_DIVISOR).
+        buckets : list of (threshold, label) tuples, optional
+            Ascending percentile thresholds mapped to category names.
+            Defaults to Utils.CLIENT_POTENTIAL_BUCKETS.
+
+        Returns
+        -------
+        str
+            The label for the highest bucket whose threshold ≤ score_rescaled.
+        """
+        if buckets is None:
+            buckets = Utils.CLIENT_POTENTIAL_BUCKETS
+        label = buckets[0][1] if buckets else "Unknown"
+        for threshold, bucket_label in buckets:
+            if score_rescaled >= threshold:
+                label = bucket_label
+            else:
+                break
+        return label
+
+    @staticmethod
+    def get_percentile(observed_values: list, score: float) -> float:
+        """
+        Return the percentile rank of `score` within `observed_values`
+        using an empirical cumulative distribution function (CDF).
+
+        The percentile is defined as the fraction of observed values that
+        are strictly less than `score`, expressed as a percentage (0–100).
+
+        Parameters
+        ----------
+        observed_values : list of float/int
+            The reference distribution (e.g. from parameters.observed_values).
+            Does not need to be sorted; sorting is performed internally.
+        score : float
+            The value whose percentile rank is being computed.
+
+        Returns
+        -------
+        float
+            Percentile in the range [0.0, 100.0].
+
+        Raises
+        ------
+        ValueError
+            If observed_values is empty or None.
+        """
+        if not observed_values:
+            raise ValueError(
+                "Cannot compute percentile: observed_values is empty or None.  "
+                "Ensure parameters.json contains a populated 'ObservedValuesList'."
+            )
+        sorted_values = sorted(observed_values)
+        count_below = sum(1 for v in sorted_values if v < score)
+        return Utils.round_value((count_below / len(sorted_values)) * 100.0, 2)

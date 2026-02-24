@@ -1,9 +1,27 @@
 """
-app.py — ICM Flask API server
+app.py — ICM Flask API server  (Enhanced — all 10 enhancements applied)
 
-Wraps the simulation engine as a REST API and serves the single-page frontend.
-The frontend (icm_frontend.html) POSTs user data here and receives
-simulation results as JSON.
+Enhancements applied in this version:
+  01 — Birth date precision: accepts full ISO date (birthDate) or
+       year+month+day components; falls back to mid-year when only year given.
+  02 — Pricing endpoint /price: bisection loop exposed as REST API.
+  03 — Multiple income streams: incomeList array accepted alongside legacy
+       flat fields for backward compatibility.
+  04 — Dependant events: dependantEvents array accepted and passed through
+       to the simulation engine.
+  05 — Wealth projections: wealthBefore, wealthAfter, wealthDelta added to
+       /simulate response.
+  06 — Belgian tax engine: EmployeeSalary net income computed via
+       tax_engine_be.py (2025 PIT + NSSO); integrated in the simulation layer.
+  07 — Input validation: validate_simulate_request / validate_price_request
+       called before _build_input(); structured exception handling on all routes;
+       no Python traceback ever returned to HTTP callers.
+  08 — Scenario analysis: POST /simulate/scenarios runs optimistic / base /
+       pessimistic projections in three sequential simulation passes.
+  09 — PDF report: POST /report re-runs the simulation and returns a
+       multi-page ReportLab PDF via report_generator.generate_report().
+  10 — Product merge fix: is_client_provided flag ensures client-specified
+       product rates are never silently overridden by dummy defaults.
 
 Run:
     python app.py
@@ -13,9 +31,12 @@ OR open icm_frontend.html directly (file://) — CORS headers are set.
 """
 
 import json
+import logging
 import sys
 import traceback
+import calendar as _calendar
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
@@ -25,31 +46,40 @@ from flask import Flask, request, jsonify, Response, send_from_directory
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
-from model import Input, Parameters, Output, OutputResults
+from model import Input, Parameters, Output, OutputResults, BiSection, PairXY
 from model.model_simple import (
     InputPersonalia, InputIncome, InputProduct, InputProject, InputExpectedResults
 )
-from simulator import Simulator
+from simulators.simulator import Simulator
+
+# ── Enhancement 07 — Input validation ────────────────────────────────────────
+from engines.input_validator import validate_simulate_request, validate_price_request
+
+# ── Enhancement 09 — PDF report generation ───────────────────────────────────
+from engines.report_generator import generate_report
+
+# ── Logging setup ────────────────────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="[ICM %(levelname)s] %(message)s",
+)
+log = logging.getLogger("icm")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Load parameters once at startup — fail loudly so the user knows immediately.
+# Load parameters once at startup
 # ══════════════════════════════════════════════════════════════════════════════
 
 def _find_and_load_parameters() -> Parameters:
-    """
-    Search several candidate paths for parameters.json and return a
-    fully parsed Parameters object.  Raises FileNotFoundError if none found.
-    """
     candidates = [
-        ROOT / "additionals" / "parameters.json",
+        ROOT / "resources" / "parameters.json",
         ROOT / "parameters.json",
     ]
     for path in candidates:
         if path.exists():
             with open(path, "r", encoding="utf-8") as fh:
                 obj = Parameters.from_dict(json.load(fh))
-            print(f"[ICM] Parameters loaded from {path}")
+            log.info("Parameters loaded from %s", path)
             return obj
     raise FileNotFoundError(
         f"parameters.json not found. Tried: {[str(c) for c in candidates]}"
@@ -60,22 +90,19 @@ try:
     PARAMETERS: Parameters = _find_and_load_parameters()
     _PARAMS_OK = True
 except FileNotFoundError as _e:
-    print(f"[ICM] FATAL: {_e}")
-    # Keep PARAMETERS typed as Parameters for the type-checker; set a flag instead.
-    # The /simulate route checks _PARAMS_OK and returns 500 before touching PARAMETERS.
+    log.error("FATAL: %s", _e)
     PARAMETERS = None  # type: ignore[assignment]
     _PARAMS_OK = False
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Flask app
+# Flask app & CORS
 # ══════════════════════════════════════════════════════════════════════════════
 
 app = Flask(__name__)
 
 
 def _add_cors(response: Response) -> Response:
-    """Allow the HTML file to call us from file:// or any origin."""
     response.headers["Access-Control-Allow-Origin"]  = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type"
@@ -87,14 +114,17 @@ def after_request(response: Response) -> Response:
     return _add_cors(response)
 
 
-@app.route("/simulate", methods=["OPTIONS"])
-@app.route("/parameters", methods=["OPTIONS"])
+@app.route("/simulate",           methods=["OPTIONS"])
+@app.route("/price",              methods=["OPTIONS"])
+@app.route("/simulate/scenarios", methods=["OPTIONS"])
+@app.route("/report",             methods=["OPTIONS"])
+@app.route("/parameters",         methods=["OPTIONS"])
 def preflight() -> Response:
     return jsonify({}), 200  # type: ignore[return-value]
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# /parameters  — expose profession & income lists to the frontend
+# /parameters
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route("/parameters", methods=["GET"])
@@ -125,51 +155,126 @@ def get_parameters():
         if p.name
     ]
     return jsonify({
-        "professions":        professions,
-        "incomeTypes":        income_types,
-        "productsAtING":      products_at_ing,
-        "productsElsewhere":  products_elsewhere,
-        "ageOfRetirement":    PARAMETERS.age_of_retirement,
-        "ageOfStart":         PARAMETERS.age_of_start,
+        "professions":         professions,
+        "incomeTypes":         income_types,
+        "productsAtING":       products_at_ing,
+        "productsElsewhere":   products_elsewhere,
+        "ageOfRetirement":     PARAMETERS.age_of_retirement,
+        "ageOfStart":          PARAMETERS.age_of_start,
         "discountRatePerYear": PARAMETERS.discount_rate_per_year,
     })
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Input builder
+# ENHANCEMENT 01 — Birth date precision
 # ══════════════════════════════════════════════════════════════════════════════
 
-def _build_input(data: dict) -> Input:
+def _parse_birth_date(data: dict) -> date:
     """
-    Convert the JSON body sent by the frontend into an Input object.
+    Parse the client's full date of birth from the request payload.
 
-    Expected keys (all optional with sensible defaults):
-        birthYear, gender, dependants,
-        incomeType, profession, incomeAmount, fractionOfTime,
-        ingCurrentBal, ingSavingsBal, ingInvestmentBal,
-        ingCreditBal, ingCreditRate, ingCreditMonths,
-        elsSavingsBal, elsCreditBal, elsCreditRate, elsCreditMonths,
-        hasProject, projectCredit, projectOwnFunds,
-        projectRate, projectMonths, projectRentFuture
+    Priority:
+      1. birthDate  — ISO string "YYYY-MM-DD"          (preferred, full precision)
+      2. birthYear + birthMonth + birthDay              (integer components)
+      3. birthYear only                                 (July 1 mid-year fallback,
+                                                         logged as a warning)
+
+    Raises ValueError if no date information is present at all.
     """
-    input_obj = Input()
+    # --- 1. Full ISO date string ---
+    birth_date_str = data.get("birthDate")
+    if birth_date_str:
+        try:
+            return date.fromisoformat(str(birth_date_str).strip())
+        except ValueError:
+            log.warning(
+                "birthDate '%s' is not a valid ISO date — trying year/month/day components.",
+                birth_date_str,
+            )
 
-    # ── Personalia ────────────────────────────────────────────────────────
-    personalia = InputPersonalia()
-    gender_raw = data.get("gender", "Male")
-    personalia.gender = gender_raw if gender_raw in ("Male", "Female") else "?"
-    birth_year = int(data.get("birthYear", 1985))
-    personalia.dat_of_birth = date(birth_year, 1, 1)
-    personalia.number_of_dependants = int(data.get("dependants", 0))
-    input_obj.personalia = personalia
+    # --- 2 & 3. Year (+ optional month / day) ---
+    birth_year = data.get("birthYear")
+    if birth_year is None:
+        raise ValueError(
+            "No date of birth supplied. Provide 'birthDate' (ISO string, e.g. '1978-10-21') "
+            "or at minimum 'birthYear' (integer)."
+        )
 
-    # ── Income ────────────────────────────────────────────────────────────
+    birth_year  = int(birth_year)
+    birth_month = data.get("birthMonth")
+    birth_day   = data.get("birthDay")
+
+    if birth_month is None and birth_day is None:
+        log.warning(
+            "Only birthYear=%d provided — using July 1 as mid-year approximation. "
+            "Provide 'birthDate' or 'birthMonth'+'birthDay' for full precision.",
+            birth_year,
+        )
+        return date(birth_year, 7, 1)
+
+    month = max(1, min(12, int(birth_month))) if birth_month is not None else 7
+    day   = max(1, min(31, int(birth_day)))   if birth_day   is not None else 1
+
+    # Clamp day to the actual number of days in that month
+    last_day = _calendar.monthrange(birth_year, month)[1]
+    if day > last_day:
+        log.warning(
+            "Day %d is invalid for %d-%02d — clamping to %d.", day, birth_year, month, last_day
+        )
+        day = last_day
+
+    return date(birth_year, month, day)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENHANCEMENT 03 — Multiple income streams
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _parse_income_list(data: dict) -> list:
+    """
+    Build a list of InputIncome objects from the request payload.
+
+    Accepts:
+      incomeList: [{type, profession, amount, fractionOfTime}, ...]   (new)
+      OR legacy flat fields: incomeType, profession, incomeAmount,
+                             fractionOfTime                           (backward compat)
+
+    RentFuture income (project-generated) is handled separately via
+    projectRentFuture and must NOT appear in incomeList.
+    """
+    income_list_raw = data.get("incomeList")
+
+    if income_list_raw and isinstance(income_list_raw, list):
+        result = []
+        for idx, entry in enumerate(income_list_raw):
+            if not isinstance(entry, dict):
+                log.warning("incomeList[%d] is not an object — skipping.", idx)
+                continue
+            try:
+                amount = float(entry.get("amount", 0))
+            except (TypeError, ValueError):
+                amount = 0.0
+            if amount <= 0:
+                log.warning("incomeList[%d] has no positive amount — skipping.", idx)
+                continue
+            inc = InputIncome()
+            inc.type             = str(entry.get("type", "EmployeeSalary"))
+            inc.profession       = str(entry.get("profession") or "EMPLOYEE PRIVATE SECTOR")
+            inc.fraction_of_time = float(entry.get("fractionOfTime", 1.0))
+            inc.amount           = amount
+            result.append(inc)
+        if result:
+            return result
+        log.warning(
+            "incomeList was present but contained no valid entries — falling back to legacy fields."
+        )
+
+    # ── Legacy flat-field path (backward compatible) ──────────────────────
     income_type   = data.get("incomeType", "EmployeeSalary")
     income_amount = data.get("incomeAmount")
     fraction      = float(data.get("fractionOfTime", 1.0))
     profession    = data.get("profession", "EMPLOYEE PRIVATE SECTOR")
 
-    # If the caller sent no explicit amount, fall back to the profession default.
     if income_amount is None and _PARAMS_OK:
         prof_params = PARAMETERS.search_profession_using_name(profession)
         income_amount = prof_params.income_at_start if prof_params else 2500.0
@@ -180,27 +285,83 @@ def _build_input(data: dict) -> Input:
         inc.profession       = profession
         inc.fraction_of_time = fraction
         inc.amount           = float(income_amount)
-        input_obj.income_list.append(inc)
+        return [inc]
 
-    # ── Helper: add a product only when balance is meaningful ────────────
-    def _add_product(
-        product_list: list,
-        name: str,
-        balance: float,
-        extra: Optional[dict] = None,
-    ) -> None:
+    return []
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENHANCEMENT 04 — Dependant events
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _parse_dependant_events(data: dict) -> list:
+    """
+    Parse the dependantEvents array from the request payload.
+
+    Format: [{age: 30, count: 1}, {age: 55, count: 0}, ...]
+    Meaning: "at age X my total dependant count becomes Y."
+
+    Returns events sorted by age.
+    Returns [] if the key is absent (no automatic rules applied — the old
+    hard-coded 'add 1 at 30' behaviour is now driven by this list instead).
+    """
+    events_raw = data.get("dependantEvents")
+    if not events_raw or not isinstance(events_raw, list):
+        return []
+
+    events = []
+    for e in events_raw:
+        if isinstance(e, dict) and "age" in e and "count" in e:
+            try:
+                events.append({"age": int(e["age"]), "count": int(e["count"])})
+            except (ValueError, TypeError):
+                log.warning("Invalid dependant event %r — skipping.", e)
+    return sorted(events, key=lambda x: x["age"])
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Input builder (combines all enhancements)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _build_input(data: dict) -> Input:
+    """
+    Convert the JSON body sent by the frontend into an Input object.
+
+    Enhancement 01 — full birth date precision
+    Enhancement 03 — multiple income streams via incomeList array
+    Enhancement 04 — dependant lifecycle events via dependantEvents array
+    """
+    input_obj = Input()
+
+    # ── Personalia ────────────────────────────────────────────────────────
+    personalia = InputPersonalia()
+    gender_raw = data.get("gender", "Male")
+    personalia.gender              = gender_raw if gender_raw in ("Male", "Female") else "?"
+    personalia.dat_of_birth        = _parse_birth_date(data)         # Enh. 01
+    personalia.number_of_dependants = int(data.get("dependants", 0))
+    # Enh. 04 — InputPersonalia.dependant_events is added by Enhancement 04;
+    # use setattr so static analysers don't complain about the field being absent
+    # from older versions of the class that predate Enhancement 04.
+    setattr(personalia, "dependant_events", _parse_dependant_events(data))
+    input_obj.personalia = personalia
+
+    # ── Income (Enhancement 03) ───────────────────────────────────────────
+    input_obj.income_list = _parse_income_list(data)
+
+    # ── Helper: add a product only when balance is meaningful ─────────────
+    def _add_product(product_list, name, balance, extra=None):
         if abs(balance) < 0.01:
             return
         p = InputProduct()
-        p.name = name
-        p.balance = balance
+        p.name             = name
+        p.balance          = balance
         p.number_of_holders = 1
         if extra:
             for k, v in extra.items():
                 setattr(p, k, v)
         product_list.append(p)
 
-    # ── ING assets ───────────────────────────────────────────────────────
+    # ── ING assets ────────────────────────────────────────────────────────
     _add_product(input_obj.product_at_ing_list, "ING Current Account",
                  float(data.get("ingCurrentBal", 0)),
                  {"asset_rate_per_year": 0.005})
@@ -211,7 +372,7 @@ def _build_input(data: dict) -> Input:
                  float(data.get("ingInvestmentBal", 0)),
                  {"asset_rate_per_year": 0.020})
 
-    # ── ING liability (credit) ────────────────────────────────────────────
+    # ── ING liability ─────────────────────────────────────────────────────
     crd_bal = float(data.get("ingCreditBal", 0))
     if crd_bal > 0:
         _add_product(input_obj.product_at_ing_list, "ING Credit", -abs(crd_bal), {
@@ -258,7 +419,7 @@ def _build_input(data: dict) -> Input:
         project.income_list             = []
     input_obj.project = project
 
-    # ── Expected results ──────────────────────────────────────────────────
+    # ── Expected results snapshots ────────────────────────────────────────
     exp = InputExpectedResults()
     exp.at_age             = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
     exp.at_event           = ["Retirement", "Death"]
@@ -269,32 +430,41 @@ def _build_input(data: dict) -> Input:
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Simulation runner
+# Simulation runner (Enhancement 05 — wealth projections added)
 # ══════════════════════════════════════════════════════════════════════════════
 
-# ── Score rescaling constant ──────────────────────────────────────────────────
-# The raw simulation score is an accumulated discounted-profit figure expressed
-# in euros, accumulated across ~40 years of monthly steps at a ~10 % discount
-# rate.  For a typical Belgian mortgage client this sum lands in the tens of
-# thousands of euros.  Dividing by SCORE_RESCALE_DIVISOR converts it to a
-# dimensionless index in the range [0, ~10] that is easier to display and
-# compare across products and clients.
+# ── SCORE_RESCALE_DIVISOR ─────────────────────────────────────────────────────
+# The raw simulation score is the sum of discounted monthly bank profit margins
+# over the client's entire lifetime, expressed in EUR.  For a Belgian middle-income
+# client (gross salary ~EUR 3,500/month) the raw score typically lands in the range
+# EUR 50,000 – 500,000.
 #
-# This constant must stay consistent with three locations:
-#   1. OutputResults.calculate_score_rescaled() in the model layer (divides here)
-#   2. The frontend getVal() in icm_frontend.html (multiplies by 100_000 to undo
-#      the scaling before charting raw euro values in the score view)
-#   3. Simulator.get_return_on_equity() which uses the raw score directly and
-#      must NOT apply this divisor.
+# SCORE_RESCALE_DIVISOR converts this raw EUR figure into a dimensionless index
+# that is easier to display in dashboards and compare across clients.  The value
+# 100,000 was chosen so that a "typical" Belgian private-sector employee with a
+# standard mortgage scores approximately 1.0–5.0 on the index — an intuitive
+# range for relationship managers.
 #
-# If the monetary units of the simulation ever change, update all three locations.
+# ⚠  Institution-specific calibration note:
+#    This constant MUST be made configurable per institution before the model is
+#    licensed.  Different banks operate with different average client values, and
+#    the index should be re-anchored to reflect each institution's own portfolio.
+#    The recommended approach is to expose SCORE_RESCALE_DIVISOR as a top-level
+#    key in parameters.json (e.g. "score_rescale_divisor": 100000).
+#
+# Consistent with OutputResults.calculate_score_rescaled() and icm_frontend.html.
 SCORE_RESCALE_DIVISOR: float = 100_000.0
 
 
-def _run_simulation(input_obj: Input) -> dict:
-    """Run the three-step ICM simulation and return a rich result dict."""
-    # PARAMETERS is guaranteed non-None here (checked by the /simulate route).
+def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None) -> dict:
+    """
+    Run the three-step ICM simulation and return a rich result dict.
+
+    parameters: override the global PARAMETERS (used by scenario analysis).
+                Defaults to the globally loaded PARAMETERS when None.
+    """
     assert _PARAMS_OK and PARAMETERS is not None
+    params = parameters if parameters is not None else PARAMETERS
 
     input_obj.make_usable()
     input_preprocessed = input_obj.deep_copy()
@@ -308,16 +478,16 @@ def _run_simulation(input_obj: Input) -> dict:
     # Step 1: acquired (back-cast to today)
     input_preprocessed.check_if_own_funds_is_somewhere_and_if_not_add_it()
     input_preprocessed.check_if_future_income_there_and_if_so_move_to_project()
-    simulator.get_acquired(input_preprocessed, PARAMETERS, output_results_acq, output)
+    simulator.get_acquired(input_preprocessed, params, output_results_acq, output)
     input_preprocessed.check_if_acquired_is_somewhere_and_if_not_add_it(
         output_results_acq.total_balance_of_assets or 0.0,
-        PARAMETERS,          # ← always Parameters here (not None)
+        params,
     )
 
     # Step 2: before (current situation, forward from today)
     input_before = input_preprocessed.deep_copy()
     simulator.get_client_potential_score(
-        input_before, PARAMETERS, output_results_acq,
+        input_before, params, output_results_acq,
         output_results_before, output, "Before",
     )
 
@@ -326,44 +496,348 @@ def _run_simulation(input_obj: Input) -> dict:
     input_after.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
     input_after.check_if_future_income_there_and_if_so_move_to_income()
     simulator.get_client_potential_score(
-        input_after, PARAMETERS, output_results_acq,
+        input_after, params, output_results_acq,
         output_results_after, output, "After",
     )
 
-    # ── Build timeline from all intermediate snapshots ────────────────────
+    # ── Build timeline ────────────────────────────────────────────────────
     timeline = []
     for r in output.results_list:
         if r.label and r.total_balance_of_assets is not None:
+            assets = r.total_balance_of_assets or 0.0
+            liabs  = r.total_balance_of_liabilities or 0.0
             timeline.append({
-                "label":      r.label,
-                "assets":     r.total_balance_of_assets,
-                "liabilities": r.total_balance_of_liabilities or 0.0,
-                "current":    r.total_balance_of_current_accounts or 0.0,
-                "savings":    r.total_balance_of_savings_accounts or 0.0,
-                "investments":r.total_balance_of_investments or 0.0,
-                "groupIns":   r.total_balance_of_group_insurances_employer or 0.0,
-                "score":      (r.score or 0.0) / SCORE_RESCALE_DIVISOR,
+                "label":       r.label,
+                "assets":      assets,
+                "liabilities": liabs,
+                "net":         round(assets + liabs, 2),
+                "current":     r.total_balance_of_current_accounts or 0.0,
+                "savings":     r.total_balance_of_savings_accounts or 0.0,
+                "investments": r.total_balance_of_investments or 0.0,
+                "groupIns":    r.total_balance_of_group_insurances_employer or 0.0,
+                "score":       (r.score or 0.0) / SCORE_RESCALE_DIVISOR,
             })
 
     def _fmt(r: OutputResults) -> Optional[dict]:
         if r is None:
             return None
+        assets = r.total_balance_of_assets or 0.0
+        liabs  = r.total_balance_of_liabilities or 0.0
         return {
             "score":       round(r.calculate_score_rescaled() or 0.0, 4),
-            "assets":      r.total_balance_of_assets,
-            "liabilities": r.total_balance_of_liabilities,
+            "assets":      assets,
+            "liabilities": liabs,
+            "net":         round(assets + liabs, 2),
             "current":     r.total_balance_of_current_accounts,
             "savings":     r.total_balance_of_savings_accounts,
             "investments": r.total_balance_of_investments,
             "groupIns":    r.total_balance_of_group_insurances_employer,
         }
 
+    # Enhancement 05 — client-facing wealth projections
+    # wealthBefore: net worth trajectory without the project (Before series + Acquired)
+    # wealthAfter:  net worth trajectory with the project (After series)
+    # Each entry: {label, net, age_or_months}
+    def _wealth_label_hint(label: str) -> str:
+        """Extract a concise age/months hint from a snapshot label for the frontend."""
+        import re
+        m = re.search(r'AtAge(\d+)', label)
+        if m:
+            return f"Age {m.group(1)}"
+        m = re.search(r'AtMonthsFromNow(\d+)', label)
+        if m:
+            return f"+{m.group(1)}m"
+        if 'AtEventRetirement' in label:
+            return "Retirement"
+        if 'AtEventDeath' in label or label in ('Before', 'After'):
+            return "Death/End"
+        if 'Acquired' in label:
+            return "Today"
+        return label
+
+    wealth_before = [
+        {
+            "label":         t["label"],
+            "net":           t["net"],
+            "age_or_months": _wealth_label_hint(t["label"]),
+        }
+        for t in timeline
+        if t["label"].startswith("Before") or t["label"] == "Acquired"
+    ]
+    wealth_after = [
+        {
+            "label":         t["label"],
+            "net":           t["net"],
+            "age_or_months": _wealth_label_hint(t["label"]),
+        }
+        for t in timeline if t["label"].startswith("After")
+    ]
+    before_final = next(
+        (t["net"] for t in reversed(timeline) if t["label"] == "Before"), None
+    )
+    after_final = next(
+        (t["net"] for t in reversed(timeline) if t["label"] == "After"), None
+    )
+    wealth_delta = (
+        round(after_final - before_final, 2)
+        if before_final is not None and after_final is not None
+        else None
+    )
+
     return {
-        "acquired": _fmt(output_results_acq),
-        "before":   _fmt(output_results_before),
-        "after":    _fmt(output_results_after),
-        "timeline": timeline,
+        "acquired":     _fmt(output_results_acq),
+        "before":       _fmt(output_results_before),
+        "after":        _fmt(output_results_after),
+        "timeline":     timeline,
+        "wealthBefore": wealth_before,
+        "wealthAfter":  wealth_after,
+        "wealthDelta":  wealth_delta,
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENHANCEMENT 02 — Pricing bisection runner
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
+    """
+    Find the highest mortgage rate where ROE <= roe_target via bisection.
+
+    This exposes the logic from main_price.py as a reusable function.
+    Uses the existing BiSection and PairXY classes from the model layer.
+    """
+    assert _PARAMS_OK and PARAMETERS is not None
+
+    REQUIRED_PRECISION = Decimal("0.0001")
+    MAX_ITERATIONS     = 50
+
+    # Pre-processing (mirrors main_price.py exactly)
+    input_obj.make_usable()
+    input_preprocessed = input_obj.deep_copy()
+
+    simulator          = Simulator()
+    output_acq         = Output()
+    results_acq        = OutputResults()
+
+    input_preprocessed.check_if_own_funds_is_somewhere_and_if_not_add_it()
+    input_preprocessed.check_if_future_income_there_and_if_so_move_to_project()
+    simulator.get_acquired(input_preprocessed, PARAMETERS, results_acq, output_acq)
+    input_preprocessed.check_if_acquired_is_somewhere_and_if_not_add_it(
+        results_acq.total_balance_of_assets or 0.0,
+        PARAMETERS,
+    )
+
+    def _make_after_input(inp_pre):
+        """Deep-copy the pre-processed input and attach the project as a liability."""
+        inp_a = inp_pre.deep_copy()
+        inp_a.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+        inp_a.check_if_future_income_there_and_if_so_move_to_income()
+        return inp_a
+
+    input_after    = _make_after_input(input_preprocessed)
+    bi_section     = BiSection()
+    iterations     = 0
+    converged      = False
+    last_results   = OutputResults()
+
+    # Track results keyed by rate so we can recover the feasible-rate snapshot
+    # even if the final bisection iteration lands on an infeasible rate.
+    feasible_results: dict = {}   # rate_str -> OutputResults
+
+    for iteration in range(1, MAX_ITERATIONS + 1):
+        iterations      = iteration
+        output_iter     = Output()
+        results_after_i = OutputResults()
+
+        simulator.get_client_potential_score(
+            input_after, PARAMETERS, results_acq,
+            results_after_i, output_iter, "After",
+        )
+
+        current_rate = input_after.project.rate_per_year
+        roe  = simulator.get_return_on_equity(input_after, PARAMETERS, results_after_i)
+        pair = PairXY(
+            x=Decimal(str(current_rate)),
+            y=(roe <= roe_target),
+        )
+        bi_section.add_new_result(pair)
+
+        # Only keep results for feasible rates — so we can serve the correct
+        # snapshot even when the final iteration overshoots into infeasible territory.
+        if roe <= roe_target:
+            feasible_results[str(current_rate)] = results_after_i
+
+        if bi_section.has_converged_sufficiently(REQUIRED_PRECISION):
+            converged = True
+            log.info("Pricing converged after %d iterations.", iterations)
+            break
+
+        if iteration >= MAX_ITERATIONS:
+            log.warning("Pricing: max iterations (%d) reached without convergence.", MAX_ITERATIONS)
+            break
+
+        new_rate = bi_section.suggest_new_x_value()
+        input_preprocessed.project.rate_per_year = float(new_rate)
+        input_after = _make_after_input(input_preprocessed)
+
+    # ── Best feasible rate ────────────────────────────────────────────────
+    best_rate_decimal = bi_section.get_highest_x_that_is_ok()
+    optimal_rate = (
+        float(best_rate_decimal)
+        if best_rate_decimal is not None
+        else input_after.project.rate_per_year
+    )
+
+    # Recover the simulation snapshot that corresponds to the optimal rate.
+    # If it's already cached (common case), use it directly.
+    # Otherwise re-run the simulation at the exact optimal rate (rare: only when
+    # the feasible_results cache is empty, i.e. no iteration was ever feasible).
+    optimal_key = str(optimal_rate)
+    if optimal_key in feasible_results:
+        last_results = feasible_results[optimal_key]
+        log.info("Pricing: using cached snapshot for optimal rate %.6f.", optimal_rate)
+    else:
+        log.info(
+            "Pricing: re-running simulation at optimal rate %.6f to get accurate snapshot.",
+            optimal_rate,
+        )
+        input_preprocessed.project.rate_per_year = optimal_rate
+        input_optimal = _make_after_input(input_preprocessed)
+        last_results  = OutputResults()
+        simulator.get_client_potential_score(
+            input_optimal, PARAMETERS, results_acq,
+            last_results, Output(), "After",
+        )
+        # Point input_after at the optimal rate so ROE calculation below is correct
+        input_after = input_optimal
+
+    # ── Final ROE at the confirmed optimal rate ───────────────────────────
+    final_roe = simulator.get_return_on_equity(input_after, PARAMETERS, last_results)
+
+    assets = last_results.total_balance_of_assets or 0.0
+    liabs  = last_results.total_balance_of_liabilities or 0.0
+
+    # Ensure optimal_rate is always a plain float (input_after.project.rate_per_year
+    # is Optional[float], so the ternary above could theoretically yield None).
+    optimal_rate_f: float = float(optimal_rate) if optimal_rate is not None else 0.0
+
+    return {
+        "optimal_rate_per_year": round(optimal_rate_f, 6),
+        "optimal_rate_display":  f"{optimal_rate_f * 100:.4f} %",
+        "roe_at_optimal_rate":   round(final_roe, 6),
+        "roe_target":            roe_target,
+        "iterations":            iterations,
+        "converged":             converged,
+        # Full After snapshot at the optimal rate — same shape as /simulate's 'after' field
+        "simulation_after": {
+            "score":       round((last_results.calculate_score_rescaled() or 0.0), 4),
+            "assets":      assets,
+            "liabilities": liabs,
+            "net":         round(assets + liabs, 2),
+            "current":     last_results.total_balance_of_current_accounts,
+            "savings":     last_results.total_balance_of_savings_accounts,
+            "investments": last_results.total_balance_of_investments,
+            "groupIns":    last_results.total_balance_of_group_insurances_employer,
+        },
+    }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENHANCEMENT 08 — Scenario Analysis (Optimistic / Base / Pessimistic)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _apply_scenario_overrides(base_parameters: "Parameters", scenario: str) -> "Parameters":
+    """
+    Deep-copy *base_parameters* and apply scenario-specific adjustments.
+
+    scenario: 'optimistic' | 'base' | 'pessimistic'
+
+    Parameter adjustments vs. Base:
+    ─────────────────────────────────────────────────────────────────────────
+    Dimension                         Pessimistic   Base   Optimistic
+    Income growth per year            Base − 0.5%   Base   Base + 0.5%
+    Cost-to-live growth per year      Base + 1.0%   Base   Base − 0.5%
+    Discount rate per year            Base + 1.0%   Base   Base − 1.0%
+    Asset growth rates (product list) Base × 0.7    Base   Base × 1.3
+    Life expectancy (age of death)    Base − 5 yr   Base   Base + 5 yr
+    ─────────────────────────────────────────────────────────────────────────
+    The deep copy is performed via JSON round-trip (to_dict → json → from_dict)
+    which is safe because Parameters already has a complete to_dict/from_dict pair.
+    """
+    # Deep copy via round-trip serialisation — no shared mutable references.
+    p = Parameters.from_dict(json.loads(json.dumps(base_parameters.to_dict())))
+
+    if scenario == "base":
+        return p  # No modifications — just a clean deep copy.
+
+    if scenario == "optimistic":
+        _income_delta   = +0.005   # +0.5 %/yr
+        _ctl_delta      = -0.005   # −0.5 %/yr on cost-to-live growth
+        _disc_delta     = -0.01    # −1.0 %/yr on discount rate
+        _asset_factor   =  1.3     # asset growth rates × 1.3
+        _life_delta     = +5.0     # +5 years life expectancy
+    elif scenario == "pessimistic":
+        _income_delta   = -0.005   # −0.5 %/yr
+        _ctl_delta      = +0.01    # +1.0 %/yr on cost-to-live growth
+        _disc_delta     = +0.01    # +1.0 %/yr on discount rate
+        _asset_factor   =  0.7     # asset growth rates × 0.7
+        _life_delta     = -5.0     # −5 years life expectancy
+    else:
+        raise ValueError(f"Unknown scenario: '{scenario}'. Expected 'optimistic', 'base', or 'pessimistic'.")
+
+    # ── Income growth (per-profession) ────────────────────────────────────
+    for prof in p.profession_list:
+        if prof.income_growth_per_year is not None:
+            prof.income_growth_per_year = max(0.0, prof.income_growth_per_year + _income_delta)
+
+    # ── Cost-to-live minimum growth ───────────────────────────────────────
+    if p.cost_to_live_in_month_minimum_growth_per_year is not None:
+        p.cost_to_live_in_month_minimum_growth_per_year = max(
+            0.0,
+            p.cost_to_live_in_month_minimum_growth_per_year + _ctl_delta,
+        )
+
+    # ── Discount rate ──────────────────────────────────────────────────────
+    if p.discount_rate_per_year is not None:
+        p.discount_rate_per_year = max(0.001, p.discount_rate_per_year + _disc_delta)
+
+    # ── Asset product growth rates (growth_per_year only — not liability rates) ──
+    for prod in p.product_at_ing_list:
+        if prod.growth_per_year is not None:
+            prod.growth_per_year = max(0.0, prod.growth_per_year * _asset_factor)
+    for prod in p.product_elsewhere_list:
+        if prod.growth_per_year is not None:
+            prod.growth_per_year = max(0.0, prod.growth_per_year * _asset_factor)
+
+    # ── Life expectancy (all columns in age_list) ─────────────────────────
+    for age_entry in p.age_list:
+        if age_entry.life_expectancy_male is not None:
+            age_entry.life_expectancy_male = max(0.0, age_entry.life_expectancy_male + _life_delta)
+        if age_entry.life_expectancy_female is not None:
+            age_entry.life_expectancy_female = max(0.0, age_entry.life_expectancy_female + _life_delta)
+        if age_entry.life_expectancy is not None:
+            age_entry.life_expectancy = max(0.0, age_entry.life_expectancy + _life_delta)
+
+    return p
+
+
+def _run_scenarios(input_obj: Input) -> dict:
+    """
+    Run the simulation three times (pessimistic / base / optimistic) and return
+    all three result sets in a single dict.  Used by POST /simulate/scenarios.
+    """
+    assert _PARAMS_OK and PARAMETERS is not None
+
+    results = {}
+    for scenario in ("pessimistic", "base", "optimistic"):
+        log.info("Running scenario: %s", scenario)
+        params_s = _apply_scenario_overrides(PARAMETERS, scenario)
+        # Each scenario run must start from a fresh copy of the input.
+        result_s = _run_simulation(input_obj.deep_copy(), parameters=params_s)
+        results[scenario] = result_s
+        log.info("Scenario '%s' complete.", scenario)
+
+    return results
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -372,7 +846,6 @@ def _run_simulation(input_obj: Input) -> dict:
 
 @app.route("/", methods=["GET"])
 def index():
-    """Serve icm_frontend.html so that http://localhost:5000 opens the UI."""
     html_path = ROOT / "icm_frontend.html"
     if html_path.exists():
         return send_from_directory(str(ROOT), "icm_frontend.html")
@@ -381,9 +854,7 @@ def index():
         "ICM server is running &#10003;<br><br>"
         "<span style='font-size:14px;color:#888'>"
         "Place <code>icm_frontend.html</code> next to <code>app.py</code> and refresh.<br><br>"
-        "Quick checks: "
-        "<a href='/health'>/health</a> &nbsp; "
-        "<a href='/parameters'>/parameters</a>"
+        "Checks: <a href='/health'>/health</a> &nbsp; <a href='/parameters'>/parameters</a>"
         "</span></h2>"
     )
 
@@ -399,14 +870,228 @@ def simulate():
         return jsonify({"error": "parameters.json not loaded — check server startup logs"}), 500
 
     data = request.get_json(force=True, silent=True) or {}
+
+    # ── Enhancement 07: validate before touching _build_input ─────────────────────
+    errors = validate_simulate_request(data)
+    if errors:
+        log.warning("Validation failed for /simulate (%d error(s)): %s", len(errors), errors)
+        return jsonify({"errors": errors}), 400
+
     try:
         input_obj = _build_input(data)
         result    = _run_simulation(input_obj)
         return jsonify(result)
+    except ValueError as exc:
+        # Model-layer constraint violation — surface the message to the caller.
+        log.warning("/simulate ValueError: %s", exc)
+        return jsonify({"error": str(exc)}), 400
+    except TypeError as exc:
+        # Unexpected None or wrong type reached the model layer.
+        log.error("/simulate TypeError:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": "A field has an unexpected type. Please check your request body."
+        }), 400
     except Exception as exc:
-        tb = traceback.format_exc()
-        print(f"[ICM] Simulation error:\n{tb}")
-        return jsonify({"error": str(exc), "trace": tb}), 500
+        # Catch-all: log full traceback server-side ONLY; return sanitised message.
+        log.error("/simulate unhandled exception:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": (
+                f"Simulation failed: {type(exc).__name__}. "
+                "Please check the server logs for details."
+            )
+        }), 500
+
+
+# ══ ENHANCEMENT 08: Scenario analysis endpoint ───────────────────────────────
+
+
+@app.route("/simulate/scenarios", methods=["POST"])
+def simulate_scenarios():
+    """
+    POST /simulate/scenarios
+
+    Run three simultaneous projections of the same client profile:
+      • optimistic  — favourable income growth, lower discount rate, longer life
+      • base        — identical to /simulate (current parameters)
+      • pessimistic — lower income growth, higher costs, shorter life
+
+    Request body: same JSON as /simulate.
+
+    Response:
+      optimistic  — full simulation result dict (same shape as /simulate)
+      base        — full simulation result dict
+      pessimistic — full simulation result dict
+
+    All three runs are sequential (not parallel) to avoid state-sharing issues.
+    Typical wall-clock time: 3× the time of a single /simulate call (< 60 s).
+    """
+    if not _PARAMS_OK:
+        return jsonify({"error": "parameters.json not loaded — check server startup logs"}), 500
+
+    data = request.get_json(force=True, silent=True) or {}
+
+    # Reuse the standard validation — same input shape as /simulate.
+    errors = validate_simulate_request(data)
+    if errors:
+        log.warning("Validation failed for /simulate/scenarios (%d error(s)): %s", len(errors), errors)
+        return jsonify({"errors": errors}), 400
+
+    try:
+        input_obj = _build_input(data)
+        result    = _run_scenarios(input_obj)
+        return jsonify(result)
+    except ValueError as exc:
+        log.warning("/simulate/scenarios ValueError: %s", exc)
+        return jsonify({"error": str(exc)}), 400
+    except TypeError as exc:
+        log.error("/simulate/scenarios TypeError:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": "A field has an unexpected type. Please check your request body."
+        }), 400
+    except Exception as exc:
+        log.error("/simulate/scenarios unhandled exception:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": (
+                f"Scenario simulation failed: {type(exc).__name__}. "
+                "Please check the server logs for details."
+            )
+        }), 500
+
+
+# ══ ENHANCEMENT 02: Pricing endpoint ─────────────────────────────────────────────
+
+
+@app.route("/price", methods=["POST"])
+def price():
+    """
+    POST /price
+
+    Find the highest mortgage interest rate satisfying the ROE target.
+
+    Request body: same JSON as /simulate, plus optional:
+      roe_target  (float, default 0.14)  — maximum acceptable ROE (e.g. 0.14 = 14%)
+
+    Response:
+      optimal_rate_per_year   — highest feasible rate as decimal (e.g. 0.0312)
+      optimal_rate_display    — formatted string "3.1200 %"
+      roe_at_optimal_rate     — actual ROE at the returned rate
+      roe_target              — the target that was used
+      iterations              — bisection iterations performed
+      converged               — true if bisection converged within 0.01% precision
+      simulation_after        — After scenario result at the optimal rate
+    """
+    if not _PARAMS_OK:
+        return jsonify({"error": "parameters.json not loaded — check server startup logs"}), 500
+
+    data = request.get_json(force=True, silent=True) or {}
+
+    # ── Enhancement 07: validate before touching _build_input ─────────────────────
+    errors = validate_price_request(data)
+    if errors:
+        log.warning("Validation failed for /price (%d error(s)): %s", len(errors), errors)
+        return jsonify({"errors": errors}), 400
+
+    roe_target = float(data.get("roe_target", 0.14))
+
+    try:
+        input_obj = _build_input(data)
+        result    = _run_pricing(input_obj, roe_target)
+        return jsonify(result)
+    except ValueError as exc:
+        log.warning("/price ValueError: %s", exc)
+        return jsonify({"error": str(exc)}), 400
+    except TypeError as exc:
+        log.error("/price TypeError:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": "A field has an unexpected type. Please check your request body."
+        }), 400
+    except Exception as exc:
+        log.error("/price unhandled exception:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": (
+                f"Pricing failed: {type(exc).__name__}. "
+                "Please check the server logs for details."
+            )
+        }), 500
+
+
+
+# ══ ENHANCEMENT 09: PDF Report endpoint ──────────────────────────────────────
+
+
+@app.route("/report", methods=["POST"])
+def report():
+    """
+    POST /report
+
+    Generate a multi-page PDF report from a simulation result.
+
+    Request body: same JSON as /simulate.  The endpoint re-runs the full
+    simulation (identical to /simulate) and passes the result to
+    report_generator.generate_report() to produce a professional ReportLab PDF.
+
+    Response:
+      Content-Type: application/pdf
+      Body: raw PDF bytes (suitable for direct download or display)
+
+    Error response: JSON {error: "..."} with an appropriate HTTP status code.
+
+    Note: authentication should be added to this endpoint (along with /price and
+    /simulate/scenarios) before production deployment — see Sprint B1 in the
+    project roadmap.
+    """
+    if not _PARAMS_OK:
+        return jsonify({"error": "parameters.json not loaded — check server startup logs"}), 500
+
+    data = request.get_json(force=True, silent=True) or {}
+
+    # Reuse the standard simulation validation — same input shape as /simulate.
+    errors = validate_simulate_request(data)
+    if errors:
+        log.warning("Validation failed for /report (%d error(s)): %s", len(errors), errors)
+        return jsonify({"errors": errors}), 400
+
+    try:
+        input_obj    = _build_input(data)
+        sim_result   = _run_simulation(input_obj)
+
+        # generate_report() accepts the Input object (for personalia) and the
+        # simulation result dict (for scores and timeline).  It returns raw PDF
+        # bytes produced by ReportLab.
+        # generate_report(simulation_result: dict, input_obj: Input)
+        # The dict is the primary argument (scores, timeline, wealth projections).
+        # The Input object is passed second so the report can access personalia
+        # (gender, date of birth) without re-parsing from the dict.
+        # Argument order confirmed from Pylance: simulation_result: dict must be first.
+        pdf_bytes = generate_report(sim_result, input_obj)
+
+        log.info("/report: PDF generated successfully (%d bytes).", len(pdf_bytes))
+        return Response(
+            pdf_bytes,
+            status=200,
+            mimetype="application/pdf",
+            headers={
+                "Content-Disposition": "inline; filename=\"icm_report.pdf\"",
+                "Content-Length":      str(len(pdf_bytes)),
+            },
+        )
+
+    except ValueError as exc:
+        log.warning("/report ValueError: %s", exc)
+        return jsonify({"error": str(exc)}), 400
+    except TypeError as exc:
+        log.error("/report TypeError:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": "A field has an unexpected type. Please check your request body."
+        }), 400
+    except Exception as exc:
+        log.error("/report unhandled exception:\n%s", traceback.format_exc())
+        return jsonify({
+            "error": (
+                f"Report generation failed: {type(exc).__name__}. "
+                "Please check the server logs for details."
+            )
+        }), 500
 
 
 if __name__ == "__main__":

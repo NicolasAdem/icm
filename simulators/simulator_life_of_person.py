@@ -25,6 +25,13 @@ class SimulatorLifeOfPerson:
         self.age_in_months: int = 0
         self.age_in_years: int = 0
         self.number_of_dependants: int = 0
+        # Enhancement 04: client-specified dependant event list.
+        # Each entry is {"age": int, "count": int}, sorted ascending by age.
+        # When the simulation reaches the listed age, number_of_dependants is
+        # updated to the listed count.  An empty list means the initial
+        # number_of_dependants stays constant throughout the simulation
+        # (no automatic rules applied).
+        self.dependant_events: List[dict] = []
 
     # ------------------------------------------------------------------ #
     # Initialisation
@@ -47,6 +54,19 @@ class SimulatorLifeOfPerson:
         self.number_of_dependants = Utils.to_usable_integer(
             input_data.personalia.number_of_dependants, 0
         )
+        # Enhancement 04: load dependant events.
+        # getattr with [] default so this works even if personalia was built
+        # by code that predates Enhancement 04 (e.g. Input.initialize_with_defaults).
+        raw_events = getattr(input_data.personalia, "dependant_events", []) or []
+        # Validate and sort; silently skip any malformed entries.
+        valid_events = []
+        for ev in raw_events:
+            if isinstance(ev, dict) and "age" in ev and "count" in ev:
+                try:
+                    valid_events.append({"age": int(ev["age"]), "count": int(ev["count"])})
+                except (TypeError, ValueError):
+                    pass
+        self.dependant_events = sorted(valid_events, key=lambda e: e["age"])
 
     def initialize_for_acquired_calculation(self, input_data, parameters) -> None:
         """Initialise and then roll the age back to age_of_start for the 'acquired' run."""
@@ -61,18 +81,24 @@ class SimulatorLifeOfPerson:
     def move_to_next_month(self) -> None:
         self.age_in_months += 1
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
-        # Simplified dependant model (mirrors Java original):
-        # If the person has NO dependants and turns 30 during the simulation,
-        # they automatically acquire 1 dependant.  This affects cost-to-live.
+
+        # Enhancement 04: client-specified dependant timeline.
+        # For every event whose age matches the current simulation age, update
+        # the dependant count.  Sorting is guaranteed at initialise time, so the
+        # first matching event in the list is always the correct one; iterating
+        # the full list handles the (rare) case of duplicate-age entries
+        # gracefully by keeping the last listed value — consistent with
+        # last-write-wins semantics.
         #
-        # Known limitation (reported, medium priority):
-        # - Does not apply if the person is already past age 30 at simulation start.
-        # - Cannot model multiple children, different ages, or children leaving the home.
-        # - For a person starting the simulation before age 30 with 0 dependants,
-        #   1 dependant will always be added at 30 regardless of user intent.
-        # Future improvement: accept child_birth_years as an explicit input parameter.
-        if self.number_of_dependants == 0 and self.age_in_years == 30:
-            self.number_of_dependants = 1
+        # BEHAVIOURAL CHANGE from pre-Enhancement-04 code:
+        #   OLD: any person with 0 dependants was automatically given 1
+        #        dependant when they turned 30, regardless of client intent.
+        #   NEW: no automatic rule is applied.  Pass dependantEvents:[{age:30,
+        #        count:1}] in the API request to reproduce the old behaviour
+        #        explicitly and transparently.
+        for event in self.dependant_events:
+            if self.age_in_years == event["age"]:
+                self.number_of_dependants = event["count"]
 
     # ------------------------------------------------------------------ #
     # State queries

@@ -1,0 +1,343 @@
+"""
+input_validator.py — ICM Request Validation Layer
+Enhancement 07: Input Validation and Structured Error Handling
+
+Provides validate_simulate_request(data) -> list[str].
+
+Rules enforced:
+  - Birth date presence and plausibility
+  - Gender normalisation check
+  - Dependants non-negative integer
+  - Income amount and fraction-of-time range
+  - Project fields (credit, own funds, rate, maturity) when hasProject=True
+  - All balance / rate fields within permitted ranges
+  - No traceback is ever returned to callers from this module
+
+Usage:
+    from input_validator import validate_simulate_request
+
+    errors = validate_simulate_request(request_data)
+    if errors:
+        return jsonify({"errors": errors}), 400
+"""
+
+from __future__ import annotations
+
+import datetime
+from typing import Any
+
+
+# ── Helpers ────────────────────────────────────────────────────────────────────
+
+def _is_numeric(value: Any) -> bool:
+    """Return True when value can be losslessly converted to float."""
+    try:
+        float(value)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _as_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _as_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+# ── Current year for age bound checks ─────────────────────────────────────────
+
+def _current_year() -> int:
+    return datetime.date.today().year
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Core validator
+# ══════════════════════════════════════════════════════════════════════════════
+
+def validate_simulate_request(data: dict) -> list[str]:
+    """
+    Validate the JSON body sent to /simulate (and /price).
+
+    Returns a list of human-readable error strings.
+    An empty list means all checks passed.
+
+    Does NOT raise — callers inspect the list and decide how to respond.
+    """
+    errors: list[str] = []
+
+    if not isinstance(data, dict):
+        errors.append("Request body must be a JSON object.")
+        return errors  # Nothing else can be checked
+
+    # ── 1. Birth date ─────────────────────────────────────────────────────────
+    birth_date_raw = data.get("birthDate")
+    birth_year_raw = data.get("birthYear")
+
+    if birth_date_raw is None and birth_year_raw is None:
+        errors.append(
+            "Missing birth date: supply 'birthDate' (ISO string, e.g. '1978-10-21') "
+            "or at minimum 'birthYear' (integer)."
+        )
+    elif birth_date_raw is not None:
+        # Validate full ISO date string
+        try:
+            parsed = datetime.date.fromisoformat(str(birth_date_raw).strip())
+            current_year = _current_year()
+            if parsed.year < 1900:
+                errors.append(
+                    f"'birthDate' year {parsed.year} is implausibly old (minimum: 1900)."
+                )
+            if parsed.year > current_year - 18:
+                errors.append(
+                    f"'birthDate' implies the client is under 18 (year {parsed.year}, "
+                    f"minimum birth year for an adult: {current_year - 18})."
+                )
+        except ValueError:
+            errors.append(
+                f"'birthDate' value '{birth_date_raw}' is not a valid ISO date string "
+                f"(expected format: 'YYYY-MM-DD')."
+            )
+    else:
+        # birthYear provided — validate it
+        if not _is_numeric(birth_year_raw):
+            errors.append(
+                f"'birthYear' must be an integer, got '{birth_year_raw}'."
+            )
+        else:
+            year = _as_int(birth_year_raw)
+            current_year = _current_year()
+            if year < 1900:
+                errors.append(
+                    f"'birthYear' {year} is implausibly old (minimum: 1900)."
+                )
+            if year > current_year - 18:
+                errors.append(
+                    f"'birthYear' {year} implies the client is under 18 "
+                    f"(maximum: {current_year - 18})."
+                )
+
+        # Optional month / day components — validate only when present
+        birth_month_raw = data.get("birthMonth")
+        birth_day_raw   = data.get("birthDay")
+
+        if birth_month_raw is not None:
+            if not _is_numeric(birth_month_raw) or not (1 <= _as_int(birth_month_raw) <= 12):
+                errors.append(
+                    f"'birthMonth' must be an integer between 1 and 12, "
+                    f"got '{birth_month_raw}'."
+                )
+
+        if birth_day_raw is not None:
+            if not _is_numeric(birth_day_raw) or not (1 <= _as_int(birth_day_raw) <= 31):
+                errors.append(
+                    f"'birthDay' must be an integer between 1 and 31, "
+                    f"got '{birth_day_raw}'."
+                )
+
+    # ── 2. Gender ─────────────────────────────────────────────────────────────
+    gender = data.get("gender")
+    if gender is not None and gender not in ("Male", "Female"):
+        errors.append(
+            f"'gender' must be 'Male' or 'Female' when supplied, got '{gender}'."
+        )
+
+    # ── 3. Dependants ─────────────────────────────────────────────────────────
+    dependants_raw = data.get("dependants")
+    if dependants_raw is not None:
+        if not _is_numeric(dependants_raw) or _as_int(dependants_raw) < 0:
+            errors.append(
+                f"'dependants' must be a non-negative integer, got '{dependants_raw}'."
+            )
+
+    # ── 4. Income — legacy flat fields ───────────────────────────────────────
+    income_amount_raw = data.get("incomeAmount")
+    if income_amount_raw is not None:
+        if not _is_numeric(income_amount_raw) or _as_float(income_amount_raw) <= 0:
+            errors.append(
+                f"'incomeAmount' must be a positive number when supplied, "
+                f"got '{income_amount_raw}'."
+            )
+
+    fraction_raw = data.get("fractionOfTime")
+    if fraction_raw is not None:
+        f = _as_float(fraction_raw, -1.0)
+        if not _is_numeric(fraction_raw) or not (0.0 <= f <= 1.0):
+            errors.append(
+                f"'fractionOfTime' must be a number between 0.0 and 1.0, "
+                f"got '{fraction_raw}'."
+            )
+
+    # ── 4b. Income — incomeList entries ──────────────────────────────────────
+    income_list_raw = data.get("incomeList")
+    if income_list_raw is not None:
+        if not isinstance(income_list_raw, list):
+            errors.append("'incomeList' must be a JSON array when supplied.")
+        else:
+            for idx, entry in enumerate(income_list_raw):
+                if not isinstance(entry, dict):
+                    errors.append(
+                        f"'incomeList[{idx}]' must be a JSON object."
+                    )
+                    continue
+                entry_amount = entry.get("amount")
+                if entry_amount is not None:
+                    if not _is_numeric(entry_amount) or _as_float(entry_amount) <= 0:
+                        errors.append(
+                            f"'incomeList[{idx}].amount' must be a positive number, "
+                            f"got '{entry_amount}'."
+                        )
+                entry_fot = entry.get("fractionOfTime")
+                if entry_fot is not None:
+                    ef = _as_float(entry_fot, -1.0)
+                    if not _is_numeric(entry_fot) or not (0.0 <= ef <= 1.0):
+                        errors.append(
+                            f"'incomeList[{idx}].fractionOfTime' must be between "
+                            f"0.0 and 1.0, got '{entry_fot}'."
+                        )
+
+    # ── 5. Balance fields — non-negative inputs ───────────────────────────────
+    # The sign convention is: these are entered as positive amounts,
+    # and the server applies the correct sign internally.
+    non_negative_balance_fields = [
+        "ingCurrentBal", "ingSavingsBal", "ingInvestmentBal",
+        "ingCreditBal", "elsSavingsBal", "elsCreditBal",
+        "projectCredit", "projectOwnFunds",
+    ]
+    for field in non_negative_balance_fields:
+        val = data.get(field)
+        if val is not None:
+            if not _is_numeric(val) or _as_float(val) < 0:
+                errors.append(
+                    f"'{field}' must be a non-negative number when supplied, "
+                    f"got '{val}'."
+                )
+
+    # ── 6. Rate fields — must be between 0.0 and 1.0 ─────────────────────────
+    rate_fields = [
+        "ingCreditRate", "elsCreditRate",
+        "projectRate",
+        "assetRatePerYear",
+    ]
+    for field in rate_fields:
+        val = data.get(field)
+        if val is not None:
+            r = _as_float(val, -1.0)
+            if not _is_numeric(val) or not (0.0 <= r <= 1.0):
+                errors.append(
+                    f"'{field}' must be a rate between 0.0 and 1.0 (0% – 100%), "
+                    f"got '{val}'."
+                )
+
+    # ── 7. Project-specific validation ───────────────────────────────────────
+    has_project = bool(data.get("hasProject"))
+    if has_project:
+        # Credit amount
+        project_credit_raw = data.get("projectCredit")
+        if project_credit_raw is None:
+            errors.append(
+                "'projectCredit' is required when 'hasProject' is true."
+            )
+        else:
+            pc = _as_float(project_credit_raw, 0.0)
+            if not _is_numeric(project_credit_raw) or pc <= 0:
+                errors.append(
+                    f"'projectCredit' must be greater than 0 when 'hasProject' is true, "
+                    f"got '{project_credit_raw}'."
+                )
+
+        # Own funds
+        project_own_raw = data.get("projectOwnFunds")
+        if project_own_raw is not None:
+            po = _as_float(project_own_raw, -1.0)
+            if not _is_numeric(project_own_raw) or po < 0:
+                errors.append(
+                    f"'projectOwnFunds' must be >= 0, got '{project_own_raw}'."
+                )
+
+        # Interest rate — tighter bounds than the general rate field check above:
+        # at least 0.1% (0.001) and at most 25% (0.25) for a mortgage product.
+        project_rate_raw = data.get("projectRate")
+        if project_rate_raw is not None:
+            pr = _as_float(project_rate_raw, 0.0)
+            if not _is_numeric(project_rate_raw) or not (0.001 <= pr <= 0.25):
+                errors.append(
+                    f"'projectRate' must be between 0.001 (0.1%) and 0.25 (25%) "
+                    f"for a valid mortgage rate, got '{project_rate_raw}'."
+                )
+
+        # Maturity in months
+        project_months_raw = data.get("projectMonths")
+        if project_months_raw is not None:
+            pm = _as_int(project_months_raw, 0)
+            if not _is_numeric(project_months_raw) or not (12 <= pm <= 480):
+                errors.append(
+                    f"'projectMonths' must be between 12 and 480 months (1–40 years), "
+                    f"got '{project_months_raw}'."
+                )
+
+    # ── 8. dependantEvents structure ─────────────────────────────────────────
+    dep_events_raw = data.get("dependantEvents")
+    if dep_events_raw is not None:
+        if not isinstance(dep_events_raw, list):
+            errors.append("'dependantEvents' must be a JSON array when supplied.")
+        else:
+            for idx, ev in enumerate(dep_events_raw):
+                if not isinstance(ev, dict):
+                    errors.append(
+                        f"'dependantEvents[{idx}]' must be a JSON object "
+                        f"with 'age' and 'count' fields."
+                    )
+                    continue
+                age_val   = ev.get("age")
+                count_val = ev.get("count")
+                if age_val is None or not _is_numeric(age_val) or _as_int(age_val) < 0:
+                    errors.append(
+                        f"'dependantEvents[{idx}].age' must be a non-negative integer, "
+                        f"got '{age_val}'."
+                    )
+                if count_val is None or not _is_numeric(count_val) or _as_int(count_val) < 0:
+                    errors.append(
+                        f"'dependantEvents[{idx}].count' must be a non-negative integer, "
+                        f"got '{count_val}'."
+                    )
+
+    return errors
+
+
+# ── Convenience wrapper for the /price route ──────────────────────────────────
+
+def validate_price_request(data: dict) -> list[str]:
+    """
+    Validate the /price endpoint body.
+
+    Extends validate_simulate_request with /price-specific requirements:
+      - hasProject must be true
+      - projectCredit must be present and > 0
+      - roe_target, if supplied, must be between 0.0 and 2.0 exclusive
+    """
+    errors = validate_simulate_request(data)
+
+    if not data.get("hasProject"):
+        errors.append(
+            "Pricing requires a mortgage project: set 'hasProject' to true and "
+            "provide 'projectCredit'."
+        )
+
+    roe_target_raw = data.get("roe_target")
+    if roe_target_raw is not None:
+        rt = _as_float(roe_target_raw, -1.0)
+        if not _is_numeric(roe_target_raw) or not (0.0 < rt < 2.0):
+            errors.append(
+                f"'roe_target' must be a decimal between 0.0 and 2.0 exclusive "
+                f"(e.g. 0.14 for 14% ROE), got '{roe_target_raw}'."
+            )
+
+    return errors

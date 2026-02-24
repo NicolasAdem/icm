@@ -1,0 +1,216 @@
+"""
+test_tax_engine_be.py
+Unit tests for the Belgian Tax Engine (Enhancement 06).
+
+Run with:
+    python -m pytest test_tax_engine_be.py -v
+
+All test amounts are EmployeeSalary, fraction_of_time=1.0 unless noted.
+Expected ranges follow the success criteria defined in ICM_Enhancement_Specification.pdf
+(Enhancement 06) plus additional boundary / edge-case checks.
+"""
+
+import pytest
+from engines.tax_engine_be import compute_net_monthly, breakdown, _apply_pit_brackets
+
+
+# ---------------------------------------------------------------------------
+# 1. Core success-criteria tests from the specification
+# ---------------------------------------------------------------------------
+
+class TestSpecSuccessCriteria:
+    """Must pass to satisfy Enhancement 06 acceptance criteria."""
+
+    def test_2150_in_range(self):
+        """EUR 2,150/month gross — spec requires net between EUR 1,600 and EUR 1,750."""
+        net = compute_net_monthly(2150.0, "EmployeeSalary", 1.0)
+        assert 1600.0 <= net <= 1750.0, (
+            f"Expected net in [1600, 1750], got {net}"
+        )
+
+    def test_5000_in_range(self):
+        """EUR 5,000/month gross — spec requires net between EUR 3,000 and EUR 3,400."""
+        net = compute_net_monthly(5000.0, "EmployeeSalary", 1.0)
+        assert 3000.0 <= net <= 3400.0, (
+            f"Expected net in [3000, 3400], got {net}"
+        )
+
+    def test_low_income_1000(self):
+        """EUR 1,000/month gross — net must exceed the 35 % floor (EUR 350)."""
+        net = compute_net_monthly(1000.0, "EmployeeSalary", 1.0)
+        assert net >= 1000.0 * 0.35, "Net fell below the 35 % floor"
+        assert net <= 1000.0, "Net cannot exceed gross"
+
+    def test_high_income_8000(self):
+        """EUR 8,000/month gross — net should reflect meaningful taxation."""
+        net = compute_net_monthly(8000.0, "EmployeeSalary", 1.0)
+        # At this income the effective tax+NSSO burden should be 35-55 %
+        assert 3500.0 <= net <= 5500.0, (
+            f"EUR 8,000 gross — net {net} outside plausible range [3500, 5500]"
+        )
+
+
+# ---------------------------------------------------------------------------
+# 2. Edge-case / boundary tests
+# ---------------------------------------------------------------------------
+
+class TestEdgeCases:
+
+    def test_zero_gross(self):
+        """Zero gross income must return 0.0 without error."""
+        assert compute_net_monthly(0.0, "EmployeeSalary", 1.0) == 0.0
+
+    def test_negative_gross_treated_as_zero(self):
+        """Negative gross is nonsensical; the function clips at 0."""
+        result = compute_net_monthly(-100.0, "EmployeeSalary", 1.0)
+        # Negative gross → the <= 0 guard inside the function returns 0.0
+        assert result == 0.0
+
+    def test_floor_clamp_tiny_income(self):
+        """For very low gross, net must be at least 35 % of gross."""
+        gross = 100.0
+        net = compute_net_monthly(gross, "EmployeeSalary", 1.0)
+        assert net >= gross * 0.35 - 0.01   # 0.01 EUR rounding tolerance
+
+    def test_net_never_exceeds_gross(self):
+        """Net income must always be ≤ gross income."""
+        for gross in [500.0, 1500.0, 3000.0, 7500.0, 15000.0]:
+            net = compute_net_monthly(gross, "EmployeeSalary", 1.0)
+            assert net <= gross + 0.01, (
+                f"Net {net} exceeds gross {gross}"
+            )
+
+    def test_monotonically_increasing_net(self):
+        """Higher gross should always produce higher or equal net."""
+        prev_net = 0.0
+        for gross in [1000.0, 1500.0, 2000.0, 2150.0, 3000.0, 5000.0, 8000.0]:
+            net = compute_net_monthly(gross, "EmployeeSalary", 1.0)
+            assert net >= prev_net - 0.01, (
+                f"Net {net} < previous net {prev_net} (gross={gross})"
+            )
+            prev_net = net
+
+
+# ---------------------------------------------------------------------------
+# 3. Wrong-type guard
+# ---------------------------------------------------------------------------
+
+class TestTypeGuard:
+
+    def test_rent_existing_raises(self):
+        """Non-EmployeeSalary types must raise ValueError."""
+        with pytest.raises(ValueError, match="tax_engine_be only handles EmployeeSalary"):
+            compute_net_monthly(2000.0, "RentExisting", 1.0)
+
+    def test_self_employed_raises(self):
+        with pytest.raises(ValueError):
+            compute_net_monthly(3000.0, "SelfEmployedIncome", 0.8)
+
+    def test_civil_servant_raises(self):
+        with pytest.raises(ValueError):
+            compute_net_monthly(2500.0, "CivilServant", 1.0)
+
+    def test_case_insensitive_employee_salary(self):
+        """Income type matching must be case-insensitive."""
+        net_lower = compute_net_monthly(2150.0, "employeesalary", 1.0)
+        net_upper = compute_net_monthly(2150.0, "EMPLOYEESALARY", 1.0)
+        net_mixed = compute_net_monthly(2150.0, "EmployeeSalary", 1.0)
+        assert net_lower == net_upper == net_mixed
+
+
+# ---------------------------------------------------------------------------
+# 4. Breakdown helper consistency
+# ---------------------------------------------------------------------------
+
+class TestBreakdown:
+
+    def test_breakdown_2150_consistency(self):
+        """breakdown() must return values consistent with compute_net_monthly()."""
+        b = breakdown(2150.0)
+        expected_net = compute_net_monthly(2150.0, "EmployeeSalary", 1.0)
+        assert b["net_monthly"] == expected_net
+
+    def test_breakdown_fields_present(self):
+        required_keys = {
+            "gross_monthly", "nsso_monthly", "annual_taxable", "prof_deduction",
+            "personal_allowance", "net_taxable", "annual_tax", "monthly_tax",
+            "net_monthly", "effective_rate_pct",
+        }
+        b = breakdown(2150.0)
+        assert required_keys.issubset(b.keys())
+
+    def test_breakdown_nsso_rate(self):
+        """NSSO should be 13.07 % of gross."""
+        b = breakdown(4000.0)
+        expected_nsso = round(4000.0 * 0.1307, 2)
+        assert abs(b["nsso_monthly"] - expected_nsso) < 0.01
+
+    def test_breakdown_prof_deduction_capped(self):
+        """Professional expense deduction is capped at EUR 5,940 for high incomes."""
+        b = breakdown(5000.0)
+        assert b["prof_deduction"] == 5940.0
+
+    def test_breakdown_prof_deduction_below_cap(self):
+        """For low incomes the deduction is 30 % without hitting the cap."""
+        b = breakdown(1500.0)
+        assert b["prof_deduction"] < 5940.0
+        assert abs(b["prof_deduction"] - b["annual_taxable"] * 0.30) < 0.02
+
+
+# ---------------------------------------------------------------------------
+# 5. PIT bracket engine unit tests
+# ---------------------------------------------------------------------------
+
+class TestPITBrackets:
+
+    def test_zero_taxable(self):
+        assert _apply_pit_brackets(0.0) == 0.0
+
+    def test_below_first_bracket(self):
+        """Income fully in 25 % bracket."""
+        taxable = 10_000.0
+        expected = 10_000.0 * 0.25
+        assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
+
+    def test_at_first_bracket_boundary(self):
+        """Exactly at EUR 15,200 — only 25 % bracket applies."""
+        expected = 15_200.0 * 0.25
+        assert abs(_apply_pit_brackets(15_200.0) - expected) < 0.01
+
+    def test_spans_two_brackets(self):
+        """Income spanning brackets 1 and 2."""
+        taxable = 20_000.0
+        expected = (15_200.0 * 0.25) + ((20_000.0 - 15_200.0) * 0.40)
+        assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
+
+    def test_spans_all_brackets(self):
+        """Income spanning all four brackets."""
+        taxable = 60_000.0
+        expected = (
+            15_200.0 * 0.25
+            + (26_830.0 - 15_200.0) * 0.40
+            + (46_440.0 - 26_830.0) * 0.45
+            + (60_000.0 - 46_440.0) * 0.50
+        )
+        assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
+
+
+# ---------------------------------------------------------------------------
+# 6. Round-trip regression: known golden value
+# ---------------------------------------------------------------------------
+
+class TestGoldenValues:
+    """
+    Golden values computed from the closed-form formula for the 2025 Belgian tax
+    parameters.  These values must remain stable across refactors.
+    """
+
+    def test_2150_golden(self):
+        """EUR 2,150 gross — deterministic golden value is EUR 1,718.62."""
+        net = compute_net_monthly(2150.0, "EmployeeSalary", 1.0)
+        assert net == pytest.approx(1718.62, abs=0.02)
+
+    def test_5000_golden(self):
+        """EUR 5,000 gross — deterministic golden value is EUR 3,262.74."""
+        net = compute_net_monthly(5000.0, "EmployeeSalary", 1.0)
+        assert net == pytest.approx(3262.74, abs=0.02)

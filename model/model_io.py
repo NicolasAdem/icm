@@ -89,13 +89,13 @@ class Input:
         """
         own_funds = Utils.to_usable_double(self.project.amount_own_funds, 0.0)
         number_of_credit_takers = Utils.to_usable_integer(self.project.number_of_credit_takers, 1)
-        if own_funds > 0.000001:
+        if own_funds > Utils.EPSILON:
             own_funds = Utils.to_euro_amount(own_funds / number_of_credit_takers)
             assets_at_ing = self._sum_assets(self.product_at_ing_list)
             assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
             assets_total = assets_at_ing + assets_elsewhere
             missing = -min(assets_total - own_funds, 0.0)
-            if missing > 0.000001:
+            if missing > Utils.EPSILON:
                 product = InputProduct()
                 product.name = "Savings account"
                 product.balance = missing
@@ -124,7 +124,7 @@ class Input:
         """
         acquired_amount = acquired_amount * Utils.to_usable_double(parameters.acquired_factor, 1.0)
         acquired_amount = Utils.to_euro_amount(acquired_amount)
-        if acquired_amount > 0.000001:
+        if acquired_amount > Utils.EPSILON:
             assets_at_ing = self._sum_assets(self.product_at_ing_list)
             assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
             assets_total = assets_at_ing + assets_elsewhere
@@ -142,10 +142,12 @@ class Input:
                         type_of_euro = Utils.to_usable_integer(params_income.type_of_euro, 0)
                         amount = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
                         rent_existing += amount
-            value_of_asset_that_is_rented = Utils.to_euro_amount(rent_existing * (350000.0 / 1000.0))
+            value_of_asset_that_is_rented = Utils.to_euro_amount(
+                rent_existing * Utils.RENTAL_PROPERTY_MULTIPLIER
+            )
             missing = -min(value_of_asset_that_is_rented - missing, 0.0)
 
-            if missing > 0.000001:
+            if missing > Utils.EPSILON:
                 product = InputProduct()
                 product.name = "Savings account"
                 product.balance = missing
@@ -186,35 +188,35 @@ class Input:
         # step 1: remove own funds from assets
         amount_to_remove = own_funds / number_of_credit_takers
         if tactics.lower() == "firstatingthenelsewhere":
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("urrent", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("avings", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("nvestment", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("urrent", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("avings", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("nvestment", amount_to_remove)
         else:
             # Preserved Java behaviour (else branch was unreachable due to copy-paste bug)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("urrent", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("avings", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("nvestment", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("urrent", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("avings", amount_to_remove)
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_at_ing("nvestment", amount_to_remove)
 
         # step 2: add the credit as a new liability
-        if amount_credit > 0.000001:
+        if amount_credit > Utils.EPSILON:
             product = InputProduct()
             product.name = "ING Credit"
             product.balance = -amount_credit
@@ -318,11 +320,11 @@ class Input:
     ) -> float:
         match_upper = product_name_to_match.upper()
         for product in product_list:
-            if amount_to_remove > 0.000001:
+            if amount_to_remove > Utils.EPSILON:
                 name = Utils.to_usable_string(product.name, "")
                 balance = Utils.to_usable_double(product.balance, 0.0)
                 if match_upper in name.upper():
-                    if balance >= amount_to_remove - 0.000001:
+                    if balance >= amount_to_remove - Utils.EPSILON:
                         balance -= amount_to_remove
                         amount_to_remove = 0.0
                     else:
@@ -353,35 +355,124 @@ class OutputResults:
         self.total_balance_of_products_with_positive_balance: Optional[float] = None
         self.score: Optional[float] = None
 
-    def set_from(self, label: str, simulator_finances) -> None:
-        """Populate this object from a SimulatorFinancesOfPerson snapshot."""
+    def set_from(
+        self,
+        label: str,
+        simulator_finances,
+        use_net_balance: bool = True,
+    ) -> None:
+        """
+        Populate this object from a SimulatorFinancesOfPerson snapshot.
+
+        Parameters
+        ----------
+        label : str
+            The snapshot label (e.g. 'Before', 'Acquired', 'BeforeAtAge60').
+        simulator_finances : SimulatorFinancesOfPerson
+            The finances object at the moment of the snapshot.
+        use_net_balance : bool, default True
+            When True  — the Score is set to (TotalBalanceOfAssets +
+                         TotalBalanceOfLiabilities), i.e. net worth at
+                         this moment.  This is correct for all Before/After
+                         results (final and intermediate snapshots) because
+                         the Java original stores net worth as the Score in
+                         those cases.
+            When False — the Score is set to simulator_finances.score, the
+                         raw SumOfPotentialProfit / Potential accumulator.
+                         This is only correct for the Acquired final result,
+                         where apply_discounting_to_all() subsequently
+                         amplifies the small discounted balance sum back to
+                         net worth via the cancellation:
+                             [balance × (1+r)^(−n)] / (1+r)^(−n) = balance.
+
+        Background
+        ----------
+        In the Java original, every Score in the output equals
+        TotalBalanceOfAssets + TotalBalanceOfLiabilities (net worth) at the
+        snapshot moment.  For the Acquired result this equality is achieved
+        indirectly through the Potential accumulator + discounting trick
+        described above.  For all other results it must be set directly.
+        """
         if label is not None:
             self.label = label
             if simulator_finances is not None:
-                self.total_balance_of_assets = simulator_finances.calculate_total_balance_of_assets()
-                self.total_balance_of_current_accounts = simulator_finances.calculate_total_balance_of_current_accounts()
-                self.total_balance_of_savings_accounts = simulator_finances.calculate_total_balance_of_savings_accounts()
-                self.total_balance_of_investments = simulator_finances.calculate_total_balance_of_investments()
-                self.total_balance_of_group_insurances_employer = simulator_finances.calculate_total_balance_of_group_insurances_employer()
-                self.total_balance_of_liabilities = simulator_finances.calculate_total_balance_of_liabilities()
-                self.total_balance_of_products_with_negative_balance = simulator_finances.calculate_total_balance_of_products_with_negative_balance()
-                self.total_balance_of_products_with_positive_balance = simulator_finances.calculate_total_balance_of_products_with_positive_balance()
-                self.score = simulator_finances.score
+                self.total_balance_of_assets = (
+                    simulator_finances.calculate_total_balance_of_assets()
+                )
+                self.total_balance_of_current_accounts = (
+                    simulator_finances.calculate_total_balance_of_current_accounts()
+                )
+                self.total_balance_of_savings_accounts = (
+                    simulator_finances.calculate_total_balance_of_savings_accounts()
+                )
+                self.total_balance_of_investments = (
+                    simulator_finances.calculate_total_balance_of_investments()
+                )
+                self.total_balance_of_group_insurances_employer = (
+                    simulator_finances.calculate_total_balance_of_group_insurances_employer()
+                )
+                self.total_balance_of_liabilities = (
+                    simulator_finances.calculate_total_balance_of_liabilities()
+                )
+                self.total_balance_of_products_with_negative_balance = (
+                    simulator_finances.calculate_total_balance_of_products_with_negative_balance()
+                )
+                self.total_balance_of_products_with_positive_balance = (
+                    simulator_finances.calculate_total_balance_of_products_with_positive_balance()
+                )
+
+                if use_net_balance:
+                    # Score = net worth (assets + liabilities) at this moment.
+                    # This is what the Java original stores for all Before/After
+                    # results — both final and intermediate snapshots.
+                    self.score = Utils.to_euro_amount(
+                        (self.total_balance_of_assets or 0.0)
+                        + (self.total_balance_of_liabilities or 0.0)
+                    )
+                else:
+                    # Store the raw profit/balance accumulator so that
+                    # apply_discounting_to_all() can amplify it back to net worth.
+                    # Only correct for the Acquired final result.
+                    self.score = simulator_finances.score
 
     def calculate_score_rescaled(self) -> Optional[float]:
-        """Rescale the raw score to a human-readable range (divide by 100 000)."""
+        """
+        Rescale the raw score to a human-readable index by dividing by
+        Utils.SCORE_RESCALE_DIVISOR (default 100,000).
+
+        The Score field holds net worth in euros (typically tens of thousands
+        to low millions for a Belgian retail mortgage client).  Dividing by
+        the rescale divisor produces an index that is easier to display in
+        dashboards and compare across products and clients.
+
+        The divisor is now a configurable constant in Utils rather than a
+        hardcoded magic number.  Institutions can adjust it to match their
+        target population's net-worth distribution.
+        """
         if self.score is not None:
-            return self.score / 100_000.0
+            return self.score / Utils.SCORE_RESCALE_DIVISOR
         return None
 
-    def apply_discounting_to_all(self, discount_rate_per_month: float, number_of_months: int) -> None:
+    def apply_discounting_to_all(
+        self, discount_rate_per_month: float, number_of_months: int
+    ) -> None:
         """
-        Discount the score back by `number_of_months` months.
-        (Balance fields are intentionally left un-discounted — see commented-out
-        lines in the original Java — only the score is adjusted.)
+        Adjust the Score by `number_of_months` months of discounting.
+
+        For the Acquired result this is called with a negative number_of_months
+        (e.g. −351 for a 47-year-old who started working at 18).  Dividing
+        by (1+r)^(−351) is equivalent to multiplying by (1+r)^351, which
+        amplifies the small Potential accumulator stored in set_from(...,
+        use_net_balance=False) back to the person's net worth today.
+
+        Balance fields (TotalBalanceOfAssets etc.) are intentionally left
+        un-discounted — they represent actual euro values at that point in
+        time, not present-value estimates.
         """
         if self.score is not None:
-            self.score = self.score / math.pow(1.0 + discount_rate_per_month, float(number_of_months))
+            self.score = self.score / math.pow(
+                1.0 + discount_rate_per_month, float(number_of_months)
+            )
             self.score = Utils.to_euro_amount(self.score)
 
     def to_dict(self) -> dict:
@@ -408,8 +499,13 @@ class Output:
         self.results_list: List[OutputResults] = []
 
     def add_results(self, label: str, simulator_finances) -> None:
+        """
+        Record an intermediate snapshot.  The Score is always net worth
+        (use_net_balance=True) because these snapshots are not subsequently
+        processed by apply_discounting_to_all().
+        """
         result = OutputResults()
-        result.set_from(label, simulator_finances)
+        result.set_from(label, simulator_finances, use_net_balance=True)
         self.results_list.append(result)
 
     def to_dict(self) -> dict:

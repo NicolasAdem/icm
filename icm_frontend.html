@@ -27,6 +27,8 @@
   --red:       #b85050;
   --blue:      #4a83b4;
   --blue-dim:  #2a4a66;
+  --orange:    #e8903a;
+  --orange-dim:#7a4818;
   --chart-h:   300px;
   --panel-w:   380px;
 }
@@ -166,8 +168,8 @@ select option { background: #1d2229; }
 .chart-legend { display: flex; gap: 16px; font-size: 9px; letter-spacing: 0.14em; color: var(--text-dim); }
 .leg-item { display: flex; align-items: center; gap: 5px; }
 .leg-line { width: 16px; height: 1.5px; }
-.leg-line.before { background: var(--gold); }
-.leg-line.after  { background: var(--blue); }
+.leg-line.before { background: var(--blue); }
+.leg-line.after  { background: var(--orange); }
 
 canvas { display: block; width: 100%; height: var(--chart-h); }
 
@@ -178,6 +180,8 @@ canvas { display: block; width: 100%; height: var(--chart-h); }
 .stat-card-label { font-size: 9px; letter-spacing: 0.16em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; }
 .stat-card-val { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--gold2); transition: all 0.35s; }
 .stat-card-val.neg { color: var(--red); }
+.stat-card-val.pos-delta { color: var(--green); }
+.stat-card-val.neg-delta { color: var(--red); }
 .stat-card-sub { font-size: 9px; color: var(--text-sub); margin-top: 2px; }
 .delta { font-size: 10px; font-family: 'JetBrains Mono', monospace; margin-left: 5px; opacity: 0.8; }
 .delta.up { color: var(--green); }
@@ -234,9 +238,237 @@ tbody td:first-child { color: var(--text); }
 .bb-seg.inv { background: var(--gold); }
 .bb-seg.neg { background: var(--red); }
 
-/* ── animate in ── */
-@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
-.fin { animation: fadeUp 0.35s ease both; }
+/* ── Enhancement 05 — Wealth projection pane ── */
+.wealth-milestone-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.wm-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+}
+.wm-card-label { font-size: 9px; letter-spacing: 0.16em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px; }
+.wm-card-val { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; transition: color 0.3s; }
+.wm-card-val.blue   { color: var(--blue);   }
+.wm-card-val.orange { color: var(--orange); }
+.wm-card-val.pos    { color: var(--green);  }
+.wm-card-val.neg    { color: var(--red);    }
+.wm-card-sub { font-size: 9px; color: var(--text-sub); margin-top: 2px; }
+
+.wealth-section-title {
+  font-size: 9px; letter-spacing: 0.22em; color: var(--gold-dim);
+  text-transform: uppercase; margin: 16px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.wealth-section-title::before { content: ''; width: 10px; height: 1px; background: var(--gold); }
+
+/* Negative / positive net-worth cells in wealth milestone table */
+.net-neg { color: var(--red)   !important; }
+.net-pos { color: var(--green) !important; }
+
+/* Before / After series colour swatches in wealth table header */
+.swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+.swatch.before { background: var(--blue); }
+.swatch.after  { background: var(--orange); }
+
+/* ── Enhancement 03 — Multi-income dynamic rows ── */
+.income-row {
+  border: 1px solid var(--border2);
+  margin-bottom: 6px;
+  background: var(--bg4);
+  padding: 9px 10px 8px;
+  position: relative;
+}
+.income-row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px;
+}
+.income-row-idx {
+  font-size: 9px; letter-spacing: 0.18em; color: var(--gold-dim); text-transform: uppercase;
+}
+.income-remove-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-sub); font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; cursor: pointer; padding: 1px 7px; letter-spacing: 0.1em;
+  transition: all 0.15s;
+}
+.income-remove-btn:hover { border-color: var(--red); color: var(--red); }
+.income-add-wrap { padding: 4px 22px 10px; }
+.income-add-btn {
+  width: 100%; padding: 7px;
+  background: transparent; border: 1px dashed var(--border);
+  color: var(--text-sub); font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.18s;
+}
+.income-add-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+.income-type-prof {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;
+}
+.income-amt-frac {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+/* hide profession when income type is non-professional */
+.income-row.no-prof .prof-wrap { opacity: 0.25; pointer-events: none; }
+
+/* ── Enhancement 02 — Pricing panel ── */
+.price-btn {
+  width: 100%; padding: 11px;
+  background: transparent; border: 1px solid var(--blue-dim);
+  color: var(--blue); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+}
+.price-btn:hover:not(:disabled) { background: var(--blue-dim); color: #c8dff4; }
+.price-btn:disabled { opacity: 0.30; cursor: not-allowed; }
+.price-btn.running { border-color: var(--gold-dim); color: var(--gold); animation: pulse 1s infinite; }
+
+/* Enhancement 08 — Scenario Analysis */
+.scenario-btn {
+  width: 100%; padding: 11px;
+  background: transparent; border: 1px solid var(--green);
+  color: var(--green); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  opacity: 0.75;
+}
+.scenario-btn:hover:not(:disabled) { background: rgba(90,158,114,0.12); opacity: 1; }
+.scenario-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.scenario-btn.running { border-color: var(--gold-dim); color: var(--gold); animation: pulse 1s infinite; }
+
+/* Enhancement 09 — PDF Report Download Button */
+.report-btn {
+  width: 100%; padding: 11px;
+  background: transparent; border: 1px solid var(--gold-dim);
+  color: var(--gold-dim); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  opacity: 0.65;
+}
+.report-btn:hover:not(:disabled) { background: rgba(201,168,76,0.10); color: var(--gold); opacity: 1; border-color: var(--gold); }
+.report-btn:disabled { opacity: 0.20; cursor: not-allowed; }
+.report-btn.running { border-color: var(--gold); color: var(--gold); animation: pulse 1s infinite; }
+
+/* Scenario pane chart */
+#scenarioChart { width: 100%; height: var(--chart-h); display: block; }
+.scenario-legend {
+  display: flex; gap: 16px; align-items: center;
+  font-size: 9px; letter-spacing: 0.15em; color: var(--text-dim);
+}
+.scenario-legend .leg-band {
+  width: 18px; height: 8px; border-radius: 2px;
+}
+.leg-optimistic { background: rgba(90,158,114,0.45); border: 1px solid var(--green); }
+.leg-base       { background: var(--blue); height: 2px !important; }
+.leg-pessimistic{ background: rgba(184,80,80,0.35); border: 1px solid var(--red); }
+.leg-band-range { background: rgba(90,158,114,0.2); border: 1px solid rgba(90,158,114,0.4); }
+.scenario-toggle { display: flex; gap: 0; }
+.scenario-toggle-btn {
+  padding: 3px 10px; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+  border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+  cursor: pointer; font-family: 'JetBrains Mono', monospace; transition: all 0.15s;
+}
+.scenario-toggle-btn:first-child { border-right: none; }
+.scenario-toggle-btn.active { background: var(--bg4); color: var(--text); border-color: var(--gold-dim); }
+.scenario-summary-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 12px 16px;
+}
+.scen-card {
+  background: var(--bg3); border: 1px solid var(--border2); padding: 10px 12px;
+}
+.scen-card-label {
+  font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-sub);
+  margin-bottom: 4px;
+}
+.scen-card-val {
+  font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300;
+  letter-spacing: 0.04em;
+}
+.scen-opt  { color: var(--green); }
+.scen-base { color: var(--blue); }
+.scen-pess { color: var(--red); }
+
+.price-callout {
+  margin: 0 22px 14px;
+  border: 1px solid var(--blue-dim);
+  background: rgba(74,131,180,0.06);
+  padding: 12px 14px;
+  display: none;
+  animation: fadeUp 0.3s ease both;
+}
+.price-callout.visible { display: block; }
+.price-callout.err {
+  border-color: var(--red);
+  background: rgba(184,80,80,0.06);
+}
+
+.price-rate-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 300;
+  color: var(--gold2); letter-spacing: 0.06em;
+  line-height: 1; margin-bottom: 2px;
+}
+.price-rate-label {
+  font-size: 9px; letter-spacing: 0.2em; color: var(--text-dim);
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.price-meta-row {
+  display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap;
+}
+.price-meta {
+  flex: 1; min-width: 80px;
+}
+.price-meta-lbl { font-size: 8px; letter-spacing: 0.18em; color: var(--text-sub); text-transform: uppercase; margin-bottom: 3px; }
+.price-meta-val { font-size: 11px; color: var(--text); }
+
+.convergence-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; letter-spacing: 0.14em; padding: 2px 7px;
+  border: 1px solid; margin-bottom: 10px;
+}
+.convergence-badge.ok   { border-color: var(--green); color: var(--green); }
+.convergence-badge.warn { border-color: var(--gold-dim); color: var(--gold); }
+.convergence-badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink:0; }
+
+.price-divider { height: 1px; background: var(--border2); margin: 9px 0; }
+
+/* Optimal rate highlight in header */
+.key-stat-value.rate { font-size: 16px; letter-spacing: 0.03em; }
+/* ── Enhancement 04 — Dependant events ── */
+.dep-event-row {
+  display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px;
+  align-items: end;
+  border: 1px solid var(--border2);
+  background: var(--bg4);
+  padding: 8px 10px;
+  margin-bottom: 5px;
+}
+.dep-event-remove {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-sub); font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; cursor: pointer; padding: 6px 8px; letter-spacing: 0.1em;
+  transition: all 0.15s; align-self: end; white-space: nowrap;
+}
+.dep-event-remove:hover { border-color: var(--red); color: var(--red); }
+.dep-events-container { padding: 4px 22px 2px; }
+.dep-event-hint {
+  font-size: 9px; letter-spacing: 0.1em; color: var(--text-sub);
+  padding: 0 22px 3px; line-height: 1.7;
+}
+.dep-add-wrap { padding: 2px 22px 10px; }
+.dep-add-btn {
+  width: 100%; padding: 7px;
+  background: transparent; border: 1px dashed var(--border);
+  color: var(--text-sub); font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.18s;
+}
+.dep-add-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+
 </style>
 </head>
 <body>
@@ -246,20 +478,24 @@ tbody td:first-child { color: var(--text); }
 
   <div class="header-mid">
     <div class="key-stat">
-      <div class="key-stat-label">Net Worth</div>
+      <div class="key-stat-label">Net Worth Today</div>
       <div class="key-stat-value" id="hNetWorth">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label">Score Before</div>
-      <div class="key-stat-value" id="hScoreBefore">—</div>
+      <div class="key-stat-label" style="color:var(--blue);opacity:0.85">Wealth @ Retirement (Before)</div>
+      <div class="key-stat-value" id="hWealthRetBefore" style="color:var(--blue)">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label">Score After</div>
-      <div class="key-stat-value" id="hScoreAfter">—</div>
+      <div class="key-stat-label" style="color:var(--orange);opacity:0.85">Wealth @ Retirement (After)</div>
+      <div class="key-stat-value" id="hWealthRetAfter" style="color:var(--orange)">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label">Retirement Age</div>
-      <div class="key-stat-value" id="hRetirement">65</div>
+      <div class="key-stat-label">Lifetime Impact</div>
+      <div class="key-stat-value" id="hWealthDelta">—</div>
+    </div>
+    <div class="key-stat">
+      <div class="key-stat-label">Optimal Rate</div>
+      <div class="key-stat-value rate" id="hOptRate">—</div>
     </div>
   </div>
 
@@ -281,8 +517,8 @@ tbody td:first-child { color: var(--text); }
     <div class="fg">
       <div class="grid2">
         <div>
-          <label>Year of Birth</label>
-          <input type="number" id="birthYear" value="1985" min="1940" max="2008" />
+          <label>Date of Birth</label>
+          <input type="date" id="birthDate" value="1985-07-01" min="1940-01-01" max="2008-12-31" />
         </div>
         <div>
           <label>Gender</label>
@@ -299,27 +535,25 @@ tbody td:first-child { color: var(--text); }
       <input type="number" id="dependants" value="0" min="0" max="10" />
     </div>
 
-    <!-- INCOME -->
+    <!-- DEPENDANT EVENTS — Enhancement 04: client-specified lifecycle changes -->
+    <div class="dep-event-hint">
+      Optionally schedule when your dependant count changes. Each event sets the
+      total number of dependants at the given age.
+    </div>
+    <div class="dep-events-container" id="depEventsContainer">
+      <!-- Dependant event rows injected here by addDependantEvent() -->
+    </div>
+    <div class="dep-add-wrap">
+      <button class="dep-add-btn" id="depAddBtn" type="button">+ Add Dependant Life Event</button>
+    </div>
+
+    <!-- INCOME — Enhancement 03: dynamic multi-stream list -->
     <div class="sec-head">Income</div>
-    <div class="fg">
-      <label>Profession</label>
-      <select id="profession" size="1"></select>
+    <div class="fg" id="incomeRowsContainer" style="padding-bottom:4px">
+      <!-- Income rows injected here by addIncomeRow() -->
     </div>
-    <div class="fg">
-      <label>Income Type</label>
-      <select id="incomeType"></select>
-    </div>
-    <div class="fg">
-      <div class="grid2">
-        <div>
-          <label>Monthly Amount (€)</label>
-          <input type="number" id="incomeAmount" value="2500" min="0" step="50" />
-        </div>
-        <div>
-          <label>Fraction of Time</label>
-          <input type="number" id="fractionOfTime" value="1.0" min="0.1" max="1.0" step="0.1" />
-        </div>
-      </div>
+    <div class="income-add-wrap">
+      <button class="income-add-btn" id="incomeAddBtn" type="button">+ Add Income Stream</button>
     </div>
 
     <!-- ASSETS AT ING -->
@@ -437,6 +671,26 @@ tbody td:first-child { color: var(--text); }
     <div class="err-box" id="errBox"></div>
     <div class="run-wrap">
       <button class="run-btn" id="runBtn">▶  RUN SIMULATION</button>
+
+      <!-- Enhancement 02: Find Optimal Rate button (visible only when project is on) -->
+      <div id="pricingWrap" style="display:none">
+        <button class="price-btn" id="priceBtn">⬡  FIND OPTIMAL RATE</button>
+      </div>
+
+      <!-- Enhancement 08: Scenario Analysis button -->
+      <div id="scenarioWrap">
+        <button class="scenario-btn" id="scenarioBtn" disabled>◈  SCENARIO ANALYSIS</button>
+      </div>
+
+      <!-- Enhancement 09: PDF Report Download button -->
+      <div id="reportWrap">
+        <button class="report-btn" id="reportBtn" disabled>⬇  DOWNLOAD PDF REPORT</button>
+      </div>
+    </div>
+
+    <!-- Enhancement 02: Pricing result callout -->
+    <div class="price-callout" id="priceCallout">
+      <div id="priceCalloutInner"><!-- filled by renderPriceResult() --></div>
     </div>
 
   </aside>
@@ -447,12 +701,12 @@ tbody td:first-child { color: var(--text); }
     <!-- Chart -->
     <div class="chart-zone">
       <div class="chart-top">
-        <span class="chart-title">Wealth Trajectory</span>
+        <span class="chart-title">Your Wealth Over Time</span>
         <div style="display:flex;gap:14px;align-items:center">
           <div class="chart-controls">
-            <button class="ctrl-btn active" data-view="assets" onclick="setView('assets',this)">Assets</button>
-            <button class="ctrl-btn" data-view="score" onclick="setView('score',this)">Score</button>
-            <button class="ctrl-btn" data-view="net" onclick="setView('net',this)">Net</button>
+            <button class="ctrl-btn" data-view="assets" onclick="setView('assets',this)">Assets</button>
+            <button class="ctrl-btn" data-view="score" onclick="setView('score',this)">CLV Score</button>
+            <button class="ctrl-btn active" data-view="net" onclick="setView('net',this)">Net Worth</button>
           </div>
           <div class="chart-legend">
             <div class="leg-item"><div class="leg-line before"></div><span>BEFORE</span></div>
@@ -463,34 +717,36 @@ tbody td:first-child { color: var(--text); }
       <canvas id="chart"></canvas>
     </div>
 
-    <!-- 4 stats -->
+    <!-- 4 stats — Wealth first, CLV score secondary -->
     <div class="stat-strip">
       <div class="stat-card">
-        <div class="stat-card-label">Net Worth Today</div>
-        <div class="stat-card-val" id="sNetWorth">—</div>
-        <div class="stat-card-sub">assets − liabilities</div>
+        <div class="stat-card-label" style="color:var(--blue);opacity:0.85">Wealth at Retirement · Before</div>
+        <div class="stat-card-val" id="sWealthRetBefore" style="color:var(--blue)">—</div>
+        <div class="stat-card-sub">without project</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-label">Score Before</div>
+        <div class="stat-card-label" style="color:var(--orange);opacity:0.85">Wealth at Retirement · After</div>
+        <div class="stat-card-val" id="sWealthRetAfter" style="color:var(--orange)">—</div>
+        <div class="stat-card-sub">with project<span class="delta" id="retirementDelta"></span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Lifetime Wealth Impact</div>
+        <div class="stat-card-val" id="sWealthDelta">—</div>
+        <div class="stat-card-sub">project net effect at death</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">CLV Score (Before / After)</div>
         <div class="stat-card-val" id="sScoreBefore">—</div>
-        <div class="stat-card-sub">lifetime potential</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-label">Score After Project</div>
-        <div class="stat-card-val" id="sScoreAfter">—</div>
-        <div class="stat-card-sub">with project<span class="delta" id="scoreDelta"></span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-label">Peak Assets</div>
-        <div class="stat-card-val" id="sPeak">—</div>
-        <div class="stat-card-sub">lifetime maximum</div>
+        <div class="stat-card-sub">bank margin index<span class="delta" id="scoreDelta"></span></div>
       </div>
     </div>
 
     <!-- Tabs -->
     <div class="tabs-row" id="tabsRow" style="display:none">
-      <div class="tab active" onclick="switchTab('timeline',this)">Timeline</div>
+      <div class="tab active" onclick="switchTab('wealth',this)">Wealth Projection</div>
+      <div class="tab" onclick="switchTab('timeline',this)">Timeline</div>
       <div class="tab" onclick="switchTab('breakdown',this)">Breakdown</div>
+      <div class="tab" id="tabScenarios" onclick="switchTab('scenarios',this)" style="display:none">Scenarios</div>
     </div>
 
     <!-- Empty state -->
@@ -499,8 +755,78 @@ tbody td:first-child { color: var(--text); }
       <p>Enter your details on the left and run the simulation to visualise your wealth trajectory across a lifetime.</p>
     </div>
 
+    <!-- Tab: Wealth Projection (primary) -->
+    <div class="table-pane active" id="pane-wealth" style="display:none">
+      <div class="pane-title">Wealth Milestones — Before &amp; After Project</div>
+
+      <!-- Three summary cards -->
+      <div class="wealth-milestone-grid" id="wealthSummaryCards">
+        <div class="wm-card">
+          <div class="wm-card-label"><span class="swatch before"></span>Wealth at Retirement · Before</div>
+          <div class="wm-card-val blue" id="wmRetBefore">—</div>
+          <div class="wm-card-sub">without the mortgage project</div>
+        </div>
+        <div class="wm-card">
+          <div class="wm-card-label"><span class="swatch after"></span>Wealth at Retirement · After</div>
+          <div class="wm-card-val orange" id="wmRetAfter">—</div>
+          <div class="wm-card-sub">with the mortgage project</div>
+        </div>
+        <div class="wm-card">
+          <div class="wm-card-label">Lifetime Net Worth Impact</div>
+          <div class="wm-card-val" id="wmDelta">—</div>
+          <div class="wm-card-sub" id="wmDeltaSub">difference at end of projection</div>
+        </div>
+      </div>
+
+      <!-- Milestone comparison table -->
+      <div class="wealth-section-title">Snapshot Comparison — Net Worth at Key Ages</div>
+      <table id="wealthMilestoneTable">
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th class="num"><span class="swatch before"></span>Net Worth (Before)</th>
+            <th class="num"><span class="swatch after"></span>Net Worth (After)</th>
+            <th class="num">Difference</th>
+          </tr>
+        </thead>
+        <tbody id="wealthMilestoneBody">
+          <tr><td colspan="4" style="text-align:center;color:var(--text-sub);padding:20px">Run simulation to see milestone data</td></tr>
+        </tbody>
+      </table>
+
+      <!-- CLV score note (secondary) -->
+      <div class="wealth-section-title" style="margin-top:20px">Bank CLV Score (Advanced)</div>
+      <table style="font-size:11px">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="num">CLV Score</th>
+            <th class="num">Total Assets (€)</th>
+            <th class="num">Total Liabilities (€)</th>
+            <th class="num">Net Worth (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="swatch before"></span>Before Project</td>
+            <td class="num" id="wBScoreBef">—</td>
+            <td class="num pos" id="wBAssetsBef">—</td>
+            <td class="num neg" id="wBLiabsBef">—</td>
+            <td class="num" id="wBNetBef">—</td>
+          </tr>
+          <tr>
+            <td><span class="swatch after"></span>After Project</td>
+            <td class="num" id="wBScoreAft">—</td>
+            <td class="num pos" id="wBAssetsAft">—</td>
+            <td class="num neg" id="wBLiabsAft">—</td>
+            <td class="num" id="wBNetAft">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <!-- Tab: Timeline -->
-    <div class="table-pane active" id="pane-timeline" style="display:none">
+    <div class="table-pane" id="pane-timeline" style="display:none">
       <div class="pane-title">Simulation Snapshots</div>
       <table>
         <thead>
@@ -525,6 +851,62 @@ tbody td:first-child { color: var(--text); }
       <div id="breakdownContent"></div>
     </div>
 
+    <!-- Tab: Scenarios (Enhancement 08) -->
+    <div class="table-pane" id="pane-scenarios" style="display:none">
+      <div class="pane-title">Scenario Analysis — Optimistic / Base / Pessimistic</div>
+
+      <!-- Three headline cards -->
+      <div class="scenario-summary-grid" id="scenSummaryGrid">
+        <div class="scen-card">
+          <div class="scen-card-label">Optimistic · Net Worth at Death</div>
+          <div class="scen-card-val scen-opt" id="scenOptVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">+0.5% income · −1% discount · +5yr life</div>
+        </div>
+        <div class="scen-card">
+          <div class="scen-card-label">Base · Net Worth at Death</div>
+          <div class="scen-card-val scen-base" id="scenBaseVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">current parameters</div>
+        </div>
+        <div class="scen-card">
+          <div class="scen-card-label">Pessimistic · Net Worth at Death</div>
+          <div class="scen-card-val scen-pess" id="scenPessVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">−0.5% income · +1% discount · −5yr life</div>
+        </div>
+      </div>
+
+      <!-- Chart header with Before/After toggle -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px">
+        <div class="scenario-legend">
+          <div class="leg-band leg-band-range"></div><span>Uncertainty range (Opt – Pess)</span>
+          <div class="leg-band leg-base" style="width:24px;height:2px;background:var(--blue)"></div><span>Base</span>
+        </div>
+        <div class="scenario-toggle">
+          <button class="scenario-toggle-btn active" id="scenToggleBefore" onclick="setScenView('before',this)">Before</button>
+          <button class="scenario-toggle-btn" id="scenToggleAfter"  onclick="setScenView('after', this)">After</button>
+        </div>
+      </div>
+      <canvas id="scenarioChart"></canvas>
+
+      <!-- Detailed comparison table -->
+      <div style="padding:12px 16px 4px">
+        <div class="wealth-section-title">Net Worth at Key Milestones — All Scenarios</div>
+        <table id="scenMilestoneTable" style="font-size:11px">
+          <thead>
+            <tr>
+              <th>Milestone</th>
+              <th class="num scen-opt">Optimistic</th>
+              <th class="num scen-base">Base</th>
+              <th class="num scen-pess">Pessimistic</th>
+              <th class="num">Range</th>
+            </tr>
+          </thead>
+          <tbody id="scenMilestoneBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-sub);padding:18px">Run Scenario Analysis to populate this table</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -545,11 +927,14 @@ const API = 'http://localhost:5000';
 
 let _result  = null;
 let _params  = null;  // loaded from /parameters
-let _view    = 'assets';  // chart view mode
+let _view    = 'net';   // default: net worth view (Enhancement 05)
 let _projOn  = false;
 let _animReq = null;
+let _scenarioResult = null;   // Enhancement 08 — three-scenario result
+let _scenView       = 'before'; // 'before' | 'after'
 let _animPrg = 0;
 let _debounce = null;
+let _priceResult = null;   // Enhancement 02: last pricing response
 
 /* ═══════════════════════════════════════════════════════════
    FORMATTING
@@ -593,85 +978,291 @@ async function loadParameters() {
     const r = await fetch(`${API}/parameters`);
     _params = await r.json();
 
-    // Populate profession dropdown
-    const profSel = document.getElementById('profession');
-    profSel.innerHTML = '';
-    (_params.professions || []).forEach(p => {
-      const o = document.createElement('option');
-      o.value = p.name;
-      o.textContent = p.name + (p.incomeAtStart ? ` (€${p.incomeAtStart})` : '');
-      if (p.name === 'EMPLOYEE PRIVATE SECTOR') o.selected = true;
-      profSel.appendChild(o);
-    });
-
-    // Populate income type dropdown
-    const incSel = document.getElementById('incomeType');
-    incSel.innerHTML = '';
-    const incLabels = {
-      EmployeeSalary: 'Employee Salary', MealVouchers: 'Meal Vouchers',
-      CompanyCar: 'Company Car', Independant: 'Independent',
-      BenefitsUnemployment: 'Unemployment Benefits', BenefitsOther: 'Other Benefits',
-      Replacement: 'Replacement Income', Interim: 'Interim',
-      RentExisting: 'Rent (Existing)', RentFuture: 'Rent (Future)',
-      OtherIncome: 'Other Income',
-    };
-    (_params.incomeTypes || []).forEach(i => {
-      const o = document.createElement('option');
-      o.value = i.name;
-      o.textContent = incLabels[i.name] || i.name;
-      if (i.name === 'EmployeeSalary') o.selected = true;
-      incSel.appendChild(o);
-    });
-
-    // Update header retirement age
-    if (_params.ageOfRetirement) {
-      document.getElementById('hRetirement').textContent = _params.ageOfRetirement;
-    }
+    // Rebuild all existing income rows' dropdowns with server data
+    _rebuildAllIncomeRowDropdowns();
 
     console.log('[ICM] Parameters loaded:', _params);
   } catch (e) {
     console.warn('[ICM] Could not load /parameters — using static dropdowns');
-    _populateStaticDropdowns();
+    _rebuildAllIncomeRowDropdowns();   // will use static fallbacks
   }
 }
-
-function _populateStaticDropdowns() {
-  const profSel = document.getElementById('profession');
-  const profs = [
-    'EMPLOYEE PRIVATE SECTOR','EXECUTIVE PRIVATE SECTOR','MANUAL WORKER PRIVATE SECTOR',
-    'EMPLOYEE PUBLIC SECTOR','ACCOUNTANT OR TAX CONSULTANT','LAWYER','PRACTITIONER',
-    'SPECIALIST','COMPANY DIRECTOR (INDEPENDENT)','BUSINESSSMAN','OTHER LIBERAL PROFESSION',
-  ];
-  profSel.innerHTML = profs.map(p =>
-    `<option value="${p}"${p==='EMPLOYEE PRIVATE SECTOR'?' selected':''}>${p}</option>`
-  ).join('');
-
-  const incSel = document.getElementById('incomeType');
-  incSel.innerHTML = `
-    <option value="EmployeeSalary" selected>Employee Salary</option>
-    <option value="Independant">Independent</option>
-    <option value="RentExisting">Rent (Existing)</option>
-    <option value="OtherIncome">Other Income</option>
-  `;
-}
-
-// When profession changes, suggest a default income amount
-document.getElementById('profession').addEventListener('change', function() {
-  if (!_params) return;
-  const prof = (_params.professions || []).find(p => p.name === this.value);
-  if (prof && prof.incomeAtStart) {
-    document.getElementById('incomeAmount').value = prof.incomeAtStart;
-    maybeAutoRun();
-  }
-});
 
 /* ═══════════════════════════════════════════════════════════
-   PROJECT TOGGLE
+   ENHANCEMENT 03 — MULTI-INCOME STREAM MANAGEMENT
 ═══════════════════════════════════════════════════════════ */
+
+// Income types that need a profession field
+const PROFESSIONAL_TYPES = new Set([
+  'EmployeeSalary','SelfEmployedIncome','ManagementFee','CivilServant','Freelance'
+]);
+
+// Human-readable labels for income types
+const INCOME_TYPE_LABELS = {
+  EmployeeSalary: 'Employee Salary',
+  SelfEmployedIncome: 'Self-Employed',
+  ManagementFee: 'Management Fee',
+  CivilServant: 'Civil Servant',
+  Freelance: 'Freelance',
+  RentExisting: 'Rent (Existing Property)',
+  Investment: 'Investment Income',
+  OtherIncome: 'Other Income',
+  // legacy / extra types from parameters
+  MealVouchers: 'Meal Vouchers',
+  CompanyCar: 'Company Car',
+  Independant: 'Independent',
+  BenefitsUnemployment: 'Unemployment Benefits',
+  BenefitsOther: 'Other Benefits',
+  Replacement: 'Replacement Income',
+  Interim: 'Interim',
+};
+
+// Ordered list of income types shown in the dropdown
+// (RentFuture excluded — handled by project section)
+const INCOME_TYPES_ORDER = [
+  'EmployeeSalary','SelfEmployedIncome','ManagementFee','CivilServant','Freelance',
+  'RentExisting','Investment','OtherIncome',
+];
+
+// Static profession fallback list
+const STATIC_PROFESSIONS = [
+  'EMPLOYEE PRIVATE SECTOR','EXECUTIVE PRIVATE SECTOR','MANUAL WORKER PRIVATE SECTOR',
+  'EMPLOYEE PUBLIC SECTOR','ACCOUNTANT OR TAX CONSULTANT','LAWYER','PRACTITIONER',
+  'SPECIALIST','COMPANY DIRECTOR (INDEPENDENT)','BUSINESSMAN','OTHER LIBERAL PROFESSION',
+];
+
+let _incomeRowCounter = 0;
+
+/**
+ * Build the innerHTML for a profession <select> using server data or static fallback.
+ * selectedName — pre-select this profession name.
+ */
+function _professionOptionsHTML(selectedName) {
+  const profs = (_params && _params.professions && _params.professions.length)
+    ? _params.professions.map(p => p.name)
+    : STATIC_PROFESSIONS;
+  return profs.map(name => {
+    const sel = name === (selectedName || 'EMPLOYEE PRIVATE SECTOR') ? ' selected' : '';
+    const hint = (_params && _params.professions)
+      ? (() => { const p = _params.professions.find(x=>x.name===name); return (p&&p.incomeAtStart)?` (€${p.incomeAtStart})`:''; })()
+      : '';
+    return `<option value="${name}"${sel}>${name}${hint}</option>`;
+  }).join('');
+}
+
+/**
+ * Build the innerHTML for an income type <select>.
+ * Available types come from server parameters, falling back to INCOME_TYPES_ORDER.
+ */
+function _incomeTypeOptionsHTML(selectedType) {
+  // Collect available types: prefer server list, fall back to hard-coded order
+  let types = INCOME_TYPES_ORDER;
+  if (_params && _params.incomeTypes && _params.incomeTypes.length) {
+    const serverNames = _params.incomeTypes.map(i => i.name).filter(n => n !== 'RentFuture');
+    // Show preferred order first, then any extras from server
+    const ordered = INCOME_TYPES_ORDER.filter(n => serverNames.includes(n));
+    const extras   = serverNames.filter(n => !INCOME_TYPES_ORDER.includes(n));
+    types = [...ordered, ...extras];
+  }
+  const sel = selectedType || 'EmployeeSalary';
+  return types.map(name => {
+    const label = INCOME_TYPE_LABELS[name] || name;
+    return `<option value="${name}"${name===sel?' selected':''}>${label}</option>`;
+  }).join('');
+}
+
+/**
+ * Rebuild all income row dropdowns (called after parameters load).
+ */
+function _rebuildAllIncomeRowDropdowns() {
+  document.querySelectorAll('.income-row').forEach(row => {
+    const typeSel = row.querySelector('.income-type-sel');
+    const profSel = row.querySelector('.income-prof-sel');
+    if (!typeSel || !profSel) return;
+    const curType = typeSel.value;
+    const curProf = profSel.value;
+    typeSel.innerHTML = _incomeTypeOptionsHTML(curType);
+    profSel.innerHTML = _professionOptionsHTML(curProf);
+    _updateRowProfVisibility(row);
+  });
+}
+
+/**
+ * Show/hide profession selector based on whether current income type is professional.
+ */
+function _updateRowProfVisibility(row) {
+  const typeSel = row.querySelector('.income-type-sel');
+  if (!typeSel) return;
+  const isPro = PROFESSIONAL_TYPES.has(typeSel.value);
+  row.classList.toggle('no-prof', !isPro);
+}
+
+/**
+ * Suggest a default income amount when profession changes within a row.
+ */
+function _onProfessionChange(row) {
+  if (!_params || !_params.professions) return;
+  const profSel = row.querySelector('.income-prof-sel');
+  const amtInput = row.querySelector('.income-amount-inp');
+  if (!profSel || !amtInput) return;
+  const prof = _params.professions.find(p => p.name === profSel.value);
+  if (prof && prof.incomeAtStart) {
+    amtInput.value = prof.incomeAtStart;
+    maybeAutoRun();
+  }
+}
+
+/**
+ * Renumber the "Stream #N" labels after add/remove.
+ */
+function _renumberIncomeRows() {
+  document.querySelectorAll('.income-row').forEach((row, idx) => {
+    const lbl = row.querySelector('.income-row-idx');
+    if (lbl) lbl.textContent = `Stream #${idx + 1}`;
+  });
+}
+
+/**
+ * Add one income row to the dynamic list.
+ * opts: { type, profession, amount, fractionOfTime } — optional defaults.
+ */
+function addIncomeRow(opts = {}) {
+  _incomeRowCounter++;
+  const id = _incomeRowCounter;
+
+  const container = document.getElementById('incomeRowsContainer');
+
+  const row = document.createElement('div');
+  row.className = 'income-row';
+  row.dataset.rowId = id;
+
+  const defaultType   = opts.type       || 'EmployeeSalary';
+  const defaultProf   = opts.profession || 'EMPLOYEE PRIVATE SECTOR';
+  const defaultAmount = opts.amount     != null ? opts.amount : 2500;
+  const defaultFrac   = opts.fractionOfTime != null ? opts.fractionOfTime : 1.0;
+
+  row.innerHTML = `
+    <div class="income-row-head">
+      <span class="income-row-idx">Stream #${document.querySelectorAll('.income-row').length + 1}</span>
+      <button class="income-remove-btn" type="button" title="Remove this income stream">✕ Remove</button>
+    </div>
+    <div class="income-type-prof">
+      <div>
+        <div class="sub-label">Type</div>
+        <select class="income-type-sel">${_incomeTypeOptionsHTML(defaultType)}</select>
+      </div>
+      <div class="prof-wrap">
+        <div class="sub-label">Profession</div>
+        <select class="income-prof-sel">${_professionOptionsHTML(defaultProf)}</select>
+      </div>
+    </div>
+    <div class="income-amt-frac">
+      <div>
+        <div class="sub-label">Monthly (€)</div>
+        <input type="number" class="income-amount-inp" value="${defaultAmount}" min="0" step="50" />
+      </div>
+      <div>
+        <div class="sub-label">Fraction</div>
+        <input type="number" class="income-frac-inp" value="${defaultFrac}" min="0.1" max="1.0" step="0.1" />
+      </div>
+    </div>
+  `;
+
+  container.appendChild(row);
+
+  // -- Type change: show/hide profession, auto-run
+  row.querySelector('.income-type-sel').addEventListener('change', () => {
+    _updateRowProfVisibility(row);
+    maybeAutoRun();
+  });
+
+  // -- Profession change: suggest amount
+  row.querySelector('.income-prof-sel').addEventListener('change', () => {
+    _onProfessionChange(row);
+  });
+
+  // -- Amount / fraction changes: auto-run
+  row.querySelector('.income-amount-inp').addEventListener('input', maybeAutoRun);
+  row.querySelector('.income-frac-inp').addEventListener('input', maybeAutoRun);
+
+  // -- Remove button
+  row.querySelector('.income-remove-btn').addEventListener('click', () => {
+    // Prevent removing the last row
+    if (document.querySelectorAll('.income-row').length <= 1) {
+      row.style.boxShadow = '0 0 0 1px var(--red) inset';
+      setTimeout(() => { row.style.boxShadow = ''; }, 800);
+      return;
+    }
+    row.remove();
+    _renumberIncomeRows();
+    maybeAutoRun();
+  });
+
+  _updateRowProfVisibility(row);
+  _renumberIncomeRows();
+  return row;
+}
+
+// Wire up "Add Income Stream" button
+document.getElementById('incomeAddBtn').addEventListener('click', () => {
+  addIncomeRow();
+  maybeAutoRun();
+});
+
+// Initialise with one default row on page load
+addIncomeRow({ type: 'EmployeeSalary', profession: 'EMPLOYEE PRIVATE SECTOR', amount: 2500, fractionOfTime: 1.0 });
+
+/* ═══════════════════════════════════════════════════════════
+   ENHANCEMENT 04 — DEPENDANT EVENTS
+═══════════════════════════════════════════════════════════ */
+
+function addDependantEvent(opts = {}) {
+  const container  = document.getElementById('depEventsContainer');
+  const defaultAge   = opts.age   != null ? opts.age   : 30;
+  const defaultCount = opts.count != null ? opts.count : 1;
+
+  const row = document.createElement('div');
+  row.className = 'dep-event-row';
+  row.innerHTML = `
+    <div>
+      <div class="sub-label">At Age</div>
+      <input type="number" class="dep-age-inp" value="${defaultAge}" min="0" max="120" step="1" />
+    </div>
+    <div>
+      <div class="sub-label">Dependant Count</div>
+      <input type="number" class="dep-count-inp" value="${defaultCount}" min="0" max="20" step="1" />
+    </div>
+    <button class="dep-event-remove" type="button" title="Remove event">✕</button>
+  `;
+
+  row.querySelector('.dep-age-inp').addEventListener('input', maybeAutoRun);
+  row.querySelector('.dep-count-inp').addEventListener('input', maybeAutoRun);
+  row.querySelector('.dep-event-remove').addEventListener('click', () => {
+    row.remove();
+    maybeAutoRun();
+  });
+
+  container.appendChild(row);
+}
+
+document.getElementById('depAddBtn').addEventListener('click', () => {
+  addDependantEvent();
+  maybeAutoRun();
+});
+
+
 document.getElementById('projToggleRow').addEventListener('click', () => {
   _projOn = !_projOn;
   document.getElementById('projSw').classList.toggle('on', _projOn);
   document.getElementById('projCollapse').classList.toggle('open', _projOn);
+  // Enhancement 02: show/hide pricing button alongside project section
+  document.getElementById('pricingWrap').style.display = _projOn ? 'block' : 'none';
+  if (!_projOn) {
+    // hide stale pricing result when project is turned off
+    document.getElementById('priceCallout').classList.remove('visible','err');
+    document.getElementById('hOptRate').textContent = '—';
+    _priceResult = null;
+  }
   maybeAutoRun();
 });
 
@@ -704,11 +1295,18 @@ function maybeAutoRun() {
   _debounce = setTimeout(runSim, 750);
 }
 
-document.querySelectorAll('input, select').forEach(el => {
+// Auto-run: bind to all static inputs/selects (dynamic income rows self-register)
+document.querySelectorAll('input:not(.income-amount-inp):not(.income-frac-inp), select:not(.income-type-sel):not(.income-prof-sel)').forEach(el => {
   el.addEventListener('input', maybeAutoRun);
   el.addEventListener('change', maybeAutoRun);
 });
 document.getElementById('runBtn').addEventListener('click', runSim);
+// Enhancement 02: pricing button
+document.getElementById('priceBtn').addEventListener('click', runPrice);
+// Enhancement 08: scenario analysis button
+document.getElementById('scenarioBtn').addEventListener('click', runScenarios);
+// Enhancement 09: PDF report download button
+document.getElementById('reportBtn').addEventListener('click', downloadReport);
 
 /* ═══════════════════════════════════════════════════════════
    BUILD PAYLOAD
@@ -717,14 +1315,42 @@ function payload() {
   const n = id => { const v = parseFloat(document.getElementById(id)?.value); return isNaN(v) ? null : v; };
   const i = id => { const v = parseInt(document.getElementById(id)?.value);   return isNaN(v) ? null : v; };
   const s = id => document.getElementById(id)?.value || null;
+
+  // -- Enhancement 03: build incomeList from all dynamic income rows
+  const incomeList = [];
+  document.querySelectorAll('#incomeRowsContainer .income-row').forEach(row => {
+    const type   = row.querySelector('.income-type-sel')?.value  || 'EmployeeSalary';
+    const prof   = row.querySelector('.income-prof-sel')?.value  || 'EMPLOYEE PRIVATE SECTOR';
+    const amt    = parseFloat(row.querySelector('.income-amount-inp')?.value || '0');
+    const frac   = parseFloat(row.querySelector('.income-frac-inp')?.value  || '1.0');
+    if (!isNaN(amt) && amt > 0) {
+      incomeList.push({
+        type,
+        profession: PROFESSIONAL_TYPES.has(type) ? prof : null,
+        amount:     amt,
+        fractionOfTime: isNaN(frac) ? 1.0 : frac,
+      });
+    }
+  });
+
   return {
-    birthYear:        i('birthYear'),
+    birthDate:        s('birthDate'),
     gender:           s('gender'),
     dependants:       i('dependants'),
-    profession:       s('profession'),
-    incomeType:       s('incomeType'),
-    incomeAmount:     n('incomeAmount'),
-    fractionOfTime:   n('fractionOfTime'),
+    // Enhancement 04: dependant event timeline
+    dependantEvents: (() => {
+      const events = [];
+      document.querySelectorAll('#depEventsContainer .dep-event-row').forEach(row => {
+        const age   = parseInt(row.querySelector('.dep-age-inp')?.value   || '');
+        const count = parseInt(row.querySelector('.dep-count-inp')?.value || '');
+        if (!isNaN(age) && !isNaN(count) && age >= 0 && count >= 0) {
+          events.push({ age, count });
+        }
+      });
+      return events;
+    })(),
+    // Enhancement 03: multi-stream list replaces legacy flat fields
+    incomeList,
     ingCurrentBal:    n('ingCurrentBal'),
     ingSavingsBal:    n('ingSavingsBal'),
     ingInvestmentBal: n('ingInvestmentBal'),
@@ -763,6 +1389,10 @@ async function runSim() {
     _result = data;
     renderAll(data);
     setStatus('live');
+    // Enhancement 08: unlock scenario analysis once we have a valid simulation
+    document.getElementById('scenarioBtn').disabled = false;
+    // Enhancement 09: unlock PDF report download once we have a valid simulation
+    document.getElementById('reportBtn').disabled = false;
   } catch(e) {
     showErr(e.message.includes('fetch') || e.message.includes('connect')
       ? 'Cannot reach server on port 5000. Run: python app.py'
@@ -774,51 +1404,518 @@ async function runSim() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   ENHANCEMENT 02 — FIND OPTIMAL RATE
+═══════════════════════════════════════════════════════════ */
+async function runPrice() {
+  if (!_projOn) return;
+
+  const btn = document.getElementById('priceBtn');
+  const callout = document.getElementById('priceCallout');
+
+  btn.disabled = true;
+  btn.classList.add('running');
+  btn.textContent = '⬡  COMPUTING…';
+  callout.classList.remove('visible', 'err');
+  showErr('');
+  setStatus('run');
+
+  try {
+    const p = payload();
+    p.roe_target = 0.14;   // bank's ROE ceiling (14% — matches Enhancement 02 spec)
+
+    const res  = await fetch(`${API}/price`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      throw new Error(data.error || `Server returned ${res.status}`);
+    }
+
+    _priceResult = data;
+    renderPriceResult(data);
+    setStatus('live');
+  } catch (e) {
+    const callout = document.getElementById('priceCallout');
+    document.getElementById('priceCalloutInner').innerHTML =
+      `<span style="color:var(--red);font-size:10px">⚠ ${e.message}</span>`;
+    callout.classList.add('visible', 'err');
+    setStatus('err');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('running');
+    btn.textContent = '⬡  FIND OPTIMAL RATE';
+    document.getElementById('runBtn').disabled = false;
+  }
+}
+
+function renderPriceResult(data) {
+  const callout = document.getElementById('priceCallout');
+  const inner   = document.getElementById('priceCalloutInner');
+
+  const rate     = data.optimal_rate_per_year;
+  const rateDisp = data.optimal_rate_display  || `${(rate*100).toFixed(4)} %`;
+  const roe      = data.roe_at_optimal_rate;
+  const iters    = data.iterations;
+  const conv     = data.converged;
+  const sim      = data.simulation_after || {};
+
+  // Update header KPI
+  document.getElementById('hOptRate').textContent = rateDisp;
+
+  // Convergence badge
+  const badgeCls = conv ? 'ok' : 'warn';
+  const badgeTxt = conv ? 'CONVERGED' : 'MAX ITER';
+  const badge    = `<span class="convergence-badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</span>`;
+
+  // Net worth at optimal rate
+  const net    = (sim.net != null)    ? fmtEuro(sim.net)    : '—';
+  const assets = (sim.assets != null) ? fmtEuro(sim.assets) : '—';
+  const liabs  = (sim.liabilities != null) ? fmtEuro(sim.liabilities) : '—';
+  const score  = (sim.score != null)  ? sim.score.toFixed(2) : '—';
+
+  inner.innerHTML = `
+    ${badge}
+    <div class="price-rate-main">${rateDisp}</div>
+    <div class="price-rate-label">Optimal mortgage rate &nbsp;·&nbsp; ROE ≤ ${((data.roe_target||0.14)*100).toFixed(0)}%</div>
+    <div class="price-divider"></div>
+    <div class="price-meta-row">
+      <div class="price-meta">
+        <div class="price-meta-lbl">ROE at Rate</div>
+        <div class="price-meta-val">${(roe*100).toFixed(2)} %</div>
+      </div>
+      <div class="price-meta">
+        <div class="price-meta-lbl">Iterations</div>
+        <div class="price-meta-val">${iters}</div>
+      </div>
+      <div class="price-meta">
+        <div class="price-meta-lbl">CLV Score</div>
+        <div class="price-meta-val">${score}</div>
+      </div>
+    </div>
+    <div class="price-divider"></div>
+    <div class="price-meta-row">
+      <div class="price-meta">
+        <div class="price-meta-lbl">Final Assets</div>
+        <div class="price-meta-val">${assets}</div>
+      </div>
+      <div class="price-meta">
+        <div class="price-meta-lbl">Final Liabilities</div>
+        <div class="price-meta-val" style="color:var(--red)">${liabs}</div>
+      </div>
+      <div class="price-meta">
+        <div class="price-meta-lbl">Net Worth</div>
+        <div class="price-meta-val" style="color:${(sim.net||0)>=0?'var(--green)':'var(--red)'}">${net}</div>
+      </div>
+    </div>
+  `;
+
+  callout.classList.remove('err');
+  callout.classList.add('visible');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ENHANCEMENT 08 — SCENARIO ANALYSIS
+═══════════════════════════════════════════════════════════ */
+
+/**
+ * Switch the scenario chart between Before and After views.
+ */
+function setScenView(v, el) {
+  _scenView = v;
+  document.querySelectorAll('.scenario-toggle-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (_scenarioResult) drawScenarioChart(_scenarioResult);
+}
+
+/**
+ * POST /simulate/scenarios, then render results.
+ */
+async function runScenarios() {
+  const btn = document.getElementById('scenarioBtn');
+  btn.disabled = true;
+  btn.classList.add('running');
+  btn.textContent = '◈  COMPUTING SCENARIOS…';
+  showErr('');
+  setStatus('run');
+
+  try {
+    const res  = await fetch(`${API}/simulate/scenarios`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload()),
+    });
+    const data = await res.json();
+
+    if (!res.ok || data.error) throw new Error(data.error || `Server returned ${res.status}`);
+
+    _scenarioResult = data;
+
+    // Show the Scenarios tab
+    const tabEl = document.getElementById('tabScenarios');
+    if (tabEl) tabEl.style.display = 'inline-block';
+
+    renderScenarios(data);
+    setStatus('live');
+
+    // Auto-switch to the Scenarios tab
+    if (tabEl) switchTab('scenarios', tabEl);
+
+  } catch (e) {
+    showErr('Scenario analysis failed: ' + e.message);
+    setStatus('err');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('running');
+    btn.textContent = '◈  SCENARIO ANALYSIS';
+  }
+}
+
+/**
+ * Extract the final net worth from a simulation result dict.
+ * Uses the last entry of wealthBefore (for Before) or wealthAfter (for After).
+ */
+function _scenFinalNet(simResult, view) {
+  const arr = view === 'after'
+    ? (simResult.wealthAfter  || [])
+    : (simResult.wealthBefore || []);
+  // The last entry in the wealth array is the end-of-life snapshot
+  if (!arr.length) return null;
+  return arr[arr.length - 1].net;
+}
+
+/**
+ * Render the full scenario analysis pane.
+ */
+function renderScenarios(data) {
+  const opt  = data.optimistic  || {};
+  const base = data.base        || {};
+  const pess = data.pessimistic || {};
+
+  // ── Headline cards ─────────────────────────────────────────────────────
+  const optV  = _scenFinalNet(opt,  'before');
+  const baseV = _scenFinalNet(base, 'before');
+  const pessV = _scenFinalNet(pess, 'before');
+
+  const fmtOrDash = v => v != null ? fmtEuro(v) : '—';
+  const optEl  = document.getElementById('scenOptVal');
+  const baseEl = document.getElementById('scenBaseVal');
+  const pessEl = document.getElementById('scenPessVal');
+  if (optEl)  optEl.textContent  = fmtOrDash(optV);
+  if (baseEl) baseEl.textContent = fmtOrDash(baseV);
+  if (pessEl) pessEl.textContent = fmtOrDash(pessV);
+
+  // ── Milestone table ────────────────────────────────────────────────────
+  renderScenMilestoneTable(opt, base, pess);
+
+  // ── Chart ──────────────────────────────────────────────────────────────
+  drawScenarioChart(data);
+}
+
+function renderScenMilestoneTable(opt, base, pess) {
+  const tbody = document.getElementById('scenMilestoneBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  // Build a unified milestone map from the base scenario's wealthBefore
+  const baseArr = (base.wealthBefore || []);
+  if (!baseArr.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-sub);padding:18px">No data</td></tr>'; return; }
+
+  const getNet = (simRes, labelKey, view) => {
+    const arr = view === 'after' ? (simRes.wealthAfter || []) : (simRes.wealthBefore || []);
+    const e = arr.find(x => (x.label||'') === labelKey);
+    return e ? e.net : null;
+  };
+
+  baseArr.forEach(entry => {
+    const lbl    = entry.label || '';
+    const key    = lbl.replace(/^Before/, '');
+    const afterLbl = 'After' + key;
+    const milestone = labelToMilestone(lbl);
+
+    // Use the same view toggle as the chart (_scenView)
+    const view = _scenView;
+    const queryLbl = view === 'after' ? afterLbl : lbl;
+
+    const optNet  = getNet(opt,  queryLbl, view);
+    const baseNet = getNet(base, queryLbl, view);
+    const pessNet = getNet(pess, queryLbl, view);
+
+    const range = (optNet != null && pessNet != null)
+      ? fmtEuro(optNet - pessNet)
+      : '—';
+
+    const cls = v => v == null ? '' : v >= 0 ? 'pos' : 'neg';
+
+    const tr = document.createElement('tr');
+    tr.className = 'fin';
+    tr.innerHTML = `
+      <td>${milestone}</td>
+      <td class="num ${cls(optNet)}">${optNet  != null ? fmtEuro(optNet)  : '—'}</td>
+      <td class="num ${cls(baseNet)}">${baseNet != null ? fmtEuro(baseNet) : '—'}</td>
+      <td class="num ${cls(pessNet)}">${pessNet != null ? fmtEuro(pessNet) : '—'}</td>
+      <td class="num" style="color:var(--text-dim)">${range}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/**
+ * Draw the three-band scenario chart on #scenarioChart.
+ *
+ * Visual layers (back to front):
+ *  1. Shaded band between optimistic and pessimistic (uncertainty range)
+ *  2. Optimistic line (green, dashed)
+ *  3. Pessimistic line (red, dashed)
+ *  4. Base line (blue, solid, thicker)
+ */
+function drawScenarioChart(data) {
+  const canvas = document.getElementById('scenarioChart');
+  if (!canvas) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const CW = canvas.offsetWidth  || 640;
+  const CH = 300;
+  canvas.width  = CW * dpr;
+  canvas.height = CH * dpr;
+  canvas.style.height = CH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, CW, CH);
+
+  const P = { t: 18, r: 14, b: 36, l: 72 };
+  const W = CW - P.l - P.r;
+  const H = CH - P.t - P.b;
+
+  const view = _scenView;
+  const arrKey = view === 'after' ? 'wealthAfter' : 'wealthBefore';
+  const prefix = view === 'after' ? 'After' : 'Before';
+
+  const optArr  = (data.optimistic  || {})[arrKey] || [];
+  const baseArr = (data.base        || {})[arrKey] || [];
+  const pessArr = (data.pessimistic || {})[arrKey] || [];
+
+  if (baseArr.length < 2) return;
+
+  // Align all series by label suffix
+  const baseKeys = baseArr.map(e => (e.label||'').replace(new RegExp('^' + prefix), ''));
+  const lookupNet = (arr, keyArr) => keyArr.map(k => {
+    const e = arr.find(x => (x.label||'').replace(new RegExp('^' + prefix), '') === k);
+    return e ? (e.net || 0) : null;
+  });
+
+  const baseNets = lookupNet(baseArr, baseKeys);
+  const optNets  = lookupNet(optArr,  baseKeys);
+  const pessNets = lookupNet(pessArr, baseKeys);
+
+  // Fill null gaps with nearest non-null neighbour (simple forward-fill)
+  const fill = arr => {
+    let last = 0;
+    return arr.map((v,i) => { if (v !== null) { last = v; return v; } return (i===0?0:last); });
+  };
+  const bVals = fill(baseNets);
+  const oVals = fill(optNets);
+  const pVals = fill(pessNets);
+
+  const n = baseKeys.length;
+  const allVals = [...bVals, ...oVals, ...pVals];
+  const minV = Math.min(0, ...allVals);
+  const maxV = (Math.max(...allVals) * 1.12) || 1;
+
+  const xOf = i => P.l + (i / Math.max(1, n - 1)) * W;
+  const yOf = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
+
+  // ── Grid & axis ──────────────────────────────────────────────────────────
+  ctx.font = '10px JetBrains Mono';
+  for (let gi = 0; gi <= 4; gi++) {
+    const yy = P.t + (gi / 4) * H;
+    ctx.strokeStyle = 'rgba(37,43,52,0.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(P.l, yy); ctx.lineTo(P.l + W, yy); ctx.stroke();
+    const val = maxV - gi * ((maxV - minV) / 4);
+    ctx.fillStyle = '#3d4248'; ctx.textAlign = 'right';
+    ctx.fillText('€' + compact(val), P.l - 6, yy + 4);
+  }
+
+  // Zero line
+  if (minV < 0) {
+    const y0 = yOf(0);
+    ctx.strokeStyle = '#2a3040'; ctx.lineWidth = 1; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(P.l, y0); ctx.lineTo(P.l + W, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ── 1. Uncertainty band (filled area between opt and pess) ───────────────
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(oVals[i]));
+  for (let i = n-1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(pVals[i]));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(90,158,114,0.10)';
+  ctx.fill();
+
+  // ── 2. Optimistic line (dashed, green) ───────────────────────────────────
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(90,158,114,0.55)';
+  ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(oVals[0]));
+    else ctx.lineTo(xOf(i), yOf(oVals[i]));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // ── 3. Pessimistic line (dashed, red) ────────────────────────────────────
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(184,80,80,0.55)';
+  ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(pVals[0]));
+    else ctx.lineTo(xOf(i), yOf(pVals[i]));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // ── 4. Base line (solid, blue, thick) ────────────────────────────────────
+  // Gradient fill under base
+  const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
+  grad.addColorStop(0, 'rgba(74,131,180,0.15)');
+  grad.addColorStop(1, 'rgba(74,131,180,0.02)');
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(0));
+  for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(bVals[i]));
+  ctx.lineTo(xOf(n-1), yOf(0));
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(74,131,180,0.9)';
+  ctx.lineWidth = 2; ctx.setLineDash([]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(bVals[0]));
+    else ctx.lineTo(xOf(i), yOf(bVals[i]));
+  }
+  ctx.stroke();
+
+  // Dots on base line
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.arc(xOf(i), yOf(bVals[i]), 2.5, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(74,131,180,0.9)'; ctx.fill();
+  }
+
+  // ── X-axis labels ─────────────────────────────────────────────────────────
+  ctx.fillStyle = '#3d4248'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(n / 8));
+  baseKeys.forEach((k, i) => {
+    if (i % step === 0) {
+      const lbl = k.replace('AtAge','').replace('AtEventRetirement','Ret')
+                   .replace('AtEventDeath','Death').replace('AtEvent','')
+                   .replace(/AtMonthsFromNow(\d+)/,'$1m').trim();
+      ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
    RENDER ALL
 ═══════════════════════════════════════════════════════════ */
 function renderAll(data) {
   const b  = data.before   || {};
   const af = data.after    || {};
   const tl = data.timeline || [];
+  const wb = data.wealthBefore || [];
+  const wa = data.wealthAfter  || [];
 
   // Show main panels
   document.getElementById('emptyState').style.display = 'none';
   document.getElementById('tabsRow').style.display = 'flex';
-  document.getElementById('pane-timeline').style.display = 'block';
+  document.getElementById('pane-wealth').style.display = 'block';
+  document.getElementById('pane-timeline').style.display = 'none';
   document.getElementById('pane-breakdown').style.display = 'none';
+  document.getElementById('pane-scenarios').style.display = 'none';
 
-  // Net worth
+  // ── Net Worth Today (header) ──────────────────────────────────────────
   const netWorth = (b.assets || 0) + (b.liabilities || 0);
-  const nwEl = v => { v.textContent = '€\u202f' + fmtK(Math.abs(netWorth)); v.className = v.className.replace(/\s*neg/,'') + (netWorth < 0 ? ' neg' : ''); };
+  const nwEl = v => {
+    if (!v) return;
+    v.textContent = (netWorth < 0 ? '−' : '') + '€\u202f' + fmtK(Math.abs(netWorth));
+    v.className = v.className.replace(/\s*neg/,'') + (netWorth < 0 ? ' neg' : '');
+  };
   nwEl(document.getElementById('hNetWorth'));
-  nwEl(document.getElementById('sNetWorth'));
 
-  // Scores
-  document.getElementById('hScoreBefore').textContent = fmtScore(b.score);
-  document.getElementById('sScoreBefore').textContent = fmtScore(b.score);
+  // ── Wealth at Retirement helpers ──────────────────────────────────────
+  const findRetirement = arr => {
+    const r = arr.find(e => (e.label||'').includes('EventRetirement'));
+    return r ? r.net : null;
+  };
+  const wRetBefore = findRetirement(wb);
+  const wRetAfter  = findRetirement(wa);
 
-  if (_projOn && af.score != null) {
-    document.getElementById('hScoreAfter').textContent = fmtScore(af.score);
-    document.getElementById('sScoreAfter').textContent = fmtScore(af.score);
-    const diff = (af.score || 0) - (b.score || 0);
-    const dEl = document.getElementById('scoreDelta');
-    dEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2);
-    dEl.className   = 'delta ' + (diff >= 0 ? 'up' : 'dn');
-  } else {
-    document.getElementById('hScoreAfter').textContent = '—';
-    document.getElementById('sScoreAfter').textContent = '—';
-    document.getElementById('scoreDelta').textContent  = '';
+  // Header wealth cards
+  const hRetB = document.getElementById('hWealthRetBefore');
+  const hRetA = document.getElementById('hWealthRetAfter');
+  if (hRetB) hRetB.textContent = wRetBefore != null ? fmtEuro(wRetBefore) : '—';
+  if (hRetA) hRetA.textContent = wRetAfter  != null ? fmtEuro(wRetAfter)  : '—';
+
+  // Lifetime wealth impact (wealthDelta)
+  const delta = data.wealthDelta;
+  const hDelta = document.getElementById('hWealthDelta');
+  if (hDelta) {
+    if (delta != null) {
+      hDelta.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      hDelta.className = hDelta.className.replace(/\s*(pos-delta|neg-delta)/g, '')
+        + (delta >= 0 ? ' pos-delta' : ' neg-delta');
+    } else {
+      hDelta.textContent = '—';
+    }
   }
 
-  // Peak
-  let peak = 0;
-  tl.forEach(t => { if ((t.assets||0) > peak) peak = t.assets; });
-  document.getElementById('sPeak').textContent = '€\u202f' + fmtK(peak);
+  // ── Stat strip ────────────────────────────────────────────────────────
+  // Wealth at Retirement cards
+  const sRetB = document.getElementById('sWealthRetBefore');
+  const sRetA = document.getElementById('sWealthRetAfter');
+  if (sRetB) sRetB.textContent = wRetBefore != null ? fmtEuro(wRetBefore) : '—';
+  if (sRetA) sRetA.textContent = wRetAfter  != null ? fmtEuro(wRetAfter)  : '—';
 
-  // Chart
+  // Retirement delta badge (on After card subtitle)
+  const retDelta = document.getElementById('retirementDelta');
+  if (retDelta && wRetBefore != null && wRetAfter != null) {
+    const rd = wRetAfter - wRetBefore;
+    retDelta.textContent = (rd >= 0 ? ' +' : ' ') + fmtK(rd);
+    retDelta.className   = 'delta ' + (rd >= 0 ? 'up' : 'dn');
+  } else if (retDelta) {
+    retDelta.textContent = '';
+  }
+
+  // Lifetime impact stat card
+  const sDelta = document.getElementById('sWealthDelta');
+  if (sDelta) {
+    if (delta != null) {
+      sDelta.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      sDelta.className = sDelta.className.replace(/\s*(pos-delta|neg-delta)/g, '')
+        + (delta >= 0 ? ' pos-delta' : ' neg-delta');
+    } else {
+      sDelta.textContent = '—';
+    }
+  }
+
+  // CLV Score (secondary)
+  const scoreB = document.getElementById('sScoreBefore');
+  if (scoreB) {
+    scoreB.textContent = fmtScore(b.score);
+    const diff = (af.score || 0) - (b.score || 0);
+    const dEl = document.getElementById('scoreDelta');
+    if (dEl && _projOn && af.score != null) {
+      dEl.textContent = (diff >= 0 ? ' +' : ' ') + diff.toFixed(2);
+      dEl.className   = 'delta ' + (diff >= 0 ? 'up' : 'dn');
+    } else if (dEl) {
+      dEl.textContent = '';
+    }
+  }
+
+  // ── Chart ─────────────────────────────────────────────────────────────
   drawChart(data);
 
-  // Timeline table
+  // ── Wealth pane ───────────────────────────────────────────────────────
+  renderWealthPane(data, b, af, wb, wa);
+
+  // ── Timeline table ────────────────────────────────────────────────────
   const tbody = document.getElementById('timelineBody');
   tbody.innerHTML = '';
   tl.forEach((t, idx) => {
@@ -842,7 +1939,7 @@ function renderAll(data) {
     tbody.appendChild(tr);
   });
 
-  // Breakdown pane
+  // ── Breakdown pane ────────────────────────────────────────────────────
   renderBreakdown(b, af);
 }
 
@@ -856,6 +1953,128 @@ function parseLabelParts(label) {
     .trim() || label;
   const tag = label.startsWith('Before') ? '' : label.startsWith('After') ? '' : '';
   return { main, tag };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ENHANCEMENT 05 — WEALTH PROJECTION PANE
+═══════════════════════════════════════════════════════════ */
+
+/**
+ * Parse a snapshot label into a human-readable milestone name.
+ * e.g. "BeforeAtAge50" → "Age 50"
+ *      "BeforeAtEventRetirement" → "Retirement"
+ *      "BeforeAtMonthsFromNow120" → "+120 months"
+ *      "Before" → "Final (death)"
+ */
+function labelToMilestone(label) {
+  return label
+    .replace(/^(Before|After)/, '')
+    .replace('AtAge', 'Age ')
+    .replace('AtEventRetirement', 'Retirement')
+    .replace('AtEventDeath', 'Death')
+    .replace('AtEvent', '')
+    .replace(/AtMonthsFromNow(\d+)/, '+$1 months')
+    .trim() || 'Final';
+}
+
+/**
+ * Build a merged list of milestone rows aligning wealthBefore and wealthAfter
+ * by their label suffix (stripping "Before"/"After" prefix).
+ * Only includes snapshots that have both Before and After entries.
+ */
+function buildMilestoneRows(wb, wa) {
+  const bMap = {};
+  wb.forEach(e => {
+    const key = (e.label||'').replace(/^Before/, '');
+    bMap[key] = e.net;
+  });
+  const rows = [];
+  wa.forEach(e => {
+    const key = (e.label||'').replace(/^After/, '');
+    if (key in bMap) {
+      rows.push({
+        key,
+        milestone: labelToMilestone('Before' + key),
+        netBefore: bMap[key],
+        netAfter:  e.net,
+        diff:      (e.net || 0) - (bMap[key] || 0),
+      });
+    }
+  });
+  return rows;
+}
+
+function renderWealthPane(data, b, af, wb, wa) {
+  // ── Three summary milestone cards ──────────────────────────────────────
+  const findNet = (arr, keyFragment) => {
+    const e = arr.find(x => (x.label||'').includes(keyFragment));
+    return e ? e.net : null;
+  };
+
+  const wRetB  = findNet(wb, 'EventRetirement');
+  const wRetA  = findNet(wa, 'EventRetirement');
+  const delta  = data.wealthDelta;
+
+  // Card 1: Wealth at Retirement (Before)
+  const wmRetB = document.getElementById('wmRetBefore');
+  if (wmRetB) wmRetB.textContent = wRetB != null ? fmtEuro(wRetB) : '—';
+
+  // Card 2: Wealth at Retirement (After)
+  const wmRetA = document.getElementById('wmRetAfter');
+  if (wmRetA) wmRetA.textContent = wRetA != null ? fmtEuro(wRetA) : '—';
+
+  // Card 3: Lifetime Net Worth Impact
+  const wmD    = document.getElementById('wmDelta');
+  const wmDSub = document.getElementById('wmDeltaSub');
+  if (wmD) {
+    if (delta != null) {
+      wmD.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      wmD.className = wmD.className.replace(/\s*(pos|neg)/g, '')
+        + (delta >= 0 ? ' pos' : ' neg');
+      if (wmDSub) {
+        wmDSub.textContent = delta >= 0
+          ? 'project increases lifetime wealth'
+          : 'project reduces lifetime wealth (net cost)';
+      }
+    } else {
+      wmD.textContent = '—';
+    }
+  }
+
+  // ── Milestone comparison table ─────────────────────────────────────────
+  const tbody = document.getElementById('wealthMilestoneBody');
+  if (!tbody) return;
+  const rows = buildMilestoneRows(wb, wa);
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-sub);padding:20px">No matched milestones found</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const diffCls = r.diff >= 0 ? 'pos' : 'neg';
+    const bCls    = (r.netBefore||0) >= 0 ? '' : 'neg';
+    const aCls    = (r.netAfter||0)  >= 0 ? '' : 'neg';
+    // Highlight row if AfterAtAge50 net is negative (spec success criteria)
+    const rowBg   = (r.key.includes('Age50') && (r.netAfter||0) < 0)
+      ? ' style="background:rgba(184,80,80,0.04)"' : '';
+    return `<tr${rowBg}>
+      <td>${r.milestone}</td>
+      <td class="num ${bCls}">${fmtEuro(r.netBefore)}</td>
+      <td class="num ${aCls}">${fmtEuro(r.netAfter)}</td>
+      <td class="num ${diffCls}">${r.diff >= 0 ? '+' : ''}${fmtEuro(r.diff)}</td>
+    </tr>`;
+  }).join('');
+
+  // ── CLV Score / summary table (secondary) ─────────────────────────────
+  const set = (id, val, fmtFn) => { const el = document.getElementById(id); if (el) el.textContent = fmtFn ? fmtFn(val) : (val ?? '—'); };
+  set('wBScoreBef',  b.score,        fmtScore);
+  set('wBAssetsBef', b.assets,       fmtEuro);
+  set('wBLiabsBef',  b.liabilities,  fmtEuro);
+  set('wBNetBef',    (b.assets||0)+(b.liabilities||0), fmtEuro);
+  set('wBScoreAft',  af.score,       fmtScore);
+  set('wBAssetsAft', af.assets,      fmtEuro);
+  set('wBLiabsAft',  af.liabilities, fmtEuro);
+  set('wBNetAft',    (af.assets||0)+(af.liabilities||0), fmtEuro);
 }
 
 function renderBreakdown(b, af) {
@@ -901,7 +2120,7 @@ function renderBreakdown(b, af) {
 /* ═══════════════════════════════════════════════════════════
    CHART
 ═══════════════════════════════════════════════════════════ */
-const C = { gold:'#c9a84c', blue:'#4a83b4', red:'#b85050', green:'#5a9e72',
+const C = { gold:'#c9a84c', blue:'#4a83b4', orange:'#e8903a', red:'#b85050', green:'#5a9e72',
             grid:'#1d2229', axis:'#6a6660', bg:'#0c0e11' };
 
 function drawChart(data) {
@@ -939,12 +2158,37 @@ function renderFrame(data, progress) {
   const W = CW - P.l - P.r;
   const H = CH - P.t - P.b;
 
-  const allVals = tl.map(getVal);
+  // ── In "Net Worth" view, use wealthBefore/wealthAfter for dual-series ──
+  // This gives a cleaner wealth projection chart using only the labelled snapshots
+  let before, after, usingSeparateSeries = false;
+
+  if (_view === 'net' && data.wealthBefore && data.wealthBefore.length) {
+    // Map wealthBefore/wealthAfter to chart-compatible objects
+    before = (data.wealthBefore || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
+    after  = (data.wealthAfter  || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
+    usingSeparateSeries = true;
+  } else {
+    before = tl.filter(t => (t.label||'').startsWith('Before') || (t.label||'').startsWith('Acquired'));
+    after  = tl.filter(t => (t.label||'').startsWith('After'));
+  }
+
+  // Combined value range
+  const allPts = [...before, ...after];
+  const allVals = usingSeparateSeries
+    ? allPts.map(t => t.assets)
+    : allPts.map(getVal);
   const minV = Math.min(0, ...allVals);
   const maxV = (Math.max(...allVals) * 1.12) || 1;
 
-  const xOf = i => P.l + (i / (tl.length - 1)) * W;
-  const yOf = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
+  // For separate series, x is index within the series
+  const bLen = before.length;
+  const aLen = after.length;
+  const xOfB = i => P.l + (i / Math.max(1, bLen - 1)) * W;
+  const xOfA = i => P.l + (i / Math.max(1, aLen - 1)) * W;
+
+  // Fall back to timeline-index xOf for non-wealth modes
+  const xOf  = i => P.l + (i / (tl.length - 1)) * W;
+  const yOf  = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
 
   // Grid lines + y-axis labels
   ctx.font = '10px JetBrains Mono';
@@ -966,18 +2210,42 @@ function renderFrame(data, progress) {
     ctx.setLineDash([]);
   }
 
-  // Separate before/after series
-  const before = tl.filter(t => (t.label||'').startsWith('Before') || (t.label||'').startsWith('Acquired'));
-  const after  = tl.filter(t => (t.label||'').startsWith('After'));
-
-  function drawSeries(pts, color) {
+  // Draw series function — supports both separate-series (xFn) and shared-timeline modes
+  function drawSeriesWealth(pts, color, xFn) {
     if (pts.length < 2) return;
     const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
+    const getX = (_, i) => xFn(i);
+    const getY = pt => yOf(pt.assets);
 
+    const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
+    grad.addColorStop(0, color + '22');
+    grad.addColorStop(1, color + '04');
+    ctx.beginPath();
+    ctx.moveTo(getX(null, 0), yOf(0));
+    for (let i = 0; i <= maxI; i++) ctx.lineTo(getX(null, i), getY(pts[i]));
+    ctx.lineTo(getX(null, maxI), yOf(0));
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+    for (let i = 0; i <= maxI; i++) {
+      if (i === 0) ctx.moveTo(getX(null, 0), getY(pts[0]));
+      else         ctx.lineTo(getX(null, i), getY(pts[i]));
+    }
+    ctx.stroke();
+
+    for (let i = 0; i <= maxI; i++) {
+      ctx.beginPath(); ctx.arc(getX(null, i), getY(pts[i]), 2.5, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+  }
+
+  function drawSeriesTimeline(pts, color) {
+    if (pts.length < 2) return;
+    const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
     const getX = pt => xOf(tl.indexOf(pt));
     const getY = pt => yOf(getVal(pt));
 
-    // Gradient fill
     const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
     grad.addColorStop(0, color + '22');
     grad.addColorStop(1, color + '04');
@@ -988,7 +2256,6 @@ function renderFrame(data, progress) {
     ctx.closePath();
     ctx.fillStyle = grad; ctx.fill();
 
-    // Line
     ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
     for (let i = 0; i <= maxI; i++) {
       if (i === 0) ctx.moveTo(getX(pts[0]), getY(pts[0]));
@@ -996,28 +2263,48 @@ function renderFrame(data, progress) {
     }
     ctx.stroke();
 
-    // Dots
     for (let i = 0; i <= maxI; i++) {
       ctx.beginPath(); ctx.arc(getX(pts[i]), getY(pts[i]), 2.5, 0, Math.PI*2);
       ctx.fillStyle = color; ctx.fill();
     }
   }
 
-  drawSeries(before, C.gold);
-  if (after.length) drawSeries(after, C.blue);
+  if (usingSeparateSeries) {
+    // Wealth view: blue=Before, orange=After
+    drawSeriesWealth(before, C.blue,   xOfB);
+    if (after.length) drawSeriesWealth(after,  C.orange, xOfA);
 
-  // X-axis labels
-  ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
-  const step = Math.max(1, Math.floor(tl.length / 9));
-  tl.forEach((t, i) => {
-    if (i % step === 0) {
-      const lbl = (t.label||'')
-        .replace(/^(Before|After|Acquired)/,'')
-        .replace('AtAge','').replace('AtEvent','').replace('AtMonthsFromNow','+')
-        .trim();
-      ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
-    }
-  });
+    // X-axis labels: use before labels (they share milestone names)
+    ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(before.length / 8));
+    before.forEach((t, i) => {
+      if (i % step === 0) {
+        const lbl = (t.label||'')
+          .replace(/^Before/, '')
+          .replace('AtAge','').replace('AtEventRetirement','Ret').replace('AtEvent','')
+          .replace(/AtMonthsFromNow(\d+)/,'$1m')
+          .trim();
+        ctx.fillText(lbl || i, xOfB(i), P.t + H + 20);
+      }
+    });
+  } else {
+    // Assets / Score views: use gold=Before, blue=After (existing palette)
+    drawSeriesTimeline(before, C.gold);
+    if (after.length) drawSeriesTimeline(after, C.blue);
+
+    // X-axis labels
+    ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(tl.length / 9));
+    tl.forEach((t, i) => {
+      if (i % step === 0) {
+        const lbl = (t.label||'')
+          .replace(/^(Before|After|Acquired)/,'')
+          .replace('AtAge','').replace('AtEvent','').replace('AtMonthsFromNow','+')
+          .trim();
+        ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
+      }
+    });
+  }
 }
 
 function compact(n) {
@@ -1057,9 +2344,72 @@ document.getElementById('chart').addEventListener('mouseleave', () => {
 });
 
 /* ═══════════════════════════════════════════════════════════
+   ENHANCEMENT 09 — DOWNLOAD PDF REPORT
+═══════════════════════════════════════════════════════════ */
+async function downloadReport() {
+  const btn = document.getElementById('reportBtn');
+  if (btn.disabled) return;
+
+  // Require a simulation result before generating the report
+  if (!_result) {
+    showErr('Run the simulation first before downloading the report.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.classList.add('running');
+  btn.textContent = '⏳  GENERATING REPORT…';
+
+  try {
+    const res = await fetch(`${API}/report`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload()),
+    });
+
+    if (!res.ok) {
+      // Try to parse an error message from the server
+      let errMsg = `Server error ${res.status}`;
+      try {
+        const errData = await res.json();
+        errMsg = errData.error || errMsg;
+      } catch (_) { /* ignore parse failure */ }
+      throw new Error(errMsg);
+    }
+
+    // Receive PDF bytes and trigger browser download
+    const blob     = await res.blob();
+    const url      = URL.createObjectURL(blob);
+    const a        = document.createElement('a');
+    const today    = new Date().toISOString().slice(0, 10);
+    a.href         = url;
+    a.download     = `ICM_Report_${today}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showErr('');   // clear any previous error
+
+  } catch (e) {
+    const msg = (e.message || '').includes('fetch') || (e.message || '').includes('connect')
+      ? 'Cannot reach server on port 5000. Run: python app.py'
+      : (e.message || 'Report generation failed');
+    showErr(msg);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('running');
+    btn.textContent = '⬇  DOWNLOAD PDF REPORT';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
    RESIZE
 ═══════════════════════════════════════════════════════════ */
-window.addEventListener('resize', () => { if (_result) renderFrame(_result, 1); });
+window.addEventListener('resize', () => {
+  if (_result) drawChart(_result);
+  if (_scenarioResult) drawScenarioChart(_scenarioResult);
+});
 
 /* ═══════════════════════════════════════════════════════════
    BOOT

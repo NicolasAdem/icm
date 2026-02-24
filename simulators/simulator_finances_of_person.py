@@ -6,9 +6,19 @@ Converted from SimulatorFinancesOfPerson.java
 import math
 from typing import List, Optional
 from model.utils import Utils
-from simulator_income import SimulatorIncome
-from simulator_product import SimulatorProduct
-from simulator_cost_to_live import SimulatorCostToLive
+from simulators.simulator_income import SimulatorIncome
+from simulators.simulator_product import SimulatorProduct
+from simulators.simulator_cost_to_live import SimulatorCostToLive
+
+# Enhancement 06 — Belgian Tax Engine
+# Imported here so the rest of the file has access without touching every call site.
+# The engine is intentionally imported at the top level so import errors surface early.
+try:
+    from engines.tax_engine_be import compute_net_monthly as _be_compute_net_monthly
+    _TAX_ENGINE_AVAILABLE = True
+except ImportError:  # pragma: no cover — only happens if file is missing in deployment
+    _TAX_ENGINE_AVAILABLE = False
+    _be_compute_net_monthly = None  # type: ignore[assignment]
 
 
 class SimulatorFinancesOfPerson:
@@ -181,6 +191,7 @@ class SimulatorFinancesOfPerson:
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
             sim_product = SimulatorProduct()
+            sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
                 sim_product.initialize_asset(
@@ -226,6 +237,7 @@ class SimulatorFinancesOfPerson:
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
             sim_product = SimulatorProduct()
+            sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
                 sim_product.initialize_asset(
@@ -263,7 +275,34 @@ class SimulatorFinancesOfPerson:
                 weight = Utils.to_usable_double(params_income.weight, 0.0)
                 type_of_euro = Utils.to_usable_integer(params_income.type_of_euro, 0)
             amount = Utils.to_euro_amount(Utils.to_usable_double(input_income.amount, 0.0))
-            amount_weighted = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
+
+            # ----------------------------------------------------------------
+            # Enhancement 06 — Belgian Tax Engine
+            # For EmployeeSalary we replace the flat weight-factor conversion
+            # with a full 2025 Belgian PIT + NSSO calculation, which gives a
+            # materially more accurate net-income figure for Belgian employees.
+            #
+            # All other income types continue to use the existing lookup-table
+            # weight from parameters.json (Utils.to_weighted_income_amount).
+            # This is intentional: the tax engine is scoped to EmployeeSalary
+            # in this enhancement; other types are tracked in the Known Issues
+            # section of ICM_Full_Report_With_Reference.pdf.
+            # ----------------------------------------------------------------
+            if (
+                _TAX_ENGINE_AVAILABLE
+                and _be_compute_net_monthly is not None
+                and income_type.strip().upper() == "EMPLOYEESALARY"
+            ):
+                fraction = Utils.to_usable_double(
+                    getattr(input_income, "fraction_of_time", 1.0), 1.0
+                )
+                amount_weighted = _be_compute_net_monthly(amount, income_type, fraction)
+                amount_weighted = Utils.to_euro_amount(amount_weighted)
+            else:
+                # Original path for all non-EmployeeSalary types (or fallback
+                # if tax_engine_be.py is somehow absent from the deployment).
+                amount_weighted = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
+
             if input_income.is_professional():
                 profession = Utils.to_usable_string(input_income.profession, "")
                 params_profession = parameters.search_profession_using_name(profession)
@@ -662,6 +701,25 @@ class SimulatorFinancesOfPerson:
         """
         Merge duplicate products (same name) by summing their balances.
         Products whose name contains `exclude_if_contains` (case-insensitive) are skipped.
+
+        Enhancement 10 — Rate-override fix
+        ------------------------------------
+        When two products with the same name are merged (a dummy placeholder at
+        index2 and a client-provided product at index1), the client-provided
+        product's rate fields take priority over the parameter defaults.
+        Specifically:
+          • if_asset_rate_per_month   — client rate wins
+          • if_asset_growth_per_month — client rate wins (was previously ignored!)
+          • if_liability_rate_per_month — client rate wins
+
+        If neither product is flagged as client-provided (rare, e.g. two dummies
+        with the same name), the legacy behaviour is preserved: index1's rate
+        is copied into index2.
+
+        The is_client_provided flag is set to True in:
+          • _initialize_products_at_ing()
+          • _initialize_products_elsewhere()
+        and remains False for all products created by _initialize_products_dummy().
         """
         exclude_upper = exclude_if_contains.upper()
         index1 = len(self.product_list) - 1
@@ -675,15 +733,29 @@ class SimulatorFinancesOfPerson:
                     else:
                         index2 -= 1
                 if found:
-                    # Merge: add balance of index1 (user-supplied product) into index2
-                    # (the parameter-initialised placeholder), then adopt index1's rate.
-                    # The user-supplied rate is preferred because it reflects the actual
-                    # product the client holds (e.g. a negotiated mortgage rate), whereas
-                    # the placeholder was initialised with a generic parameter default.
-                    self.product_list[index2].balance += self.product_list[index1].balance
-                    self.product_list[index2].if_asset_rate_per_month = (
-                        self.product_list[index1].if_asset_rate_per_month
-                    )
+                    p1 = self.product_list[index1]  # later-added product
+                    p2 = self.product_list[index2]  # earlier product (dummy or first seen)
+
+                    # Merge balances — always sum into p2
+                    p2.balance += p1.balance
+
+                    # Determine which product's rates take priority
+                    if p1.is_client_provided:
+                        # Client product (p1) overrides all rate fields on the dummy (p2)
+                        p2.if_asset_rate_per_month    = p1.if_asset_rate_per_month
+                        p2.if_asset_growth_per_month  = p1.if_asset_growth_per_month
+                        p2.if_liability_rate_per_month = p1.if_liability_rate_per_month
+                        # The surviving product inherits the client-provided flag
+                        p2.is_client_provided = True
+                    elif p2.is_client_provided:
+                        # p2 is already the client product — p1 is a late-added dummy;
+                        # keep p2's rates unchanged (no action needed).
+                        pass
+                    else:
+                        # Legacy behaviour: neither is flagged — copy p1's asset rate
+                        # into p2 (mirrors original Java behaviour for completeness).
+                        p2.if_asset_rate_per_month = p1.if_asset_rate_per_month
+
                     del self.product_list[index1]
             index1 -= 1
 

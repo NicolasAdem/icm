@@ -1,6 +1,21 @@
 """
 simulator_product.py
 Converted from SimulatorProduct.java
+
+Enhancement 10 — Product Merge Rate-Override Fix
+-------------------------------------------------
+Added `is_client_provided: bool` flag to distinguish between dummy (default)
+products initialised from parameters.json and real client products read from
+the input data.  The flag is used by SimulatorFinancesOfPerson._merge_products()
+to ensure that a client-specified rate always wins over a parameter default
+when two products with the same name are merged.
+
+Flag semantics
+  is_client_provided = False  (default)  — placeholder created by
+                                           _initialize_products_dummy()
+  is_client_provided = True              — real product from input data,
+                                           created by _initialize_products_at_ing()
+                                           or _initialize_products_elsewhere()
 """
 
 from model.utils import Utils
@@ -27,6 +42,17 @@ class SimulatorProduct:
         self.balance: float = 0.0
         self.time_in_months: int = 0
         self.if_liability_remaining_maturity_in_months: int = 0
+        # ── Enhancement 10 ───────────────────────────────────────────────────
+        # True when this product was created from real client input data
+        # (via _initialize_products_at_ing / _initialize_products_elsewhere).
+        # False for placeholder / dummy products built from parameters.json
+        # defaults inside _initialize_products_dummy().
+        #
+        # _merge_products() uses this flag to decide which product's rate
+        # fields take priority when two same-named products are merged:
+        # the client-provided product always wins over the dummy default.
+        self.is_client_provided: bool = False
+        # ─────────────────────────────────────────────────────────────────────
 
     # ------------------------------------------------------------------ #
     # Initialisation helpers
