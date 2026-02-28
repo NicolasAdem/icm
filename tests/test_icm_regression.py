@@ -28,10 +28,15 @@ catch any real logic regression while being insensitive to trivial rounding.
 
 How to run
 ----------
-  python -m pytest test_icm_regression.py -v
+  Run from the project root (the folder that CONTAINS the icm/ directory):
 
-  Or without pytest:
-  python test_icm_regression.py
+    python -m pytest icm/tests/test_icm_regression.py -v
+
+  Or the full suite:
+    python -m pytest icm/tests/ -v
+
+  NOTE: Do NOT run from inside icm/. The pytest.ini and conftest.py are
+  designed for invocation from the project root one level above icm/.
 
 Prerequisites
 -------------
@@ -50,11 +55,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Optional, Type
 
 # ── Locate fixtures relative to this file ────────────────────────────────────
-_HERE = Path(__file__).parent
-_ADDITIONALS = _HERE.parent / "additionals"
-_INPUT_PATH = Path(__file__).resolve().parents[1] / _ADDITIONALS / "input1.json"
-_OUTPUT_PATH = Path(__file__).resolve().parents[1] / _ADDITIONALS / "output1.json"
-_PARAMS_PATH = Path(__file__).resolve().parents[1] / _ADDITIONALS / "parameters.json"
+_HERE        = Path(__file__).resolve().parent   # icm/tests/
+_ADDITIONALS = _HERE.parent / "additionals"      # icm/additionals/
+_INPUT_PATH  = _ADDITIONALS / "input1.json"
+_OUTPUT_PATH = _ADDITIONALS / "output1.json"
+_PARAMS_PATH = _ADDITIONALS / "parameters.json"
 
 # ── Tolerance (euros) ─────────────────────────────────────────────────────────
 TOLERANCE_EUR = 1.00

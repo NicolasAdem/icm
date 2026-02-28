@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from model import Input, Parameters, Output, OutputResults, BiSection, PairXY
-from simulator import Simulator
+from icm.simulators.simulator import Simulator
 
 
 def _to_rate_as_decimal(x: Decimal) -> str:

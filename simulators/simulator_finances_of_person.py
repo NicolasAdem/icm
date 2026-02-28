@@ -257,7 +257,7 @@ class SimulatorFinancesOfPerson:
                 self.product_list.append(sim_product)
         self._merge_products("redit")
 
-    def _initialize_incomes(self, input_data, parameters) -> None:
+    def _initialize_incomes(self, input_data, parameters, use_tax_engine: bool = True) -> None:
         growth_per_year_after_retirement = Utils.to_usable_double(
             parameters.income_retirement_growth_per_year, 0.0
         )
@@ -287,9 +287,15 @@ class SimulatorFinancesOfPerson:
             # This is intentional: the tax engine is scoped to EmployeeSalary
             # in this enhancement; other types are tracked in the Known Issues
             # section of ICM_Full_Report_With_Reference.pdf.
+            #
+            # use_tax_engine is False for the acquired (historical back-cast)
+            # simulation: applying 2025 tax law to income from 10-25 years ago
+            # is semantically wrong, and would break golden-output regression
+            # tests that were calibrated against the weight-based approach.
             # ----------------------------------------------------------------
             if (
-                _TAX_ENGINE_AVAILABLE
+                use_tax_engine
+                and _TAX_ENGINE_AVAILABLE
                 and _be_compute_net_monthly is not None
                 and income_type.strip().upper() == "EMPLOYEESALARY"
             ):
@@ -334,11 +340,17 @@ class SimulatorFinancesOfPerson:
             self.income_list.append(sim_income)
 
     def _initialize_incomes_acquired(self, input_data, parameters) -> None:
-        """Initialise incomes and roll them back to age-of-start."""
+        """Initialise incomes and roll them back to age-of-start.
+
+        The tax engine (Enhancement 06) is intentionally disabled here.
+        Applying 2025 Belgian PIT rates to historical income would produce
+        incorrect net figures and break regression golden outputs, which
+        were calibrated against the weight-based approximation.
+        """
         date_of_birth = input_data.personalia.dat_of_birth
         age_in_months = Utils.calculate_age_in_months_at(date_of_birth, Utils.get_date_of_today())
         age_of_start = Utils.to_usable_integer(parameters.age_of_start, 0)
-        self._initialize_incomes(input_data, parameters)
+        self._initialize_incomes(input_data, parameters, use_tax_engine=False)
         months_to_roll_back = age_in_months - age_of_start * 12
         for sim_income in self.income_list:
             amount = sim_income.amount

@@ -29,6 +29,7 @@ Skipping behaviour
   start (health, validation, auth) still run.
 
 Run with:
+    From the project root (the folder CONTAINING icm/):
     python -m pytest icm/tests/test_icm_api.py -v
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
