@@ -32,6 +32,7 @@ OR open icm_frontend.html directly (file://) — CORS headers are set.
 
 import json
 import logging
+import os
 import sys
 import traceback
 import calendar as _calendar
@@ -40,7 +41,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
-from flask import Flask, request, jsonify, Response, send_from_directory
+from flask import Flask, request, jsonify,Response, send_from_directory
 
 # ── Make sure local modules are importable regardless of working directory ──
 ROOT = Path(__file__).parent
@@ -72,7 +73,7 @@ log = logging.getLogger("icm")
 
 def _find_and_load_parameters() -> Parameters:
     candidates = [
-        ROOT / "resources" / "parameters.json",
+        ROOT / "additionals" / "parameters.json",
         ROOT / "parameters.json",
     ]
     for path in candidates:
@@ -99,6 +100,13 @@ except FileNotFoundError as _e:
 # Flask app & CORS
 # ══════════════════════════════════════════════════════════════════════════════
 
+_API_KEY: str | None = os.environ.get("ICM_API_KEY")
+_PROTECTED_PREFIXES: frozenset[str] = frozenset({
+    "/price",
+    "/simulate/scenarios",
+    "/report",
+})
+
 app = Flask(__name__)
 
 
@@ -112,6 +120,35 @@ def _add_cors(response: Response) -> Response:
 @app.after_request
 def after_request(response: Response) -> Response:
     return _add_cors(response)
+
+
+@app.before_request
+def check_api_key():
+    """
+    Enforce X-API-Key authentication on the three protected endpoints.
+
+    No-ops when:
+      • ICM_API_KEY environment variable is not set (auth disabled — development mode)
+      • The request method is OPTIONS (CORS preflight — must never be blocked)
+      • The request path does not match a protected endpoint
+
+    Returns HTTP 401 when:
+      • ICM_API_KEY is set AND
+      • The path is /price, /simulate/scenarios, or /report AND
+      • The X-API-Key request header is absent or does not match ICM_API_KEY
+    """
+    if not _API_KEY:
+        return None                              # Auth disabled — open access
+    if request.method == "OPTIONS":
+        return None                              # CORS preflight — never block
+    path = request.path
+    if not any(path == p or path.startswith(p + "/") for p in _PROTECTED_PREFIXES):
+        return None                              # Unprotected endpoint — pass through
+    provided_key = request.headers.get("X-API-Key", "")
+    if provided_key != _API_KEY:
+        log.warning("Unauthorized request to %s — key missing or incorrect.", path)
+        return jsonify({"error": "Unauthorized — X-API-Key header required."}), 401
+    return None
 
 
 @app.route("/simulate",           methods=["OPTIONS"])

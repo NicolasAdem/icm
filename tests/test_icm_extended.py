@@ -67,10 +67,9 @@ from typing import Any, Optional
 
 # ── Locate fixtures relative to this file ─────────────────────────────────────
 _HERE        = Path(__file__).parent
-_INPUT_PATH  = _HERE / "input1.json"
-_OUTPUT_PATH = _HERE / "output1.json"
-_PARAMS_PATH = _HERE / "additionals" / "parameters.json"
-
+_ADDITIONALS = _HERE.parent / "additionals"
+_INPUT_PATH  = _ADDITIONALS / "input1.json"
+_PARAMS_PATH = _ADDITIONALS / "parameters.json"
 
 # ── Import the simulation stack (mirrors test_icm_regression.py pattern) ─────
 Input: Any = None
