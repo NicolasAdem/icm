@@ -22,6 +22,9 @@ Paths added (all absolute, each inserted only once):
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv()
+
 _TESTS_DIR   = Path(__file__).resolve().parent          # icm/tests/
 _ICM_ROOT    = _TESTS_DIR.parent                        # icm/
 _SIMULATORS  = _ICM_ROOT / "simulators"                 # icm/simulators/
