@@ -1131,7 +1131,38 @@ def report():
         }), 500
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# Static HTML routes — serve frontend and docs from the same directory as app.py
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/")
+def frontend():
+    """Serve the ICM frontend at the root URL."""
+    return send_from_directory(ROOT, "icm_frontend.html")
+
+
+@app.route("/docs")
+def docs():
+    """Serve the ICM documentation page at /docs."""
+    return send_from_directory(ROOT, "icm_docs.html")
+
+
+@app.route("/static/<path:filename>")
+def static_files(filename):
+    """
+    Serve static assets (profile photos, etc.) from icm/static/.
+
+    To add profile photos, create the static/ folder and drop in:
+      icm/static/nicolas.jpeg
+      icm/static/jan.jpeg
+
+    The About section in icm_docs.html will automatically display them.
+    """
+    return send_from_directory(ROOT / "static", filename)
+
+
 if __name__ == "__main__":
     print("[ICM] Starting server on http://localhost:5000")
-    print("[ICM] Open icm_frontend.html in your browser (or navigate to http://localhost:5000)")
+    print("[ICM] Frontend: http://localhost:5000")
+    print("[ICM] Docs:     http://localhost:5000/docs")
     app.run(host="0.0.0.0", port=5000, debug=True)

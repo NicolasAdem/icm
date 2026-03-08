@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ICM — Intertemporal Capital Model</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0e11'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='300' letter-spacing='2' fill='%23c9a84c'%3EICM%3C/text%3E%3C/svg%3E" />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
 /* ═══════ RESET & ROOT ═══════ */
@@ -39,6 +40,10 @@ html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains 
 ::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* text selection — ICM gold branding instead of browser blue */
+::selection { background: rgba(201,168,76,0.28); color: var(--gold2); }
+::-moz-selection { background: rgba(201,168,76,0.28); color: var(--gold2); }
 
 /* ═══════ HEADER ═══════ */
 header {
@@ -99,13 +104,108 @@ input[type=number], input[type=text], select {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 input:focus, select:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; }
-input[type=number] { text-align: right; }
-select {
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%236a6660'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px;
+
+/* Hide native number spinners on ALL number inputs — we use custom steppers */
+input[type=number] {
+  -moz-appearance: textfield;
+  text-align: right;
 }
-select option { background: #1d2229; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Custom select — fully branded, no native blue */
+.custom-select-wrap {
+  position: relative; width: 100%;
+}
+/* Hide the underlying native select completely */
+.custom-select-wrap select {
+  position: absolute; opacity: 0; width: 0; height: 0;
+  pointer-events: none; overflow: hidden;
+}
+
+/* ── Branded custom select trigger ── */
+.cs-trigger {
+  width: 100%; background: var(--bg4); border: 1px solid var(--border);
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  padding: 7px 28px 7px 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; user-select: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cs-trigger:hover { border-color: var(--border); }
+.cs-trigger.open,
+.cs-trigger:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; outline: none; }
+.cs-arrow {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--gold-dim);
+  transition: transform 0.15s, border-top-color 0.15s;
+  pointer-events: none;
+}
+.cs-trigger.open .cs-arrow {
+  transform: translateY(-50%) rotate(180deg);
+  border-top-color: var(--gold);
+}
+
+/* ── Dropdown list ── */
+.cs-dropdown {
+  position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 999;
+  background: var(--bg4); border: 1px solid var(--gold-dim);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  display: none; max-height: 220px; overflow-y: auto;
+}
+.cs-dropdown.open { display: block; animation: fadeUp 0.12s ease both; }
+.cs-option {
+  padding: 7px 10px; cursor: pointer; font-size: 12px;
+  font-family: 'JetBrains Mono', monospace; color: var(--text-dim);
+  transition: background 0.1s, color 0.1s;
+  border-bottom: 1px solid var(--border2);
+}
+.cs-option:last-child { border-bottom: none; }
+.cs-option:hover { background: rgba(201,168,76,0.10); color: var(--gold); }
+.cs-option.selected { color: var(--gold2); background: rgba(201,168,76,0.07); }
+.cs-option.selected:hover { background: rgba(201,168,76,0.15); }
+
+/* scrollbars inside dropdown */
+.cs-dropdown::-webkit-scrollbar { width: 3px; }
+.cs-dropdown::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* Custom number input with brand steppers */
+.num-wrap {
+  display: flex; align-items: stretch; width: 100%;
+  border: 1px solid var(--border); background: var(--bg4);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.num-wrap:focus-within {
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 0 1px var(--gold-dim) inset;
+}
+.num-wrap input[type=number] {
+  flex: 1; border: none; box-shadow: none; background: transparent;
+  padding: 7px 6px; text-align: center; min-width: 0;
+}
+.num-wrap input[type=number]:focus { border: none; box-shadow: none; }
+.num-spin {
+  display: flex; flex-direction: column; width: 22px; flex-shrink: 0;
+  border-left: 1px solid var(--border);
+}
+.num-spin-up, .num-spin-dn {
+  flex: 1; background: var(--bg3); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-sub); transition: color 0.1s, background 0.1s;
+  padding: 0; line-height: 1;
+}
+.num-spin-up:hover, .num-spin-dn:hover {
+  color: var(--gold); background: rgba(201,168,76,0.08);
+}
+.num-spin-up { border-bottom: 1px solid var(--border); }
+.num-spin-up svg, .num-spin-dn svg { width: 7px; height: 7px; }
+
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
@@ -468,6 +568,226 @@ tbody td:first-child { color: var(--text); }
 }
 .dep-add-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
 
+/* ── Field hints ── */
+.field-hint {
+  font-size: 8.5px; letter-spacing: 0.1em; color: var(--text-sub);
+  margin-top: 3px; line-height: 1.5; font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Age badge next to birthdate ── */
+.input-with-badge { position: relative; }
+.age-badge {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 9px; letter-spacing: 0.1em; color: var(--gold-dim);
+  pointer-events: none; font-family: 'JetBrains Mono', monospace;
+  background: var(--bg4); padding-left: 4px;
+}
+
+/* ── Custom number stepper ── */
+.stepper-wrap {
+  display: flex; align-items: stretch; width: 100%;
+  border: 1px solid var(--border); background: var(--bg4);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.stepper-wrap:focus-within {
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 0 1px var(--gold-dim) inset;
+}
+.stepper-btn {
+  width: 28px; flex-shrink: 0;
+  background: var(--bg3); border: none;
+  color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; line-height: 1; cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+  display: flex; align-items: center; justify-content: center;
+  padding-bottom: 1px;
+}
+.stepper-btn:hover { color: var(--gold); background: rgba(201,168,76,0.08); }
+.stepper-btn:first-child { border-right: 1px solid var(--border); }
+.stepper-btn:last-child  { border-left:  1px solid var(--border); }
+.stepper-inp {
+  flex: 1; background: transparent; border: none;
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  padding: 7px 6px; outline: none; text-align: center; min-width: 0;
+  -moz-appearance: textfield;
+}
+.stepper-inp::-webkit-inner-spin-button,
+.stepper-inp::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ── Improved section heads ── */
+.sec-head {
+  transition: background 0.15s;
+}
+
+/* ── Series colour pills ── */
+.series-label {
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.series-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.series-dot.no-proj { background: var(--blue); }
+.series-dot.with-proj { background: var(--orange); }
+
+/* ── Improved error box ── */
+.err-box {
+  animation: fadeUp 0.2s ease both;
+}
+
+/* ── Custom Calendar Picker ── */
+input[type=date] {
+  position: absolute; opacity: 0; width: 0; height: 0;
+  pointer-events: none; overflow: hidden; top: 0; left: 0;
+}
+.cal-trigger-wrap {
+  position: relative; width: 100%;
+}
+.cal-display {
+  background: var(--bg4); border: 1px solid var(--border);
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  padding: 7px 10px; cursor: pointer; display: flex; align-items: center;
+  justify-content: space-between; transition: border-color 0.15s, box-shadow 0.15s;
+  user-select: none;
+}
+.cal-display.focused { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; }
+.cal-display-text.placeholder { color: var(--text-sub); }
+.cal-icon { color: var(--gold-dim); flex-shrink: 0; margin-left: 8px; transition: color 0.15s; }
+.cal-display:hover .cal-icon { color: var(--gold); }
+.cal-popup {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 999;
+  background: var(--bg3); border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  width: 260px; user-select: none; animation: fadeUp 0.15s ease both; display: none;
+}
+.cal-popup.open { display: block; }
+.cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px 8px; border-bottom: 1px solid var(--border2);
+}
+.cal-nav-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+  cursor: pointer; padding: 3px 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.cal-nav-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
+.cal-month-label {
+  font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 300;
+  color: var(--gold2); letter-spacing: 0.06em;
+}
+.cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); padding: 6px 8px 2px; }
+.cal-wd {
+  text-align: center; font-size: 8.5px; letter-spacing: 0.12em;
+  color: var(--text-sub); padding: 2px 0; text-transform: uppercase;
+}
+.cal-days { display: grid; grid-template-columns: repeat(7,1fr); padding: 2px 8px 10px; gap: 2px; }
+.cal-day {
+  text-align: center; font-size: 11px; padding: 5px 2px; cursor: pointer;
+  color: var(--text-dim); transition: background 0.1s, color 0.1s;
+  border: 1px solid transparent; font-family: 'JetBrains Mono', monospace;
+}
+.cal-day:hover { background: rgba(201,168,76,0.10); color: var(--gold); }
+.cal-day.today { border-color: var(--border); color: var(--text); }
+.cal-day.selected { background: var(--gold-dim); color: var(--bg); }
+.cal-day.selected:hover { background: var(--gold); }
+.cal-day.other-month { color: var(--text-sub); opacity: 0.35; }
+.cal-day.disabled { opacity: 0.15; cursor: default; pointer-events: none; }
+.cal-footer {
+  padding: 7px 12px; border-top: 1px solid var(--border2);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.cal-today-btn {
+  font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+  background: transparent; border: none; color: var(--text-sub); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; padding: 0; transition: color 0.12s;
+}
+.cal-today-btn:hover { color: var(--gold); }
+.cal-year-inp {
+  width: 52px; background: var(--bg4); border: 1px solid var(--border);
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  padding: 3px 6px; outline: none; text-align: center; -moz-appearance: textfield;
+}
+.cal-year-inp::-webkit-inner-spin-button,
+.cal-year-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+.cal-year-inp:focus { border-color: var(--gold-dim); }
+
+/* ── Tooltip ── */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text-dim); font-size: 9px; letter-spacing: 0.08em;
+  padding: 5px 9px; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.15s; z-index: 100; line-height: 1.5;
+  font-family: 'JetBrains Mono', monospace; max-width: 220px; white-space: pre-wrap;
+  text-transform: none;
+}
+[data-tip]:hover::after { opacity: 1; }
+
+/* ── Inline label row (label + badge/hint on same line) ── */
+.label-row {
+  display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px;
+}
+.label-row label { margin-bottom: 0; }
+.label-badge {
+  font-size: 8.5px; letter-spacing: 0.1em; color: var(--gold-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Fraction display for part-time ── */
+.frac-display {
+  text-align: center; font-size: 8.5px; color: var(--gold-dim);
+  margin-top: 3px; letter-spacing: 0.08em;
+}
+
+/* ── Section divider within form ── */
+.sec-divider {
+  height: 1px; background: var(--border2); margin: 0 22px;
+}
+
+/* ── Enhanced run button group ── */
+.btn-group-label {
+  font-size: 8.5px; letter-spacing: 0.18em; color: var(--text-sub);
+  text-transform: uppercase; padding: 10px 22px 4px;
+}
+
+/* ── Compact info note ── */
+.info-note {
+  margin: 0 22px 12px; padding: 7px 11px;
+  background: rgba(74,131,180,0.05); border-left: 2px solid var(--blue-dim);
+  font-size: 9px; letter-spacing: 0.08em; color: var(--text-sub); line-height: 1.7;
+}
+
+/* ── Milestone label pill in chart ── */
+.no-proj-label { color: var(--blue); }
+.with-proj-label { color: var(--orange); }
+
+/* ── Transition on stat card values ── */
+.stat-card { transition: background 0.2s; }
+.stat-card:hover { background: rgba(201,168,76,0.015); }
+
+/* ── Improved Wealth pane cards ── */
+.wm-card { transition: background 0.15s, border-color 0.15s; }
+.wm-card:hover { background: var(--bg3); border-color: var(--border); }
+
+/* ── Scenario toggle renamed ── */
+
+/* ── Input currency prefix ── */
+.input-prefix-wrap { position: relative; }
+.input-prefix {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; color: var(--text-sub); pointer-events: none;
+  font-family: 'JetBrains Mono', monospace;
+}
+.input-prefix + input, .input-with-prefix {
+  padding-left: 22px !important;
+}
+
+/* Fade for newly revealed content */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 </style>
 </head>
@@ -482,15 +802,15 @@ tbody td:first-child { color: var(--text); }
       <div class="key-stat-value" id="hNetWorth">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label" style="color:var(--blue);opacity:0.85">Wealth @ Retirement (Before)</div>
+      <div class="key-stat-label" style="color:var(--blue);opacity:0.85">Retirement Wealth · No Project</div>
       <div class="key-stat-value" id="hWealthRetBefore" style="color:var(--blue)">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label" style="color:var(--orange);opacity:0.85">Wealth @ Retirement (After)</div>
+      <div class="key-stat-label" style="color:var(--orange);opacity:0.85">Retirement Wealth · With Project</div>
       <div class="key-stat-value" id="hWealthRetAfter" style="color:var(--orange)">—</div>
     </div>
     <div class="key-stat">
-      <div class="key-stat-label">Lifetime Impact</div>
+      <div class="key-stat-label">Lifetime Net Impact</div>
       <div class="key-stat-value" id="hWealthDelta">—</div>
     </div>
     <div class="key-stat">
@@ -500,6 +820,10 @@ tbody td:first-child { color: var(--text); }
   </div>
 
   <div class="header-right">
+    <a href="/docs" target="icm_docs" style="font-size:9px;letter-spacing:0.16em;color:var(--text-dim);text-decoration:none;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);transition:color 0.15s,border-color 0.15s;display:inline-flex;align-items:center;gap:6px;" onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold-dim)'" onmouseout="this.style.color='var(--text-dim)';this.style.borderColor='var(--border)'">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" rx="0" stroke="currentColor" stroke-width="1"/><line x1="3" y1="3.5" x2="7" y2="3.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="5.5" x2="7" y2="5.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1"/></svg>
+      DOCS
+    </a>
     <div class="status-pill">
       <div class="dot" id="dot"></div>
       <span id="statusTxt">IDLE</span>
@@ -517,28 +841,61 @@ tbody td:first-child { color: var(--text); }
     <div class="fg">
       <div class="grid2">
         <div>
-          <label>Date of Birth</label>
-          <input type="date" id="birthDate" value="1985-07-01" min="1940-01-01" max="2008-12-31" />
+          <div class="label-row">
+            <label for="birthDate">Date of Birth</label>
+          </div>
+          <div class="cal-trigger-wrap" id="calWrap">
+            <div class="cal-display" id="calDisplay" onclick="toggleCal()">
+              <span class="cal-display-text" id="calDisplayText">01 Jul 1985</span>
+              <span class="cal-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="0" stroke="currentColor" stroke-width="1"/><line x1="1" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/><line x1="4" y1="1" x2="4" y2="3" stroke="currentColor" stroke-width="1"/><line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1"/></svg></span>
+            </div>
+            <input type="date" id="birthDate" value="1985-07-01" min="1940-01-01" max="2008-12-31" tabindex="-1" />
+            <div class="cal-popup" id="calPopup">
+              <div class="cal-nav">
+                <button class="cal-nav-btn" type="button" onclick="calShiftMonth(-1)">&#8592;</button>
+                <span class="cal-month-label" id="calMonthLabel"></span>
+                <button class="cal-nav-btn" type="button" onclick="calShiftMonth(1)">&#8594;</button>
+              </div>
+              <div class="cal-weekdays">
+                <div class="cal-wd">Mo</div><div class="cal-wd">Tu</div><div class="cal-wd">We</div>
+                <div class="cal-wd">Th</div><div class="cal-wd">Fr</div><div class="cal-wd">Sa</div>
+                <div class="cal-wd">Su</div>
+              </div>
+              <div class="cal-days" id="calDays"></div>
+              <div class="cal-footer">
+                <button class="cal-today-btn" type="button" onclick="calGoToday()">Today</button>
+                <input class="cal-year-inp" type="number" id="calYearInp" min="1940" max="2008" />
+              </div>
+            </div>
+          </div>
         </div>
         <div>
-          <label>Gender</label>
+          <label for="gender">Gender</label>
+          <div class="custom-select-wrap">
           <select id="gender">
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="Other">Other</option>
           </select>
+          </div>
         </div>
       </div>
     </div>
     <div class="fg">
-      <label>Dependants</label>
-      <input type="number" id="dependants" value="0" min="0" max="10" />
+      <div class="label-row">
+        <label for="depStepper">Dependants</label>
+        <span class="label-badge" style="color:var(--text-sub);font-size:8px">people financially dependent on you</span>
+      </div>
+      <div class="stepper-wrap">
+        <button class="stepper-btn" type="button" onclick="stepDep(-1)">−</button>
+        <input class="stepper-inp" type="number" id="dependants" value="0" min="0" max="10" />
+        <button class="stepper-btn" type="button" onclick="stepDep(1)">+</button>
+      </div>
     </div>
 
     <!-- DEPENDANT EVENTS — Enhancement 04: client-specified lifecycle changes -->
-    <div class="dep-event-hint">
-      Optionally schedule when your dependant count changes. Each event sets the
-      total number of dependants at the given age.
+    <div class="info-note">
+      Optionally schedule when your dependant count changes — e.g. a child is born at age 32, leaves home at age 52. Each event overrides the total dependant count at that age.
     </div>
     <div class="dep-events-container" id="depEventsContainer">
       <!-- Dependant event rows injected here by addDependantEvent() -->
@@ -562,15 +919,15 @@ tbody td:first-child { color: var(--text); }
       <div class="grid3">
         <div>
           <div class="sub-label">Current (€)</div>
-          <input type="number" id="ingCurrentBal" value="2000" min="0" step="100" />
+          <div class="num-wrap"><input type="number" id="ingCurrentBal" value="2000" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCurrentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCurrentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
           <div class="sub-label">Savings (€)</div>
-          <input type="number" id="ingSavingsBal" value="0" min="0" step="100" />
+          <div class="num-wrap"><input type="number" id="ingSavingsBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingSavingsBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingSavingsBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
           <div class="sub-label">Investment (€)</div>
-          <input type="number" id="ingInvestmentBal" value="0" min="0" step="100" />
+          <div class="num-wrap"><input type="number" id="ingInvestmentBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingInvestmentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingInvestmentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -578,22 +935,27 @@ tbody td:first-child { color: var(--text); }
     <!-- LIABILITIES AT ING -->
     <div class="sec-head">Liabilities — ING</div>
     <div class="fg">
-      <label>Credit Balance (€)</label>
-      <input type="number" id="ingCreditBal" value="215268" min="0" step="1000" />
+      <label for="ingCreditBal">Outstanding Credit Balance (€)</label>
+      <div class="num-wrap"><input type="number" id="ingCreditBal" value="215268" min="0" step="1000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditBal',1000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditBal',-1000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+      <div class="field-hint">Remaining principal on your ING mortgage or credit</div>
     </div>
     <div class="fg">
       <div class="grid3">
         <div>
-          <div class="sub-label">Rate % / yr</div>
-          <input type="number" id="ingCreditRate" value="3.0" min="0" max="20" step="0.1" />
+          <div class="sub-label" data-tip="Annual interest rate on this credit (%)">Rate % / yr</div>
+          <div class="num-wrap"><input type="number" id="ingCreditRate" value="3.0" min="0" max="20" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Holders</div>
-          <input type="number" id="ingCreditHolders" value="2" min="1" max="4" />
+          <div class="sub-label" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</div>
+          <div class="stepper-wrap">
+            <button class="stepper-btn" type="button" onclick="stepField('ingCreditHolders',-1,1,4)">−</button>
+            <input class="stepper-inp" type="number" id="ingCreditHolders" value="2" min="1" max="4" />
+            <button class="stepper-btn" type="button" onclick="stepField('ingCreditHolders',1,1,4)">+</button>
+          </div>
         </div>
         <div>
-          <div class="sub-label">Months left</div>
-          <input type="number" id="ingCreditMonths" value="87" min="1" max="480" />
+          <div class="sub-label" data-tip="Months remaining until credit is fully repaid">Months left</div>
+          <div class="num-wrap"><input type="number" id="ingCreditMonths" value="87" min="1" max="480" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -604,11 +966,11 @@ tbody td:first-child { color: var(--text); }
       <div class="grid2">
         <div>
           <div class="sub-label">Savings (€)</div>
-          <input type="number" id="elsSavingsBal" value="12000" min="0" step="100" />
+          <div class="num-wrap"><input type="number" id="elsSavingsBal" value="12000" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsSavingsBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsSavingsBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
           <div class="sub-label">Investment (€)</div>
-          <input type="number" id="elsInvestmentBal" value="0" min="0" step="100" />
+          <div class="num-wrap"><input type="number" id="elsInvestmentBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsInvestmentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsInvestmentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -618,51 +980,52 @@ tbody td:first-child { color: var(--text); }
     <div class="fg">
       <div class="grid3">
         <div>
-          <div class="sub-label">Credit Card (€)</div>
-          <input type="number" id="elsCreditBal" value="3485" min="0" step="100" />
+          <div class="sub-label" data-tip="Total revolving credit card balance&#10;across all external cards">Credit Card (€)</div>
+          <div class="num-wrap"><input type="number" id="elsCreditBal" value="3485" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Rate % / yr</div>
-          <input type="number" id="elsCreditRate" value="5.0" min="0" max="30" step="0.1" />
+          <div class="sub-label" data-tip="Annual interest rate on this credit (%)">Rate % / yr</div>
+          <div class="num-wrap"><input type="number" id="elsCreditRate" value="5.0" min="0" max="30" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Months left</div>
-          <input type="number" id="elsCreditMonths" value="99999" min="1" />
+          <div class="sub-label" data-tip="Months remaining to repay&#10;(use 99999 for revolving / perpetual)">Months left</div>
+          <div class="num-wrap"><input type="number" id="elsCreditMonths" value="99999" min="1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
+      <div class="field-hint">Set months to 99999 for revolving / perpetual credit cards</div>
     </div>
 
     <!-- PROJECT TOGGLE -->
     <div class="tog-row" id="projToggleRow">
-      <span class="tog-label">New Project / Credit</span>
+      <span class="tog-label">New Mortgage / Credit Project</span>
       <div class="toggle-sw" id="projSw"></div>
     </div>
     <div class="collapsible" id="projCollapse">
       <div class="fg">
         <div class="grid2">
           <div>
-            <div class="sub-label">Credit Amount (€)</div>
-            <input type="number" id="projectCredit" value="200000" min="0" step="5000" />
+            <div class="sub-label" data-tip="Total amount borrowed from the bank">Credit Amount (€)</div>
+            <div class="num-wrap"><input type="number" id="projectCredit" value="200000" min="0" step="5000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectCredit',5000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectCredit',-5000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label">Own Funds (€)</div>
-            <input type="number" id="projectOwnFunds" value="30000" min="0" step="1000" />
+            <div class="sub-label" data-tip="Client's own contribution — reduces&#10;the credit amount needed">Own Funds (€)</div>
+            <div class="num-wrap"><input type="number" id="projectOwnFunds" value="30000" min="0" step="1000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectOwnFunds',1000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectOwnFunds',-1000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
         </div>
       </div>
       <div class="fg">
         <div class="grid3">
           <div>
-            <div class="sub-label">Rate % / yr</div>
-            <input type="number" id="projectRate" value="2.5" min="0" max="15" step="0.1" />
+            <div class="sub-label" data-tip="Annual interest rate on the mortgage (%)&#10;Used as starting point — Find Optimal Rate&#10;will compute the maximum viable rate">Rate % / yr</div>
+            <div class="num-wrap"><input type="number" id="projectRate" value="2.5" min="0" max="15" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label">Months</div>
-            <input type="number" id="projectMonths" value="240" min="12" max="480" />
+            <div class="sub-label" data-tip="Total duration of the mortgage in months&#10;(e.g. 240 = 20 years, 300 = 25 years)">Duration (mo)</div>
+            <div class="num-wrap"><input type="number" id="projectMonths" value="240" min="12" max="480" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label">Rent/mo (€)</div>
-            <input type="number" id="projectRentFuture" value="375" min="0" step="25" />
+            <div class="sub-label" data-tip="Future rental income this property&#10;will generate each month (€)">Rental Income / mo (€)</div>
+            <div class="num-wrap"><input type="number" id="projectRentFuture" value="375" min="0" step="25" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectRentFuture',25)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectRentFuture',-25)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
         </div>
       </div>
@@ -674,12 +1037,12 @@ tbody td:first-child { color: var(--text); }
 
       <!-- Enhancement 02: Find Optimal Rate button (visible only when project is on) -->
       <div id="pricingWrap" style="display:none">
-        <button class="price-btn" id="priceBtn">⬡  FIND OPTIMAL RATE</button>
+        <button class="price-btn" id="priceBtn" data-tip="Find the highest mortgage rate at which&#10;the bank's ROE target (14%) is still met">⬡  FIND OPTIMAL RATE</button>
       </div>
 
       <!-- Enhancement 08: Scenario Analysis button -->
       <div id="scenarioWrap">
-        <button class="scenario-btn" id="scenarioBtn" disabled>◈  SCENARIO ANALYSIS</button>
+        <button class="scenario-btn" id="scenarioBtn" disabled data-tip="Run optimistic / base / pessimistic&#10;projections simultaneously">◈  SCENARIO ANALYSIS</button>
       </div>
 
       <!-- Enhancement 09: PDF Report Download button -->
@@ -701,16 +1064,16 @@ tbody td:first-child { color: var(--text); }
     <!-- Chart -->
     <div class="chart-zone">
       <div class="chart-top">
-        <span class="chart-title">Your Wealth Over Time</span>
+        <span class="chart-title">Wealth Trajectory Over a Lifetime</span>
         <div style="display:flex;gap:14px;align-items:center">
           <div class="chart-controls">
             <button class="ctrl-btn" data-view="assets" onclick="setView('assets',this)">Assets</button>
-            <button class="ctrl-btn" data-view="score" onclick="setView('score',this)">CLV Score</button>
+            <button class="ctrl-btn" data-view="score" onclick="setView('score',this)" data-tip="Client Lifetime Value score — bank&#10;profit index (higher = more valuable client)">CLV Score</button>
             <button class="ctrl-btn active" data-view="net" onclick="setView('net',this)">Net Worth</button>
           </div>
           <div class="chart-legend">
-            <div class="leg-item"><div class="leg-line before"></div><span>BEFORE</span></div>
-            <div class="leg-item"><div class="leg-line after"></div><span>AFTER</span></div>
+            <div class="leg-item"><div class="leg-line before"></div><span style="color:var(--blue)">NO PROJECT</span></div>
+            <div class="leg-item"><div class="leg-line after"></div><span style="color:var(--orange)">WITH PROJECT</span></div>
           </div>
         </div>
       </div>
@@ -720,24 +1083,24 @@ tbody td:first-child { color: var(--text); }
     <!-- 4 stats — Wealth first, CLV score secondary -->
     <div class="stat-strip">
       <div class="stat-card">
-        <div class="stat-card-label" style="color:var(--blue);opacity:0.85">Wealth at Retirement · Before</div>
+        <div class="stat-card-label" style="color:var(--blue);opacity:0.85">Retirement Wealth · No Project</div>
         <div class="stat-card-val" id="sWealthRetBefore" style="color:var(--blue)">—</div>
-        <div class="stat-card-sub">without project</div>
+        <div class="stat-card-sub">current trajectory, no new credit</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-label" style="color:var(--orange);opacity:0.85">Wealth at Retirement · After</div>
+        <div class="stat-card-label" style="color:var(--orange);opacity:0.85">Retirement Wealth · With Project</div>
         <div class="stat-card-val" id="sWealthRetAfter" style="color:var(--orange)">—</div>
-        <div class="stat-card-sub">with project<span class="delta" id="retirementDelta"></span></div>
+        <div class="stat-card-sub">if mortgage / project is granted<span class="delta" id="retirementDelta"></span></div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-label">Lifetime Wealth Impact</div>
+        <div class="stat-card-label" data-tip="Net worth difference at end of life&#10;(With Project minus No Project)">Lifetime Wealth Impact</div>
         <div class="stat-card-val" id="sWealthDelta">—</div>
-        <div class="stat-card-sub">project net effect at death</div>
+        <div class="stat-card-sub">net effect of the project at death</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-label">CLV Score (Before / After)</div>
+        <div class="stat-card-label" data-tip="Client Lifetime Value score — bank profit&#10;index (dimensionless, higher = better client)&#10;Shown as: No Project / With Project">CLV Score · Before / After</div>
         <div class="stat-card-val" id="sScoreBefore">—</div>
-        <div class="stat-card-sub">bank margin index<span class="delta" id="scoreDelta"></span></div>
+        <div class="stat-card-sub">bank lifetime margin index<span class="delta" id="scoreDelta"></span></div>
       </div>
     </div>
 
@@ -752,24 +1115,24 @@ tbody td:first-child { color: var(--text); }
     <!-- Empty state -->
     <div class="empty" id="emptyState">
       <div class="empty-glyph">∫</div>
-      <p>Enter your details on the left and run the simulation to visualise your wealth trajectory across a lifetime.</p>
+      <p>Fill in client details on the left and press <strong style="color:var(--gold-dim)">Run Simulation</strong> to visualise the wealth trajectory across a full lifetime — with and without the proposed project.</p>
     </div>
 
     <!-- Tab: Wealth Projection (primary) -->
     <div class="table-pane active" id="pane-wealth" style="display:none">
-      <div class="pane-title">Wealth Milestones — Before &amp; After Project</div>
+      <div class="pane-title">Wealth Milestones — Current Trajectory vs. With Project</div>
 
       <!-- Three summary cards -->
       <div class="wealth-milestone-grid" id="wealthSummaryCards">
         <div class="wm-card">
-          <div class="wm-card-label"><span class="swatch before"></span>Wealth at Retirement · Before</div>
+          <div class="wm-card-label"><span class="swatch before"></span>Retirement Wealth · No Project</div>
           <div class="wm-card-val blue" id="wmRetBefore">—</div>
-          <div class="wm-card-sub">without the mortgage project</div>
+          <div class="wm-card-sub">current trajectory, no new mortgage</div>
         </div>
         <div class="wm-card">
-          <div class="wm-card-label"><span class="swatch after"></span>Wealth at Retirement · After</div>
+          <div class="wm-card-label"><span class="swatch after"></span>Retirement Wealth · With Project</div>
           <div class="wm-card-val orange" id="wmRetAfter">—</div>
-          <div class="wm-card-sub">with the mortgage project</div>
+          <div class="wm-card-sub">if the mortgage / project is granted</div>
         </div>
         <div class="wm-card">
           <div class="wm-card-label">Lifetime Net Worth Impact</div>
@@ -779,13 +1142,13 @@ tbody td:first-child { color: var(--text); }
       </div>
 
       <!-- Milestone comparison table -->
-      <div class="wealth-section-title">Snapshot Comparison — Net Worth at Key Ages</div>
+      <div class="wealth-section-title">Net Worth at Key Life Milestones</div>
       <table id="wealthMilestoneTable">
         <thead>
           <tr>
             <th>Milestone</th>
-            <th class="num"><span class="swatch before"></span>Net Worth (Before)</th>
-            <th class="num"><span class="swatch after"></span>Net Worth (After)</th>
+            <th class="num"><span class="swatch before"></span>No Project</th>
+            <th class="num"><span class="swatch after"></span>With Project</th>
             <th class="num">Difference</th>
           </tr>
         </thead>
@@ -795,7 +1158,7 @@ tbody td:first-child { color: var(--text); }
       </table>
 
       <!-- CLV score note (secondary) -->
-      <div class="wealth-section-title" style="margin-top:20px">Bank CLV Score (Advanced)</div>
+      <div class="wealth-section-title" style="margin-top:20px">Bank CLV Score <span style="color:var(--text-sub);font-size:8.5px;font-weight:400;letter-spacing:0.08em;text-transform:none">(advanced — bank's lifetime margin index, dimensionless)</span></div>
       <table style="font-size:11px">
         <thead>
           <tr>
@@ -808,14 +1171,14 @@ tbody td:first-child { color: var(--text); }
         </thead>
         <tbody>
           <tr>
-            <td><span class="swatch before"></span>Before Project</td>
+            <td><span class="swatch before"></span>No Project</td>
             <td class="num" id="wBScoreBef">—</td>
             <td class="num pos" id="wBAssetsBef">—</td>
             <td class="num neg" id="wBLiabsBef">—</td>
             <td class="num" id="wBNetBef">—</td>
           </tr>
           <tr>
-            <td><span class="swatch after"></span>After Project</td>
+            <td><span class="swatch after"></span>With Project</td>
             <td class="num" id="wBScoreAft">—</td>
             <td class="num pos" id="wBAssetsAft">—</td>
             <td class="num neg" id="wBLiabsAft">—</td>
@@ -881,8 +1244,8 @@ tbody td:first-child { color: var(--text); }
           <div class="leg-band leg-base" style="width:24px;height:2px;background:var(--blue)"></div><span>Base</span>
         </div>
         <div class="scenario-toggle">
-          <button class="scenario-toggle-btn active" id="scenToggleBefore" onclick="setScenView('before',this)">Before</button>
-          <button class="scenario-toggle-btn" id="scenToggleAfter"  onclick="setScenView('after', this)">After</button>
+          <button class="scenario-toggle-btn active" id="scenToggleBefore" onclick="setScenView('before',this)">No Project</button>
+          <button class="scenario-toggle-btn" id="scenToggleAfter"  onclick="setScenView('after', this)">With Project</button>
         </div>
       </div>
       <canvas id="scenarioChart"></canvas>
@@ -919,11 +1282,13 @@ tbody td:first-child { color: var(--text); }
   <div class="tt-row"><span>Score</span><span id="ttScore"></span></div>
 </div>
 
+<script>window.name = 'icm_simulator';</script>
 <script>
 /* ═══════════════════════════════════════════════════════════
    CONFIG & STATE
 ═══════════════════════════════════════════════════════════ */
 const API = 'http://localhost:5000';
+const API_KEY = 'ICMJL54P0BZAs4UOS5c151tZG0xZOcsL04G';
 
 let _result  = null;
 let _params  = null;  // loaded from /parameters
@@ -1149,21 +1514,21 @@ function addIncomeRow(opts = {}) {
     <div class="income-type-prof">
       <div>
         <div class="sub-label">Type</div>
-        <select class="income-type-sel">${_incomeTypeOptionsHTML(defaultType)}</select>
+        <div class="custom-select-wrap"><select class="income-type-sel">${_incomeTypeOptionsHTML(defaultType)}</select></div>
       </div>
       <div class="prof-wrap">
         <div class="sub-label">Profession</div>
-        <select class="income-prof-sel">${_professionOptionsHTML(defaultProf)}</select>
+        <div class="custom-select-wrap"><select class="income-prof-sel">${_professionOptionsHTML(defaultProf)}</select></div>
       </div>
     </div>
     <div class="income-amt-frac">
       <div>
         <div class="sub-label">Monthly (€)</div>
-        <input type="number" class="income-amount-inp" value="${defaultAmount}" min="0" step="50" />
+        <div class="num-wrap"><input type="number" class="income-amount-inp" value="${defaultAmount}" min="0" step="50" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudgeInRow(this,50)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudgeInRow(this,-50)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
       </div>
       <div>
-        <div class="sub-label">Fraction</div>
-        <input type="number" class="income-frac-inp" value="${defaultFrac}" min="0.1" max="1.0" step="0.1" />
+        <div class="sub-label" data-tip="Part-time factor: 1.0 = full-time&#10;0.8 = 4 days/week, 0.5 = half-time">Part-time ×</div>
+        <div class="num-wrap"><input type="number" class="income-frac-inp" value="${defaultFrac}" min="0.1" max="1.0" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudgeInRow(this,0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudgeInRow(this,-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
       </div>
     </div>
   `;
@@ -1225,11 +1590,11 @@ function addDependantEvent(opts = {}) {
   row.className = 'dep-event-row';
   row.innerHTML = `
     <div>
-      <div class="sub-label">At Age</div>
+      <div class="sub-label" data-tip="Your age (years) when this change occurs">At Client Age</div>
       <input type="number" class="dep-age-inp" value="${defaultAge}" min="0" max="120" step="1" />
     </div>
     <div>
-      <div class="sub-label">Dependant Count</div>
+      <div class="sub-label" data-tip="New total count of financial dependants&#10;(overrides all previous counts)">Total Dependants</div>
       <input type="number" class="dep-count-inp" value="${defaultCount}" min="0" max="20" step="1" />
     </div>
     <button class="dep-event-remove" type="button" title="Remove event">✕</button>
@@ -1425,7 +1790,7 @@ async function runPrice() {
 
     const res  = await fetch(`${API}/price`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
       body: JSON.stringify(p),
     });
     const data = await res.json();
@@ -1544,7 +1909,7 @@ async function runScenarios() {
   try {
     const res  = await fetch(`${API}/simulate/scenarios`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
       body:    JSON.stringify(payload()),
     });
     const data = await res.json();
@@ -2092,8 +2457,8 @@ function renderBreakdown(b, af) {
     <table>
       <thead><tr>
         <th>Category</th>
-        <th class="num">Before (€)</th>
-        <th class="num">After (€)</th>
+        <th class="num">No Project (€)</th>
+        <th class="num">With Project (€)</th>
         <th class="num">Δ</th>
       </tr></thead>
       <tbody>
@@ -2363,7 +2728,7 @@ async function downloadReport() {
   try {
     const res = await fetch(`${API}/report`, {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
       body:    JSON.stringify(payload()),
     });
 
@@ -2401,6 +2766,320 @@ async function downloadReport() {
     btn.classList.remove('running');
     btn.textContent = '⬇  DOWNLOAD PDF REPORT';
   }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NUDGE — branded number input spinners
+═══════════════════════════════════════════════════════════ */
+function nudge(id, delta) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const step  = parseFloat(inp.step)  || 1;
+  const min   = inp.min !== '' ? parseFloat(inp.min)  : -Infinity;
+  const max   = inp.max !== '' ? parseFloat(inp.max)  :  Infinity;
+  const cur   = parseFloat(inp.value) || 0;
+  const places = (step.toString().split('.')[1] || '').length;
+  const next  = Math.max(min, Math.min(max, parseFloat((cur + delta).toFixed(places))));
+  inp.value = next;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  maybeAutoRun();
+}
+
+function nudgeInRow(btn, delta) {
+  // Find the closest input sibling inside the same num-wrap
+  const wrap = btn.closest('.num-wrap');
+  if (!wrap) return;
+  const inp = wrap.querySelector('input[type=number]');
+  if (!inp) return;
+  const step  = parseFloat(inp.step)  || 1;
+  const min   = inp.min !== '' ? parseFloat(inp.min)  : -Infinity;
+  const max   = inp.max !== '' ? parseFloat(inp.max)  :  Infinity;
+  const cur   = parseFloat(inp.value) || 0;
+  const places = (step.toString().split('.')[1] || '').length;
+  const next  = Math.max(min, Math.min(max, parseFloat((cur + delta).toFixed(places))));
+  inp.value = next;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  maybeAutoRun();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CUSTOM BRANDED SELECT WIDGET
+   Replaces all native <select> inside .custom-select-wrap
+   with a fully ICM-branded dropdown, no browser blue.
+═══════════════════════════════════════════════════════════ */
+class ICMSelect {
+  constructor(selectEl) {
+    this.select = selectEl;
+    this.wrap   = selectEl.closest('.custom-select-wrap');
+    if (!this.wrap || this.wrap.dataset.icmReady) return;
+    this.wrap.dataset.icmReady = '1';
+    this._build();
+  }
+
+  _build() {
+    // Trigger element
+    const trigger = document.createElement('div');
+    trigger.className = 'cs-trigger';
+    trigger.tabIndex  = 0;
+
+    const valueEl = document.createElement('span');
+    valueEl.className = 'cs-value';
+    trigger.appendChild(valueEl);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'cs-arrow';
+    trigger.appendChild(arrow);
+
+    // Dropdown list
+    const dropdown = document.createElement('div');
+    dropdown.className = 'cs-dropdown';
+
+    this.trigger  = trigger;
+    this.valueEl  = valueEl;
+    this.dropdown = dropdown;
+
+    this.wrap.appendChild(trigger);
+    this.wrap.appendChild(dropdown);
+
+    this._syncDisplay();
+    this._buildOptions();
+    this._bindEvents();
+  }
+
+  _syncDisplay() {
+    const sel = this.select;
+    const opt = sel.options[sel.selectedIndex];
+    this.valueEl.textContent = opt ? opt.text : '';
+  }
+
+  _buildOptions() {
+    this.dropdown.innerHTML = '';
+    const sel = this.select;
+    Array.from(sel.options).forEach((opt, idx) => {
+      const item = document.createElement('div');
+      item.className = 'cs-option' + (sel.selectedIndex === idx ? ' selected' : '');
+      item.textContent = opt.text;
+      item.dataset.value = opt.value;
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // don't blur trigger
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        this._syncDisplay();
+        this._buildOptions();
+        this.close();
+      });
+      this.dropdown.appendChild(item);
+    });
+  }
+
+  open() {
+    // Close all other open dropdowns first
+    document.querySelectorAll('.cs-dropdown.open').forEach(d => {
+      d.classList.remove('open');
+      d.previousElementSibling?.classList.remove('open');
+    });
+    this.dropdown.classList.add('open');
+    this.trigger.classList.add('open');
+  }
+
+  close() {
+    this.dropdown.classList.remove('open');
+    this.trigger.classList.remove('open');
+  }
+
+  toggle() {
+    this.dropdown.classList.contains('open') ? this.close() : this.open();
+  }
+
+  _bindEvents() {
+    this.trigger.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
+    this.trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.toggle(); }
+      if (e.key === 'Escape') this.close();
+    });
+
+    // Mirror external changes to the native select (e.g. loadParameters sets innerHTML)
+    const mo = new MutationObserver(() => {
+      this._buildOptions();
+      this._syncDisplay();
+    });
+    mo.observe(this.select, { childList: true });
+
+    // Mirror if the native select value changes from JS
+    this.select.addEventListener('change', () => {
+      this._syncDisplay();
+      this._buildOptions();
+    });
+  }
+}
+
+// Auto-init: upgrade every .custom-select-wrap > select that exists now
+function initAllCustomSelects() {
+  document.querySelectorAll('.custom-select-wrap select').forEach(sel => new ICMSelect(sel));
+}
+
+// Also watch for new .custom-select-wrap elements added dynamically (income rows)
+const _csObserver = new MutationObserver((mutations) => {
+  mutations.forEach(m => {
+    m.addedNodes.forEach(node => {
+      if (node.nodeType !== 1) return;
+      node.querySelectorAll('.custom-select-wrap select').forEach(sel => new ICMSelect(sel));
+    });
+  });
+});
+_csObserver.observe(document.body, { childList: true, subtree: true });
+
+// Close all custom dropdowns on outside click
+document.addEventListener('click', () => {
+  document.querySelectorAll('.cs-dropdown.open').forEach(d => {
+    d.classList.remove('open');
+    d.previousElementSibling?.classList.remove('open');
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════
+   CUSTOM CALENDAR WIDGET
+═══════════════════════════════════════════════════════════ */
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+let _calDate = new Date(1985, 6, 1); // month is 0-based
+let _calOpen = false;
+let _calSelected = new Date(1985, 6, 1); // the currently selected date
+
+function _isoStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function _displayStr(d) {
+  return `${String(d.getDate()).padStart(2,'0')} ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
+}
+
+function renderCal() {
+  const label = document.getElementById('calMonthLabel');
+  const daysEl = document.getElementById('calDays');
+  const yearInp = document.getElementById('calYearInp');
+  if (!label || !daysEl) return;
+  label.textContent = `${MONTHS[_calDate.getMonth()]} ${_calDate.getFullYear()}`;
+  yearInp.value = _calDate.getFullYear();
+
+  const y = _calDate.getFullYear(), m = _calDate.getMonth();
+  const first = new Date(y, m, 1);
+  // Monday-first week: getDay() 0=Sun 1=Mon..6=Sat → offset
+  let startDow = first.getDay(); // 0=Sun
+  startDow = (startDow === 0) ? 6 : startDow - 1; // Mon=0
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const daysInPrev  = new Date(y, m, 0).getDate();
+  const today = new Date();
+
+  const MIN_YEAR = 1940, MAX_YEAR = 2008;
+
+  let html = '';
+  // Previous month tail
+  for (let d = startDow; d > 0; d--) {
+    const day = daysInPrev - d + 1;
+    html += `<div class="cal-day other-month disabled">${day}</div>`;
+  }
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(y, m, d);
+    let cls = 'cal-day';
+    if (date.toDateString() === today.toDateString()) cls += ' today';
+    if (_calSelected && date.toDateString() === _calSelected.toDateString()) cls += ' selected';
+    if (y < MIN_YEAR || y > MAX_YEAR) cls += ' disabled';
+    html += `<div class="${cls}" onclick="calSelectDay(${y},${m},${d})">${d}</div>`;
+  }
+  // Next month head
+  const total = startDow + daysInMonth;
+  const nextDays = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let d = 1; d <= nextDays; d++) {
+    html += `<div class="cal-day other-month disabled">${d}</div>`;
+  }
+  daysEl.innerHTML = html;
+}
+
+function calSelectDay(y, m, d) {
+  _calSelected = new Date(y, m, d);
+  const iso = _isoStr(_calSelected);
+  // update hidden input
+  const inp = document.getElementById('birthDate');
+  inp.value = iso;
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  // update display
+  document.getElementById('calDisplayText').textContent = _displayStr(_calSelected);
+  document.getElementById('calDisplay').classList.add('focused');
+  renderCal();
+  closeCal();
+  maybeAutoRun();
+}
+
+function toggleCal() {
+  _calOpen ? closeCal() : openCal();
+}
+function openCal() {
+  _calOpen = true;
+  document.getElementById('calPopup').classList.add('open');
+  document.getElementById('calDisplay').classList.add('focused');
+  _calDate = new Date(_calSelected.getFullYear(), _calSelected.getMonth(), 1);
+  renderCal();
+}
+function closeCal() {
+  _calOpen = false;
+  document.getElementById('calPopup').classList.remove('open');
+  document.getElementById('calDisplay').classList.remove('focused');
+}
+function calShiftMonth(delta) {
+  _calDate.setMonth(_calDate.getMonth() + delta);
+  renderCal();
+}
+function calGoToday() {
+  const t = new Date();
+  _calDate = new Date(t.getFullYear(), t.getMonth(), 1);
+  renderCal();
+}
+// Year direct input
+document.addEventListener('DOMContentLoaded', () => {});
+setTimeout(() => {
+  // Initialise all branded custom selects (static ones — dynamic rows handled by MutationObserver)
+  initAllCustomSelects();
+
+  const yi = document.getElementById('calYearInp');
+  if (yi) {
+    yi.addEventListener('change', () => {
+      const y = parseInt(yi.value);
+      if (y >= 1940 && y <= 2008) {
+        _calDate.setFullYear(y);
+        renderCal();
+      }
+    });
+  }
+  // Init display
+  document.getElementById('calDisplayText').textContent = _displayStr(_calSelected);
+  renderCal();
+  // Close on outside click
+  document.addEventListener('click', e => {
+    const wrap = document.getElementById('calWrap');
+    if (wrap && !wrap.contains(e.target)) closeCal();
+  });
+}, 0);
+
+/* ═══════════════════════════════════════════════════════════
+   STEPPER HELPERS
+═══════════════════════════════════════════════════════════ */
+function stepDep(delta) {
+  const inp = document.getElementById('dependants');
+  const val = Math.max(0, Math.min(10, (parseInt(inp.value) || 0) + delta));
+  inp.value = val;
+  maybeAutoRun();
+}
+
+function stepField(id, delta, min, max) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const val = Math.max(min, Math.min(max, (parseInt(inp.value) || min) + delta));
+  inp.value = val;
+  maybeAutoRun();
 }
 
 /* ═══════════════════════════════════════════════════════════
