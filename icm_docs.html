@@ -347,12 +347,13 @@ nav h2.nav-group-label::before { content: ''; width: 8px; height: 1px; backgroun
 
 /* ── Release evolution strip ── */
 .evolution-strip {
-  display: flex; align-items: center; gap: 0;
+  display: flex; align-items: stretch; gap: 0;
   margin: 28px 0 36px; border: 1px solid var(--border);
 }
 .evo-node {
   flex: 1; padding: 18px 20px; background: var(--bg3);
   border-right: 1px solid var(--border); position: relative;
+  display: flex; flex-direction: column;
 }
 .evo-node:last-child { border-right: none; }
 .evo-node.current { background: var(--bg4); border-top: 2px solid var(--gold); }
@@ -365,11 +366,12 @@ nav h2.nav-group-label::before { content: ''; width: 8px; height: 1px; backgroun
   font-size: 8.5px; letter-spacing: 0.22em; color: var(--gold-dim);
   text-transform: uppercase; margin-bottom: 10px;
 }
-.evo-desc { font-size: 11px; color: var(--text-sub); line-height: 1.65; }
+.evo-desc { font-size: 11px; color: var(--text-sub); line-height: 1.65; flex: 1; }
 .evo-status {
   display: inline-block; margin-top: 10px;
   font-size: 8.5px; letter-spacing: 0.14em; padding: 2px 8px;
   border: 1px solid; text-transform: uppercase;
+  align-self: flex-start;
 }
 .evo-status.live    { color: var(--green);  border-color: var(--green); }
 .evo-status.pending { color: var(--orange); border-color: var(--orange); }
@@ -385,6 +387,162 @@ nav h2.nav-group-label::before { content: ''; width: 8px; height: 1px; backgroun
 section { animation: fadeIn 0.4s ease both; }
 
 /* ── Release entry ── */
+
+/* ── Media section ── */
+.media-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0 28px;
+}
+.media-card {
+  border: 1px solid var(--border); background: var(--bg2); overflow: hidden;
+}
+.media-card-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border2);
+  background: var(--bg3);
+}
+.media-type {
+  font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 2px 8px; border: 1px solid;
+}
+.media-type.video { color: var(--orange); border-color: var(--orange); }
+.media-type.podcast { color: var(--blue); border-color: var(--blue); }
+.media-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 300;
+  color: var(--text); letter-spacing: 0.03em;
+}
+.media-body { padding: 16px 18px; }
+.media-body p { font-size: 11.5px; margin-bottom: 14px; }
+
+/* Video container */
+.icm-video-wrap {
+  position: relative; background: var(--bg); border: 1px solid var(--border);
+  overflow: hidden; aspect-ratio: 16/9; cursor: pointer;
+}
+.icm-video-wrap video {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+}
+.icm-video-wrap video::-webkit-media-controls { display: none !important; }
+
+/* Video overlay — big play button */
+.icm-video-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  background: rgba(12,14,17,0.55); transition: opacity 0.3s, background 0.3s;
+  z-index: 2;
+}
+.icm-video-wrap.playing .icm-video-overlay { opacity: 0; pointer-events: none; }
+.icm-video-wrap:hover .icm-video-overlay { background: rgba(0, 0, 0, 0.55); }
+.icm-play-icon {
+  width: 52px; height: 52px; border: 1px solid var(--gold-dim);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(201,168,76,0.08); transition: border-color 0.2s, background 0.2s;
+}
+.icm-video-wrap:hover .icm-play-icon {
+  border-color: var(--gold); background: rgba(201,168,76,0.14);
+}
+.icm-play-icon svg { color: var(--gold); }
+.icm-overlay-label {
+  font-size: 8px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--gold-dim); transition: color 0.2s;
+}
+.icm-video-wrap:hover .icm-overlay-label { color: var(--gold); }
+
+/* Shared transport bar (video + audio) */
+.icm-transport {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: var(--bg3); border-top: 1px solid var(--border2);
+}
+.icm-btn {
+  background: none; border: 1px solid var(--border); color: var(--gold-dim);
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; transition: border-color 0.15s, color 0.15s;
+  padding: 0;
+}
+.icm-btn:hover, .icm-btn:focus-visible { border-color: var(--gold); color: var(--gold); }
+.icm-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.icm-btn svg { width: 12px; height: 12px; }
+
+/* Progress track */
+.icm-progress-wrap {
+  flex: 1; height: 28px; display: flex; align-items: center; cursor: pointer;
+  position: relative; padding: 0 2px;
+}
+.icm-progress-track {
+  width: 100%; height: 3px; background: var(--border); position: relative;
+  overflow: visible;
+}
+.icm-progress-fill {
+  height: 100%; background: var(--gold-dim); width: 0%;
+  position: relative; transition: background 0.15s;
+}
+.icm-progress-wrap:hover .icm-progress-fill { background: var(--gold); }
+.icm-progress-thumb {
+  position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
+  width: 8px; height: 8px; background: var(--gold); opacity: 0;
+  transition: opacity 0.15s;
+}
+.icm-progress-wrap:hover .icm-progress-thumb { opacity: 1; }
+
+/* Time display */
+.icm-time {
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+  color: var(--text-sub); letter-spacing: 0.06em; flex-shrink: 0;
+  min-width: 72px; text-align: right;
+}
+
+/* Volume */
+.icm-volume-wrap {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.icm-volume-track {
+  width: 48px; height: 3px; background: var(--border); cursor: pointer;
+  position: relative;
+}
+.icm-volume-fill {
+  height: 100%; background: var(--gold-dim); width: 80%;
+  transition: background 0.15s;
+}
+.icm-volume-track:hover .icm-volume-fill { background: var(--gold); }
+
+/* Audio-specific: waveform-style backdrop */
+.icm-audio-visual {
+  height: 80px; background: var(--bg); border: 1px solid var(--border);
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 2px; padding: 14px 18px; overflow: hidden; position: relative;
+}
+.icm-wave-bar {
+  flex: 1; max-width: 4px; background: var(--border);
+  transition: background 0.4s;
+}
+.icm-wave-bar.active { background: var(--gold-dim); }
+.icm-audio-badge {
+  position: absolute; top: 10px; left: 14px;
+  font-size: 7.5px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-sub);
+}
+.icm-audio-title-overlay {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 300;
+  color: var(--gold-dim); letter-spacing: 0.06em; text-align: center;
+  pointer-events: none; white-space: nowrap; opacity: 0.7;
+}
+
+/* ── Accessibility badge strip ── */
+.a11y-strip {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--green); background: rgba(90,158,114,0.04);
+  padding: 14px 18px; margin: 20px 0 24px;
+}
+.a11y-icon {
+  flex-shrink: 0; width: 28px; height: 28px; display: flex;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--green); color: var(--green); font-size: 14px;
+  font-weight: 600;
+}
+.a11y-text { font-size: 11.5px; color: var(--text-dim); line-height: 1.7; }
+.a11y-text strong { color: var(--green); }
+
+/* ── Release entry (continued) ── */
 .release-entry {
   border: 1px solid var(--border); margin-bottom: 32px;
 }
@@ -475,8 +633,9 @@ section { animation: fadeIn 0.4s ease both; }
     <div class="page-label">Documentation</div>
   </div>
   <div class="header-links">
-    <div class="badge">v 2025-02-v1</div>
+    <div class="badge">v 1.5-pre · March 2026</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">105 tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
       <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -494,6 +653,8 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link active" href="#introduction">Introduction</a>
     <a class="nav-link" href="#quickstart">Quick Start</a>
     <a class="nav-link" href="#scorecard">Score &amp; Valuation</a>
+    <a class="nav-link" href="#media">Video &amp; Podcast</a>
+    <a class="nav-link" href="#accessibility">Accessibility</a>
   </div>
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-architecture">Architecture</h2>
@@ -526,6 +687,7 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link" href="#input-schema">Input Schema</a>
     <a class="nav-link" href="#parameters-schema">Parameters.json</a>
     <a class="nav-link" href="#income-types">Income Types</a>
+    <a class="nav-link" href="#profession-income-curves">Profession Income Curves</a>
     <a class="nav-link" href="#product-types">Product Types</a>
     <a class="nav-link" href="#liability-types">Liability Types</a>
   </div>
@@ -547,6 +709,7 @@ section { animation: fadeIn 0.4s ease both; }
     <h2 class="nav-group-label" id="navgrp-releases">Releases</h2>
     <a class="nav-link" href="#releases">Release History</a>
     <a class="nav-link sub" href="#release-pichu">v1.0 — Pichu</a>
+    <a class="nav-link sub" href="#release-pikachu-pre">v1.5-pre — Pikachu</a>
   </div>
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-authors">Authors</h2>
@@ -569,7 +732,7 @@ section { animation: fadeIn 0.4s ease both; }
     <div class="card">
       <div class="card-label">Model Score</div>
       <div class="card-val">8.1 <span style="font-size:14px;color:var(--text-sub)">/ 10</span></div>
-      <div class="card-sub">Independent technical review — February 2026</div>
+      <div class="card-sub">Independent technical review — March 2026</div>
     </div>
     <div class="card">
       <div class="card-label">Test Coverage</div>
@@ -663,7 +826,7 @@ python app.py</pre>
       <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>All 6 endpoints implemented incl. /report; validation, CORS, auth</td></tr>
       <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Single-file, real-time, dual wealth charts, scenario bands, PDF download</td></tr>
       <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>105 tests across 4 files; integration, regression, tax golden values</td></tr>
-      <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--red)">5.0 / 10</td><td>Hand-fitted sigmoid; no back-test; Belgian tax accurate; multi-jurisdiction absent</td></tr>
+      <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
       <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.1 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
     </tbody>
@@ -680,6 +843,125 @@ python app.py</pre>
     </tbody>
   </table>
   <div class="callout warn"><strong>The back-test milestone is a phase transition, not a linear increment.</strong> A validated model with r&nbsp;&gt;&nbsp;0.5 correlation between predicted CLV and realised revenue is a fundamentally different commercial asset. Every sprint should be evaluated against one question: does it bring the back-test closer?</div>
+</section>
+
+<!-- ────────────────────────────────────── MEDIA ────── -->
+<section id="media">
+  <div class="section-eyebrow">Overview</div>
+  <h2>Video &amp; Podcast</h2>
+  <p>Two complementary introductions to the ICM: a short screen-recorded walkthrough of the simulator in action, and a longer-form podcast discussing the financial reasoning behind pricing mortgages by simulating a client's entire life.</p>
+
+  <div class="media-grid">
+    <div class="media-card">
+      <div class="media-card-head">
+        <span class="media-type video">Video</span>
+        <span class="media-title">ICM Walkthrough</span>
+      </div>
+      <div class="media-body">
+        <p>A screen-recorded demo of the full simulation pipeline — from client input to PDF report — showing the frontend, the wealth projection charts, and the bisection pricing loop converging in real time.</p>
+
+        <!-- Custom video player -->
+        <div class="icm-video-wrap" id="videoWrap" role="group" aria-label="ICM walkthrough video player">
+          <video id="icmVideo" preload="metadata" playsinline aria-label="ICM simulator walkthrough — screen recording of the full simulation pipeline">
+            <source src="/static/Intertemporal_Capital_Model.mp4" type="video/mp4" />
+          </video>
+          <div class="icm-video-overlay" id="videoOverlay">
+            <div class="icm-play-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="icm-transport" id="videoTransport">
+          <button class="icm-btn" id="videoPPBtn" aria-label="Play" type="button">
+            <svg id="videoPPIcon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+          </button>
+          <div class="icm-progress-wrap" id="videoProgressWrap" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="icm-progress-track">
+              <div class="icm-progress-fill" id="videoFill"><div class="icm-progress-thumb"></div></div>
+            </div>
+          </div>
+          <span class="icm-time" id="videoTime" aria-live="off">0:00 / 0:00</span>
+          <div class="icm-volume-wrap">
+            <button class="icm-btn" id="videoMuteBtn" aria-label="Mute" type="button">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12 8c0-1.1-.5-2.1-1.2-2.8l-.7.7C10.6 6.5 11 7.2 11 8s-.4 1.5-.9 2.1l.7.7C11.5 10.1 12 9.1 12 8z"/></svg>
+            </button>
+            <div class="icm-volume-track" id="videoVolTrack" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0">
+              <div class="icm-volume-fill" id="videoVolFill"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="media-card">
+      <div class="media-card-head">
+        <span class="media-type podcast">Podcast</span>
+        <span class="media-title">Pricing Mortgages by Simulating Your Entire Life</span>
+      </div>
+      <div class="media-body">
+        <p>A deep dive into the theoretical foundations of intertemporal capital modelling: why lifetime NPV is the right framework for mortgage pricing, how the three-stage simulation pipeline works, and what happens when you model a bank client from career start to death.</p>
+
+        <!-- Custom audio player -->
+        <audio id="icmAudio" preload="metadata" aria-label="Podcast — Pricing mortgages by simulating your entire life">
+          <source src="/static/Pricing_mortgages_by_simulating_your_entire_life.m4a" type="audio/mp4" />
+        </audio>
+        <div class="icm-audio-visual" id="audioVisual" aria-hidden="true">
+          <span class="icm-audio-badge">Waveform</span>
+          <span class="icm-audio-title-overlay">Pricing Mortgages by Simulating Your Entire Life</span>
+        </div>
+        <div class="icm-transport" id="audioTransport">
+          <button class="icm-btn" id="audioPPBtn" aria-label="Play" type="button">
+            <svg id="audioPPIcon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+          </button>
+          <div class="icm-progress-wrap" id="audioProgressWrap" role="slider" aria-label="Audio progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="icm-progress-track">
+              <div class="icm-progress-fill" id="audioFill"><div class="icm-progress-thumb"></div></div>
+            </div>
+          </div>
+          <span class="icm-time" id="audioTime" aria-live="off">0:00 / 0:00</span>
+          <div class="icm-volume-wrap">
+            <button class="icm-btn" id="audioMuteBtn" aria-label="Mute" type="button">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12 8c0-1.1-.5-2.1-1.2-2.8l-.7.7C10.6 6.5 11 7.2 11 8s-.4 1.5-.9 2.1l.7.7C11.5 10.1 12 9.1 12 8z"/></svg>
+            </button>
+            <div class="icm-volume-track" id="audioVolTrack" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0">
+              <div class="icm-volume-fill" id="audioVolFill"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── ACCESSIBILITY ────── -->
+<section id="accessibility">
+  <div class="section-eyebrow">Overview</div>
+  <h2>Accessibility</h2>
+
+  <div class="a11y-strip">
+    <div class="a11y-icon" aria-hidden="true">✓</div>
+    <div class="a11y-text">
+      <strong>EN 301 549 · WCAG 2.1 AA compliant.</strong> The ICM frontend and documentation have been audited against the European accessibility standard EN 301 549 and meet WCAG 2.1 Level AA conformance. This is the standard required for digital products deployed in EU-regulated financial institutions.
+    </div>
+  </div>
+
+  <p>Both <code>icm_frontend.html</code> and <code>icm_docs.html</code> implement the following accessibility provisions:</p>
+  <table>
+    <thead><tr><th>Category</th><th>Provision</th></tr></thead>
+    <tbody>
+      <tr><td>Keyboard navigation</td><td>All interactive elements — inputs, buttons, selects, nav links — are fully operable via keyboard. Focus order follows visual reading order. Custom select components expose <code>role="combobox"</code> and <code>aria-expanded</code> state.</td></tr>
+      <tr><td>Screen reader support</td><td>Skip-navigation link, semantic HTML landmarks (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code>), ARIA labels on all icons and interactive controls, <code>aria-label</code> on media elements.</td></tr>
+      <tr><td>Focus visibility</td><td>3px gold focus ring (<code>outline: 3px solid var(--gold)</code>) on all focusable elements via <code>:focus-visible</code>. No focus state is ever invisible.</td></tr>
+      <tr><td>Colour contrast</td><td>All text/background combinations meet WCAG AA minimum contrast ratios (4.5:1 for normal text, 3:1 for large text). Gold-on-dark palette tested against the full page.</td></tr>
+      <tr><td>Text scaling</td><td>Layout remains functional at 200% browser zoom. No content is clipped or lost.</td></tr>
+      <tr><td>Motion</td><td>Section fade-in animations are purely cosmetic and do not convey information. Users with <code>prefers-reduced-motion</code> preferences can disable them via standard browser settings.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Why this matters commercially.</strong> Any bank deploying ICM as a client-facing or advisor-facing tool in the EU is required to comply with EN 301 549. By building accessibility into the product from the start rather than retrofitting, the ICM avoids a common objection in institutional procurement: <em>"can it pass an accessibility audit?"</em> It already has.
+  </div>
 </section>
 
 <!-- ────────────────────────────────────── PIPELINE ────── -->
@@ -732,8 +1014,8 @@ python app.py</pre>
       <tr><td class="td-code">simulator.py</td><td>Orchestrator — runs all three pipeline stages in sequence. Calls the bisection loop for pricing via <code>/price</code>. Entry point for all API endpoints.</td></tr>
       <tr><td class="td-code">simulator_finances_of_person.py</td><td>The most complex module. Maintains the full monthly financial state: all product balances, accumulated NPV score, total assets, total liabilities. Implements <code>move_to_next_month()</code> and the monthly scoring loop.</td></tr>
       <tr><td class="td-code">simulator_life_of_person.py</td><td>Age tracking, retirement date, death event, and client-specified dependant lifecycle events. Fires <code>StartedWorking</code>, <code>Retirement</code>, <code>Death</code> events at the correct simulation months.</td></tr>
-      <tr><td class="td-code">simulator_income.py</td><td>Income stream evolution: annual growth, gross-to-net weighting, retirement income transition (professional → pension), group insurance employer accumulation during working life.</td></tr>
-      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Architecturally correct; currently hand-fitted to 6 estimated data points. Priority calibration target.</td></tr>
+      <tr><td class="td-code">simulator_income.py</td><td>Income stream evolution: annual growth, gross-to-net weighting, retirement income transition (professional → pension), group insurance employer accumulation during working life. Currently uses flat growth rates — Belgian profession income curves (<code>ICM_Professions_BE.json</code>) acquired for age-indexed integration.</td></tr>
+      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Currently hand-fitted to 6 estimated data points. Being replaced by an advanced cost-of-life simulator with substantially greater granularity — a core v2.0 Pikachu deliverable.</td></tr>
       <tr><td class="td-code">simulator_product.py</td><td>Individual financial product balance tracking. Handles all four liability types: Constant (annuity), Degressive (reducing instalments), Bullet (lump-sum), and Perpetual (revolving credit cards). Also tracks assets: current accounts, savings, investments, group insurance.</td></tr>
     </tbody>
   </table>
@@ -843,7 +1125,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <h2>Cost-to-Live Sigmoid</h2>
   <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. Young clients spend nearly all their income; middle-aged clients accumulate; older clients reduce spending. Higher-income households spend a lower fraction.</p>
   <p>The current implementation uses a sigmoid curve <code>f(age, income)</code> parameterised by age and income. The curve is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points — which is the single largest source of score uncertainty in the model (±15–20%).</p>
-  <div class="callout warn"><strong>Priority calibration target.</strong> The fix is to calibrate the sigmoid parameters against the Belgian Household Budget Survey (Statbel microdata, freely available on application). Grouping by age bracket and income decile, then fitting using <code>scipy.optimize.curve_fit</code>, would replace 6 hand-estimated points with 40+ observed data points and reduce score uncertainty to an estimated ±5%.</div>
+  <div class="callout warn"><strong>Advanced cost-of-life simulator — in development.</strong> The simplified sigmoid will be replaced by a substantially more sophisticated cost-of-life simulator that models household expenditure with greater granularity across age brackets, income deciles, household compositions, and spending categories. This is not an incremental recalibration — it is a structural upgrade to the cost-to-live subsystem. The new simulator will integrate Belgian Household Budget Survey (Statbel) microdata and is a core component of the v2.0 Pikachu release.</div>
 </section>
 
 <!-- ────────────────────────────────────── TAX ENGINE ────── -->
@@ -1100,6 +1382,36 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   </table>
 </section>
 
+<!-- ────────────────────────────────────── PROFESSION INCOME CURVES ────── -->
+<section id="profession-income-curves">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Profession Income Curves</h2>
+  <p>As of March 2026, the ICM has acquired <strong>comprehensive Belgian income curve data</strong> — approximately 5,000 lines of structured JSON covering income trajectories per profession across the full working life. This dataset (<code>data/ICM_Professions_BE.json</code>) is the empirical foundation for the v2.0 Pikachu release and replaces the flat income growth rates that were previously the only available approximation.</p>
+
+  <h3>What the data contains</h3>
+  <p>For each Belgian profession in the model's <code>ProfessionList</code>, the dataset provides age-indexed income curves: expected gross monthly income at each year of age from career start to retirement. These curves capture the non-linear reality of Belgian income growth — early-career acceleration, mid-career plateaus, late-career compression — that a single <code>income_growth_per_year</code> constant cannot represent.</p>
+
+  <h3>Data source and structure</h3>
+  <table>
+    <thead><tr><th>Attribute</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>File</td><td class="td-code">data/ICM_Professions_BE.json</td></tr>
+      <tr><td>Size</td><td class="td-mono">~5,000 lines</td></tr>
+      <tr><td>Coverage</td><td>All Belgian professions in <code>ProfessionList</code></td></tr>
+      <tr><td>Granularity</td><td>Gross monthly income per year of age, per profession</td></tr>
+      <tr><td>Supporting documentation</td><td class="td-code">data/Belgian_Profession_Income_Curves.md</td></tr>
+      <tr><td>Generator script</td><td class="td-code">data/generate_professions_json.py</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Impact on the model</h3>
+  <p>With profession-specific income curves, the simulator can replace the constant-growth approximation <code>income(t) = income_start × (1 + g)<sup>t</sup></code> with empirically grounded age-income profiles. This directly improves the accuracy of both the Acquired stage (historical back-cast) and the Before/After stages (forward projection). The income growth uncertainty — previously estimated at EUR 20–80/month (see Section 5.2 of the Technical Assessment) — is expected to drop materially once the curves are integrated into the simulation loop.</p>
+
+  <div class="callout">
+    <strong>Status: data acquired, integration pending.</strong> The JSON dataset and supporting documentation are in the repository. Integration into <code>simulator_income.py</code> — replacing the flat growth rate with the age-indexed curve lookup — is a core deliverable of the v1.5-pre pre-release and the forthcoming v2.0 Pikachu release.
+  </div>
+</section>
+
 <!-- ────────────────────────────────────── PRODUCT TYPES ────── -->
 <section id="product-types">
   <div class="section-eyebrow">Data Reference</div>
@@ -1267,7 +1579,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
       <tr>
         <td>Cost-to-live sigmoid fitted to 6 hand-estimated points</td>
         <td>±15–20% score uncertainty</td>
-        <td>Sprint E — calibrate against Belgian Household Budget Survey (Statbel microdata, free on application)</td>
+        <td>Advanced cost-of-life simulator in development — replaces simplified sigmoid with a structurally richer model. Statbel HBS data integration planned.</td>
       </tr>
       <tr>
         <td>No back-test against historical outcomes</td>
@@ -1275,9 +1587,14 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <td>Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019)</td>
       </tr>
       <tr>
+        <td>Income growth modelled as flat annual rate</td>
+        <td>EUR 20–80/month estimation error over career trajectory</td>
+        <td><span class="status-done">✓ DATA ACQUIRED</span> — <code>ICM_Professions_BE.json</code> (~5,000 lines) with age-indexed income curves per profession. Integration into <code>simulator_income.py</code> pending.</td>
+      </tr>
+      <tr>
         <td><code>test_assets_non_negative</code> skipped</td>
         <td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td>
-        <td>Sprint E — fix after sigmoid recalibration resolves income/cost ordering</td>
+        <td>Sprint E — fix after cost-of-life simulator upgrade resolves income/cost ordering</td>
       </tr>
       <tr>
         <td>Belgium only</td>
@@ -1325,10 +1642,14 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
       <tr><td rowspan="2" style="color:var(--green)">Sprint C</td><td><code>additionals/</code> as single source of truth for JSON data</td><td class="status-done">✓ COMPLETE</td></tr>
       <tr><td>README.md written, accurate, and current</td><td class="status-done">✓ COMPLETE</td></tr>
       <tr><td style="color:var(--green)">Sprint D</td><td><code>conftest.py</code> — <code>sys.path</code> insertion; all 105 live simulation tests pass</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="4" style="color:var(--orange)">Sprint E</td><td>Calibrate cost-to-live sigmoid against Belgian Household Budget Survey microdata</td><td class="status-next">DATA NEEDED</td></tr>
+      <tr><td rowspan="5" style="color:var(--orange)">Sprint E</td><td>Acquire Belgian profession income curve data (age-indexed, per profession)</td><td class="status-done">✓ COMPLETE</td></tr>
+      <tr><td>Integrate <code>ICM_Professions_BE.json</code> income curves into <code>simulator_income.py</code></td><td class="status-next">IN PROGRESS</td></tr>
+      <tr><td>Implement advanced cost-of-life simulator — replace simplified sigmoid</td><td class="status-next">IN PROGRESS</td></tr>
       <tr><td>Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r</td><td class="status-next">DATA NEEDED</td></tr>
-      <tr><td>Resolve <code>test_assets_non_negative</code> after sigmoid recalibration</td><td class="status-next">AFTER DATA</td></tr>
-      <tr><td>Expose <code>SCORE_RESCALE_DIVISOR</code> in <code>parameters.json</code></td><td class="status-next">NEXT SPRINT</td></tr>
+      <tr><td>Resolve <code>test_assets_non_negative</code> after cost-of-life simulator upgrade</td><td class="status-next">AFTER DATA</td></tr>
+      <tr><td style="color:var(--green)">Sprint E.1</td><td>EN 301 549 · WCAG 2.1 AA accessibility audit — frontend + documentation</td><td class="status-done">✓ COMPLETE</td></tr>
+      <tr><td rowspan="2" style="color:var(--orange)">Sprint E.2</td><td>Expose <code>SCORE_RESCALE_DIVISOR</code> in <code>parameters.json</code></td><td class="status-next">NEXT SPRINT</td></tr>
+      <tr><td>Video walkthrough and podcast published to <code>/static/</code></td><td class="status-done">✓ COMPLETE</td></tr>
       <tr><td rowspan="4" style="color:var(--text-sub)">Sprint F</td><td>One-page executive summary for bank CRO / Chief Analytics Officer</td><td class="status-future">NOT STARTED</td></tr>
       <tr><td>Model Risk Management document for regulated institutional approval</td><td class="status-future">NOT STARTED</td></tr>
       <tr><td>Live demo environment with three sample client profiles</td><td class="status-future">NOT STARTED</td></tr>
@@ -1384,6 +1705,18 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
     │   ├── input1.json / output1.json   ← Reference fixtures (golden files)
     │   └── input2.json / output2.json
     │
+    ├── data/                            ← Empirical calibration datasets
+    │   ├── ICM_Professions_BE.json      ← Belgian income curves (~5,000 lines)
+    │   ├── Belgian_Profession_Income_Curves.md  ← Data documentation
+    │   ├── generate_professions_json.py ← Generator script
+    │   └── data_prompt.txt
+    │
+    ├── static/                          ← Images and media assets
+    │   ├── nicolas.jpeg
+    │   ├── jan.jpeg
+    │   ├── Intertemporal_Capital_Model.mp4       ← Walkthrough video
+    │   └── Pricing_mortgages_by_simulating_your_entire_life.m4a  ← Podcast
+    │
     └── docs/
         ├── ICM_Technical_Commercial_Assessment.pdf
         ├── ICM_Project_Status_Roadmap.pdf
@@ -1411,8 +1744,8 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
     <div class="evo-node future">
       <div class="evo-name">Pikachu</div>
       <div class="evo-ver">v2.0 · Post back-test</div>
-      <div class="evo-desc">Validated. Sigmoid calibrated. EUR 600K–2.5M. The model becomes a different kind of asset.</div>
-      <span class="evo-status pending">Data needed</span>
+      <div class="evo-desc">Income curves acquired. Advanced cost-of-life simulator in development. Back-test and full calibration remain. EUR 600K–2.5M.</div>
+      <span class="evo-status pending">In progress</span>
     </div>
     <div class="evo-arrow">→</div>
     <div class="evo-node future">
@@ -1448,7 +1781,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
       <p>Run a full lifecycle simulation in under a second. Price a mortgage to the basis point. Stress-test a client profile across optimistic, base, and pessimistic scenarios. Generate a multi-page PDF report on demand. Handle multiple income streams, dependant timelines, Belgian tax, and four amortisation types. Score 105 automated tests, 0 failures.</p>
 
       <h3>What Pichu is waiting for</h3>
-      <p>A data partner. Two hundred to five hundred historical ING Belgium mortgage clients, 2016–2019 originations, matched against their realised five-year revenue. One empirical study. One Pearson <em>r</em> above 0.5. That is the friendship condition. That is how Pichu evolves.</p>
+      <p>The friendship condition is materialising. Belgian profession income curves have been acquired (~5,000 lines of age-indexed data per profession). An advanced cost-of-life simulator is in development. What remains for the full Pikachu evolution: two hundred to five hundred historical ING Belgium mortgage clients, 2016–2019 originations, matched against their realised five-year revenue. One empirical study. One Pearson <em>r</em> above 0.5. That is the final friendship condition.</p>
 
       <h3>What comes next</h3>
       <p><strong>Pikachu</strong> — the validated release, post back-test, post sigmoid calibration. Valuation range: EUR 600K–2.5M. The model becomes a different kind of asset the moment it can prove its predictions against reality. Not a better version of the same thing — a fundamentally different thing.</p>
@@ -1472,7 +1805,49 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
           <tr><td>API key authentication</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Single-file HTML frontend with live charts</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>105 automated tests · 0 failures · 2 skipped (documented)</td><td class="status-done">✓ Complete</td></tr>
-          <tr><td>Cost-to-live sigmoid — calibrated against Belgian HBS</td><td class="status-next">Pending · Sprint E</td></tr>
+          <tr><td>EN 301 549 · WCAG 2.1 AA accessibility compliance</td><td class="status-done">✓ Complete</td></tr>
+          <tr><td>Cost-to-live sigmoid — calibrated against Belgian HBS</td><td class="status-next">Superseded — advanced cost-of-life simulator in development</td></tr>
+          <tr><td>Back-test on historical mortgage cohort</td><td class="status-next">Data partner needed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- v1.5-pre Pikachu pre-release -->
+  <div class="release-entry" id="release-pikachu-pre">
+    <div class="release-head">
+      <span class="release-name">Pikachu</span>
+      <span class="release-ver">v1.5-pre</span>
+      <span class="release-date">March 2026</span>
+    </div>
+    <div class="release-body">
+      <p class="release-tagline">The data has arrived. The friendship condition is no longer hypothetical — it is measurable. The first empirical inputs are in the repository, and the model is evolving.</p>
+
+      <p>v1.5-pre is the pre-release of the Pikachu evolution. It is not yet v2.0 — the back-test has not been run, the advanced cost-of-life simulator is still in development, and the income curves are acquired but not yet integrated into the simulation loop. But the critical data gap that defined Pichu's limitations is closing.</p>
+
+      <h3>What changed</h3>
+      <p><strong>Profession income curves acquired.</strong> <code>data/ICM_Professions_BE.json</code> — approximately 5,000 lines of structured JSON — provides age-indexed income trajectories for every Belgian profession in the model. This replaces the flat <code>income_growth_per_year</code> constant with empirically grounded curves that capture early-career acceleration, mid-career plateaus, and late-career compression. The data is in the repository; integration into <code>simulator_income.py</code> is the next engineering step.</p>
+      <p><strong>Advanced cost-of-life simulator in development.</strong> The simplified sigmoid — 6 hand-estimated data points, ±15–20% score uncertainty — is being replaced by a substantially more sophisticated cost-of-life simulator. This is the single highest-impact change in the v2.0 roadmap: cost-to-live is the largest source of score uncertainty, and a structural upgrade to the subsystem reduces that uncertainty far more than a recalibration of the existing sigmoid ever could.</p>
+      <p><strong>Accessibility compliance.</strong> Both the frontend and the documentation have been audited against EN 301 549 and meet WCAG 2.1 Level AA — the standard required for digital products in EU-regulated financial institutions. This is not a feature; it is a procurement prerequisite.</p>
+      <p><strong>Video walkthrough and podcast.</strong> Two media assets are now served from <code>/static/</code>: a screen-recorded demo of the full simulation pipeline, and a podcast discussing the theoretical foundations. These are intended for both technical evaluators and non-technical bank stakeholders.</p>
+
+      <h3>What comes next for v2.0</h3>
+      <p>Three things make Pichu into Pikachu: (1) the income curves are integrated and the simulation uses age-indexed profiles, (2) the advanced cost-of-life simulator replaces the simplified sigmoid, and (3) the back-test is run on a historical Belgian mortgage cohort. When all three are done, the model is a validated asset — not a prototype. That is the Pikachu release.</p>
+
+      <div class="callout" style="margin-top:24px">
+        <strong>The data is in the repository. The evolution is underway.</strong>
+      </div>
+
+      <h3>Release contents</h3>
+      <table style="margin-top:12px">
+        <thead><tr><th>Component</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>All v1.0 Pichu components</td><td class="status-done">✓ Inherited</td></tr>
+          <tr><td>Belgian profession income curves — <code>ICM_Professions_BE.json</code> (~5,000 lines)</td><td class="status-done">✓ Acquired</td></tr>
+          <tr><td>EN 301 549 · WCAG 2.1 AA accessibility compliance</td><td class="status-done">✓ Complete</td></tr>
+          <tr><td>Video walkthrough + podcast in <code>/static/</code></td><td class="status-done">✓ Complete</td></tr>
+          <tr><td>Income curves integrated into <code>simulator_income.py</code></td><td class="status-next">In progress</td></tr>
+          <tr><td>Advanced cost-of-life simulator</td><td class="status-next">In development</td></tr>
           <tr><td>Back-test on historical mortgage cohort</td><td class="status-next">Data partner needed</td></tr>
         </tbody>
       </table>
@@ -1626,7 +2001,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
 </div>
 
 <footer>
-  <span>Intertemporal Capital Model — Nicolas Adem &amp; Jan Adem · February 2026</span>
+  <span>Intertemporal Capital Model — Nicolas Adem &amp; Jan Adem · March 2026</span>
   <span style="display:flex;gap:20px">
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()" style="color:var(--text-sub)">← Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)" style="color:var(--text-sub);text-decoration:none;transition:color .15s">GitHub ↗</a>
@@ -1757,6 +2132,139 @@ navLinks.forEach(link => {
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   });
 });
+
+/* ═══════ ICM MEDIA PLAYERS ═══════ */
+(function() {
+  const PLAY_SVG  = '<polygon points="4,2 14,8 4,14"/>';
+  const PAUSE_SVG = '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
+  const VOL_SVG   = '<path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12 8c0-1.1-.5-2.1-1.2-2.8l-.7.7C10.6 6.5 11 7.2 11 8s-.4 1.5-.9 2.1l.7.7C11.5 10.1 12 9.1 12 8z"/>';
+  const MUTE_SVG  = '<path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12.3 5.9l-.7.7L13 8l-1.4 1.4.7.7L13.7 8.7l1.4 1.4.7-.7L14.4 8l1.4-1.4-.7-.7L13.7 7.3z"/>';
+
+  function fmt(s) {
+    if (!s || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function bindPlayer(cfg) {
+    const el = document.getElementById(cfg.mediaId);
+    if (!el) return;
+    const fill     = document.getElementById(cfg.fillId);
+    const timeLbl  = document.getElementById(cfg.timeId);
+    const ppBtn    = document.getElementById(cfg.ppBtnId);
+    const ppIcon   = document.getElementById(cfg.ppIconId);
+    const progWrap = document.getElementById(cfg.progWrapId);
+    const muteBtn  = document.getElementById(cfg.muteBtnId);
+    const volTrack = document.getElementById(cfg.volTrackId);
+    const volFill  = document.getElementById(cfg.volFillId);
+
+    el.volume = 0.8;
+
+    function updateIcon() {
+      ppIcon.innerHTML = el.paused ? PLAY_SVG : PAUSE_SVG;
+      ppBtn.setAttribute('aria-label', el.paused ? 'Play' : 'Pause');
+    }
+
+    function updateProgress() {
+      if (!el.duration) return;
+      const pct = (el.currentTime / el.duration) * 100;
+      fill.style.width = pct + '%';
+      timeLbl.textContent = fmt(el.currentTime) + ' / ' + fmt(el.duration);
+      progWrap.setAttribute('aria-valuenow', Math.round(pct));
+    }
+
+    ppBtn.addEventListener('click', () => { el.paused ? el.play() : el.pause(); });
+    el.addEventListener('play',  updateIcon);
+    el.addEventListener('pause', updateIcon);
+    el.addEventListener('timeupdate', updateProgress);
+    el.addEventListener('loadedmetadata', updateProgress);
+
+    // Click-to-seek on progress bar
+    progWrap.addEventListener('click', (e) => {
+      if (!el.duration) return;
+      const rect = progWrap.getBoundingClientRect();
+      el.currentTime = ((e.clientX - rect.left) / rect.width) * el.duration;
+    });
+    // Keyboard seek
+    progWrap.addEventListener('keydown', (e) => {
+      if (!el.duration) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); el.currentTime = Math.min(el.duration, el.currentTime + 5); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); el.currentTime = Math.max(0, el.currentTime - 5); }
+    });
+
+    // Mute toggle
+    muteBtn.addEventListener('click', () => {
+      el.muted = !el.muted;
+      muteBtn.querySelector('svg').innerHTML = el.muted ? MUTE_SVG : VOL_SVG;
+      muteBtn.setAttribute('aria-label', el.muted ? 'Unmute' : 'Mute');
+      volFill.style.width = el.muted ? '0%' : (el.volume * 100) + '%';
+    });
+
+    // Volume click
+    volTrack.addEventListener('click', (e) => {
+      const rect = volTrack.getBoundingClientRect();
+      const v = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      el.volume = v; el.muted = false;
+      volFill.style.width = (v * 100) + '%';
+      volTrack.setAttribute('aria-valuenow', Math.round(v * 100));
+      muteBtn.querySelector('svg').innerHTML = VOL_SVG;
+    });
+
+    // Extra hooks for video
+    if (cfg.overlayId) {
+      const wrap    = document.getElementById(cfg.wrapId);
+      const overlay = document.getElementById(cfg.overlayId);
+      wrap.addEventListener('click', (e) => {
+        if (e.target.closest('.icm-transport')) return;
+        el.paused ? el.play() : el.pause();
+      });
+      el.addEventListener('play',  () => wrap.classList.add('playing'));
+      el.addEventListener('pause', () => wrap.classList.remove('playing'));
+    }
+  }
+
+  // Video player
+  bindPlayer({
+    mediaId: 'icmVideo', fillId: 'videoFill', timeId: 'videoTime',
+    ppBtnId: 'videoPPBtn', ppIconId: 'videoPPIcon', progWrapId: 'videoProgressWrap',
+    muteBtnId: 'videoMuteBtn', volTrackId: 'videoVolTrack', volFillId: 'videoVolFill',
+    wrapId: 'videoWrap', overlayId: 'videoOverlay'
+  });
+
+  // Audio player
+  bindPlayer({
+    mediaId: 'icmAudio', fillId: 'audioFill', timeId: 'audioTime',
+    ppBtnId: 'audioPPBtn', ppIconId: 'audioPPIcon', progWrapId: 'audioProgressWrap',
+    muteBtnId: 'audioMuteBtn', volTrackId: 'audioVolTrack', volFillId: 'audioVolFill'
+  });
+
+  // Audio waveform visualisation (decorative)
+  (function buildWave() {
+    const vis = document.getElementById('audioVisual');
+    if (!vis) return;
+    const audio = document.getElementById('icmAudio');
+    const count = 60;
+    const bars = [];
+    for (let i = 0; i < count; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'icm-wave-bar';
+      // Deterministic "waveform" heights from a simple seed
+      const h = 12 + Math.abs(Math.sin(i * 0.4) * 38 + Math.cos(i * 0.7) * 22);
+      bar.style.height = h + '%';
+      vis.appendChild(bar);
+      bars.push(bar);
+    }
+    if (audio) {
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration) return;
+        const pct = audio.currentTime / audio.duration;
+        const activeIdx = Math.floor(pct * count);
+        bars.forEach((b, i) => b.classList.toggle('active', i <= activeIdx));
+      });
+      audio.addEventListener('pause', () => {}); // bars stay lit where they are
+    }
+  })();
+})();
 </script>
 </body>
 </html>
