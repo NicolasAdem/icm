@@ -19,17 +19,17 @@
   --border2:   #1a1f27;
   --gold:      #c9a84c;
   --gold2:     #e8c87a;
-  --gold-dim:  #7a5f24;
+  --gold-dim:  #b08840;
   --gold-glow: rgba(201,168,76,0.12);
   --text:      #cdc8bf;
-  --text-dim:  #6a6660;
-  --text-sub:  #3d4248;
-  --green:     #5a9e72;
-  --red:       #b85050;
-  --blue:      #4a83b4;
-  --blue-dim:  #2a4a66;
-  --orange:    #e8903a;
-  --orange-dim:#7a4818;
+  --text-dim:  #8a8580;
+  --text-sub:  #6a7078;
+  --green:     #7a9478;
+  --red:       #a07070;
+  --blue:      #7e8a98;
+  --blue-dim:  #4a5260;
+  --orange:    #c9a84c;
+  --orange-dim:#7a6830;
   --chart-h:   300px;
   --panel-w:   380px;
 }
@@ -65,15 +65,6 @@ header {
 .key-stat-value { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; color: var(--gold2); letter-spacing: 0.04em; transition: all 0.4s; }
 .key-stat-value.neg { color: var(--red); }
 .header-right { display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--text-dim); letter-spacing: 0.12em; }
-.status-pill {
-  display: flex; align-items: center; gap: 6px;
-  padding: 4px 10px; border: 1px solid var(--border);
-  background: var(--bg3);
-}
-.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-sub); transition: all 0.3s; }
-.dot.live   { background: var(--green); box-shadow: 0 0 5px var(--green); }
-.dot.run    { background: var(--gold);  box-shadow: 0 0 5px var(--gold); animation: pulse 1s infinite; }
-.dot.err    { background: var(--red);   box-shadow: 0 0 5px var(--red); }
 @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.35} }
 
 /* ═══════ LAYOUT ═══════ */
@@ -100,10 +91,10 @@ label { display: block; font-size: 9px; letter-spacing: 0.16em; color: var(--tex
 input[type=number], input[type=text], select {
   width: 100%; background: var(--bg4); border: 1px solid var(--border);
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
-  padding: 7px 10px; outline: none; -webkit-appearance: none; appearance: none;
+  padding: 7px 10px; -webkit-appearance: none; appearance: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-input:focus, select:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; }
+input:focus, select:focus { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: none; }
 
 /* Hide native number spinners on ALL number inputs — we use custom steppers */
 input[type=number] {
@@ -127,6 +118,7 @@ input[type=number]::-webkit-outer-spin-button {
 }
 
 /* ── Branded custom select trigger ── */
+button.cs-trigger { text-align: left; font: inherit; }
 .cs-trigger {
   width: 100%; background: var(--bg4); border: 1px solid var(--border);
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
@@ -137,7 +129,7 @@ input[type=number]::-webkit-outer-spin-button {
 }
 .cs-trigger:hover { border-color: var(--border); }
 .cs-trigger.open,
-.cs-trigger:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; outline: none; }
+.cs-trigger:focus { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: none; }
 .cs-arrow {
   position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
   width: 0; height: 0;
@@ -158,6 +150,7 @@ input[type=number]::-webkit-outer-spin-button {
   background: var(--bg4); border: 1px solid var(--gold-dim);
   box-shadow: 0 8px 24px rgba(0,0,0,0.55);
   display: none; max-height: 220px; overflow-y: auto;
+  list-style: none;
 }
 .cs-dropdown.open { display: block; animation: fadeUp 0.12s ease both; }
 .cs-option {
@@ -211,7 +204,7 @@ input[type=number]::-webkit-outer-spin-button {
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
 /* inline label+input pairs in grids */
-.sub-label { font-size: 9px; letter-spacing: 0.12em; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; }
+.sub-label { font-size: 9px; letter-spacing: 0.12em; color: var(--text-dim); margin-bottom: 4px; text-transform: uppercase; display: block; cursor: pointer; }
 
 /* toggle row */
 .tog-row {
@@ -246,7 +239,7 @@ input[type=number]::-webkit-outer-spin-button {
 .run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 /* error */
-.err-box { margin: 0 22px 12px; padding: 8px 12px; background: rgba(184,80,80,0.08); border: 1px solid var(--red); color: var(--red); font-size: 10px; line-height: 1.6; display: none; }
+.err-box { margin: 0 22px 12px; padding: 8px 12px; background: rgba(160,112,112,0.06); border: 1px solid var(--red); color: var(--red); font-size: 10px; line-height: 1.6; display: none; }
 
 /* ═══════ RIGHT PANEL ═══════ */
 .panel-right { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
@@ -290,8 +283,8 @@ canvas { display: block; width: 100%; height: var(--chart-h); }
 /* ── breakdown tabs ── */
 .tabs-row { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .tab {
-  padding: 9px 18px; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--text-sub); cursor: pointer; border-bottom: 2px solid transparent;
+  padding: 7px 14px; font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-sub); cursor: pointer; border-bottom: 1px solid transparent;
   transition: all 0.15s; user-select: none;
 }
 .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
@@ -313,6 +306,9 @@ tbody td:first-child { color: var(--text); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pos { color: var(--green) !important; }
 .neg { color: var(--red) !important; }
+/* A4 — Non-colour cue for positive/negative values */
+.pos::before { content: '▲ '; font-size: 0.75em; }
+.neg::before { content: '▼ '; font-size: 0.75em; }
 .event-tag { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--text-sub); margin-left: 5px; }
 
 /* ── empty state ── */
@@ -417,25 +413,25 @@ tbody td:first-child { color: var(--text); }
 /* ── Enhancement 02 — Pricing panel ── */
 .price-btn {
   width: 100%; padding: 11px;
-  background: transparent; border: 1px solid var(--blue-dim);
-  color: var(--blue); font-family: 'JetBrains Mono', monospace;
+  background: transparent; border: 1px solid var(--gold-dim);
+  color: var(--gold); font-family: 'JetBrains Mono', monospace;
   font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
   cursor: pointer; transition: all 0.2s; margin-top: 8px;
 }
-.price-btn:hover:not(:disabled) { background: var(--blue-dim); color: #c8dff4; }
-.price-btn:disabled { opacity: 0.30; cursor: not-allowed; }
-.price-btn.running { border-color: var(--gold-dim); color: var(--gold); animation: pulse 1s infinite; }
+.price-btn:hover:not(:disabled) { background: var(--gold-dim); color: var(--bg); }
+.price-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.price-btn.running { border-color: var(--gold); color: var(--gold); animation: pulse 1s infinite; }
 
 /* Enhancement 08 — Scenario Analysis */
 .scenario-btn {
   width: 100%; padding: 11px;
-  background: transparent; border: 1px solid var(--green);
-  color: var(--green); font-family: 'JetBrains Mono', monospace;
+  background: transparent; border: 1px solid var(--gold-dim);
+  color: var(--gold-dim); font-family: 'JetBrains Mono', monospace;
   font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
   cursor: pointer; transition: all 0.2s; margin-top: 8px;
   opacity: 0.75;
 }
-.scenario-btn:hover:not(:disabled) { background: rgba(90,158,114,0.12); opacity: 1; }
+.scenario-btn:hover:not(:disabled) { background: rgba(201,168,76,0.08); opacity: 1; }
 .scenario-btn:disabled { opacity: 0.25; cursor: not-allowed; }
 .scenario-btn.running { border-color: var(--gold-dim); color: var(--gold); animation: pulse 1s infinite; }
 
@@ -461,10 +457,10 @@ tbody td:first-child { color: var(--text); }
 .scenario-legend .leg-band {
   width: 18px; height: 8px; border-radius: 2px;
 }
-.leg-optimistic { background: rgba(90,158,114,0.45); border: 1px solid var(--green); }
+.leg-optimistic { background: rgba(201,168,76,0.25); border: 1px solid var(--gold); }
 .leg-base       { background: var(--blue); height: 2px !important; }
-.leg-pessimistic{ background: rgba(184,80,80,0.35); border: 1px solid var(--red); }
-.leg-band-range { background: rgba(90,158,114,0.2); border: 1px solid rgba(90,158,114,0.4); }
+.leg-pessimistic{ background: rgba(160,112,112,0.25); border: 1px solid var(--red); }
+.leg-band-range { background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3); }
 .scenario-toggle { display: flex; gap: 0; }
 .scenario-toggle-btn {
   padding: 3px 10px; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
@@ -487,14 +483,14 @@ tbody td:first-child { color: var(--text); }
   font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300;
   letter-spacing: 0.04em;
 }
-.scen-opt  { color: var(--green); }
-.scen-base { color: var(--blue); }
+.scen-opt  { color: var(--gold); }
+.scen-base { color: var(--text); }
 .scen-pess { color: var(--red); }
 
 .price-callout {
   margin: 0 22px 14px;
-  border: 1px solid var(--blue-dim);
-  background: rgba(74,131,180,0.06);
+  border: 1px solid var(--gold-dim);
+  background: rgba(201,168,76,0.04);
   padding: 12px 14px;
   display: none;
   animation: fadeUp 0.3s ease both;
@@ -502,7 +498,7 @@ tbody td:first-child { color: var(--text); }
 .price-callout.visible { display: block; }
 .price-callout.err {
   border-color: var(--red);
-  background: rgba(184,80,80,0.06);
+  background: rgba(160,112,112,0.06);
 }
 
 .price-rate-main {
@@ -608,9 +604,10 @@ tbody td:first-child { color: var(--text); }
 .stepper-inp {
   flex: 1; background: transparent; border: none;
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
-  padding: 7px 6px; outline: none; text-align: center; min-width: 0;
+  padding: 7px 6px; text-align: center; min-width: 0;
   -moz-appearance: textfield;
 }
+.stepper-inp:focus { outline: 3px solid var(--gold); outline-offset: -3px; }
 .stepper-inp::-webkit-inner-spin-button,
 .stepper-inp::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
@@ -704,7 +701,7 @@ input[type=date] {
 .cal-year-inp {
   width: 52px; background: var(--bg4); border: 1px solid var(--border);
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  padding: 3px 6px; outline: none; text-align: center; -moz-appearance: textfield;
+  padding: 3px 6px; text-align: center; -moz-appearance: textfield;
 }
 .cal-year-inp::-webkit-inner-spin-button,
 .cal-year-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
@@ -754,7 +751,7 @@ input[type=date] {
 /* ── Compact info note ── */
 .info-note {
   margin: 0 22px 12px; padding: 7px 11px;
-  background: rgba(74,131,180,0.05); border-left: 2px solid var(--blue-dim);
+  background: rgba(201,168,76,0.03); border-left: 2px solid var(--gold-dim);
   font-size: 9px; letter-spacing: 0.08em; color: var(--text-sub); line-height: 1.7;
 }
 
@@ -789,9 +786,61 @@ input[type=date] {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ═══════ ACCESSIBILITY ENHANCEMENTS ═══════ */
+
+/* D2 — Skip navigation link */
+.skip-link {
+  position: absolute; top: -100px; left: 16px;
+  background: var(--gold); color: var(--bg);
+  padding: 8px 16px; font-size: 13px; font-weight: bold;
+  text-decoration: none; z-index: 9999;
+  border-radius: 0 0 4px 4px; transition: top 0.1s;
+}
+.skip-link:focus { top: 0; }
+
+/* C4 / sr-only utility */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* B1 — General focus ring for buttons and interactive elements */
+button:focus-visible, .ctrl-btn:focus-visible, .run-btn:focus-visible,
+.price-btn:focus-visible, .scenario-btn:focus-visible, .report-btn:focus-visible,
+.stepper-btn:focus-visible, .num-spin-up:focus-visible, .num-spin-dn:focus-visible,
+.tab:focus-visible, .tog-row:focus-visible, .dep-add-btn:focus-visible,
+.income-add-btn:focus-visible, .income-remove-btn:focus-visible,
+.dep-event-remove:focus-visible, .cal-nav-btn:focus-visible,
+.cal-today-btn:focus-visible, .scenario-toggle-btn:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+/* C3 — Tooltip visible on focus-within (keyboard) */
+[data-tip]:focus-within::after { opacity: 1; }
+
+/* B4 — Footer link focus feedback (matches hover) */
+footer a:focus { color: var(--gold) !important; outline: 3px solid var(--gold); outline-offset: 2px; }
+.header-doc-link:hover, .header-doc-link:focus { color: var(--gold) !important; border-color: var(--gold-dim) !important; }
+
+/* B2 — Toggle row button reset (remove default button chrome) */
+button.tog-row {
+  background: transparent; border: none; font: inherit;
+  width: 100%; text-align: left;
+}
+button.tog-row:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+/* B3 — Tab focus ring */
+button.tab { background: transparent; border: none; font: inherit; }
+button.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -2px; }
+
 </style>
 </head>
 <body>
+
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header>
   <div class="logo">ICM <em>INTERTEMPORAL CAPITAL MODEL</em></div>
@@ -820,14 +869,11 @@ input[type=date] {
   </div>
 
   <div class="header-right">
-    <a href="/docs" target="icm_docs" style="font-size:9px;letter-spacing:0.16em;color:var(--text-dim);text-decoration:none;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);transition:color 0.15s,border-color 0.15s;display:inline-flex;align-items:center;gap:6px;" onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold-dim)'" onmouseout="this.style.color='var(--text-dim)';this.style.borderColor='var(--border)'">
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" rx="0" stroke="currentColor" stroke-width="1"/><line x1="3" y1="3.5" x2="7" y2="3.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="5.5" x2="7" y2="5.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1"/></svg>
+    <a href="/docs" target="_blank" rel="noopener noreferrer" aria-label="ICM Documentation (opens in new tab)" style="font-size:9px;letter-spacing:0.16em;color:var(--text-dim);text-decoration:none;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);transition:color 0.15s,border-color 0.15s;display:inline-flex;align-items:center;gap:6px;" class="header-doc-link">
+      <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" rx="0" stroke="currentColor" stroke-width="1"/><line x1="3" y1="3.5" x2="7" y2="3.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="5.5" x2="7" y2="5.5" stroke="currentColor" stroke-width="1"/><line x1="3" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1"/></svg>
       DOCS
     </a>
-    <div class="status-pill">
-      <div class="dot" id="dot"></div>
-      <span id="statusTxt">IDLE</span>
-    </div>
+
   </div>
 </header>
 
@@ -845,16 +891,16 @@ input[type=date] {
             <label for="birthDate">Date of Birth</label>
           </div>
           <div class="cal-trigger-wrap" id="calWrap">
-            <div class="cal-display" id="calDisplay" onclick="toggleCal()">
+            <div class="cal-display" id="calDisplay" tabindex="0" role="button" aria-label="Select date of birth" aria-haspopup="dialog" onclick="toggleCal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCal()}">
               <span class="cal-display-text" id="calDisplayText">01 Jul 1985</span>
-              <span class="cal-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="0" stroke="currentColor" stroke-width="1"/><line x1="1" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/><line x1="4" y1="1" x2="4" y2="3" stroke="currentColor" stroke-width="1"/><line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1"/></svg></span>
+              <span class="cal-icon"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="0" stroke="currentColor" stroke-width="1"/><line x1="1" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/><line x1="4" y1="1" x2="4" y2="3" stroke="currentColor" stroke-width="1"/><line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1"/></svg></span>
             </div>
             <input type="date" id="birthDate" value="1985-07-01" min="1940-01-01" max="2008-12-31" tabindex="-1" />
             <div class="cal-popup" id="calPopup">
               <div class="cal-nav">
-                <button class="cal-nav-btn" type="button" onclick="calShiftMonth(-1)">&#8592;</button>
+                <button class="cal-nav-btn" type="button" aria-label="Previous month" onclick="calShiftMonth(-1)">&#8592;</button>
                 <span class="cal-month-label" id="calMonthLabel"></span>
-                <button class="cal-nav-btn" type="button" onclick="calShiftMonth(1)">&#8594;</button>
+                <button class="cal-nav-btn" type="button" aria-label="Next month" onclick="calShiftMonth(1)">&#8594;</button>
               </div>
               <div class="cal-weekdays">
                 <div class="cal-wd">Mo</div><div class="cal-wd">Tu</div><div class="cal-wd">We</div>
@@ -864,7 +910,7 @@ input[type=date] {
               <div class="cal-days" id="calDays"></div>
               <div class="cal-footer">
                 <button class="cal-today-btn" type="button" onclick="calGoToday()">Today</button>
-                <input class="cal-year-inp" type="number" id="calYearInp" min="1940" max="2008" />
+                <input class="cal-year-inp" type="number" id="calYearInp" min="1940" max="2008" aria-label="Year" />
               </div>
             </div>
           </div>
@@ -883,13 +929,13 @@ input[type=date] {
     </div>
     <div class="fg">
       <div class="label-row">
-        <label for="depStepper">Dependants</label>
+        <label for="dependants">Dependants</label>
         <span class="label-badge" style="color:var(--text-sub);font-size:8px">people financially dependent on you</span>
       </div>
       <div class="stepper-wrap">
-        <button class="stepper-btn" type="button" onclick="stepDep(-1)">−</button>
+        <button class="stepper-btn" type="button" aria-label="Decrease dependants" onclick="stepDep(-1)">−</button>
         <input class="stepper-inp" type="number" id="dependants" value="0" min="0" max="10" />
-        <button class="stepper-btn" type="button" onclick="stepDep(1)">+</button>
+        <button class="stepper-btn" type="button" aria-label="Increase dependants" onclick="stepDep(1)">+</button>
       </div>
     </div>
 
@@ -918,16 +964,16 @@ input[type=date] {
     <div class="fg">
       <div class="grid3">
         <div>
-          <div class="sub-label">Current (€)</div>
-          <div class="num-wrap"><input type="number" id="ingCurrentBal" value="2000" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCurrentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCurrentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="ingCurrentBal">Current (€)</label>
+          <div class="num-wrap"><input type="number" id="ingCurrentBal" value="2000" min="0" step="100" aria-label="Current account balance in euros" /><div class="num-spin" role="group" aria-label="Adjust current account balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingCurrentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingCurrentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Savings (€)</div>
-          <div class="num-wrap"><input type="number" id="ingSavingsBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingSavingsBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingSavingsBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="ingSavingsBal">Savings (€)</label>
+          <div class="num-wrap"><input type="number" id="ingSavingsBal" value="0" min="0" step="100" aria-label="ING savings balance in euros" /><div class="num-spin" role="group" aria-label="Adjust savings balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingSavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingSavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Investment (€)</div>
-          <div class="num-wrap"><input type="number" id="ingInvestmentBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingInvestmentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingInvestmentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="ingInvestmentBal">Investment (€)</label>
+          <div class="num-wrap"><input type="number" id="ingInvestmentBal" value="0" min="0" step="100" aria-label="ING investment balance in euros" /><div class="num-spin" role="group" aria-label="Adjust investment balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingInvestmentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingInvestmentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -936,26 +982,26 @@ input[type=date] {
     <div class="sec-head">Liabilities — ING</div>
     <div class="fg">
       <label for="ingCreditBal">Outstanding Credit Balance (€)</label>
-      <div class="num-wrap"><input type="number" id="ingCreditBal" value="215268" min="0" step="1000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditBal',1000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditBal',-1000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+      <div class="num-wrap"><input type="number" id="ingCreditBal" value="215268" min="0" step="1000" /><div class="num-spin" role="group" aria-label="Adjust outstanding credit balance"><button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('ingCreditBal',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('ingCreditBal',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
       <div class="field-hint">Remaining principal on your ING mortgage or credit</div>
     </div>
     <div class="fg">
       <div class="grid3">
         <div>
-          <div class="sub-label" data-tip="Annual interest rate on this credit (%)">Rate % / yr</div>
-          <div class="num-wrap"><input type="number" id="ingCreditRate" value="3.0" min="0" max="20" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="ingCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
+          <div class="num-wrap"><input type="number" id="ingCreditRate" value="3.0" min="0" max="20" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust credit rate"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('ingCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('ingCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</div>
+          <label class="sub-label" for="ingCreditHolders" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</label>
           <div class="stepper-wrap">
-            <button class="stepper-btn" type="button" onclick="stepField('ingCreditHolders',-1,1,4)">−</button>
+            <button class="stepper-btn" type="button" aria-label="Decrease co-holders" onclick="stepField('ingCreditHolders',-1,1,4)">−</button>
             <input class="stepper-inp" type="number" id="ingCreditHolders" value="2" min="1" max="4" />
-            <button class="stepper-btn" type="button" onclick="stepField('ingCreditHolders',1,1,4)">+</button>
+            <button class="stepper-btn" type="button" aria-label="Increase co-holders" onclick="stepField('ingCreditHolders',1,1,4)">+</button>
           </div>
         </div>
         <div>
-          <div class="sub-label" data-tip="Months remaining until credit is fully repaid">Months left</div>
-          <div class="num-wrap"><input type="number" id="ingCreditMonths" value="87" min="1" max="480" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('ingCreditMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('ingCreditMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="ingCreditMonths" data-tip="Months remaining until credit is fully repaid">Months left</label>
+          <div class="num-wrap"><input type="number" id="ingCreditMonths" value="87" min="1" max="480" /><div class="num-spin" role="group" aria-label="Adjust months left"><button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('ingCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('ingCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -965,12 +1011,12 @@ input[type=date] {
     <div class="fg">
       <div class="grid2">
         <div>
-          <div class="sub-label">Savings (€)</div>
-          <div class="num-wrap"><input type="number" id="elsSavingsBal" value="12000" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsSavingsBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsSavingsBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="elsSavingsBal">Savings (€)</label>
+          <div class="num-wrap"><input type="number" id="elsSavingsBal" value="12000" min="0" step="100" /><div class="num-spin" role="group" aria-label="Adjust external savings"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsSavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsSavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label">Investment (€)</div>
-          <div class="num-wrap"><input type="number" id="elsInvestmentBal" value="0" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsInvestmentBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsInvestmentBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="elsInvestmentBal">Investment (€)</label>
+          <div class="num-wrap"><input type="number" id="elsInvestmentBal" value="0" min="0" step="100" /><div class="num-spin" role="group" aria-label="Adjust external investment"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsInvestmentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsInvestmentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -980,52 +1026,52 @@ input[type=date] {
     <div class="fg">
       <div class="grid3">
         <div>
-          <div class="sub-label" data-tip="Total revolving credit card balance&#10;across all external cards">Credit Card (€)</div>
-          <div class="num-wrap"><input type="number" id="elsCreditBal" value="3485" min="0" step="100" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditBal',100)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditBal',-100)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="elsCreditBal" data-tip="Total revolving credit card balance&#10;across all external cards">Credit Card (€)</label>
+          <div class="num-wrap"><input type="number" id="elsCreditBal" value="3485" min="0" step="100" /><div class="num-spin" role="group" aria-label="Adjust credit card balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsCreditBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsCreditBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label" data-tip="Annual interest rate on this credit (%)">Rate % / yr</div>
-          <div class="num-wrap"><input type="number" id="elsCreditRate" value="5.0" min="0" max="30" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="elsCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
+          <div class="num-wrap"><input type="number" id="elsCreditRate" value="5.0" min="0" max="30" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust external credit rate"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('elsCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('elsCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <div class="sub-label" data-tip="Months remaining to repay&#10;(use 99999 for revolving / perpetual)">Months left</div>
-          <div class="num-wrap"><input type="number" id="elsCreditMonths" value="99999" min="1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('elsCreditMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('elsCreditMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="elsCreditMonths" data-tip="Months remaining to repay&#10;(use 99999 for revolving / perpetual)">Months left</label>
+          <div class="num-wrap"><input type="number" id="elsCreditMonths" value="99999" min="1" /><div class="num-spin" role="group" aria-label="Adjust months remaining"><button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('elsCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('elsCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
       <div class="field-hint">Set months to 99999 for revolving / perpetual credit cards</div>
     </div>
 
     <!-- PROJECT TOGGLE -->
-    <div class="tog-row" id="projToggleRow">
+    <button class="tog-row" id="projToggleRow" type="button" role="switch" aria-checked="false" aria-controls="projCollapse">
       <span class="tog-label">New Mortgage / Credit Project</span>
-      <div class="toggle-sw" id="projSw"></div>
-    </div>
+      <span class="toggle-sw" id="projSw" aria-hidden="true"></span>
+    </button>
     <div class="collapsible" id="projCollapse">
       <div class="fg">
         <div class="grid2">
           <div>
-            <div class="sub-label" data-tip="Total amount borrowed from the bank">Credit Amount (€)</div>
-            <div class="num-wrap"><input type="number" id="projectCredit" value="200000" min="0" step="5000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectCredit',5000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectCredit',-5000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+            <label class="sub-label" for="projectCredit" data-tip="Total amount borrowed from the bank">Credit Amount (€)</label>
+            <div class="num-wrap"><input type="number" id="projectCredit" value="200000" min="0" step="5000" /><div class="num-spin" role="group" aria-label="Adjust credit amount"><button class="num-spin-up" type="button" aria-label="Increase by 5000" onclick="nudge('projectCredit',5000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 5000" onclick="nudge('projectCredit',-5000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label" data-tip="Client's own contribution — reduces&#10;the credit amount needed">Own Funds (€)</div>
-            <div class="num-wrap"><input type="number" id="projectOwnFunds" value="30000" min="0" step="1000" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectOwnFunds',1000)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectOwnFunds',-1000)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+            <label class="sub-label" for="projectOwnFunds" data-tip="Client's own contribution — reduces&#10;the credit amount needed">Own Funds (€)</label>
+            <div class="num-wrap"><input type="number" id="projectOwnFunds" value="30000" min="0" step="1000" /><div class="num-spin" role="group" aria-label="Adjust own funds"><button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('projectOwnFunds',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('projectOwnFunds',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
         </div>
       </div>
       <div class="fg">
         <div class="grid3">
           <div>
-            <div class="sub-label" data-tip="Annual interest rate on the mortgage (%)&#10;Used as starting point — Find Optimal Rate&#10;will compute the maximum viable rate">Rate % / yr</div>
-            <div class="num-wrap"><input type="number" id="projectRate" value="2.5" min="0" max="15" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectRate',0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectRate',-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+            <label class="sub-label" for="projectRate" data-tip="Annual interest rate on the mortgage (%)&#10;Used as starting point — Find Optimal Rate&#10;will compute the maximum viable rate">Rate % / yr</label>
+            <div class="num-wrap"><input type="number" id="projectRate" value="2.5" min="0" max="15" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust project rate"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('projectRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('projectRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label" data-tip="Total duration of the mortgage in months&#10;(e.g. 240 = 20 years, 300 = 25 years)">Duration (mo)</div>
-            <div class="num-wrap"><input type="number" id="projectMonths" value="240" min="12" max="480" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectMonths',12)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectMonths',-12)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+            <label class="sub-label" for="projectMonths" data-tip="Total duration of the mortgage in months&#10;(e.g. 240 = 20 years, 300 = 25 years)">Duration (mo)</label>
+            <div class="num-wrap"><input type="number" id="projectMonths" value="240" min="12" max="480" /><div class="num-spin" role="group" aria-label="Adjust project duration"><button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('projectMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('projectMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
           <div>
-            <div class="sub-label" data-tip="Future rental income this property&#10;will generate each month (€)">Rental Income / mo (€)</div>
-            <div class="num-wrap"><input type="number" id="projectRentFuture" value="375" min="0" step="25" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudge('projectRentFuture',25)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudge('projectRentFuture',-25)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+            <label class="sub-label" for="projectRentFuture" data-tip="Future rental income this property&#10;will generate each month (€)">Rental Income / mo (€)</label>
+            <div class="num-wrap"><input type="number" id="projectRentFuture" value="375" min="0" step="25" /><div class="num-spin" role="group" aria-label="Adjust rental income"><button class="num-spin-up" type="button" aria-label="Increase by 25" onclick="nudge('projectRentFuture',25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 25" onclick="nudge('projectRentFuture',-25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
           </div>
         </div>
       </div>
@@ -1059,7 +1105,7 @@ input[type=date] {
   </aside>
 
   <!-- ════════════════ RIGHT PANEL ════════════════ -->
-  <main class="panel-right" id="mainRight">
+  <main class="panel-right" id="mainContent" tabindex="-1">
 
     <!-- Chart -->
     <div class="chart-zone">
@@ -1077,7 +1123,8 @@ input[type=date] {
           </div>
         </div>
       </div>
-      <canvas id="chart"></canvas>
+      <canvas id="chart" role="img" aria-label="Wealth trajectory chart — run simulation to populate" aria-describedby="chartSummary"></canvas>
+      <p id="chartSummary" class="sr-only" aria-live="polite"></p>
     </div>
 
     <!-- 4 stats — Wealth first, CLV score secondary -->
@@ -1105,11 +1152,11 @@ input[type=date] {
     </div>
 
     <!-- Tabs -->
-    <div class="tabs-row" id="tabsRow" style="display:none">
-      <div class="tab active" onclick="switchTab('wealth',this)">Wealth Projection</div>
-      <div class="tab" onclick="switchTab('timeline',this)">Timeline</div>
-      <div class="tab" onclick="switchTab('breakdown',this)">Breakdown</div>
-      <div class="tab" id="tabScenarios" onclick="switchTab('scenarios',this)" style="display:none">Scenarios</div>
+    <div class="tabs-row" id="tabsRow" role="tablist" aria-label="Simulation results" style="display:none">
+      <button class="tab active" role="tab" id="tab-wealth" aria-selected="true" aria-controls="pane-wealth" tabindex="0" type="button" onclick="switchTab('wealth',this)">Wealth Projection</button>
+      <button class="tab" role="tab" id="tab-timeline" aria-selected="false" aria-controls="pane-timeline" tabindex="-1" type="button" onclick="switchTab('timeline',this)">Timeline</button>
+      <button class="tab" role="tab" id="tab-breakdown" aria-selected="false" aria-controls="pane-breakdown" tabindex="-1" type="button" onclick="switchTab('breakdown',this)">Breakdown</button>
+      <button class="tab" role="tab" id="tab-scenarios" aria-selected="false" aria-controls="pane-scenarios" tabindex="-1" type="button" onclick="switchTab('scenarios',this)" style="display:none">Scenarios</button>
     </div>
 
     <!-- Empty state -->
@@ -1119,7 +1166,7 @@ input[type=date] {
     </div>
 
     <!-- Tab: Wealth Projection (primary) -->
-    <div class="table-pane active" id="pane-wealth" style="display:none">
+    <div class="table-pane active" id="pane-wealth" role="tabpanel" aria-labelledby="tab-wealth" tabindex="0" style="display:none">
       <div class="pane-title">Wealth Milestones — Current Trajectory vs. With Project</div>
 
       <!-- Three summary cards -->
@@ -1189,7 +1236,7 @@ input[type=date] {
     </div>
 
     <!-- Tab: Timeline -->
-    <div class="table-pane" id="pane-timeline" style="display:none">
+    <div class="table-pane" id="pane-timeline" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0" style="display:none">
       <div class="pane-title">Simulation Snapshots</div>
       <table>
         <thead>
@@ -1209,13 +1256,13 @@ input[type=date] {
     </div>
 
     <!-- Tab: Breakdown -->
-    <div class="table-pane" id="pane-breakdown" style="display:none">
+    <div class="table-pane" id="pane-breakdown" role="tabpanel" aria-labelledby="tab-breakdown" tabindex="0" style="display:none">
       <div class="pane-title">Asset Breakdown at Death</div>
       <div id="breakdownContent"></div>
     </div>
 
     <!-- Tab: Scenarios (Enhancement 08) -->
-    <div class="table-pane" id="pane-scenarios" style="display:none">
+    <div class="table-pane" id="pane-scenarios" role="tabpanel" aria-labelledby="tab-scenarios" tabindex="0" style="display:none">
       <div class="pane-title">Scenario Analysis — Optimistic / Base / Pessimistic</div>
 
       <!-- Three headline cards -->
@@ -1241,14 +1288,14 @@ input[type=date] {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px">
         <div class="scenario-legend">
           <div class="leg-band leg-band-range"></div><span>Uncertainty range (Opt – Pess)</span>
-          <div class="leg-band leg-base" style="width:24px;height:2px;background:var(--blue)"></div><span>Base</span>
+          <div class="leg-band leg-base" style="width:24px;height:2px;background:var(--text-dim)"></div><span>Base</span>
         </div>
         <div class="scenario-toggle">
           <button class="scenario-toggle-btn active" id="scenToggleBefore" onclick="setScenView('before',this)">No Project</button>
           <button class="scenario-toggle-btn" id="scenToggleAfter"  onclick="setScenView('after', this)">With Project</button>
         </div>
       </div>
-      <canvas id="scenarioChart"></canvas>
+      <canvas id="scenarioChart" role="img" aria-label="Scenario analysis chart — run scenario analysis to populate"></canvas>
 
       <!-- Detailed comparison table -->
       <div style="padding:12px 16px 4px">
@@ -1324,10 +1371,7 @@ const fmtScore = n => (n == null || isNaN(n)) ? '—' : Number(n).toFixed(2);
    STATUS
 ═══════════════════════════════════════════════════════════ */
 function setStatus(s) {
-  const d = document.getElementById('dot');
-  const t = document.getElementById('statusTxt');
-  d.className = 'dot' + (s==='live'?' live': s==='run'?' run': s==='err'?' err':'');
-  t.textContent = s==='live'?'LIVE': s==='run'?'COMPUTING': s==='err'?'ERROR':'IDLE';
+  // Status indicator removed — function kept as no-op for JS compatibility
 }
 function showErr(msg) {
   const b = document.getElementById('errBox');
@@ -1509,26 +1553,26 @@ function addIncomeRow(opts = {}) {
   row.innerHTML = `
     <div class="income-row-head">
       <span class="income-row-idx">Stream #${document.querySelectorAll('.income-row').length + 1}</span>
-      <button class="income-remove-btn" type="button" title="Remove this income stream">✕ Remove</button>
+      <button class="income-remove-btn" type="button" title="Remove this income stream" aria-label="Remove income stream ${document.querySelectorAll('.income-row').length + 1}">✕ Remove</button>
     </div>
     <div class="income-type-prof">
       <div>
-        <div class="sub-label">Type</div>
-        <div class="custom-select-wrap"><select class="income-type-sel">${_incomeTypeOptionsHTML(defaultType)}</select></div>
+        <label class="sub-label" for="income-type-${id}">Type</label>
+        <div class="custom-select-wrap"><select class="income-type-sel" id="income-type-${id}">${_incomeTypeOptionsHTML(defaultType)}</select></div>
       </div>
       <div class="prof-wrap">
-        <div class="sub-label">Profession</div>
-        <div class="custom-select-wrap"><select class="income-prof-sel">${_professionOptionsHTML(defaultProf)}</select></div>
+        <label class="sub-label" for="income-prof-${id}">Profession</label>
+        <div class="custom-select-wrap"><select class="income-prof-sel" id="income-prof-${id}">${_professionOptionsHTML(defaultProf)}</select></div>
       </div>
     </div>
     <div class="income-amt-frac">
       <div>
-        <div class="sub-label">Monthly (€)</div>
-        <div class="num-wrap"><input type="number" class="income-amount-inp" value="${defaultAmount}" min="0" step="50" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudgeInRow(this,50)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudgeInRow(this,-50)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+        <label class="sub-label" for="income-amt-${id}">Monthly (€)</label>
+        <div class="num-wrap"><input type="number" class="income-amount-inp" id="income-amt-${id}" value="${defaultAmount}" min="0" step="50" /><div class="num-spin" role="group" aria-label="Adjust monthly income"><button class="num-spin-up" type="button" aria-label="Increase by 50" onclick="nudgeInRow(this,50)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 50" onclick="nudgeInRow(this,-50)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
       </div>
       <div>
-        <div class="sub-label" data-tip="Part-time factor: 1.0 = full-time&#10;0.8 = 4 days/week, 0.5 = half-time">Part-time ×</div>
-        <div class="num-wrap"><input type="number" class="income-frac-inp" value="${defaultFrac}" min="0.1" max="1.0" step="0.1" /><div class="num-spin"><button class="num-spin-up" type="button" onclick="nudgeInRow(this,0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" onclick="nudgeInRow(this,-0.1)"><svg viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+        <label class="sub-label" for="income-frac-${id}" data-tip="Part-time factor: 1.0 = full-time&#10;0.8 = 4 days/week, 0.5 = half-time">Part-time ×</label>
+        <div class="num-wrap"><input type="number" class="income-frac-inp" id="income-frac-${id}" value="${defaultFrac}" min="0.1" max="1.0" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust part-time factor"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudgeInRow(this,0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudgeInRow(this,-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
       </div>
     </div>
   `;
@@ -1581,7 +1625,10 @@ addIncomeRow({ type: 'EmployeeSalary', profession: 'EMPLOYEE PRIVATE SECTOR', am
    ENHANCEMENT 04 — DEPENDANT EVENTS
 ═══════════════════════════════════════════════════════════ */
 
+let _depEventCounter = 0;
 function addDependantEvent(opts = {}) {
+  _depEventCounter++;
+  const depId = _depEventCounter;
   const container  = document.getElementById('depEventsContainer');
   const defaultAge   = opts.age   != null ? opts.age   : 30;
   const defaultCount = opts.count != null ? opts.count : 1;
@@ -1590,14 +1637,14 @@ function addDependantEvent(opts = {}) {
   row.className = 'dep-event-row';
   row.innerHTML = `
     <div>
-      <div class="sub-label" data-tip="Your age (years) when this change occurs">At Client Age</div>
-      <input type="number" class="dep-age-inp" value="${defaultAge}" min="0" max="120" step="1" />
+      <label class="sub-label" for="dep-age-${depId}" data-tip="Your age (years) when this change occurs">At Client Age</label>
+      <input type="number" class="dep-age-inp" id="dep-age-${depId}" value="${defaultAge}" min="0" max="120" step="1" />
     </div>
     <div>
-      <div class="sub-label" data-tip="New total count of financial dependants&#10;(overrides all previous counts)">Total Dependants</div>
-      <input type="number" class="dep-count-inp" value="${defaultCount}" min="0" max="20" step="1" />
+      <label class="sub-label" for="dep-count-${depId}" data-tip="New total count of financial dependants&#10;(overrides all previous counts)">Total Dependants</label>
+      <input type="number" class="dep-count-inp" id="dep-count-${depId}" value="${defaultCount}" min="0" max="20" step="1" />
     </div>
-    <button class="dep-event-remove" type="button" title="Remove event">✕</button>
+    <button class="dep-event-remove" type="button" title="Remove event" aria-label="Remove dependant event">✕</button>
   `;
 
   row.querySelector('.dep-age-inp').addEventListener('input', maybeAutoRun);
@@ -1618,6 +1665,7 @@ document.getElementById('depAddBtn').addEventListener('click', () => {
 
 document.getElementById('projToggleRow').addEventListener('click', () => {
   _projOn = !_projOn;
+  document.getElementById('projToggleRow').setAttribute('aria-checked', String(_projOn));
   document.getElementById('projSw').classList.toggle('on', _projOn);
   document.getElementById('projCollapse').classList.toggle('open', _projOn);
   // Enhancement 02: show/hide pricing button alongside project section
@@ -1645,12 +1693,34 @@ function setView(v, btn) {
    TAB SWITCHING
 ═══════════════════════════════════════════════════════════ */
 function switchTab(name, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+    t.setAttribute('tabindex', '-1');
+  });
   el.classList.add('active');
+  el.setAttribute('aria-selected', 'true');
+  el.setAttribute('tabindex', '0');
   document.querySelectorAll('.table-pane').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
   const pane = document.getElementById('pane-' + name);
   if (pane) { pane.style.display = 'block'; pane.classList.add('active'); }
 }
+
+/* B3 — Arrow key navigation for tabs (ARIA Authoring Practices) */
+document.getElementById('tabsRow').addEventListener('keydown', (e) => {
+  const tabs = [...document.getElementById('tabsRow').querySelectorAll('[role=tab]:not([style*="display: none"])')];
+  const idx = tabs.indexOf(document.activeElement);
+  if (idx < 0) return;
+  let newIdx = idx;
+  if (e.key === 'ArrowRight') newIdx = (idx + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') newIdx = (idx - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') newIdx = 0;
+  else if (e.key === 'End') newIdx = tabs.length - 1;
+  else return;
+  e.preventDefault();
+  tabs[newIdx].focus();
+  tabs[newIdx].click();
+});
 
 /* ═══════════════════════════════════════════════════════════
    AUTO-RUN (debounced)
@@ -1919,7 +1989,7 @@ async function runScenarios() {
     _scenarioResult = data;
 
     // Show the Scenarios tab
-    const tabEl = document.getElementById('tabScenarios');
+    const tabEl = document.getElementById('tab-scenarios');
     if (tabEl) tabEl.style.display = 'inline-block';
 
     renderScenarios(data);
@@ -2099,7 +2169,7 @@ function drawScenarioChart(data) {
     ctx.strokeStyle = 'rgba(37,43,52,0.8)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(P.l, yy); ctx.lineTo(P.l + W, yy); ctx.stroke();
     const val = maxV - gi * ((maxV - minV) / 4);
-    ctx.fillStyle = '#3d4248'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#6a7078'; ctx.textAlign = 'right';
     ctx.fillText('€' + compact(val), P.l - 6, yy + 4);
   }
 
@@ -2116,11 +2186,11 @@ function drawScenarioChart(data) {
   for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(oVals[i]));
   for (let i = n-1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(pVals[i]));
   ctx.closePath();
-  ctx.fillStyle = 'rgba(90,158,114,0.10)';
+  ctx.fillStyle = 'rgba(201,168,76,0.08)';
   ctx.fill();
 
   // ── 2. Optimistic line (dashed, green) ───────────────────────────────────
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(90,158,114,0.55)';
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(201,168,76,0.45)';
   ctx.lineWidth = 1; ctx.setLineDash([4,4]);
   for (let i = 0; i < n; i++) {
     if (i === 0) ctx.moveTo(xOf(0), yOf(oVals[0]));
@@ -2129,7 +2199,7 @@ function drawScenarioChart(data) {
   ctx.stroke(); ctx.setLineDash([]);
 
   // ── 3. Pessimistic line (dashed, red) ────────────────────────────────────
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(184,80,80,0.55)';
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(160,112,112,0.55)';
   ctx.lineWidth = 1; ctx.setLineDash([4,4]);
   for (let i = 0; i < n; i++) {
     if (i === 0) ctx.moveTo(xOf(0), yOf(pVals[0]));
@@ -2140,8 +2210,8 @@ function drawScenarioChart(data) {
   // ── 4. Base line (solid, blue, thick) ────────────────────────────────────
   // Gradient fill under base
   const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
-  grad.addColorStop(0, 'rgba(74,131,180,0.15)');
-  grad.addColorStop(1, 'rgba(74,131,180,0.02)');
+  grad.addColorStop(0, 'rgba(126,138,152,0.15)');
+  grad.addColorStop(1, 'rgba(126,138,152,0.02)');
   ctx.beginPath();
   ctx.moveTo(xOf(0), yOf(0));
   for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(bVals[i]));
@@ -2149,7 +2219,7 @@ function drawScenarioChart(data) {
   ctx.closePath();
   ctx.fillStyle = grad; ctx.fill();
 
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(74,131,180,0.9)';
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(126,138,152,0.9)';
   ctx.lineWidth = 2; ctx.setLineDash([]);
   for (let i = 0; i < n; i++) {
     if (i === 0) ctx.moveTo(xOf(0), yOf(bVals[0]));
@@ -2161,11 +2231,11 @@ function drawScenarioChart(data) {
   for (let i = 0; i < n; i++) {
     ctx.beginPath();
     ctx.arc(xOf(i), yOf(bVals[i]), 2.5, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(74,131,180,0.9)'; ctx.fill();
+    ctx.fillStyle = 'rgba(126,138,152,0.9)'; ctx.fill();
   }
 
   // ── X-axis labels ─────────────────────────────────────────────────────────
-  ctx.fillStyle = '#3d4248'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#6a7078'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
   const step = Math.max(1, Math.floor(n / 8));
   baseKeys.forEach((k, i) => {
     if (i % step === 0) {
@@ -2421,7 +2491,7 @@ function renderWealthPane(data, b, af, wb, wa) {
     const aCls    = (r.netAfter||0)  >= 0 ? '' : 'neg';
     // Highlight row if AfterAtAge50 net is negative (spec success criteria)
     const rowBg   = (r.key.includes('Age50') && (r.netAfter||0) < 0)
-      ? ' style="background:rgba(184,80,80,0.04)"' : '';
+      ? ' style="background:rgba(160,112,112,0.04)"' : '';
     return `<tr${rowBg}>
       <td>${r.milestone}</td>
       <td class="num ${bCls}">${fmtEuro(r.netBefore)}</td>
@@ -2485,8 +2555,8 @@ function renderBreakdown(b, af) {
 /* ═══════════════════════════════════════════════════════════
    CHART
 ═══════════════════════════════════════════════════════════ */
-const C = { gold:'#c9a84c', blue:'#4a83b4', orange:'#e8903a', red:'#b85050', green:'#5a9e72',
-            grid:'#1d2229', axis:'#6a6660', bg:'#0c0e11' };
+const C = { gold:'#c9a84c', blue:'#7e8a98', orange:'#c9a84c', red:'#a07070', green:'#7a9478',
+            grid:'#1d2229', axis:'#8a8580', bg:'#0c0e11' };
 
 function drawChart(data) {
   if (_animReq) cancelAnimationFrame(_animReq);
@@ -2817,10 +2887,21 @@ class ICMSelect {
   }
 
   _build() {
-    // Trigger element
-    const trigger = document.createElement('div');
+    // Trigger element — use <button> for ARIA combobox pattern
+    const trigger = document.createElement('button');
     trigger.className = 'cs-trigger';
-    trigger.tabIndex  = 0;
+    trigger.type      = 'button';
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-autocomplete', 'none');
+
+    // Link to label if available
+    const labelEl = this.wrap.closest('.fg')?.querySelector('label');
+    if (labelEl) {
+      const labelId = labelEl.getAttribute('for') || labelEl.id;
+      if (labelId) trigger.setAttribute('aria-labelledby', labelId);
+    }
 
     const valueEl = document.createElement('span');
     valueEl.className = 'cs-value';
@@ -2828,11 +2909,16 @@ class ICMSelect {
 
     const arrow = document.createElement('span');
     arrow.className = 'cs-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
     trigger.appendChild(arrow);
 
-    // Dropdown list
-    const dropdown = document.createElement('div');
+    // Dropdown list — use <ul> with role='listbox'
+    const dropdown = document.createElement('ul');
     dropdown.className = 'cs-dropdown';
+    dropdown.setAttribute('role', 'listbox');
+    const uid = 'icm-cs-' + Math.random().toString(36).slice(2);
+    dropdown.id = uid;
+    trigger.setAttribute('aria-controls', uid);
 
     this.trigger  = trigger;
     this.valueEl  = valueEl;
@@ -2856,8 +2942,11 @@ class ICMSelect {
     this.dropdown.innerHTML = '';
     const sel = this.select;
     Array.from(sel.options).forEach((opt, idx) => {
-      const item = document.createElement('div');
+      const item = document.createElement('li');
       item.className = 'cs-option' + (sel.selectedIndex === idx ? ' selected' : '');
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(sel.selectedIndex === idx));
+      item.id = this.dropdown.id + '-opt-' + idx;
       item.textContent = opt.text;
       item.dataset.value = opt.value;
       item.addEventListener('mousedown', (e) => {
@@ -2876,15 +2965,18 @@ class ICMSelect {
     // Close all other open dropdowns first
     document.querySelectorAll('.cs-dropdown.open').forEach(d => {
       d.classList.remove('open');
-      d.previousElementSibling?.classList.remove('open');
+      const prev = d.previousElementSibling;
+      if (prev) { prev.classList.remove('open'); prev.setAttribute('aria-expanded', 'false'); }
     });
     this.dropdown.classList.add('open');
     this.trigger.classList.add('open');
+    this.trigger.setAttribute('aria-expanded', 'true');
   }
 
   close() {
     this.dropdown.classList.remove('open');
     this.trigger.classList.remove('open');
+    this.trigger.setAttribute('aria-expanded', 'false');
   }
 
   toggle() {
@@ -2933,7 +3025,8 @@ _csObserver.observe(document.body, { childList: true, subtree: true });
 document.addEventListener('click', () => {
   document.querySelectorAll('.cs-dropdown.open').forEach(d => {
     d.classList.remove('open');
-    d.previousElementSibling?.classList.remove('open');
+    const prev = d.previousElementSibling;
+    if (prev) { prev.classList.remove('open'); prev.setAttribute('aria-expanded', 'false'); }
   });
 });
 
@@ -2988,7 +3081,7 @@ function renderCal() {
     if (date.toDateString() === today.toDateString()) cls += ' today';
     if (_calSelected && date.toDateString() === _calSelected.toDateString()) cls += ' selected';
     if (y < MIN_YEAR || y > MAX_YEAR) cls += ' disabled';
-    html += `<div class="${cls}" onclick="calSelectDay(${y},${m},${d})">${d}</div>`;
+    html += `<div class="${cls}" role="button" tabindex="0" onclick="calSelectDay(${y},${m},${d})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();calSelectDay(${y},${m},${d})}" aria-label="${d} ${MONTHS[m]} ${y}">${d}</div>`;
   }
   // Next month head
   const total = startDow + daysInMonth;

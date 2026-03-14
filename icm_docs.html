@@ -19,11 +19,11 @@
   --border2:   #1a1f27;
   --gold:      #c9a84c;
   --gold2:     #e8c87a;
-  --gold-dim:  #7a5f24;
+  --gold-dim:  #b08840;
   --gold-glow: rgba(201,168,76,0.10);
   --text:      #cdc8bf;
-  --text-dim:  #6a6660;
-  --text-sub:  #3d4248;
+  --text-dim:  #8a8580;
+  --text-sub:  #6a7078;
   --green:     #5a9e72;
   --red:       #b85050;
   --blue:      #4a83b4;
@@ -43,6 +43,7 @@ html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains 
 /* ── Custom select (consistent with frontend) ── */
 .custom-select-wrap { position: relative; width: 100%; }
 .custom-select-wrap select { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; overflow: hidden; }
+button.cs-trigger { text-align: left; font: inherit; }
 .cs-trigger {
   width: 100%; background: var(--bg4); border: 1px solid var(--border);
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px;
@@ -50,7 +51,7 @@ html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains 
   display: flex; align-items: center; justify-content: space-between;
   position: relative; user-select: none; transition: border-color 0.15s, box-shadow 0.15s;
 }
-.cs-trigger.open, .cs-trigger:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 1px var(--gold-dim) inset; outline: none; }
+.cs-trigger.open, .cs-trigger:focus { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: none; }
 .cs-arrow {
   position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
   width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
@@ -61,6 +62,7 @@ html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains 
   position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 999;
   background: var(--bg4); border: 1px solid var(--gold-dim);
   box-shadow: 0 8px 24px rgba(0,0,0,0.55); display: none; max-height: 220px; overflow-y: auto;
+  list-style: none;
 }
 .cs-dropdown.open { display: block; }
 .cs-option {
@@ -78,7 +80,21 @@ header {
   padding: 16px 40px; border-bottom: 1px solid var(--border);
   background: var(--bg2); position: sticky; top: 0; z-index: 100;
 }
-.logo-wrap { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+.logo-wrap { display: flex; align-items: center; gap: 16px; }
+
+/* Close-tab button styled as inline link */
+.close-tab-btn {
+  background: transparent; border: none; cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px; letter-spacing: 0.16em; color: var(--text-dim);
+  text-transform: uppercase; transition: color 0.15s;
+  display: flex; align-items: center; gap: 5px; padding: 0;
+}
+.close-tab-btn:hover, .close-tab-btn:focus { color: var(--gold) !important; }
+.close-tab-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.close-hint {
+  font-size: 8px; letter-spacing: 0.08em; opacity: 0.6; text-transform: none;
+}
 .logo { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; letter-spacing: 0.14em; color: var(--gold2); }
 .logo em { font-style: normal; color: var(--text-dim); font-size: 10px; letter-spacing: 0.22em; font-family: 'JetBrains Mono', monospace; margin-left: 10px; }
 .logo-divider { width: 1px; height: 20px; background: var(--border); }
@@ -290,6 +306,45 @@ footer {
   font-size: 9.5px; letter-spacing: 0.14em; color: var(--text-sub);
 }
 
+/* ═══════ ACCESSIBILITY ENHANCEMENTS ═══════ */
+
+/* D2 — Skip navigation link */
+.skip-link {
+  position: absolute; top: -100px; left: 16px;
+  background: var(--gold); color: var(--bg);
+  padding: 8px 16px; font-size: 13px; font-weight: bold;
+  text-decoration: none; z-index: 9999;
+  border-radius: 0 0 4px 4px; transition: top 0.1s;
+}
+.skip-link:focus { top: 0; }
+
+/* sr-only utility */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* B1 — General focus ring for interactive elements */
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* B4 — Footer link focus (keyboard matches hover) */
+footer a:focus { color: var(--gold) !important; outline: 3px solid var(--gold); outline-offset: 2px; }
+footer a:hover, footer a:focus { color: var(--gold) !important; }
+
+/* C3 — Tooltip visible on focus-within */
+[data-tip]:focus-within::after { opacity: 1; }
+
+/* D1 — nav-group-label as h2 preserving visual style */
+nav h2.nav-group-label {
+  font-size: 8.5px; letter-spacing: 0.28em; color: var(--gold-dim);
+  text-transform: uppercase; padding: 0 24px 8px;
+  margin: 0; font-weight: 400;
+  display: flex; align-items: center; gap: 8px;
+}
+nav h2.nav-group-label::before { content: ''; width: 8px; height: 1px; background: var(--gold); }
+
 /* ── Release evolution strip ── */
 .evolution-strip {
   display: flex; align-items: center; gap: 0;
@@ -411,18 +466,20 @@ section { animation: fadeIn 0.4s ease both; }
 </head>
 <body>
 
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+
 <header>
-  <a class="logo-wrap" href="/">
+  <div class="logo-wrap">
     <div class="logo">ICM <em>INTERTEMPORAL CAPITAL MODEL</em></div>
     <div class="logo-divider"></div>
     <div class="page-label">Documentation</div>
-  </a>
+  </div>
   <div class="header-links">
     <div class="badge">v 2025-02-v1</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">105 tests passing</div>
-    <a href="/" onclick="window.open('/','icm_simulator');window.close();return false;">← Back to Simulator</a>
-    <a href="https://github.com/NicolasAdem/icm" target="_blank">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
+    <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
+      <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       GitHub
     </a>
   </div>
@@ -431,15 +488,15 @@ section { animation: fadeIn 0.4s ease both; }
 <div class="layout">
 
 <!-- ═══ SIDEBAR ═══ -->
-<nav id="docNav">
+<nav id="docNav" aria-label="Documentation sections">
   <div class="nav-section">
-    <div class="nav-group-label">Overview</div>
+    <h2 class="nav-group-label" id="navgrp-overview">Overview</h2>
     <a class="nav-link active" href="#introduction">Introduction</a>
     <a class="nav-link" href="#quickstart">Quick Start</a>
     <a class="nav-link" href="#scorecard">Score &amp; Valuation</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Architecture</div>
+    <h2 class="nav-group-label" id="navgrp-architecture">Architecture</h2>
     <a class="nav-link" href="#pipeline">Three-Stage Pipeline</a>
     <a class="nav-link sub" href="#stage-acquired">Acquired Stage</a>
     <a class="nav-link sub" href="#stage-before">Before Stage</a>
@@ -448,14 +505,14 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link" href="#model-layer">Model Layer</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Algorithms</div>
+    <h2 class="nav-group-label" id="navgrp-algorithms">Algorithms</h2>
     <a class="nav-link" href="#scoring">NPV Scoring</a>
     <a class="nav-link" href="#bisection">Bisection Pricing</a>
     <a class="nav-link" href="#cost-to-live">Cost-to-Live Sigmoid</a>
     <a class="nav-link" href="#tax-engine">Belgian Tax Engine</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">API Reference</div>
+    <h2 class="nav-group-label" id="navgrp-api">API Reference</h2>
     <a class="nav-link" href="#api-overview">Overview</a>
     <a class="nav-link sub" href="#ep-health">GET /health</a>
     <a class="nav-link sub" href="#ep-parameters">GET /parameters</a>
@@ -465,7 +522,7 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link sub" href="#ep-report">POST /report</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Data Reference</div>
+    <h2 class="nav-group-label" id="navgrp-data">Data Reference</h2>
     <a class="nav-link" href="#input-schema">Input Schema</a>
     <a class="nav-link" href="#parameters-schema">Parameters.json</a>
     <a class="nav-link" href="#income-types">Income Types</a>
@@ -473,26 +530,26 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link" href="#liability-types">Liability Types</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Operations</div>
+    <h2 class="nav-group-label" id="navgrp-ops">Operations</h2>
     <a class="nav-link" href="#setup">Setup</a>
     <a class="nav-link" href="#authentication">Authentication</a>
     <a class="nav-link" href="#testing">Test Suite</a>
     <a class="nav-link" href="#configuration">Configuration</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Project</div>
+    <h2 class="nav-group-label" id="navgrp-project">Project</h2>
     <a class="nav-link" href="#design-decisions">Design Decisions</a>
     <a class="nav-link" href="#limitations">Known Limitations</a>
     <a class="nav-link" href="#roadmap">Roadmap</a>
     <a class="nav-link" href="#project-structure">File Structure</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Releases</div>
+    <h2 class="nav-group-label" id="navgrp-releases">Releases</h2>
     <a class="nav-link" href="#releases">Release History</a>
     <a class="nav-link sub" href="#release-pichu">v1.0 — Pichu</a>
   </div>
   <div class="nav-section">
-    <div class="nav-group-label">Authors</div>
+    <h2 class="nav-group-label" id="navgrp-authors">Authors</h2>
     <a class="nav-link" href="#about">About</a>
     <a class="nav-link sub" href="#about-nicolas">Nicolas Adem</a>
     <a class="nav-link sub" href="#about-jan">Jan Adem</a>
@@ -500,7 +557,7 @@ section { animation: fadeIn 0.4s ease both; }
 </nav>
 
 <!-- ═══ MAIN CONTENT ═══ -->
-<main>
+<main id="mainContent" tabindex="-1">
 
 <!-- ────────────────────────────────────── INTRODUCTION ────── -->
 <section id="introduction">
@@ -1439,8 +1496,9 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
           <!-- Photo: drop icm/static/nicolas.jpg to replace this -->
           <img src="/static/nicolas.jpeg"
                onerror="this.style.display='none'"
-               alt="Nicolas Adem" />
-          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+               alt="Nicolas Adem — co-author of the ICM, full-stack developer"
+               width="80" height="80" />
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="80" height="80" fill="#11141a"/>
             <line x1="0" y1="80" x2="80" y2="0" stroke="#252b34" stroke-width="1"/>
             <line x1="0" y1="40" x2="80" y2="40" stroke="#1a1f27" stroke-width="1"/>
@@ -1469,27 +1527,27 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <p>Where his father sees the mathematics first, Nicolas sees the use case first — and then works backwards until the mathematics fits. This is, as it turns out, a surprisingly effective way to build software.</p>
       </div>
       <div class="about-contact">
-        <a href="https://www.linkedin.com/in/nicolas-adem/" target="_blank">
+        <a href="https://www.linkedin.com/in/nicolas-adem/" target="_blank" rel="noopener noreferrer" aria-label="Nicolas Adem LinkedIn profile (opens in new tab)">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
           </span>
           linkedin.com/in/nicolas-adem
         </a>
-        <a href="https://github.com/NicolasAdem/icm" target="_blank">
+        <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           </span>
           github.com/NicolasAdem/icm
         </a>
         <a href="/cdn-cgi/l/email-protection#82ecebe1edeee3f1e3e6e7efb0b2b2bac2e5efe3ebeeace1edef">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2zm13 2.383l-6.5 3.9a1 1 0 01-1 0L1 5.383V12a1 1 0 001 1h12a1 1 0 001-1V5.383z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2zm13 2.383l-6.5 3.9a1 1 0 01-1 0L1 5.383V12a1 1 0 001 1h12a1 1 0 001-1V5.383z"/></svg>
           </span>
           <span class="__cf_email__" data-cfemail="a4cacdc7cbc8c5d7c5c0c1c99694949ce4c3c9c5cdc88ac7cbc9">[email&#160;protected]</span>
         </a>
         <a href="tel:+32468095908">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 004.168 6.608 17.569 17.569 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.062a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 004.168 6.608 17.569 17.569 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.062a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z"/></svg>
           </span>
           +32 468 09 59 08
         </a>
@@ -1503,8 +1561,9 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
           <!-- Photo: drop icm/static/jan.jpg to replace this -->
           <img src="/static/jan.jpeg"
                onerror="this.style.display='none'"
-               alt="Jan Adem" />
-          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+               alt="Jan Adem — co-author of the ICM, domain expert and quant finance specialist"
+               width="80" height="80" />
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="80" height="80" fill="#11141a"/>
             <line x1="0" y1="80" x2="80" y2="0" stroke="#252b34" stroke-width="1"/>
             <line x1="0" y1="40" x2="80" y2="40" stroke="#1a1f27" stroke-width="1"/>
@@ -1533,21 +1592,21 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <p>At some point along the way — driven by the same curiosity that sent him from CDOs to VBA to REST APIs — he taught himself Python. The Java prototype of the ICM came first; his son rewrote it in Python and turned it into an API. Jan still reviews every financial assumption in the model and is, characteristically, the one most likely to raise a concern about a sigmoid parameter at 11pm on a Tuesday.</p>
       </div>
       <div class="about-contact">
-        <a href="https://www.linkedin.com/in/ademjan/" target="_blank">
+        <a href="https://www.linkedin.com/in/ademjan/" target="_blank" rel="noopener noreferrer" aria-label="Jan Adem LinkedIn profile (opens in new tab)">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
           </span>
           linkedin.com/in/ademjan — 22 yrs ING Belgium
         </a>
         <a href="/cdn-cgi/l/email-protection#e9838887888d8c84d8d0dedfa98e84888085c78a8684">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2zm13 2.383l-6.5 3.9a1 1 0 01-1 0L1 5.383V12a1 1 0 001 1h12a1 1 0 001-1V5.383z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2zm13 2.383l-6.5 3.9a1 1 0 01-1 0L1 5.383V12a1 1 0 001 1h12a1 1 0 001-1V5.383z"/></svg>
           </span>
           <span class="__cf_email__" data-cfemail="375d56595653525a060e000177505a565e5b1954585a">[email&#160;protected]</span>
         </a>
         <a href="tel:+32470711228">
           <span class="about-contact-icon">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 004.168 6.608 17.569 17.569 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.062a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z"/></svg>
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3.654 1.328a.678.678 0 00-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 004.168 6.608 17.569 17.569 0 006.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 00-.063-1.015l-2.307-1.794a.678.678 0 00-.58-.122l-2.19.547a1.745 1.745 0 01-1.657-.459L5.482 8.062a1.745 1.745 0 01-.46-1.657l.548-2.19a.678.678 0 00-.122-.58L3.654 1.328z"/></svg>
           </span>
           +32 470 71 12 28
         </a>
@@ -1569,12 +1628,19 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
 <footer>
   <span>Intertemporal Capital Model — Nicolas Adem &amp; Jan Adem · February 2026</span>
   <span style="display:flex;gap:20px">
-    <a href="/" style="color:var(--text-sub);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-sub)'" onclick="window.open('/','icm_simulator');window.close();return false;">← Simulator</a>
-    <a href="https://github.com/NicolasAdem/icm" target="_blank" style="color:var(--text-sub);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-sub)'">GitHub ↗</a>
+    <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()" style="color:var(--text-sub)">← Simulator <span class="close-hint">(closes tab)</span></button>
+    <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)" style="color:var(--text-sub);text-decoration:none;transition:color .15s">GitHub ↗</a>
   </span>
 </footer>
 
 <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ── Close tab helper: tries window.close(), falls back to navigation ── */
+function closeTab() {
+  window.close();
+  // If window.close() was blocked by the browser, navigate instead
+  setTimeout(() => { window.location.href = '/'; }, 150);
+}
+
 /* ── ICMSelect: branded custom select (consistent with frontend) ── */
 class ICMSelect {
   constructor(selectEl) {
@@ -1585,13 +1651,27 @@ class ICMSelect {
     this._build();
   }
   _build() {
-    const trigger = document.createElement('div');
-    trigger.className = 'cs-trigger'; trigger.tabIndex = 0;
+    const trigger = document.createElement('button');
+    trigger.className = 'cs-trigger'; trigger.type = 'button';
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-autocomplete', 'none');
+    const labelEl = this.wrap.closest('.fg')?.querySelector('label');
+    if (labelEl) {
+      const labelId = labelEl.getAttribute('for') || labelEl.id;
+      if (labelId) trigger.setAttribute('aria-labelledby', labelId);
+    }
     const valueEl = document.createElement('span'); valueEl.className = 'cs-value';
     trigger.appendChild(valueEl);
     const arrow = document.createElement('span'); arrow.className = 'cs-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
     trigger.appendChild(arrow);
-    const dropdown = document.createElement('div'); dropdown.className = 'cs-dropdown';
+    const dropdown = document.createElement('ul'); dropdown.className = 'cs-dropdown';
+    dropdown.setAttribute('role', 'listbox');
+    const uid = 'icm-cs-' + Math.random().toString(36).slice(2);
+    dropdown.id = uid;
+    trigger.setAttribute('aria-controls', uid);
     this.trigger = trigger; this.valueEl = valueEl; this.dropdown = dropdown;
     this.wrap.appendChild(trigger); this.wrap.appendChild(dropdown);
     this._syncDisplay(); this._buildOptions(); this._bindEvents();
@@ -1603,8 +1683,11 @@ class ICMSelect {
   _buildOptions() {
     this.dropdown.innerHTML = '';
     Array.from(this.select.options).forEach((opt, idx) => {
-      const item = document.createElement('div');
+      const item = document.createElement('li');
       item.className = 'cs-option' + (this.select.selectedIndex === idx ? ' selected' : '');
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(this.select.selectedIndex === idx));
+      item.id = this.dropdown.id + '-opt-' + idx;
       item.textContent = opt.text; item.dataset.value = opt.value;
       item.addEventListener('mousedown', (e) => {
         e.preventDefault();
@@ -1617,11 +1700,17 @@ class ICMSelect {
   }
   open() {
     document.querySelectorAll('.cs-dropdown.open').forEach(d => {
-      d.classList.remove('open'); d.previousElementSibling?.classList.remove('open');
+      d.classList.remove('open');
+      const prev = d.previousElementSibling;
+      if (prev) { prev.classList.remove('open'); prev.setAttribute('aria-expanded', 'false'); }
     });
     this.dropdown.classList.add('open'); this.trigger.classList.add('open');
+    this.trigger.setAttribute('aria-expanded', 'true');
   }
-  close() { this.dropdown.classList.remove('open'); this.trigger.classList.remove('open'); }
+  close() {
+    this.dropdown.classList.remove('open'); this.trigger.classList.remove('open');
+    this.trigger.setAttribute('aria-expanded', 'false');
+  }
   toggle() { this.dropdown.classList.contains('open') ? this.close() : this.open(); }
   _bindEvents() {
     this.trigger.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
@@ -1637,7 +1726,9 @@ class ICMSelect {
 document.querySelectorAll('.custom-select-wrap select').forEach(sel => new ICMSelect(sel));
 document.addEventListener('click', () => {
   document.querySelectorAll('.cs-dropdown.open').forEach(d => {
-    d.classList.remove('open'); d.previousElementSibling?.classList.remove('open');
+    d.classList.remove('open');
+    const prev = d.previousElementSibling;
+    if (prev) { prev.classList.remove('open'); prev.setAttribute('aria-expanded', 'false'); }
   });
 });
 
