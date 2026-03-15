@@ -30,7 +30,7 @@ class Input:
     def __init__(self):
         self.personalia: InputPersonalia = InputPersonalia()
         self.income_list: List[InputIncome] = []
-        self.product_at_ing_list: List[InputProduct] = []
+        self.product_at_primary_list: List[InputProduct] = []
         self.product_elsewhere_list: List[InputProduct] = []
         self.project: InputProject = InputProject()
         self.expected_results: InputExpectedResults = InputExpectedResults()
@@ -41,7 +41,7 @@ class Input:
         if d.get("Personalia"):
             obj.personalia = InputPersonalia.from_dict(d["Personalia"])
         obj.income_list = [InputIncome.from_dict(i) for i in d.get("IncomeList") or []]
-        obj.product_at_ing_list = [InputProduct.from_dict(p) for p in d.get("ProductAtINGList") or []]
+        obj.product_at_primary_list = [InputProduct.from_dict(p) for p in d.get("ProductAtPrimaryList") or []]
         obj.product_elsewhere_list = [InputProduct.from_dict(p) for p in d.get("ProductElsewhereList") or []]
         if d.get("Project"):
             obj.project = InputProject.from_dict(d["Project"])
@@ -54,7 +54,7 @@ class Input:
         if self.personalia is not None:
             obj.personalia = self.personalia.deep_copy()
         obj.income_list = [i.deep_copy() for i in self.income_list]
-        obj.product_at_ing_list = [p.deep_copy() for p in self.product_at_ing_list]
+        obj.product_at_primary_list = [p.deep_copy() for p in self.product_at_primary_list]
         obj.product_elsewhere_list = [p.deep_copy() for p in self.product_elsewhere_list]
         if self.project is not None:
             obj.project = self.project.deep_copy()
@@ -66,7 +66,7 @@ class Input:
         return {
             "Personalia": self.personalia.to_dict() if self.personalia else None,
             "IncomeList": [i.to_dict() for i in self.income_list],
-            "ProductAtINGList": [p.to_dict() for p in self.product_at_ing_list],
+            "ProductAtPrimaryList": [p.to_dict() for p in self.product_at_primary_list],
             "ProductElsewhereList": [p.to_dict() for p in self.product_elsewhere_list],
             "Project": self.project.to_dict() if self.project else None,
             "ExpectedResults": self.expected_results.to_dict() if self.expected_results else None,
@@ -91,9 +91,9 @@ class Input:
         number_of_credit_takers = Utils.to_usable_integer(self.project.number_of_credit_takers, 1)
         if own_funds > Utils.EPSILON:
             own_funds = Utils.to_euro_amount(own_funds / number_of_credit_takers)
-            assets_at_ing = self._sum_assets(self.product_at_ing_list)
+            assets_at_primary = self._sum_assets(self.product_at_primary_list)
             assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
-            assets_total = assets_at_ing + assets_elsewhere
+            assets_total = assets_at_primary + assets_elsewhere
             missing = -min(assets_total - own_funds, 0.0)
             if missing > Utils.EPSILON:
                 product = InputProduct()
@@ -125,9 +125,9 @@ class Input:
         acquired_amount = acquired_amount * Utils.to_usable_double(parameters.acquired_factor, 1.0)
         acquired_amount = Utils.to_euro_amount(acquired_amount)
         if acquired_amount > Utils.EPSILON:
-            assets_at_ing = self._sum_assets(self.product_at_ing_list)
+            assets_at_primary = self._sum_assets(self.product_at_primary_list)
             assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
-            assets_total = assets_at_ing + assets_elsewhere
+            assets_total = assets_at_primary + assets_elsewhere
             missing = -min(assets_total - acquired_amount, 0.0)
 
             # Offset missing by the estimated value of any rented property
@@ -169,13 +169,13 @@ class Input:
     def remove_own_funds_and_add_liability(self, tactics: str) -> None:
         """
         Remove own-funds amounts from asset products and add the credit as
-        a new ING liability product.
+        a new primary bank liability product.
 
-        tactics == "FirstAtINGThenElseWhere"  → drain ING assets first,
+        tactics == "FirstAtPrimaryThenElseWhere"  → drain primary bank assets first,
                                                 then elsewhere assets.
-        Any other value → drain elsewhere first, then ING assets.
+        Any other value → drain elsewhere first, then primary bank assets.
         (Note: the Java original has a copy-paste bug where both branches
-        use equalsIgnoreCase("FirstAtINGThenElseWhere"), so the else branch
+        use equalsIgnoreCase("FirstAtPrimaryThenElseWhere"), so the else branch
         was never reachable.  We preserve the same behaviour here.)
         """
         own_funds = Utils.to_usable_double(self.project.amount_own_funds, 0.0)
@@ -187,13 +187,13 @@ class Input:
 
         # step 1: remove own funds from assets
         amount_to_remove = own_funds / number_of_credit_takers
-        if tactics.lower() == "firstatingthenelsewhere":
+        if tactics.lower() == "firstatprimarythenelsewhere":
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("urrent", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("urrent", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("avings", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("avings", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("nvestment", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("nvestment", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("urrent", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
@@ -209,22 +209,22 @@ class Input:
             if amount_to_remove > Utils.EPSILON:
                 amount_to_remove = self._remove_amount_from_assets_elsewhere("nvestment", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("urrent", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("urrent", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("avings", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("avings", amount_to_remove)
             if amount_to_remove > Utils.EPSILON:
-                amount_to_remove = self._remove_amount_from_assets_at_ing("nvestment", amount_to_remove)
+                amount_to_remove = self._remove_amount_from_assets_at_primary("nvestment", amount_to_remove)
 
         # step 2: add the credit as a new liability
         if amount_credit > Utils.EPSILON:
             product = InputProduct()
-            product.name = "ING Credit"
+            product.name = "Primary Credit"
             product.balance = -amount_credit
             product.number_of_holders = number_of_credit_takers
             product.liability_type = type_of_payment
             product.liability_rate_per_year = rate_per_year
             product.liability_remaining_maturity_in_months = maturity_in_months
-            self.product_at_ing_list.append(product)
+            self.product_at_primary_list.append(product)
 
     def initialize_with_defaults(self) -> None:
         """Populate the object with a hard-coded example (mirrors Java initializeWithDefaults)."""
@@ -255,19 +255,19 @@ class Input:
         self.project.income_list.append(rent_future)
 
         current = InputProduct()
-        current.name = "ING Current Account"
+        current.name = "Primary Current Account"
         current.balance = 2000.00
         current.number_of_holders = 2
-        self.product_at_ing_list.append(current)
+        self.product_at_primary_list.append(current)
 
         credit = InputProduct()
-        credit.name = "ING Credit"
+        credit.name = "Primary Credit"
         credit.balance = -215268.70
         credit.number_of_holders = 2
         credit.liability_type = "Constant"
         credit.liability_rate_per_year = 0.03
         credit.liability_remaining_maturity_in_months = 87
-        self.product_at_ing_list.append(credit)
+        self.product_at_primary_list.append(credit)
 
         savings = InputProduct()
         savings.name = "Savings Account"
@@ -298,11 +298,11 @@ class Input:
                 total += Utils.to_euro_amount(balance / holders)
         return total
 
-    def _remove_amount_from_assets_at_ing(
+    def _remove_amount_from_assets_at_primary(
         self, product_name_to_match: str, amount_to_remove: float
     ) -> float:
         return self._remove_amount_from_list(
-            self.product_at_ing_list, product_name_to_match, amount_to_remove
+            self.product_at_primary_list, product_name_to_match, amount_to_remove
         )
 
     def _remove_amount_from_assets_elsewhere(

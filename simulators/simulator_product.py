@@ -14,7 +14,7 @@ Flag semantics
   is_client_provided = False  (default)  — placeholder created by
                                            _initialize_products_dummy()
   is_client_provided = True              — real product from input data,
-                                           created by _initialize_products_at_ing()
+                                           created by _initialize_products_at_primary()
                                            or _initialize_products_elsewhere()
 """
 
@@ -44,7 +44,7 @@ class SimulatorProduct:
         self.if_liability_remaining_maturity_in_months: int = 0
         # ── Enhancement 10 ───────────────────────────────────────────────────
         # True when this product was created from real client input data
-        # (via _initialize_products_at_ing / _initialize_products_elsewhere).
+        # (via _initialize_products_at_primary / _initialize_products_elsewhere).
         # False for placeholder / dummy products built from parameters.json
         # defaults inside _initialize_products_dummy().
         #
@@ -135,8 +135,8 @@ class SimulatorProduct:
     def is_valid(self) -> bool:
         return True
 
-    def is_ing_product(self) -> bool:
-        return Utils.is_ing_product(self.name)
+    def is_primary_bank_product(self) -> bool:
+        return Utils.is_primary_bank_product(self.name)
 
     def is_asset(self) -> bool:
         return Utils.is_asset(self.name)

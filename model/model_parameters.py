@@ -73,7 +73,7 @@ class ParametersIncome:
 
 
 class ParametersProduct:
-    """One entry in Parameters.product_at_ing_list or product_elsewhere_list."""
+    """One entry in Parameters.product_at_primary_list or product_elsewhere_list."""
 
     def __init__(self):
         self.name: Optional[str] = None
@@ -197,7 +197,7 @@ class Parameters:
     def __init__(self):
         self.profession_list: List[ParametersProfession] = []
         self.income_list: List[ParametersIncome] = []
-        self.product_at_ing_list: List[ParametersProduct] = []
+        self.product_at_primary_list: List[ParametersProduct] = []
         self.product_elsewhere_list: List[ParametersProduct] = []
         self.age_list: List[ParametersAge] = []
         self.profile_list: List[ParametersProfile] = []
@@ -222,7 +222,7 @@ class Parameters:
         obj = cls()
         obj.profession_list = [ParametersProfession.from_dict(p) for p in d.get("ProfessionList") or []]
         obj.income_list = [ParametersIncome.from_dict(i) for i in d.get("IncomeList") or []]
-        obj.product_at_ing_list = [ParametersProduct.from_dict(p) for p in d.get("ProductAtINGList") or []]
+        obj.product_at_primary_list = [ParametersProduct.from_dict(p) for p in d.get("ProductAtPrimaryList") or []]
         obj.product_elsewhere_list = [ParametersProduct.from_dict(p) for p in d.get("ProductElsewhereList") or []]
         obj.age_list = [ParametersAge.from_dict(a) for a in d.get("AgeList") or []]
         obj.profile_list = [ParametersProfile.from_dict(p) for p in d.get("ProfileList") or []]
@@ -246,7 +246,7 @@ class Parameters:
         return {
             "ProfessionList": [p.to_dict() for p in self.profession_list],
             "IncomeList": [i.to_dict() for i in self.income_list],
-            "ProductAtINGList": [p.to_dict() for p in self.product_at_ing_list],
+            "ProductAtPrimaryList": [p.to_dict() for p in self.product_at_primary_list],
             "ProductElsewhereList": [p.to_dict() for p in self.product_elsewhere_list],
             "AgeList": [a.to_dict() for a in self.age_list],
             "ProfileList": [p.to_dict() for p in self.profile_list],
@@ -291,9 +291,9 @@ class Parameters:
                 return i
         return None
 
-    def search_product_at_ing_using_name(self, name: str) -> Optional[ParametersProduct]:
+    def search_product_at_primary_using_name(self, name: str) -> Optional[ParametersProduct]:
         name_upper = (name or "").upper()
-        for p in self.product_at_ing_list:
+        for p in self.product_at_primary_list:
             if (p.name or "").upper() == name_upper:
                 return p
         return None

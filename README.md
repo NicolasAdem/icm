@@ -4,10 +4,10 @@
 > trajectory from career start to death, discounting all future cash flows to a single
 > net-present-value score representing a bank's expected lifetime profit from that client relationship.
 
-**Version:** v1.5-pre · Pikachu pre-release · March 2026
+**Version:** v1.5 · Pikachu release · March 2026
 **Score:** 8.2 / 10 — independent technical review, March 2026
 **Stack:** Python 3.12 · Flask REST API · ReportLab PDF · Single-file HTML frontend
-**Status:** Pilot-ready · Sprints A–D complete · Sprint E in progress · Back-test pending (data partner required)
+**Status:** Pilot-ready · Sprints A–E complete · Back-test pending (data partner required)
 **Tests:** 105 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
@@ -73,12 +73,13 @@ optimal rate the bank should offer this specific client.
 |--------|----------------|
 | `simulator.py` | Orchestration — runs all three stages in sequence |
 | `simulator_life_of_person.py` | Age, retirement, death, client-specified dependant events |
-| `simulator_income.py` | Income growth, retirement transition, group insurance accumulation |
+| `simulator_income.py` | Income growth via age-indexed profession curves (Sprint E) or flat-rate fallback; retirement transition; group insurance |
 | `simulator_cost_to_live.py` | Monthly living expenses via sigmoid curve |
 | `simulator_product.py` | Product amortisation — four liability types (Constant, Degressive, Bullet, Perpetual) |
 | `simulator_finances_of_person.py` | Full monthly financial state, NPV scoring loop |
 | `model/` | Data carriers, parameter loading, bisection algorithm — no simulation logic |
-| `engines/tax_engine_be.py` | Belgian 2025 PIT + NSSO for EmployeeSalary, CivilServant, SelfEmployedIncome |
+| `engines/profession_curve_engine.py` | Age-indexed income curve engine — loads `ICM_Professions_BE.json`, evaluates 54 profession trajectories via piecewise-linear interpolation across 5 archetypes |
+| `engines/tax_engine_be.py` | Belgian 2025 PIT + NSSO for EmployeeSalary, CivilServant, SelfEmployedIncome — AJ 2025 brackets (corrected Pikachu release) |
 | `engines/report_generator.py` | Multi-page ReportLab PDF generation |
 | `engines/input_validator.py` | Request validation — no traceback is ever returned to callers |
 
@@ -90,9 +91,12 @@ Each monthly bank profit margin is discounted to present value:
 - **Liabilities:** `liability_rate − transfer_rate` (client pays liability rate, bank pays cost of funds)
 - **Discount:** `1 / (1 + r)^t` where `r = (1 + annual_rate)^(1/12) − 1`
 
-Raw EUR score is divided by `SCORE_RESCALE_DIVISOR` (100,000) to produce a dimensionless
-index. A typical Belgian private-sector employee scores approximately 1.0–5.0.
-**This divisor must be recalibrated per institution before licensing.**
+Raw EUR score is divided by `ScoreRescaleDivisor` to produce a dimensionless index.
+A typical Belgian private-sector employee scores approximately 1.0–5.0.
+The divisor is now configurable in `additionals/parameters.json` (key: `ScoreRescaleDivisor`,
+default: 100,000) and loaded at server startup via `Utils.load_from_parameters()`.
+**This divisor must be recalibrated per institution before licensing** — the calibration
+note is stored alongside the key in `parameters.json`.
 
 ---
 
@@ -149,7 +153,8 @@ The open endpoints `/health`, `/parameters`, and `/simulate` are never gated.
 
 The model loads `additionals/parameters.json` at startup. This file drives all country-specific
 behaviour: profession lists, income growth rates, life expectancy tables, product rate defaults,
-and cost-to-live minimums. The current parameter version is `2025-02-v1`, effective from
+cost-to-live minimums, and the institution-configurable `ScoreRescaleDivisor`. The current
+parameter version is `2025-02-v1`, effective from
 2025-01-01. The loaded values are inspectable at the `/parameters` endpoint.
 
 ---
@@ -179,7 +184,7 @@ Health check. Returns 200 when the server is running and parameters are loaded.
 ### `GET /parameters`
 
 Returns the full loaded parameter configuration: professions, income types, product definitions,
-discount rate, retirement age, parameter version, and effective-from date.
+discount rate, retirement age, parameter version, effective-from date, and `scoreRescaleDivisor`.
 
 ---
 
@@ -206,10 +211,10 @@ Run a full three-stage simulation for a client profile.
       "fractionOfTime": 1.0
     }
   ],
-  "ingCurrentBal": 5000,
-  "ingSavingsBal": 20000,
-  "ingInvestmentBal": 0,
-  "ingCreditBal": 0,
+  "primaryCurrentBal": 5000,
+  "primarySavingsBal": 20000,
+  "primaryInvestBal": 0,
+  "primaryCreditBal": 0,
   "elsSavingsBal": 10000,
   "elsCreditBal": 0,
   "hasProject": true,
@@ -288,8 +293,8 @@ Re-runs the full simulation and returns a multi-page PDF client report.
 └── icm/                                 ← Application root
     │
     ├── app.py                           ← Flask server — all 6 endpoints, API key auth,
-    │                                      SCORE_RESCALE_DIVISOR documented for per-institution
-    │                                      calibration
+    │                                      ScoreRescaleDivisor loaded from parameters.json
+    │                                      at startup via Utils.load_from_parameters()
     ├── icm_frontend.html                ← Single-file frontend (real-time simulation, dual wealth
     │                                      charts, scenario bands, PDF download)
     ├── icm_docs.html                    ← Full technical documentation (standalone, self-contained)
@@ -300,7 +305,8 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │   ├── __init__.py                  ← Re-exports all public classes
     │   ├── utils.py                     ← Rounding, classification, scoring helpers;
     │   │                                   named constants (EPSILON, RENTAL_PROPERTY_MULTIPLIER,
-    │   │                                   SCORE_RESCALE_DIVISOR, CLIENT_POTENTIAL_BUCKETS)
+    │   │                                   SCORE_RESCALE_DIVISOR, CLIENT_POTENTIAL_BUCKETS);
+    │   │                                   load_from_parameters() classmethod (Sprint E.2)
     │   ├── model_simple.py              ← Input sub-models: Personalia, Income, Product, Project
     │   ├── model_parameters.py          ← Config models: Profession, Product, Age, Profile
     │   ├── model_io.py                  ← Input (pre-processing), OutputResults, Output
@@ -310,14 +316,20 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │   ├── simulator.py                 ← Orchestrator — runs all three pipeline stages
     │   ├── simulator_finances_of_person.py  ← Full monthly financial state, NPV scoring loop
     │   ├── simulator_life_of_person.py  ← Age, retirement, death, client dependant events
-    │   ├── simulator_income.py          ← Income growth, retirement transition, group insurance
+    │   ├── simulator_income.py          ← Income growth via age-indexed curves (Sprint E)
+    │   │                                   or flat-rate fallback; retirement transition;
+    │   │                                   group insurance accumulation
     │   ├── simulator_cost_to_live.py    ← Monthly living expenses via sigmoid curve
     │   └── simulator_product.py         ← Product amortisation — 4 liability types
     │
     ├── engines/                         ← Pluggable, independently testable engine layer
-    │   ├── tax_engine_be.py             ← Belgian 2025 PIT + NSSO
+    │   ├── profession_curve_engine.py   ← Age-indexed income curve engine (Sprint E);
+    │   │                                   loads ICM_Professions_BE.json; 54 professions;
+    │   │                                   5 archetypes; piecewise-linear interpolation
+    │   ├── tax_engine_be.py             ← Belgian 2025 PIT + NSSO — AJ 2025 brackets
     │   │                                   (EmployeeSalary, CivilServant, SelfEmployedIncome)
-    │   ├── report_generator.py          ← ReportLab multi-page PDF generation
+    │   ├── report_generator.py          ← ReportLab multi-page PDF generation;
+    │   │                                   dual-format input normalisation (Pikachu fix)
     │   └── input_validator.py           ← Request validation for all POST endpoints
     │
     ├── tests/                           ← Automated test suite — 4 files
@@ -332,6 +344,7 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │
     ├── additionals/                     ← Single source of truth for all JSON data and config
     │   ├── parameters.json              ← Model config (version: 2025-02-v1, from: 2025-01-01)
+    │   │                                   now includes ScoreRescaleDivisor (Sprint E.2)
     │   ├── input1.json                  ← Reference input fixture (default client profile)
     │   ├── output1.json                 ← Known-good simulation output — golden file
     │   ├── input2.json                  ← Secondary input fixture
@@ -339,7 +352,7 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │
     ├── data/                            ← Empirical calibration datasets
     │   ├── ICM_Professions_BE.json      ← Belgian age-indexed income curves (~5,000 lines)
-    │   │                                   Acquired — integration into simulator_income.py pending
+    │   │                                   54 professions · 5 archetypes · integrated (Sprint E)
     │   ├── Belgian_Profession_Income_Curves.md  ← Dataset documentation
     │   ├── generate_professions_json.py ← Generator script
     │   └── data_prompt.txt
@@ -427,9 +440,17 @@ with the best rate found. This is correct behaviour, documented in both code and
 **Why a sigmoid for cost-to-live?**
 Household spending as a fraction of income is empirically S-shaped with respect to both age and
 income. The sigmoid is architecturally correct. The current parameters were hand-fitted to 6
-estimated data points. This is the single largest source of score uncertainty (±15–20%) and is
-being addressed by an advanced cost-of-life simulator in active development — a structural
-replacement, not a recalibration.
+estimated data points. This remains the single largest source of score uncertainty (±15–20%);
+it is being addressed by an advanced cost-of-life simulator — a structural replacement, not a
+recalibration.
+
+**Why piecewise-linear interpolation for profession income curves?**
+The `ICM_Professions_BE.json` dataset provides 10 empirical anchor points per profession across
+five archetypes (logarithmic, concave growth, gamma-lognormal, near-linear, hump-shaped, step
+function). Piecewise-linear interpolation over these anchor points is archetype-agnostic, robust
+at curve boundaries, and accurate to the empirical data without requiring per-formula
+special-casing. The user's declared income at career start provides the scaling baseline;
+the growth shape comes entirely from the data.
 
 **Why Belgian tax engine first?**
 Belgium has a fully documented, publicly available 2025 tax structure. The engine covers all three
@@ -445,13 +466,11 @@ conforming to the same public interface:
 | Limitation | Score impact | Fix path |
 |------------|-------------|----------|
 | Cost-to-live sigmoid fitted to 6 hand-estimated points | ±15–20% score uncertainty | Sprint E — advanced cost-of-life simulator in development (structural replacement, not recalibration) |
-| Income growth modelled as flat annual rate per profession | EUR 20–80/month estimation error | Sprint E — `ICM_Professions_BE.json` acquired; integration into `simulator_income.py` pending |
 | No back-test against historical outcomes | Scores are estimates, not validated predictions | Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019) |
 | `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Sprint E — fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget can be tuned per institution |
 | Belgium only | Not deployable in NL, DE, FR without new tax module | Phase 3 — `tax_engine_nl.py`, `tax_engine_de.py` following the same interface |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
-| `SCORE_RESCALE_DIVISOR` not exposed in `parameters.json` | Not institution-configurable via config file | Sprint E.2 — expose in `parameters.json` with per-institution calibration note |
 
 ---
 
@@ -478,12 +497,15 @@ conforming to the same public interface:
 - All live simulation tests that import `model/` and `simulators/` directly now pass
 - Result: 105 passing · 2 skipped (documented known issues) · 0 failed
 
-**Sprint E — In Progress** *(calibration, data, and known issue resolution)*
+**Sprint E — ✓ COMPLETE** *(calibration, data, and known issue resolution)*
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
 - ✓ Profession income curve data acquired — `data/ICM_Professions_BE.json` (~5,000 lines)
-- 🔵 Integrate `ICM_Professions_BE.json` into `simulator_income.py` — replace flat growth rate with age-indexed trajectories
+- ✓ Integrate `ICM_Professions_BE.json` into `simulator_income.py` — `ProfessionCurveEngine` replaces flat growth rate with age-indexed trajectories across 5 archetypes; fully backward compatible
+- ✓ E.2: `ScoreRescaleDivisor` exposed in `parameters.json` — loaded at startup via `Utils.load_from_parameters()`; now institution-configurable without touching code
+- ✓ Frontend branding realignment — semantic colour corrections (`--orange`, `--blue`, `--green`, `--red`), chart canvas constants, `prefers-reduced-motion`, border-radius violations, header padding
+- ✓ Tax engine AJ 2025 correction — PIT brackets, personal allowance, and SE social ceiling updated from AJ 2024 values mislabelled as AJ 2025 (~EUR 37/month systematic error at EUR 3,500 gross)
+- ✓ Report generator content bug fixed — dual-format input normalisation resolves blank PDF pages when flat API dict passed instead of serialised model object
 - 🔵 Advanced cost-of-life simulator — structural replacement for the simplified sigmoid, with Statbel HBS microdata integration
-- ⚠️ E.2: Expose `SCORE_RESCALE_DIVISOR` in `parameters.json` for per-institution configuration
 - ⏳ Back-test: run ICM on 200–500 Belgian mortgage originations from 2016–2019. Target: Pearson r > 0.5 for validated model status. Data partner required.
 - ⏳ Resolve `test_assets_non_negative` after cost-of-life upgrade
 
@@ -497,7 +519,7 @@ conforming to the same public interface:
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–D complete · Sprint E in progress · 105 passing tests | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E complete · 105 passing tests · empirical income curves integrated | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | NL + DE deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |

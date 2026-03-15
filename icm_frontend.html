@@ -20,16 +20,15 @@
   --gold:      #c9a84c;
   --gold2:     #e8c87a;
   --gold-dim:  #b08840;
-  --gold-glow: rgba(201,168,76,0.12);
+  --gold-glow: rgba(201,168,76,0.10);
   --text:      #cdc8bf;
   --text-dim:  #8a8580;
   --text-sub:  #6a7078;
-  --green:     #7a9478;
-  --red:       #a07070;
-  --blue:      #7e8a98;
-  --blue-dim:  #4a5260;
-  --orange:    #c9a84c;
-  --orange-dim:#7a6830;
+  --green:     #5a9e72;
+  --red:       #b85050;
+  --blue:      #4a83b4;
+  --blue-dim:  #2a4a66;
+  --orange:    #e8903a;
   --chart-h:   300px;
   --panel-w:   380px;
 }
@@ -48,7 +47,7 @@ html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains 
 /* ═══════ HEADER ═══════ */
 header {
   display: flex; align-items: center; gap: 20px;
-  padding: 18px 36px 16px;
+  padding: 16px 40px;
   border-bottom: 1px solid var(--border);
   background: var(--bg2);
   position: sticky; top: 0; z-index: 50;
@@ -239,7 +238,7 @@ button.cs-trigger { text-align: left; font: inherit; }
 .run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 /* error */
-.err-box { margin: 0 22px 12px; padding: 8px 12px; background: rgba(160,112,112,0.06); border: 1px solid var(--red); color: var(--red); font-size: 10px; line-height: 1.6; display: none; }
+.err-box { margin: 0 22px 12px; padding: 8px 12px; background: rgba(184,80,80,0.06); border: 1px solid var(--red); color: var(--red); font-size: 10px; line-height: 1.6; display: none; }
 
 /* ═══════ RIGHT PANEL ═══════ */
 .panel-right { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
@@ -366,7 +365,7 @@ tbody td:first-child { color: var(--text); }
 .net-pos { color: var(--green) !important; }
 
 /* Before / After series colour swatches in wealth table header */
-.swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+.swatch { display:inline-block; width:10px; height:10px; border-radius:0; margin-right:4px; vertical-align:middle; }
 .swatch.before { background: var(--blue); }
 .swatch.after  { background: var(--orange); }
 
@@ -455,11 +454,11 @@ tbody td:first-child { color: var(--text); }
   font-size: 9px; letter-spacing: 0.15em; color: var(--text-dim);
 }
 .scenario-legend .leg-band {
-  width: 18px; height: 8px; border-radius: 2px;
+  width: 18px; height: 8px; border-radius: 0;
 }
 .leg-optimistic { background: rgba(201,168,76,0.25); border: 1px solid var(--gold); }
 .leg-base       { background: var(--blue); height: 2px !important; }
-.leg-pessimistic{ background: rgba(160,112,112,0.25); border: 1px solid var(--red); }
+.leg-pessimistic{ background: rgba(184,80,80,0.25); border: 1px solid var(--red); }
 .leg-band-range { background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3); }
 .scenario-toggle { display: flex; gap: 0; }
 .scenario-toggle-btn {
@@ -498,7 +497,7 @@ tbody td:first-child { color: var(--text); }
 .price-callout.visible { display: block; }
 .price-callout.err {
   border-color: var(--red);
-  background: rgba(160,112,112,0.06);
+  background: rgba(184,80,80,0.06);
 }
 
 .price-rate-main {
@@ -794,7 +793,7 @@ input[type=date] {
   background: var(--gold); color: var(--bg);
   padding: 8px 16px; font-size: 13px; font-weight: bold;
   text-decoration: none; z-index: 9999;
-  border-radius: 0 0 4px 4px; transition: top 0.1s;
+  border-radius: 0; transition: top 0.1s;
 }
 .skip-link:focus { top: 0; }
 
@@ -835,6 +834,12 @@ button.tog-row:focus-visible {
 /* B3 — Tab focus ring */
 button.tab { background: transparent; border: none; font: inherit; }
 button.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -2px; }
+
+/* ═══════ REDUCED MOTION ═══════ */
+@media (prefers-reduced-motion: reduce) {
+  section { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 
 </style>
 </head>
@@ -959,49 +964,49 @@ button.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -2px;
       <button class="income-add-btn" id="incomeAddBtn" type="button">+ Add Income Stream</button>
     </div>
 
-    <!-- ASSETS AT ING -->
-    <div class="sec-head">Assets — ING</div>
+    <!-- ASSETS AT PRIMARY BANK -->
+    <div class="sec-head">Assets — Primary Bank</div>
     <div class="fg">
       <div class="grid3">
         <div>
-          <label class="sub-label" for="ingCurrentBal">Current (€)</label>
-          <div class="num-wrap"><input type="number" id="ingCurrentBal" value="2000" min="0" step="100" aria-label="Current account balance in euros" /><div class="num-spin" role="group" aria-label="Adjust current account balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingCurrentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingCurrentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="primaryCurrentBal">Current (€)</label>
+          <div class="num-wrap"><input type="number" id="primaryCurrentBal" value="2000" min="0" step="100" aria-label="Current account balance in euros" /><div class="num-spin" role="group" aria-label="Adjust current account balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primaryCurrentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primaryCurrentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <label class="sub-label" for="ingSavingsBal">Savings (€)</label>
-          <div class="num-wrap"><input type="number" id="ingSavingsBal" value="0" min="0" step="100" aria-label="ING savings balance in euros" /><div class="num-spin" role="group" aria-label="Adjust savings balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingSavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingSavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="primarySavingsBal">Savings (€)</label>
+          <div class="num-wrap"><input type="number" id="primarySavingsBal" value="0" min="0" step="100" aria-label="Primary Bank savings balance in euros" /><div class="num-spin" role="group" aria-label="Adjust savings balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primarySavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primarySavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <label class="sub-label" for="ingInvestmentBal">Investment (€)</label>
-          <div class="num-wrap"><input type="number" id="ingInvestmentBal" value="0" min="0" step="100" aria-label="ING investment balance in euros" /><div class="num-spin" role="group" aria-label="Adjust investment balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('ingInvestmentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('ingInvestmentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="primaryInvestBal">Investment (€)</label>
+          <div class="num-wrap"><input type="number" id="primaryInvestBal" value="0" min="0" step="100" aria-label="Primary Bank investment balance in euros" /><div class="num-spin" role="group" aria-label="Adjust investment balance"><button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primaryInvestBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primaryInvestBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
 
-    <!-- LIABILITIES AT ING -->
-    <div class="sec-head">Liabilities — ING</div>
+    <!-- LIABILITIES AT PRIMARY BANK -->
+    <div class="sec-head">Liabilities — Primary Bank</div>
     <div class="fg">
-      <label for="ingCreditBal">Outstanding Credit Balance (€)</label>
-      <div class="num-wrap"><input type="number" id="ingCreditBal" value="215268" min="0" step="1000" /><div class="num-spin" role="group" aria-label="Adjust outstanding credit balance"><button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('ingCreditBal',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('ingCreditBal',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
-      <div class="field-hint">Remaining principal on your ING mortgage or credit</div>
+      <label for="primaryCreditBal">Outstanding Credit Balance (€)</label>
+      <div class="num-wrap"><input type="number" id="primaryCreditBal" value="215268" min="0" step="1000" /><div class="num-spin" role="group" aria-label="Adjust outstanding credit balance"><button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('primaryCreditBal',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('primaryCreditBal',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+      <div class="field-hint">Remaining principal on your outstanding mortgage or credit</div>
     </div>
     <div class="fg">
       <div class="grid3">
         <div>
-          <label class="sub-label" for="ingCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
-          <div class="num-wrap"><input type="number" id="ingCreditRate" value="3.0" min="0" max="20" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust credit rate"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('ingCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('ingCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="primaryCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
+          <div class="num-wrap"><input type="number" id="primaryCreditRate" value="3.0" min="0" max="20" step="0.1" /><div class="num-spin" role="group" aria-label="Adjust credit rate"><button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('primaryCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('primaryCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
         <div>
-          <label class="sub-label" for="ingCreditHolders" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</label>
+          <label class="sub-label" for="primaryCreditHolders" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</label>
           <div class="stepper-wrap">
-            <button class="stepper-btn" type="button" aria-label="Decrease co-holders" onclick="stepField('ingCreditHolders',-1,1,4)">−</button>
-            <input class="stepper-inp" type="number" id="ingCreditHolders" value="2" min="1" max="4" />
-            <button class="stepper-btn" type="button" aria-label="Increase co-holders" onclick="stepField('ingCreditHolders',1,1,4)">+</button>
+            <button class="stepper-btn" type="button" aria-label="Decrease co-holders" onclick="stepField('primaryCreditHolders',-1,1,4)">−</button>
+            <input class="stepper-inp" type="number" id="primaryCreditHolders" value="2" min="1" max="4" />
+            <button class="stepper-btn" type="button" aria-label="Increase co-holders" onclick="stepField('primaryCreditHolders',1,1,4)">+</button>
           </div>
         </div>
         <div>
-          <label class="sub-label" for="ingCreditMonths" data-tip="Months remaining until credit is fully repaid">Months left</label>
-          <div class="num-wrap"><input type="number" id="ingCreditMonths" value="87" min="1" max="480" /><div class="num-spin" role="group" aria-label="Adjust months left"><button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('ingCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('ingCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
+          <label class="sub-label" for="primaryCreditMonths" data-tip="Months remaining until credit is fully repaid">Months left</label>
+          <div class="num-wrap"><input type="number" id="primaryCreditMonths" value="87" min="1" max="480" /><div class="num-spin" role="group" aria-label="Adjust months left"><button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('primaryCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button><button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('primaryCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button></div></div>
         </div>
       </div>
     </div>
@@ -1786,12 +1791,12 @@ function payload() {
     })(),
     // Enhancement 03: multi-stream list replaces legacy flat fields
     incomeList,
-    ingCurrentBal:    n('ingCurrentBal'),
-    ingSavingsBal:    n('ingSavingsBal'),
-    ingInvestmentBal: n('ingInvestmentBal'),
-    ingCreditBal:     n('ingCreditBal'),
-    ingCreditRate:    (n('ingCreditRate') ?? 3.0) / 100,
-    ingCreditMonths:  i('ingCreditMonths'),
+    primaryCurrentBal:    n('primaryCurrentBal'),
+    primarySavingsBal:    n('primarySavingsBal'),
+    primaryInvestBal: n('primaryInvestBal'),
+    primaryCreditBal:     n('primaryCreditBal'),
+    primaryCreditRate:    (n('primaryCreditRate') ?? 3.0) / 100,
+    primaryCreditMonths:  i('primaryCreditMonths'),
     elsSavingsBal:    n('elsSavingsBal'),
     elsCreditBal:     n('elsCreditBal'),
     elsCreditRate:    (n('elsCreditRate') ?? 5.0) / 100,
@@ -2199,7 +2204,7 @@ function drawScenarioChart(data) {
   ctx.stroke(); ctx.setLineDash([]);
 
   // ── 3. Pessimistic line (dashed, red) ────────────────────────────────────
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(160,112,112,0.55)';
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(184,80,80,0.55)';
   ctx.lineWidth = 1; ctx.setLineDash([4,4]);
   for (let i = 0; i < n; i++) {
     if (i === 0) ctx.moveTo(xOf(0), yOf(pVals[0]));
@@ -2210,8 +2215,8 @@ function drawScenarioChart(data) {
   // ── 4. Base line (solid, blue, thick) ────────────────────────────────────
   // Gradient fill under base
   const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
-  grad.addColorStop(0, 'rgba(126,138,152,0.15)');
-  grad.addColorStop(1, 'rgba(126,138,152,0.02)');
+  grad.addColorStop(0, 'rgba(74,131,180,0.15)');
+  grad.addColorStop(1, 'rgba(74,131,180,0.02)');
   ctx.beginPath();
   ctx.moveTo(xOf(0), yOf(0));
   for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(bVals[i]));
@@ -2219,7 +2224,7 @@ function drawScenarioChart(data) {
   ctx.closePath();
   ctx.fillStyle = grad; ctx.fill();
 
-  ctx.beginPath(); ctx.strokeStyle = 'rgba(126,138,152,0.9)';
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(74,131,180,0.9)';
   ctx.lineWidth = 2; ctx.setLineDash([]);
   for (let i = 0; i < n; i++) {
     if (i === 0) ctx.moveTo(xOf(0), yOf(bVals[0]));
@@ -2231,7 +2236,7 @@ function drawScenarioChart(data) {
   for (let i = 0; i < n; i++) {
     ctx.beginPath();
     ctx.arc(xOf(i), yOf(bVals[i]), 2.5, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(126,138,152,0.9)'; ctx.fill();
+    ctx.fillStyle = 'rgba(74,131,180,0.9)'; ctx.fill();
   }
 
   // ── X-axis labels ─────────────────────────────────────────────────────────
@@ -2491,7 +2496,7 @@ function renderWealthPane(data, b, af, wb, wa) {
     const aCls    = (r.netAfter||0)  >= 0 ? '' : 'neg';
     // Highlight row if AfterAtAge50 net is negative (spec success criteria)
     const rowBg   = (r.key.includes('Age50') && (r.netAfter||0) < 0)
-      ? ' style="background:rgba(160,112,112,0.04)"' : '';
+      ? ' style="background:rgba(184,80,80,0.04)"' : '';
     return `<tr${rowBg}>
       <td>${r.milestone}</td>
       <td class="num ${bCls}">${fmtEuro(r.netBefore)}</td>
@@ -2555,7 +2560,7 @@ function renderBreakdown(b, af) {
 /* ═══════════════════════════════════════════════════════════
    CHART
 ═══════════════════════════════════════════════════════════ */
-const C = { gold:'#c9a84c', blue:'#7e8a98', orange:'#c9a84c', red:'#a07070', green:'#7a9478',
+const C = { gold:'#c9a84c', blue:'#4a83b4', orange:'#e8903a', red:'#b85050', green:'#5a9e72',
             grid:'#1d2229', axis:'#8a8580', bg:'#0c0e11' };
 
 function drawChart(data) {

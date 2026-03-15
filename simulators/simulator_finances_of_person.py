@@ -75,7 +75,7 @@ class SimulatorFinancesOfPerson:
         """Initialise for the main (forward-looking) simulation."""
         self._initialize_other(parameters)
         self._initialize_products_dummy(parameters, output_results_acquired)
-        self._initialize_products_at_ing(input_data, parameters)
+        self._initialize_products_at_primary(input_data, parameters)
         self._initialize_products_elsewhere(input_data, parameters)
         self._initialize_incomes(input_data, parameters)
         self._initialize_cost_to_live(parameters)
@@ -93,7 +93,7 @@ class SimulatorFinancesOfPerson:
         )
 
     def _initialize_products_dummy(self, parameters, output_results_acquired) -> None:
-        """Create placeholder products for the three main ING accounts and group insurance."""
+        """Create placeholder products for the three main primary bank accounts and group insurance."""
 
         def _get_params(name, search_fn):
             p = search_fn(name)
@@ -107,10 +107,10 @@ class SimulatorFinancesOfPerson:
             fee_per_year = Utils.to_usable_double(getattr(p, "fee_per_year", None), 0.0)
             return rate_per_year, growth_per_year, max_growth_time, max_growth_event, transfer_rate_per_year, fee_per_year
 
-        # ING Current Account (asset + liability because it can go negative)
-        name = "ING Current Account"
+        # Primary Current Account (asset + liability because it can go negative)
+        name = "Primary Current Account"
         rate, growth, max_time, max_event, transfer, fee = _get_params(
-            name, parameters.search_product_at_ing_using_name
+            name, parameters.search_product_at_primary_using_name
         )
         p = SimulatorProduct()
         p.initialize_asset_and_liability(
@@ -122,10 +122,10 @@ class SimulatorFinancesOfPerson:
         )
         self.product_list.append(p)
 
-        # ING Savings Account
-        name = "ING Savings Account"
+        # Primary Savings Account
+        name = "Primary Savings Account"
         rate, growth, max_time, max_event, transfer, fee = _get_params(
-            name, parameters.search_product_at_ing_using_name
+            name, parameters.search_product_at_primary_using_name
         )
         p = SimulatorProduct()
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
@@ -134,10 +134,10 @@ class SimulatorFinancesOfPerson:
                            max_time, max_event)
         self.product_list.append(p)
 
-        # ING Investment
-        name = "ING Investment"
+        # Primary Investment
+        name = "Primary Investment"
         rate, growth, max_time, max_event, transfer, fee = _get_params(
-            name, parameters.search_product_at_ing_using_name
+            name, parameters.search_product_at_primary_using_name
         )
         p = SimulatorProduct()
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
@@ -165,8 +165,8 @@ class SimulatorFinancesOfPerson:
 
         self._merge_products("redit")
 
-    def _initialize_products_at_ing(self, input_data, parameters) -> None:
-        for input_product in input_data.product_at_ing_list:
+    def _initialize_products_at_primary(self, input_data, parameters) -> None:
+        for input_product in input_data.product_at_primary_list:
             name = Utils.to_usable_string(input_product.name, "")
             balance = Utils.to_euro_amount(Utils.to_usable_double(input_product.balance, 0.0))
             number_of_holders = Utils.to_usable_integer(input_product.number_of_holders, 1)
@@ -176,7 +176,7 @@ class SimulatorFinancesOfPerson:
             liability_remaining_maturity = Utils.to_usable_integer(
                 input_product.liability_remaining_maturity_in_months, 180
             )
-            pp = parameters.search_product_at_ing_using_name(name)
+            pp = parameters.search_product_at_primary_using_name(name)
             growth_per_year = 0.0
             max_growth_time = 0
             max_growth_event = ""
@@ -485,11 +485,11 @@ class SimulatorFinancesOfPerson:
         # step 8: update products
         for product in self.product_list:
             name_upper = (product.name or "").upper()
-            if name_upper == "ING CURRENT ACCOUNT":
+            if name_upper == "PRIMARY CURRENT ACCOUNT":
                 product.move_to_next_month_asset(simulator_life_of_person, self.income_that_was_put_in_current, True)
-            elif name_upper == "ING SAVINGS ACCOUNT":
+            elif name_upper == "PRIMARY SAVINGS ACCOUNT":
                 product.move_to_next_month_asset(simulator_life_of_person, self.income_that_was_put_in_savings, False)
-            elif name_upper == "ING INVESTMENT":
+            elif name_upper == "PRIMARY INVESTMENT":
                 product.move_to_next_month_asset(simulator_life_of_person, self.income_that_was_put_in_investment, False)
             elif name_upper == "GROUP INSURANCE EMPLOYER":
                 product.move_to_next_month_asset(simulator_life_of_person, self.group_insurance_employer, True)
@@ -729,7 +729,7 @@ class SimulatorFinancesOfPerson:
         is copied into index2.
 
         The is_client_provided flag is set to True in:
-          • _initialize_products_at_ing()
+          • _initialize_products_at_primary()
           • _initialize_products_elsewhere()
         and remains False for all products created by _initialize_products_dummy().
         """

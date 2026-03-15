@@ -48,6 +48,7 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
 from model import Input, Parameters, Output, OutputResults, BiSection, PairXY
+from model.utils import Utils                          # Sprint E.2 — ScoreRescaleDivisor
 from model.model_simple import (
     InputPersonalia, InputIncome, InputProduct, InputProject, InputExpectedResults
 )
@@ -79,8 +80,16 @@ def _find_and_load_parameters() -> Parameters:
     for path in candidates:
         if path.exists():
             with open(path, "r", encoding="utf-8") as fh:
-                obj = Parameters.from_dict(json.load(fh))
-            log.info("Parameters loaded from %s", path)
+                raw = json.load(fh)
+            obj = Parameters.from_dict(raw)
+            # Sprint E.2 — propagate ScoreRescaleDivisor from parameters.json
+            # into Utils so all downstream callers pick up the institution-
+            # configured value rather than the hardcoded default.
+            Utils.load_from_parameters(raw)
+            log.info(
+                "Parameters loaded from %s  (ScoreRescaleDivisor=%.0f)",
+                path, Utils.SCORE_RESCALE_DIVISOR,
+            )
             return obj
     raise FileNotFoundError(
         f"parameters.json not found. Tried: {[str(c) for c in candidates]}"
@@ -94,7 +103,6 @@ except FileNotFoundError as _e:
     log.error("FATAL: %s", _e)
     PARAMETERS = None  # type: ignore[assignment]
     _PARAMS_OK = False
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Flask app & CORS
@@ -179,10 +187,10 @@ def get_parameters():
         for i in PARAMETERS.income_list
         if i.name
     ]
-    products_at_ing = [
+    products_at_primary = [
         {"name": p.name, "rate": p.rate_per_year, "growth": p.growth_per_year,
          "type": p.type, "group": p.group}
-        for p in PARAMETERS.product_at_ing_list
+        for p in PARAMETERS.product_at_primary_list
         if p.name
     ]
     products_elsewhere = [
@@ -194,11 +202,12 @@ def get_parameters():
     return jsonify({
         "professions":         professions,
         "incomeTypes":         income_types,
-        "productsAtING":       products_at_ing,
+        "productsAtPrimary":    products_at_primary,
         "productsElsewhere":   products_elsewhere,
         "ageOfRetirement":     PARAMETERS.age_of_retirement,
         "ageOfStart":          PARAMETERS.age_of_start,
         "discountRatePerYear": PARAMETERS.discount_rate_per_year,
+        "scoreRescaleDivisor": Utils.SCORE_RESCALE_DIVISOR,   # Sprint E.2
     })
 
 
@@ -398,24 +407,24 @@ def _build_input(data: dict) -> Input:
                 setattr(p, k, v)
         product_list.append(p)
 
-    # ── ING assets ────────────────────────────────────────────────────────
-    _add_product(input_obj.product_at_ing_list, "ING Current Account",
-                 float(data.get("ingCurrentBal", 0)),
+    # ── Primary bank assets ────────────────────────────────────────────────────────
+    _add_product(input_obj.product_at_primary_list, "Primary Current Account",
+                 float(data.get("primaryCurrentBal", 0)),
                  {"asset_rate_per_year": 0.005})
-    _add_product(input_obj.product_at_ing_list, "ING Savings Account",
-                 float(data.get("ingSavingsBal", 0)),
+    _add_product(input_obj.product_at_primary_list, "Primary Savings Account",
+                 float(data.get("primarySavingsBal", 0)),
                  {"asset_rate_per_year": 0.010})
-    _add_product(input_obj.product_at_ing_list, "ING Investment",
-                 float(data.get("ingInvestmentBal", 0)),
+    _add_product(input_obj.product_at_primary_list, "Primary Investment",
+                 float(data.get("primaryInvestBal", 0)),
                  {"asset_rate_per_year": 0.020})
 
-    # ── ING liability ─────────────────────────────────────────────────────
-    crd_bal = float(data.get("ingCreditBal", 0))
+    # ── Primary bank liability ─────────────────────────────────────────────────────
+    crd_bal = float(data.get("primaryCreditBal", 0))
     if crd_bal > 0:
-        _add_product(input_obj.product_at_ing_list, "ING Credit", -abs(crd_bal), {
+        _add_product(input_obj.product_at_primary_list, "Primary Credit", -abs(crd_bal), {
             "liability_type":                         "Constant",
-            "liability_rate_per_year":                float(data.get("ingCreditRate", 0.03)),
-            "liability_remaining_maturity_in_months": int(data.get("ingCreditMonths", 87)),
+            "liability_rate_per_year":                float(data.get("primaryCreditRate", 0.03)),
+            "liability_remaining_maturity_in_months": int(data.get("primaryCreditMonths", 87)),
         })
 
     # ── Products elsewhere ────────────────────────────────────────────────
@@ -470,27 +479,12 @@ def _build_input(data: dict) -> Input:
 # Simulation runner (Enhancement 05 — wealth projections added)
 # ══════════════════════════════════════════════════════════════════════════════
 
-# ── SCORE_RESCALE_DIVISOR ─────────────────────────────────────────────────────
-# The raw simulation score is the sum of discounted monthly bank profit margins
-# over the client's entire lifetime, expressed in EUR.  For a Belgian middle-income
-# client (gross salary ~EUR 3,500/month) the raw score typically lands in the range
-# EUR 50,000 – 500,000.
-#
-# SCORE_RESCALE_DIVISOR converts this raw EUR figure into a dimensionless index
-# that is easier to display in dashboards and compare across clients.  The value
-# 100,000 was chosen so that a "typical" Belgian private-sector employee with a
-# standard mortgage scores approximately 1.0–5.0 on the index — an intuitive
-# range for relationship managers.
-#
-# ⚠  Institution-specific calibration note:
-#    This constant MUST be made configurable per institution before the model is
-#    licensed.  Different banks operate with different average client values, and
-#    the index should be re-anchored to reflect each institution's own portfolio.
-#    The recommended approach is to expose SCORE_RESCALE_DIVISOR as a top-level
-#    key in parameters.json (e.g. "score_rescale_divisor": 100000).
-#
-# Consistent with OutputResults.calculate_score_rescaled() and icm_frontend.html.
-SCORE_RESCALE_DIVISOR: float = 100_000.0
+# Sprint E.2: SCORE_RESCALE_DIVISOR is now loaded from parameters.json at
+# startup via Utils.load_from_parameters().  The previous module-level constant
+# has been removed.  All references use Utils.SCORE_RESCALE_DIVISOR so the
+# institution-configured value (key: ScoreRescaleDivisor in parameters.json)
+# is always in effect.  See model/utils.py for the fallback default (100,000)
+# and the per-institution calibration note.
 
 
 def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None) -> dict:
@@ -530,7 +524,7 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
 
     # Step 3: after (post-project situation)
     input_after = input_preprocessed.deep_copy()
-    input_after.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+    input_after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
     input_after.check_if_future_income_there_and_if_so_move_to_income()
     simulator.get_client_potential_score(
         input_after, params, output_results_acq,
@@ -552,7 +546,7 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
                 "savings":     r.total_balance_of_savings_accounts or 0.0,
                 "investments": r.total_balance_of_investments or 0.0,
                 "groupIns":    r.total_balance_of_group_insurances_employer or 0.0,
-                "score":       (r.score or 0.0) / SCORE_RESCALE_DIVISOR,
+                "score":       (r.score or 0.0) / Utils.SCORE_RESCALE_DIVISOR,  # Sprint E.2
             })
 
     def _fmt(r: OutputResults) -> Optional[dict]:
@@ -667,7 +661,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
     def _make_after_input(inp_pre):
         """Deep-copy the pre-processed input and attach the project as a liability."""
         inp_a = inp_pre.deep_copy()
-        inp_a.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+        inp_a.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
         inp_a.check_if_future_income_there_and_if_so_move_to_income()
         return inp_a
 
@@ -839,7 +833,7 @@ def _apply_scenario_overrides(base_parameters: "Parameters", scenario: str) -> "
         p.discount_rate_per_year = max(0.001, p.discount_rate_per_year + _disc_delta)
 
     # ── Asset product growth rates (growth_per_year only — not liability rates) ──
-    for prod in p.product_at_ing_list:
+    for prod in p.product_at_primary_list:
         if prod.growth_per_year is not None:
             prod.growth_per_year = max(0.0, prod.growth_per_year * _asset_factor)
     for prod in p.product_elsewhere_list:

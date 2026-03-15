@@ -6,7 +6,7 @@ Automated regression test suite for the Intertemporal Capital Model (ICM).
 Fixtures
 --------
   input1.json   — a real Belgian mortgage client profile (male, born 1978,
-                  employee salary €2 150/month, ING current + credit account,
+                  employee salary €2 150/month, primary current + credit account,
                   savings and credit card elsewhere, buy-to-let project).
   output1.json  — the known-good output produced by the validated Java original
                   for the same input, containing 19 labelled result snapshots.
@@ -158,7 +158,7 @@ def _run_full_simulation(input_obj: object, parameters: object) -> list[dict]:
 
     # Stage 3 — after (forward, with project liability)
     input_after = input_preprocessed.deep_copy()
-    input_after.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+    input_after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
     input_after.check_if_future_income_there_and_if_so_move_to_income()
     simulator.get_client_potential_score(
         input_after, parameters, results_acq, results_after, output, "After"
@@ -492,7 +492,7 @@ class TestSimulationRegression(unittest.TestCase):
 
     def test_after_liability_eventually_paid_off(self):
         """
-        The ING Credit (200 000 € over 240 months at 2.5 %) must be
+        The Primary Credit (200 000 € over 240 months at 2.5 %) must be
         fully repaid: TotalBalanceOfLiabilities should be 0 by AfterAtMonthsFromNow240.
         """
         label = "AfterAtMonthsFromNow240"

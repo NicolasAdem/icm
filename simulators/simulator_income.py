@@ -1,9 +1,35 @@
 """
 simulator_income.py
 Converted from SimulatorIncome.java
+
+Sprint E enhancement: age-indexed income trajectories via ProfessionCurveEngine.
+
+Backward compatibility
+----------------------
+All existing call sites that do NOT pass profession_name to initialize() are
+completely unaffected.  The flat growth-rate logic is the unchanged fallback.
+
+Curve mode activation
+---------------------
+Pass profession_name to initialize().  If the name matches a profession in
+ICM_Professions_BE.json, income will be derived from the empirical age-indexed
+curve each month rather than from a flat growth multiplier.
+
+The user's declared income at career start is used as the scaling baseline:
+the curve's *shape* comes from the data; the absolute level comes from the
+user's input.  This preserves per-client variation while eliminating the
+±EUR 20–80/month flat-rate estimation error documented in the known limitations.
+
+Assumption on situation_person
+-------------------------------
+curve mode reads situation_person.age_in_years (float property).
+This must be provided by SimulatorLifeOfPerson.  If the attribute is absent
+(AttributeError), income falls back to the last known flat-growth value and a
+one-time warning is printed.
 """
 
 from model.utils import Utils
+from engines.profession_curve_engine import ProfessionCurveEngine
 
 
 class SimulatorIncome:
@@ -24,6 +50,14 @@ class SimulatorIncome:
         self.income_when_retired: float = 0.0           # changes each period
         self.group_insurance_employer: float = 0.0      # changes each period
 
+        # --- curve mode (Sprint E) ---
+        # Set during initialize() when a matching profession is found.
+        self._use_curve: bool = False
+        self._profession_name: str | None = None
+        self._income_at_career_start: float = 0.0       # user's declared start income
+        self._curve_engine: ProfessionCurveEngine | None = None
+        self._curve_mode_warning_issued: bool = False   # guard for one-time warning
+
     def initialize(
         self,
         name: str,
@@ -33,7 +67,23 @@ class SimulatorIncome:
         income_retirement_fraction: float,
         income_when_retired: float,
         group_insurance_employer: float,
+        profession_name: str | None = None,
     ) -> None:
+        """
+        Initialise the income stream.
+
+        Parameters
+        ----------
+        name, amount, growth_per_month, growth_per_month_after_retirement,
+        income_retirement_fraction, income_when_retired, group_insurance_employer
+            — identical to the original interface; unchanged callers work as before.
+
+        profession_name : str | None
+            When provided, the engine attempts to match this name against
+            ICM_Professions_BE.json.  On a successful match, income will follow
+            the empirical age-indexed curve instead of the flat growth rate.
+            Pass None (default) to retain legacy flat-growth behaviour.
+        """
         self.name = name
         self.amount = amount
         self.amount_after_retirement = 0.0
@@ -45,6 +95,19 @@ class SimulatorIncome:
         self.income_when_retired = income_when_retired
         self.group_insurance_employer = group_insurance_employer
 
+        # --- curve mode setup ---
+        self._use_curve = False
+        self._profession_name = None
+        self._income_at_career_start = amount
+        self._curve_mode_warning_issued = False
+
+        if profession_name is not None:
+            engine = ProfessionCurveEngine.instance()
+            if engine.has_profession(profession_name):
+                self._use_curve = True
+                self._profession_name = profession_name
+                self._curve_engine = engine
+
     def is_valid(self) -> bool:
         return True
 
@@ -54,8 +117,131 @@ class SimulatorIncome:
     def is_professional_with_retirement_part(self) -> bool:
         return Utils.is_professional_with_retirement_part(self.name)
 
+    # ------------------------------------------------------------------
+    # Core monthly step
+    # ------------------------------------------------------------------
     def move_to_next_month(self, situation_person) -> None:
         """Advance the income by one month, handling retirement transitions and growth."""
+        if self._use_curve:
+            self._move_to_next_month_curve(situation_person)
+        else:
+            self._move_to_next_month_flat(situation_person)
+
+    # ------------------------------------------------------------------
+    # Curve mode
+    # ------------------------------------------------------------------
+    def _move_to_next_month_curve(self, situation_person) -> None:
+        """
+        Curve-mode monthly step.
+
+        Income is set each month by evaluating the profession's age-indexed
+        curve at the person's current age, scaled to the user's career-start
+        income.  This replaces the flat growth-rate multiply entirely.
+
+        Retirement handling mirrors the flat-growth logic:
+        - On the first retired month: record amount_after_retirement from the
+          profession's scaled retirement income (with a floor of income_when_retired).
+        - Post-retirement: apply growth_per_month_after_retirement as before
+          for professions that have a retirement income component; otherwise
+          set amount to 0.
+        """
+        # These are always set together with _use_curve; the asserts narrow the
+        # types for Pylance and guard against any future inconsistency.
+        assert self._curve_engine is not None
+        assert self._profession_name is not None
+
+        # Step 1: retirement transition
+        if not self.has_retired:
+            if situation_person.has_retired():
+                self._transition_to_retirement_curve()
+                self.has_retired = True
+
+        # Step 2: determine this month's income
+        if not self.has_retired:
+            # Read current age from situation_person.
+            # SimulatorLifeOfPerson must expose age_in_years as a property or attribute.
+            age = self._get_age_years(situation_person)
+            if age is not None:
+                self.amount = self._curve_engine.evaluate_income(
+                    self._profession_name,
+                    age,
+                    self._income_at_career_start,
+                )
+            else:
+                # Age unavailable — fall back to flat growth for this tick only.
+                self._apply_flat_growth_pre_retirement()
+
+        else:
+            # Post-retirement: mirror flat-growth logic exactly.
+            if self.is_professional():
+                if self.is_professional_with_retirement_part():
+                    amount_to_add = (
+                        self.amount_after_retirement * self.growth_per_month_after_retirement
+                    )
+                    amount_to_add = Utils.to_euro_amount(amount_to_add)
+                    self.amount_after_retirement += amount_to_add
+                    self.amount = self.amount_after_retirement
+                else:
+                    self.amount = 0.0
+            else:
+                amount_to_add = self.amount * self.growth_per_month
+                amount_to_add = Utils.to_euro_amount(amount_to_add)
+                self.amount += amount_to_add
+
+        self.amount_total += self.amount
+
+    def _transition_to_retirement_curve(self) -> None:
+        """
+        Set amount_after_retirement using the profession's empirical retirement
+        income (scaled), with the user-provided income_when_retired as a floor.
+
+        This replaces _calculate_income_when_retired() in curve mode.
+        """
+        assert self._curve_engine is not None
+        assert self._profession_name is not None
+
+        scaled_retirement = self._curve_engine.income_when_retired(
+            self._profession_name,
+            self._income_at_career_start,
+        )
+        # Apply the same floor logic as the original: max of scaled curve value
+        # and the user-declared minimum retirement income.
+        self.amount_after_retirement = Utils.to_euro_amount(
+            max(scaled_retirement, self.income_when_retired)
+        )
+
+    def _get_age_years(self, situation_person) -> float | None:
+        """
+        Extract the person's current age (decimal years) from situation_person.
+
+        Tries the attribute name age_in_years first (SimulatorLifeOfPerson
+        convention).  Emits a one-time warning and returns None if unavailable,
+        which triggers a flat-growth fallback for that month only.
+        """
+        try:
+            return float(situation_person.age_in_years)
+        except AttributeError:
+            if not self._curve_mode_warning_issued:
+                print(
+                    f"[SimulatorIncome] WARNING: situation_person has no 'age_in_years' "
+                    f"attribute.  Curve mode for '{self._profession_name}' falling back "
+                    f"to flat growth rate for this tick.  Add age_in_years to "
+                    f"SimulatorLifeOfPerson to resolve."
+                )
+                self._curve_mode_warning_issued = True
+            return None
+
+    def _apply_flat_growth_pre_retirement(self) -> None:
+        """Apply the original flat-growth multiply (used only as a fallback)."""
+        amount_to_add = self.amount * self.growth_per_month
+        amount_to_add = Utils.to_euro_amount(amount_to_add)
+        self.amount += amount_to_add
+
+    # ------------------------------------------------------------------
+    # Original flat-growth mode (unchanged)
+    # ------------------------------------------------------------------
+    def _move_to_next_month_flat(self, situation_person) -> None:
+        """Original flat-growth logic, untouched."""
         # step 1: check retirement situation
         if not self.has_retired:
             if situation_person.has_retired():

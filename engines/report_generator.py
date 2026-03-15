@@ -81,17 +81,17 @@ def _build_styles() -> dict[str, ParagraphStyle]:
                      textColor=_DIMTEXT)
 
     # Section headers (on content pages)
-    _add('h1',       fontName='Helvetica-Bold', fontSize=14, leading=18,
+    _add('h1',       fontName='Times-Roman',    fontSize=14, leading=18,
                      textColor=_NAVY,            spaceBefore=16, spaceAfter=6,
                      borderPadding=(0,0,3,0))
-    _add('h2',       fontName='Helvetica-Bold', fontSize=11, leading=15,
+    _add('h2',       fontName='Times-Roman',    fontSize=11, leading=15,
                      textColor=_NAVY,            spaceBefore=12, spaceAfter=4)
-    _add('h3',       fontName='Helvetica-Bold', fontSize=9.5, leading=13,
+    _add('h3',       fontName='Courier-Bold',   fontSize=9,   leading=13,
                      textColor=_GOLD,            spaceBefore=8,  spaceAfter=3,
                      textTransform='uppercase')
 
     # Cover page
-    _add('cover_title',  fontName='Helvetica-Bold', fontSize=28, leading=34,
+    _add('cover_title',  fontName='Times-Roman',    fontSize=28, leading=34,
                          textColor=_GOLD_LT,         alignment=TA_LEFT,
                          spaceAfter=6)
     _add('cover_sub',    fontName='Helvetica',      fontSize=12, leading=17,
@@ -260,6 +260,86 @@ class _ReportCanvas:
         canvas.restoreState()
 
 
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Input normalisation — handles both internal model format and raw API dict
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _normalise_results(sim_result: dict) -> dict[str, dict]:
+    """
+    Build a label → result-row mapping from simulation output.
+
+    Handles two formats:
+    1. Internal model format — sim_result has a 'ResultsList' key whose
+       entries each have a 'Label' field.  This is the format produced by
+       Output.to_dict() and is the primary format expected by this report.
+    2. API response format — sim_result has 'acquired', 'before', 'after'
+       top-level keys (as returned by the /simulate endpoint).  This format
+       lacks milestone rows; only the three summary snapshots are available.
+
+    The returned dict is keyed by the label strings used throughout the
+    section builders (e.g. 'Acquired', 'Before', 'After',
+    'BeforeAtEventRetirement', 'BeforeAtAge50', …).
+    """
+    # Format 1: ResultsList present and non-empty
+    results_list = sim_result.get('ResultsList') or []
+    if results_list:
+        return {r['Label']: r for r in results_list if isinstance(r, dict) and 'Label' in r}
+
+    # Format 2: flat acquired / before / after keys (API response)
+    lookup: dict[str, dict] = {}
+    for api_key, label in (('acquired', 'Acquired'), ('before', 'Before'), ('after', 'After')):
+        row = sim_result.get(api_key)
+        if isinstance(row, dict):
+            lookup[label] = row
+    # The timeline array can supply individual milestone rows
+    for row in sim_result.get('timeline', []):
+        if isinstance(row, dict) and 'Label' in row:
+            lookup[row['Label']] = row
+    return lookup
+
+
+def _normalise_project(input_data: dict) -> dict:
+    """
+    Extract project parameters from either format of input_data.
+
+    Handles two formats:
+    1. Serialised model dict  — input_data['Project']['AmountCredit'] etc.
+    2. Flat API request dict  — input_data['projectCredit'] etc.
+
+    Returns a unified dict with keys matching what _build_project_analysis
+    reads: AmountCredit, AmountOwnFunds, RatePerYear, MaturityInMonths,
+    TypeOfPayment, NumberOfCreditTakers, _rent_future (float).
+    """
+    # Try nested model format first
+    nested = input_data.get('Project')
+    if isinstance(nested, dict):
+        rent_future = 0.0
+        for inc in nested.get('IncomeList', []):
+            if isinstance(inc, dict) and (inc.get('Type') or '').upper() == 'RENTFUTURE':
+                rent_future = float(inc.get('Amount') or 0.0)
+        return {
+            'AmountCredit':          nested.get('AmountCredit'),
+            'AmountOwnFunds':        nested.get('AmountOwnFunds'),
+            'RatePerYear':           nested.get('RatePerYear'),
+            'MaturityInMonths':      nested.get('MaturityInMonths'),
+            'TypeOfPayment':         nested.get('TypeOfPayment'),
+            'NumberOfCreditTakers':  nested.get('NumberOfCreditTakers'),
+            '_rent_future':          rent_future,
+        }
+
+    # Flat API request dict — projectCredit, projectRate, etc.
+    # projectRate is stored as a decimal (0.025 = 2.5 %) in the request spec
+    return {
+        'AmountCredit':         input_data.get('projectCredit'),
+        'AmountOwnFunds':       input_data.get('projectOwnFunds'),
+        'RatePerYear':          input_data.get('projectRate'),
+        'MaturityInMonths':     input_data.get('projectMonths'),
+        'TypeOfPayment':        input_data.get('projectTypeOfPayment', 'Constant'),
+        'NumberOfCreditTakers': input_data.get('projectCreditHolders', 1),
+        '_rent_future':         float(input_data.get('projectRentFuture') or 0.0),
+    }
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Section builders
 # ─────────────────────────────────────────────────────────────────────────────
@@ -289,10 +369,10 @@ def _build_cover_page(story: list, client_name: str,
     # Title block using dark background via nested table
     title_data = [
         [Paragraph('INTERTEMPORAL', ParagraphStyle(
-            'ct', fontName='Helvetica-Bold', fontSize=26, textColor=_GOLD_LT,
+            'ct', fontName='Times-Roman',    fontSize=26, textColor=_GOLD_LT,
             leading=30, alignment=TA_LEFT))],
         [Paragraph('CAPITAL MODEL', ParagraphStyle(
-            'ct2', fontName='Helvetica-Bold', fontSize=26, textColor=_GOLD_LT,
+            'ct2', fontName='Times-Roman',    fontSize=26, textColor=_GOLD_LT,
             leading=32, alignment=TA_LEFT))],
         [Paragraph('PERSONAL WEALTH PROJECTION', ParagraphStyle(
             'ctsub', fontName='Helvetica', fontSize=12, textColor=_GOLD,
@@ -322,9 +402,7 @@ def _build_cover_page(story: list, client_name: str,
     story.append(Spacer(1, 0.8*cm))
 
     # ── Executive summary box ──
-    results_by_label: dict[str, dict] = {
-        r['Label']: r for r in sim_result.get('ResultsList', [])
-    }
+    results_by_label = _normalise_results(sim_result)
 
     acq   = results_by_label.get('Acquired', {})
     bef   = results_by_label.get('Before',   {})
@@ -417,7 +495,7 @@ def _build_cover_page(story: list, client_name: str,
 
 def _build_snapshot_today(story: list, sim_result: dict) -> None:
     """Page 2 — Financial snapshot as of today (Acquired result)."""
-    results_by_label = {r['Label']: r for r in sim_result.get('ResultsList', [])}
+    results_by_label = _normalise_results(sim_result)
     acq = results_by_label.get('Acquired', {})
 
     story.append(Paragraph('Financial Snapshot — Today', _S['h1']))
@@ -486,7 +564,7 @@ def _build_wealth_projection(story: list, sim_result: dict, scenario: str,
     scenario: 'Before' | 'After'
     colour: reportlab colour for the header accent
     """
-    results_by_label = {r['Label']: r for r in sim_result.get('ResultsList', [])}
+    results_by_label = _normalise_results(sim_result)
     prefix = scenario  # 'Before' or 'After'
 
     # Milestones to show — in chronological order
@@ -588,8 +666,8 @@ def _build_project_analysis(story: list, sim_result: dict,
     story.append(Paragraph('Project Analysis', _S['h1']))
     story.append(HRFlowable(width="100%", thickness=0.6, color=_GOLD, spaceAfter=8))
 
-    project = input_data.get('Project', {})
-    results_by_label = {r['Label']: r for r in sim_result.get('ResultsList', [])}
+    project = _normalise_project(input_data)
+    results_by_label = _normalise_results(sim_result)
 
     bef_score = float((results_by_label.get('Before') or {}).get('Score') or 0.0)
     aft_score = float((results_by_label.get('After') or {}).get('Score') or 0.0)
@@ -598,10 +676,7 @@ def _build_project_analysis(story: list, sim_result: dict,
     # Project parameters table
     story.append(Paragraph('Credit Parameters', _S['h3']))
 
-    rent_future = 0.0
-    for inc in project.get('IncomeList', []):
-        if (inc.get('Type') or '').upper() == 'RENTFUTURE':
-            rent_future = float(inc.get('Amount') or 0.0)
+    rent_future = project.get('_rent_future', 0.0)
 
     proj_data = [
         [Paragraph('Parameter', _S['cell_hdr']),

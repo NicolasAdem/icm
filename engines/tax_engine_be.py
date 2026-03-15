@@ -10,12 +10,23 @@ Computes monthly net income from gross monthly income for three income types:
 All figures reflect 2025 Belgian tax parameters:
     PIT brackets:           25 % / 40 % / 45 % / 50 %
     NSSO employee rate:     13.07 %  (EmployeeSalary, CivilServant)
-    Self-employed social:   20.5 % up to EUR 68,695 annual; 14.16 % above
+    Self-employed social:   20.5 % up to EUR 73,367 annual; 14.16 % above
     Professional deduction: 30 %, capped at EUR 5,940 per year
-    Personal allowance:     EUR 9,270 per year
+    Personal allowance:     EUR 10,160 per year
     Net income floor:       35 % of gross (avoids rounding artefacts at low incomes)
 
 Reference: SPF Finances / FOD Financiën — AJ 2025 (income year 2024).
+
+Changelog (Pikachu release — bracket/allowance corrections)
+------------------------------------------------------------
+Previous version contained AJ 2024 values mislabelled as AJ 2025:
+    PIT bracket 1 upper:  15,200 → 15,820  (+620 after annual indexation)
+    PIT bracket 2 upper:  26,830 → 27,920  (+1,090)
+    PIT bracket 3 upper:  46,440 → 48,320  (+1,880)
+    Personal allowance:    9,270 → 10,160  (+890; belastingvrije som / quotité exemptée)
+    SE social ceiling:    68,695 → 73,367  (+4,672; indexed primary-status ceiling)
+    Professional deduction cap 5,940: already correct (AJ 2025) — unchanged.
+Net effect: systematic underestimate of ~EUR 37/month net for a EUR 3,500/mo employee.
 
 Public API
 ----------
@@ -28,18 +39,20 @@ Public API
 _NSSO_RATE_EMPLOYEE: float     = 0.1307          # Employee + civil servant personal NSSO
 _NSSO_RATE_SE_LOW: float       = 0.2050          # Self-employed, income ≤ ceiling
 _NSSO_RATE_SE_HIGH: float      = 0.1416          # Self-employed, income > ceiling
-_SE_SOCIAL_CEILING_ANNUAL: float = 68_695.0      # Annual ceiling for SE social contributions
+_SE_SOCIAL_CEILING_ANNUAL: float = 73_367.0      # Annual ceiling for SE social contributions (AJ 2025 indexed)
 _PROF_DEDUCTION_RATE: float    = 0.30            # Professional expense deduction rate
-_PROF_DEDUCTION_CAP: float     = 5_940.0         # Annual cap on professional expense deduction
-_PERSONAL_ALLOWANCE: float     = 9_270.0         # Annual tax-free allowance (basisbedrag)
+_PROF_DEDUCTION_CAP: float     = 5_940.0         # Annual cap on professional expense deduction (AJ 2025)
+_PERSONAL_ALLOWANCE: float     = 10_160.0        # Annual tax-free allowance — AJ 2025 (AJ 2024 was 9,270)
 _NET_INCOME_FLOOR_RATE: float  = 0.35            # Minimum net as fraction of gross
 _MONTHS: int                   = 12
 
 # PIT bracket boundaries (annual net taxable income, EUR)
+# AJ 2025 (income year 2024) — SPF Finances / FOD Financiën
+# AJ 2024 values were: 15,200 / 26,830 / 46,440 (corrected in Pikachu release)
 _PIT_BRACKETS: list[tuple[float, float]] = [
-    (15_200.0, 0.25),
-    (26_830.0, 0.40),
-    (46_440.0, 0.45),
+    (15_820.0, 0.25),
+    (27_920.0, 0.40),
+    (48_320.0, 0.45),
     (float("inf"), 0.50),
 ]
 

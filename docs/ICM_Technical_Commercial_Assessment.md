@@ -200,7 +200,7 @@ The core simulation loop — three-stage pipeline, discounting, product amortisa
 
 ### Phase 1: Validation (6–9 months) — Belgium Only
 
-- Run the back-test: 200–500 historical ING Belgium mortgage clients (2016–2019 originations), ICM predicted CLV score vs. realised 5-year revenue.
+- Run the back-test: 200–500 historical Belgian mortgage clients (2016–2019 originations), ICM predicted CLV score vs. realised 5-year revenue.
 - Integrate `ICM_Professions_BE.json` income curves into `simulator_income.py` — replace flat `income_growth_per_year` with age-indexed trajectories.
 - Complete the advanced cost-of-life simulator — structural replacement for the simplified sigmoid, with Statbel HBS microdata integration.
 - Build full regression suite matching Java and Python DEBUG output line-for-line.

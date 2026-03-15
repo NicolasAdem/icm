@@ -181,24 +181,24 @@ class TestPITBrackets:
         assert abs(_apply_pit_brackets(taxable) - 10_000.0 * 0.25) < 0.01
 
     def test_at_first_bracket_boundary(self):
-        """Exactly EUR 15,200 — only the 25 % bracket applies."""
-        expected = 15_200.0 * 0.25
-        assert abs(_apply_pit_brackets(15_200.0) - expected) < 0.01
+        """Exactly EUR 15,820 — only the 25 % bracket applies (AJ 2025)."""
+        expected = 15_820.0 * 0.25
+        assert abs(_apply_pit_brackets(15_820.0) - expected) < 0.01
 
     def test_spans_two_brackets(self):
-        """Income spanning the 25 % and 40 % brackets."""
+        """Income spanning the 25 % and 40 % brackets (AJ 2025)."""
         taxable = 20_000.0
-        expected = (15_200.0 * 0.25) + ((20_000.0 - 15_200.0) * 0.40)
+        expected = (15_820.0 * 0.25) + ((20_000.0 - 15_820.0) * 0.40)
         assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
 
     def test_spans_all_brackets(self):
-        """Income spanning all four brackets."""
+        """Income spanning all four brackets (AJ 2025)."""
         taxable = 60_000.0
         expected = (
-            15_200.0 * 0.25
-            + (26_830.0 - 15_200.0) * 0.40
-            + (46_440.0 - 26_830.0) * 0.45
-            + (60_000.0 - 46_440.0) * 0.50
+            15_820.0 * 0.25
+            + (27_920.0 - 15_820.0) * 0.40
+            + (48_320.0 - 27_920.0) * 0.45
+            + (60_000.0 - 48_320.0) * 0.50
         )
         assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
 
@@ -214,14 +214,14 @@ class TestGoldenValues:
     """
 
     def test_2150_golden(self):
-        """EUR 2,150 gross/month → net EUR 1,718.62."""
+        """EUR 2,150 gross/month → net EUR 1,737.16 (AJ 2025)."""
         net = compute_net_monthly(2150.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(1718.62, abs=0.02)
+        assert net == pytest.approx(1737.16, abs=0.02)
 
     def test_5000_golden(self):
-        """EUR 5,000 gross/month → net EUR 3,262.74."""
+        """EUR 5,000 gross/month → net EUR 3,308.41 (AJ 2025)."""
         net = compute_net_monthly(5000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(3262.74, abs=0.02)
+        assert net == pytest.approx(3308.41, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -261,9 +261,9 @@ class TestCivilServant:
             prev = net
 
     def test_civil_servant_golden_2500(self):
-        """EUR 2,500 gross/month → net EUR 1,946.81 (golden value, 2025 parameters)."""
+        """EUR 2,500 gross/month → net EUR 1,965.35 (AJ 2025)."""
         net = compute_net_monthly(2500.0, "CivilServant", 1.0)
-        assert net == pytest.approx(1946.81, abs=0.02)
+        assert net == pytest.approx(1965.35, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -308,6 +308,6 @@ class TestSelfEmployedIncome:
             )
 
     def test_self_employed_golden_3000(self):
-        """EUR 3,000 gross/month → net EUR 2,105.62 (golden value, 2025 parameters)."""
+        """EUR 3,000 gross/month → net EUR 2,124.17 (AJ 2025)."""
         net = compute_net_monthly(3000.0, "SelfEmployedIncome", 1.0)
-        assert net == pytest.approx(2105.62, abs=0.02)
+        assert net == pytest.approx(2124.17, abs=0.02)

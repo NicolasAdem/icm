@@ -145,12 +145,12 @@ class InputIncome:
 class InputProduct:
     """
     One product entry in the simulation input.
-    Used for both ING products (JSON key "ProductAtINGList") and
+    Used for both primary bank products (JSON key "ProductAtPrimaryList") and
     products held elsewhere ("ProductElsewhereList").
 
     Possible product names:
-        ING Current Account, ING Savings Account, ING Investment,
-        ING Credit Card, ING Credit, ING Insurance,
+        Primary Current Account, Primary Savings Account, Primary Investment,
+        Primary Credit Card, Primary Credit, Primary Insurance,
         Current Account, Savings Account, Investment,
         Credit Card, Credit, Insurance, Group Insurance Employer
     """

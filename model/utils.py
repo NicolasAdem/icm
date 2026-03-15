@@ -35,7 +35,12 @@ class Utils:
 
     # Divisor used to rescale raw net-worth scores (in euros) into a
     # human-readable index, typically in the range [0, ~10].
-    # Should be calibrated to the target population's net-worth distribution.
+    #
+    # This is the in-code default / fallback value.  The live value is
+    # loaded from parameters.json (key: "ScoreRescaleDivisor") at server
+    # startup via Utils.load_from_parameters().  Do not change this
+    # constant directly — update parameters.json instead, following the
+    # per-institution calibration note stored alongside that key.
     SCORE_RESCALE_DIVISOR: float = 100_000.0
 
     # Default bucket boundaries for client potential labels.
@@ -169,14 +174,14 @@ class Utils:
     # Name matching is case-insensitive substring / equality checks.
 
     @staticmethod
-    def is_ing_product(name: Optional[str]) -> bool:
+    def is_primary_bank_product(name: Optional[str]) -> bool:
         if name is None:
             return False
-        return name.upper().startswith("ING ")
+        return name.upper().startswith("PRIMARY ")
 
     @staticmethod
     def is_asset(name: Optional[str]) -> bool:
-        """Assets: current accounts, savings accounts, investments, ING insurance."""
+        """Assets: current accounts, savings accounts, investments, Primary Insurance."""
         if name is None:
             return False
         n = name.upper()
@@ -184,7 +189,7 @@ class Utils:
             "CURRENT ACCOUNT" in n
             or "SAVINGS ACCOUNT" in n
             or "INVESTMENT" in n
-            or (n == "ING INSURANCE")
+            or (n == "PRIMARY INSURANCE")
         )
 
     @staticmethod
@@ -352,6 +357,37 @@ class Utils:
             else:
                 break
         return label
+
+    @classmethod
+    def load_from_parameters(cls, params: dict) -> None:
+        """
+        Synchronise class-level constants from a loaded parameters dict.
+
+        Call this once at server startup after loading parameters.json, so
+        that all downstream callers using Utils.SCORE_RESCALE_DIVISOR pick
+        up the institution-configured value rather than the hardcoded default.
+
+        Parameters
+        ----------
+        params : dict
+            The raw parsed parameters dict (or a Parameters.to_dict() result).
+            Only keys present in the dict are applied — missing keys leave the
+            existing class-level default unchanged, ensuring backward
+            compatibility when an older parameters.json is used.
+
+        Example
+        -------
+        At server startup (e.g. in app.py, after loading parameters.json)::
+
+            from model.utils import Utils
+            Utils.load_from_parameters(loaded_params_dict)
+        """
+        divisor = params.get('ScoreRescaleDivisor')
+        if divisor is not None:
+            try:
+                cls.SCORE_RESCALE_DIVISOR = float(divisor)
+            except (TypeError, ValueError):
+                pass  # Malformed value — keep the hardcoded default
 
     @staticmethod
     def get_percentile(observed_values: list, score: float) -> float:

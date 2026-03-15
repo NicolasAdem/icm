@@ -548,7 +548,7 @@ Plain text only — no HTML signatures for cold outreach. The name should use fu
 
 ### 13.2 Subject Line Conventions
 
-- Use sentence case: `ICM pilot discussion — ING Belgium`
+- Use sentence case: `ICM pilot discussion`
 - Never use ALL CAPS subject lines
 - Lead with the institution name or topic, not "ICM" unless the recipient already knows the product
 

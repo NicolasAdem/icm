@@ -32,9 +32,9 @@ Test Cases
    after 12 months the balance must be less negative than initially.
 
 6. Product Merge Rate Override  (core Enhancement 10 Part A test)
-   Initialise a client with an explicit ING Savings Account rate of 2.00 %/yr.
-   After _initialize_products_dummy() + _initialize_products_at_ing(), the
-   ING Savings Account product must carry the client-specified 2.00 %/yr rate,
+   Initialise a client with an explicit Primary Savings Account rate of 2.00 %/yr.
+   After _initialize_products_dummy() + _initialize_products_at_primary(), the
+   Primary Savings Account product must carry the client-specified 2.00 %/yr rate,
    not the parameter default.  This test directly exercises the is_client_provided
    flag and the updated _merge_products() logic.
 
@@ -143,7 +143,7 @@ def _run_simulation(input_obj: object, parameters: object) -> dict[str, Any]:
     sim.get_client_potential_score(inp_before, parameters, res_acq, res_before, out, "Before")
 
     inp_after = inp.deep_copy()
-    inp_after.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+    inp_after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
     inp_after.check_if_future_income_there_and_if_so_move_to_income()
     sim.get_client_potential_score(inp_after, parameters, res_acq, res_after, out, "After")
 
@@ -359,7 +359,7 @@ class TestCreditCardOnlyLiability(unittest.TestCase):
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def setUp(self):
         raw = _load_base_input()
-        raw['ProductAtINGList']    = []
+        raw['ProductAtPrimaryList']    = []
         raw['ProductElsewhereList'] = [
             {
                 "Name": "Credit Card",
@@ -419,9 +419,9 @@ class TestProductMergeRateOverride(unittest.TestCase):
 
     Scenario
     --------
-    Client has an ING Savings Account with an explicit rate of 2.00 %/yr.
+    Client has a Primary Savings Account with an explicit rate of 2.00 %/yr.
     After the full initialisation sequence (_initialize_products_dummy followed
-    by _initialize_products_at_ing), the surviving ING Savings Account product
+    by _initialize_products_at_primary), the surviving Primary Savings Account product
     must carry the client-specified 2.00 %/yr rate — not the parameter default.
 
     This test does NOT require the full simulation stack running (no month-by-
@@ -431,10 +431,10 @@ class TestProductMergeRateOverride(unittest.TestCase):
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def setUp(self):
         raw = _load_base_input()
-        # Override ING product list with a savings account at exactly 2 % / yr
-        raw['ProductAtINGList'] = [
+        # Override primary bank product list with a savings account at exactly 2 % / yr
+        raw['ProductAtPrimaryList'] = [
             {
-                "Name": "ING Savings Account",
+                "Name": "Primary Savings Account",
                 "Balance": 5000.00,
                 "NumberOfHolders": 1,
                 "AssetRatePerYear": 0.0200        # explicit client rate = 2.00 %
@@ -471,7 +471,7 @@ class TestProductMergeRateOverride(unittest.TestCase):
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def test_client_rate_preserved_after_merge(self):
         """
-        After merging, the ING Savings Account must carry the client-specified
+        After merging, the Primary Savings Account must carry the client-specified
         2.00 %/yr rate (monthly equivalent), not the parameter default.
         """
         assert Utils is not None
@@ -479,17 +479,17 @@ class TestProductMergeRateOverride(unittest.TestCase):
 
         savings_product = None
         for p in self.finances.product_list:
-            if (p.name or '').upper() == 'ING SAVINGS ACCOUNT':
+            if (p.name or '').upper() == 'PRIMARY SAVINGS ACCOUNT':
                 savings_product = p
                 break
 
         self.assertIsNotNone(savings_product,
-                             "ING Savings Account not found in product_list after initialisation")
+                             "Primary Savings Account not found in product_list after initialisation")
 
         actual_rate = float(savings_product.if_asset_rate_per_month)    # type: ignore[union-attr]
         self.assertAlmostEqual(
             actual_rate, expected_monthly_rate, places=8,
-            msg=(f"ING Savings Account rate after merge: "
+            msg=(f"Primary Savings Account rate after merge: "
                  f"expected {expected_monthly_rate:.8f} (2.00%/yr), "
                  f"got {actual_rate:.8f}. "
                  f"The parameter default has overridden the client rate — "
@@ -499,30 +499,30 @@ class TestProductMergeRateOverride(unittest.TestCase):
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def test_client_provided_flag_set_on_survivor(self):
         """
-        After merging, the surviving ING Savings Account must have
+        After merging, the surviving Primary Savings Account must have
         is_client_provided == True.
         """
         for p in self.finances.product_list:
-            if (p.name or '').upper() == 'ING SAVINGS ACCOUNT':
+            if (p.name or '').upper() == 'PRIMARY SAVINGS ACCOUNT':
                 self.assertTrue(
                     p.is_client_provided,
-                    "Merged ING Savings Account should have is_client_provided=True"
+                    "Merged Primary Savings Account should have is_client_provided=True"
                 )
                 return
-        self.fail("ING Savings Account not found in product_list")
+        self.fail("Primary Savings Account not found in product_list")
 
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def test_dummy_products_are_not_client_provided(self):
         """
-        Dummy products that have no matching client product (e.g. ING Investment
+        Dummy products that have no matching client product (e.g. Primary Investment
         when the client has no investment account) should remain is_client_provided=False.
         """
         for p in self.finances.product_list:
-            if (p.name or '').upper() == 'ING INVESTMENT' and p.balance < 0.01:
+            if (p.name or '').upper() == 'PRIMARY INVESTMENT' and p.balance < 0.01:
                 # This is the dummy — client provided no investment account
                 self.assertFalse(
                     p.is_client_provided,
-                    "Pure dummy ING Investment product should have is_client_provided=False"
+                    "Pure dummy Primary Investment product should have is_client_provided=False"
                 )
                 return
         # If the product doesn't exist or has a balance, skip (no assertion needed)
@@ -592,7 +592,7 @@ class TestPricingConvergence(unittest.TestCase):
 
         # Prepare After input
         inp_after = inp.deep_copy()
-        inp_after.remove_own_funds_and_add_liability("FirstAtINGThenElseWhere")
+        inp_after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
         inp_after.check_if_future_income_there_and_if_so_move_to_income()
 
         bisection  = BiSection()
