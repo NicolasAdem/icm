@@ -4,11 +4,11 @@
 > trajectory from career start to death, discounting all future cash flows to a single
 > net-present-value score representing a bank's expected lifetime profit from that client relationship.
 
-**Version:** v1.5 · Pikachu release · March 2026
+**Version:** v1.6 · Raichu release · March 2026
 **Score:** 8.2 / 10 — independent technical review, March 2026
 **Stack:** Python 3.12 · Flask REST API · ReportLab PDF · Single-file HTML frontend
 **Status:** Pilot-ready · Sprints A–E complete · Back-test pending (data partner required)
-**Tests:** 105 passing · 2 skipped (documented known issues) · 0 failed
+**Tests:** 347 passing · 5 skipped (3 auth skips — environment-dependent; 2 documented known issues) · 0 failed
 
 ---
 
@@ -73,13 +73,19 @@ optimal rate the bank should offer this specific client.
 |--------|----------------|
 | `simulator.py` | Orchestration — runs all three stages in sequence |
 | `simulator_life_of_person.py` | Age, retirement, death, client-specified dependant events |
-| `simulator_income.py` | Income growth via age-indexed profession curves (Sprint E) or flat-rate fallback; retirement transition; group insurance |
+| `simulator_income.py` | Income growth via age-indexed profession curves (Sprint E) or flat-rate fallback; retirement transition; group insurance; now receives `profession_name` and `country_code` from `simulator_finances_of_person.py` to activate curve mode |
 | `simulator_cost_to_live.py` | Monthly living expenses via sigmoid curve |
 | `simulator_product.py` | Product amortisation — four liability types (Constant, Degressive, Bullet, Perpetual) |
 | `simulator_finances_of_person.py` | Full monthly financial state, NPV scoring loop |
 | `model/` | Data carriers, parameter loading, bisection algorithm — no simulation logic |
 | `engines/profession_curve_engine.py` | Age-indexed income curve engine — loads `ICM_Professions_BE.json`, evaluates 54 profession trajectories via piecewise-linear interpolation across 5 archetypes |
-| `engines/tax_engine_be.py` | Belgian 2025 PIT + NSSO for EmployeeSalary, CivilServant, SelfEmployedIncome — AJ 2025 brackets (corrected Pikachu release) |
+| `engines/tax/tax_engine_be.py` | Belgian 2025 PIT + NSSO for EmployeeSalary, CivilServant, SelfEmployedIncome — AJ 2025 brackets (corrected Pikachu release) |
+| `engines/tax/tax_engine_nl.py` | Dutch 2025 Box 1 PIT + ZVW + heffingskortingen for all three income types |
+| `engines/tax/tax_engine_de.py` | German VZ 2025 §32a EStG + Sozialversicherung for all three income types |
+| `engines/tax/tax_engine_fr.py` | French 2025 PIT + cotisations sociales for all three income types |
+| `engines/tax/tax_engine_lu.py` | Luxembourg 2025 PIT + social contributions for all three income types |
+| `engines/tax/tax_engine_dk.py` | Danish AJ 2025 AM-bidrag + bundskat/kommuneskat + topskat for all three income types |
+| `engines/tax/tax_engine_registry.py` | Multi-country registry — routes ISO country codes to engines; BE proxy fallback for Phase 2/3 countries not yet implemented |
 | `engines/report_generator.py` | Multi-page ReportLab PDF generation |
 | `engines/input_validator.py` | Request validation — no traceback is ever returned to callers |
 
@@ -324,23 +330,37 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │
     ├── engines/                         ← Pluggable, independently testable engine layer
     │   ├── profession_curve_engine.py   ← Age-indexed income curve engine (Sprint E);
-    │   │                                   loads ICM_Professions_BE.json; 54 professions;
-    │   │                                   5 archetypes; piecewise-linear interpolation
-    │   ├── tax_engine_be.py             ← Belgian 2025 PIT + NSSO — AJ 2025 brackets
-    │   │                                   (EmployeeSalary, CivilServant, SelfEmployedIncome)
-    │   ├── report_generator.py          ← ReportLab multi-page PDF generation;
-    │   │                                   dual-format input normalisation (Pikachu fix)
+    │   │                                   per-country via profession_curve_registry.py;
+    │   │                                   piecewise-linear interpolation over anchor points
+    │   ├── profession_curve_registry.py ← Resolves country codes → curve JSON file paths;
+    │   │                                   data/profession_curves/professions_XX.json standard
+    │   ├── tax/
+    │   │   ├── tax_engine_be.py         ← Belgium    AJ 2025 PIT + NSSO (reference implementation)
+    │   │   ├── tax_engine_nl.py         ← Netherlands Box 1 2025 + ZVW + heffingskortingen
+    │   │   ├── tax_engine_de.py         ← Germany    VZ 2025 §32a EStG + Sozialversicherung
+    │   │   ├── tax_engine_fr.py         ← France     2025 PIT + cotisations sociales
+    │   │   ├── tax_engine_lu.py         ← Luxembourg 2025 PIT + social contributions
+    │   │   ├── tax_engine_dk.py         ← Denmark    AJ 2025 AM-bidrag + bundskat + topskat
+    │   │   └── tax_engine_registry.py   ← Routes ISO codes to engines; BE proxy for Phase 2/3
+    │   ├── report_generator.py          ← ReportLab multi-page PDF generation
     │   └── input_validator.py           ← Request validation for all POST endpoints
     │
-    ├── tests/                           ← Automated test suite — 4 files
+    ├── tests/                           ← Automated test suite — 9 files · 352 tests
     │   ├── conftest.py                  ← sys.path insertion; makes model/ and simulators/
     │   │                                   importable when pytest runs from the project root
-    │   ├── test_icm_api.py              ← Flask test client integration tests
-    │   │                                   (all 6 endpoints, API key auth, input validation)
+    │   ├── test_icm_api.py              ← Flask test client (all 6 endpoints, auth, validation)
+    │   │                                   29 tests — 3 auth tests skip when ICM_API_KEY not set
     │   ├── test_icm_regression.py       ← Regression tests against golden output files
+    │   │                                   25 tests
     │   ├── test_icm_extended.py         ← Edge-case, product merge, and pricing tests
-    │   │                                   (2 skipped — documented known issues, see below)
-    │   └── test_tax_engine_be.py        ← Belgian tax engine tests with SPF Finance golden values
+    │   │                                   19 tests — 2 skipped (documented known issues, see below)
+    │   └── tax/
+    │       ├── test_tax_engine_be.py    ← Belgian  tax engine — 34 tests  (SPF Finance golden values)
+    │       ├── test_tax_engine_nl.py    ← Dutch     tax engine — 54 tests
+    │       ├── test_tax_engine_de.py    ← German    tax engine — 54 tests
+    │       ├── test_tax_engine_fr.py    ← French    tax engine — 48 tests
+    │       ├── test_tax_engine_lu.py    ← Luxembourg tax engine — 47 tests
+    │       └── test_tax_engine_dk.py    ← Danish    tax engine — 42 tests
     │
     ├── additionals/                     ← Single source of truth for all JSON data and config
     │   ├── parameters.json              ← Model config (version: 2025-02-v1, from: 2025-01-01)
@@ -351,8 +371,11 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │   └── output2.json                 ← Known-good output for secondary fixture
     │
     ├── data/                            ← Empirical calibration datasets
-    │   ├── ICM_Professions_BE.json      ← Belgian age-indexed income curves (~5,000 lines)
-    │   │                                   54 professions · 5 archetypes · integrated (Sprint E)
+    │   ├── profession_curves/
+    │   │   ├── professions_be.json      ← Belgian age-indexed income curves (~5,000 lines)
+    │   │   │                               54 professions · 5 archetypes · integrated (Sprint E)
+    │   │   ├── professions_nl.json      ← Netherlands stub (placeholder; curves pending LFS data)
+    │   │   └── professions_XX.json      ← Per-country files added here as data is sourced
     │   ├── Belgian_Profession_Income_Curves.md  ← Dataset documentation
     │   ├── generate_professions_json.py ← Generator script
     │   └── data_prompt.txt
@@ -384,32 +407,37 @@ Re-runs the full simulation and returns a multi-page PDF client report.
 ## Running the Tests
 
 ```bash
-# Full suite — run from the project root
-pytest icm/tests/ -v
+# Full suite — run from the project root (the folder containing icm/)
+python -m pytest icm/tests/ -v
 
 # API integration tests only
-pytest icm/tests/test_icm_api.py -v
+python -m pytest icm/tests/test_icm_api.py -v
 
 # Regression suite only
-pytest icm/tests/test_icm_regression.py -v
+python -m pytest icm/tests/test_icm_regression.py -v
 
-# Belgian tax engine
-pytest icm/tests/test_tax_engine_be.py -v
+# All tax engine tests (6 countries)
+python -m pytest icm/tests/tax/ -v
+
+# Belgian tax engine only
+python -m pytest icm/tests/tax/test_tax_engine_be.py -v
 
 # Edge cases, product merge logic, pricing convergence
-pytest icm/tests/test_icm_extended.py -v
+python -m pytest icm/tests/test_icm_extended.py -v
 ```
 
-**Current status: 105 passed · 2 skipped · 0 failed**
+**Current status: 347 passed · 5 skipped · 0 failed · 277 subtests passed**
 
-All 105 passing tests cover the six API endpoints via the Flask test client, API key
-authentication, input validation, the complete Belgian tax engine across all three income types
-with SPF Finance golden values, fixture schema checks, regression checks against golden output
-files, and live simulation tests importing `model/` and `simulators/` directly.
+The 347 passing tests cover the six API endpoints via the Flask test client, API key
+authentication, input validation, all six Phase 1 country tax engines across all three income
+types with government-sourced golden values, fixture schema checks, regression checks against
+golden output files, and live simulation tests importing `model/` and `simulators/` directly.
 
-The 2 skipped tests are documented known issues in `test_icm_extended.py`. They are kept
-intentionally as precision sentinels — they mark real behavioural edge cases that a model
-validation team will ask about. They are not infrastructure failures.
+Of the 5 skipped tests:
+- **3 are environment-dependent auth skips** in `test_icm_api.py::TestAuth` — they skip when
+  `ICM_API_KEY` is not set in the environment (correct development behaviour). Run with
+  `ICM_API_KEY=any-key pytest ...` to activate them.
+- **2 are documented known issues** in `test_icm_extended.py`, kept as precision sentinels:
 
 | Skipped test | Reason | Status |
 |---|---|---|
@@ -469,7 +497,7 @@ conforming to the same public interface:
 | No back-test against historical outcomes | Scores are estimates, not validated predictions | Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019) |
 | `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Sprint E — fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget can be tuned per institution |
-| Belgium only | Not deployable in NL, DE, FR without new tax module | Phase 3 — `tax_engine_nl.py`, `tax_engine_de.py` following the same interface |
+| Phase 2/3 countries (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) | Not deployable — tax engine files not yet created; Belgian engine used as proxy | Phase 2/3 — `tax_engine_XX.py` following the same interface as Phase 1 engines |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
 
 ---
@@ -495,21 +523,31 @@ conforming to the same public interface:
 **Sprint D — ✓ COMPLETE**
 - `conftest.py` added to `tests/` — inserts `icm/` onto `sys.path`
 - All live simulation tests that import `model/` and `simulators/` directly now pass
-- Result: 105 passing · 2 skipped (documented known issues) · 0 failed
+- Result: 347 passing · 5 skipped (3 auth env-dependent + 2 documented known issues) · 0 failed
 
 **Sprint E — ✓ COMPLETE** *(calibration, data, and known issue resolution)*
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
-- ✓ Profession income curve data acquired — `data/ICM_Professions_BE.json` (~5,000 lines)
-- ✓ Integrate `ICM_Professions_BE.json` into `simulator_income.py` — `ProfessionCurveEngine` replaces flat growth rate with age-indexed trajectories across 5 archetypes; fully backward compatible
+- ✓ Profession income curve data acquired — `data/profession_curves/professions_be.json` (~5,000 lines)
+- ✓ Integrate BE profession curves into `simulator_income.py` — `ProfessionCurveEngine` replaces flat growth rate with age-indexed trajectories across 5 archetypes; fully backward compatible
 - ✓ E.2: `ScoreRescaleDivisor` exposed in `parameters.json` — loaded at startup via `Utils.load_from_parameters()`; now institution-configurable without touching code
 - ✓ Frontend branding realignment — semantic colour corrections (`--orange`, `--blue`, `--green`, `--red`), chart canvas constants, `prefers-reduced-motion`, border-radius violations, header padding
 - ✓ Tax engine AJ 2025 correction — PIT brackets, personal allowance, and SE social ceiling updated from AJ 2024 values mislabelled as AJ 2025 (~EUR 37/month systematic error at EUR 3,500 gross)
 - ✓ Report generator content bug fixed — dual-format input normalisation resolves blank PDF pages when flat API dict passed instead of serialised model object
+
+**Sprint Raichu — ✓ COMPLETE** *(multi-country tax engines + critical bug fixes)*
+- ✓ Tax engines implemented for NL, DE, FR, LU, DK (Phase 1 Northwestern core — all tested)
+- ✓ `tax_engine_registry.py` — routes ISO country codes to engines; Phase 2/3 codes served by BE proxy until engine files are created; `has_dedicated_engine()` returns correct True/False
+- ✓ **BUG FIX — Critical:** `simulator_finances_of_person.py` import path corrected (`from icm.engines.tax...` → `from engines.tax...`). The broken import caused `_TAX_ENGINE_AVAILABLE = False` silently, meaning all EmployeeSalary income was computed with the weight-based approximation (weight=1.08 × gross ≈ 2322€) instead of the correct Belgian PIT+NSSO net (≈1737€ for 2150€ gross). This ~33% overestimate of take-home pay was propagating through all forward simulations.
+- ✓ **BUG FIX:** Tax routing extended from EmployeeSalary-only to all three supported income types (`EmployeeSalary`, `CivilServant`, `SelfEmployedIncome`) via the country-aware registry.
+- ✓ **BUG FIX:** `profession_name` and `country_code` now passed to `SimulatorIncome.initialize()` — activates age-indexed curve mode for professions present in the country's curve data file.
+- ✓ **BUG FIX:** Duplicate `"/"` route removed from `app.py` (Flask raises `AssertionError` on duplicate route names at startup in strict mode).
+- ✓ **BUG FIX:** `test_icm_api.py` `_VALID_BODY` corrected — `ingCurrentBal`/`ingSavingsBal` keys replaced with `primaryCurrentBal`/`primarySavingsBal` (wrong keys were silently ignored, meaning the test client submitted zero balances).
+- ✓ Golden output files (`output1.json`, `output2.json`) regenerated with correct tax engine active.
 - 🔵 Advanced cost-of-life simulator — structural replacement for the simplified sigmoid, with Statbel HBS microdata integration
 - ⏳ Back-test: run ICM on 200–500 Belgian mortgage originations from 2016–2019. Target: Pearson r > 0.5 for validated model status. Data partner required.
 - ⏳ Resolve `test_assets_non_negative` after cost-of-life upgrade
 
-**Sprint F — Not started** *(after Sprint E; pilot conversations can begin now)*
+**Sprint F — Not started** *(after Sprint Raichu; pilot conversations can begin now)*
 - One-page non-technical executive summary for bank CRO / Chief Analytics Officer
 - Model Risk Management document for internal model validation at regulated institutions
 - Live demo environment with three sample profiles (private-sector employee, civil servant, self-employed)
@@ -519,9 +557,9 @@ conforming to the same public interface:
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E complete · 105 passing tests · empirical income curves integrated | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu complete · 347 passing tests · 6-country tax engines · empirical income curves integrated | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
-| NL + DE deployed | EUR 1.5M – 6M | EUR 300K – 800K |
+| Phase 2/3 countries deployed (GB, SE, NO, AT, CH + ES, IT, PL, IE, US) | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |
 
 The jump at the back-test milestone is a phase transition, not a linear increment. A validated

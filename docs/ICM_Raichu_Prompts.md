@@ -62,6 +62,7 @@ Study the Belgian engine carefully before writing. The architecture (bracket loo
 social contribution tiers, professional deduction, personal allowance, floor clamping) 
 should be replicated structurally even where [COUNTRY]'s system uses different names 
 or rates. Do not simplify or approximate — every constant must be sourced and exact.
+Make sure the size of your files matches more or less the size of the Belgian examples.
 ```
 
 ---

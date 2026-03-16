@@ -149,6 +149,26 @@ def validate_simulate_request(data: dict) -> list[str]:
             f"'gender' must be 'Male' or 'Female' when supplied, got '{gender}'."
         )
 
+    # ── 2b. Country ───────────────────────────────────────────────────────────
+    # Optional field — defaults to "BE" when absent (full backward compatibility).
+    # Accepted values mirror tax_engine_registry.SUPPORTED_COUNTRIES.
+    # Defined inline here to keep input_validator.py free of circular imports.
+    _SUPPORTED_COUNTRIES = (
+        # Phase 1 — Northwestern core
+        "BE", "NL", "DE", "FR", "LU", "DK",
+        # Phase 2 — Tier 1 expansion
+        "GB", "SE", "NO", "AT", "CH",
+        # Phase 3 — Tier 2 + US
+        "ES", "IT", "PL", "IE", "US",
+    )
+    country_raw = data.get("country")
+    if country_raw is not None:
+        if str(country_raw).upper().strip() not in _SUPPORTED_COUNTRIES:
+            errors.append(
+                f"'country' must be one of {', '.join(_SUPPORTED_COUNTRIES)} when supplied, "
+                f"got '{country_raw}'."
+            )
+
     # ── 3. Dependants ─────────────────────────────────────────────────────────
     dependants_raw = data.get("dependants")
     if dependants_raw is not None:

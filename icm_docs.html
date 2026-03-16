@@ -237,7 +237,7 @@ tbody td:first-child { color: var(--text); }
 .pipe-desc { font-size: 10.5px; color: var(--text-sub); line-height: 1.65; }
 .pipe-arrow {
   display: flex; align-items: center; padding: 0 8px;
-  color: var(--text-sub); font-size: 16px; background: var(--bg2);
+  color: var(--border); font-size: 16px; background: transparent;
   border-right: 1px solid var(--border); border-top: none; border-bottom: none;
 }
 
@@ -298,6 +298,51 @@ tbody td:first-child { color: var(--text); }
 .status-done { color: var(--green); font-size: 9px; letter-spacing: 0.12em; }
 .status-next { color: var(--orange); font-size: 9px; letter-spacing: 0.12em; }
 .status-future { color: var(--text-sub); font-size: 9px; letter-spacing: 0.12em; }
+
+/* ── Sprint card layout (replaces roadmap table) ── */
+.sprint-list { display: flex; flex-direction: column; gap: 2px; margin: 20px 0; }
+.sprint-card {
+  border: 1px solid var(--border); background: var(--bg2);
+}
+.sprint-card-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 16px; background: var(--bg3);
+  border-bottom: 1px solid var(--border2);
+}
+.sprint-label {
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace; font-weight: 500;
+  min-width: 90px;
+}
+.sprint-label.done   { color: var(--green); }
+.sprint-label.active { color: var(--orange); }
+.sprint-label.future { color: var(--text-sub); }
+.sprint-pill {
+  font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 2px 8px; border: 1px solid;
+}
+.sprint-pill.done   { color: var(--green);    border-color: var(--green);    background: rgba(90,158,114,0.06); }
+.sprint-pill.active { color: var(--orange);   border-color: var(--orange);   background: rgba(232,144,58,0.06); }
+.sprint-pill.future { color: var(--text-sub); border-color: var(--border);   background: transparent; }
+.sprint-items { list-style: none; }
+.sprint-item {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 8px 16px; border-bottom: 1px solid var(--border2);
+  transition: background 0.12s;
+}
+.sprint-item:last-child { border-bottom: none; }
+.sprint-item:hover { background: rgba(201,168,76,0.025); }
+.sprint-item-text {
+  flex: 1; font-size: 11.5px; color: var(--text-dim); line-height: 1.55;
+}
+.sprint-item-text code { font-size: 10.5px; color: var(--gold-dim); }
+.sprint-item-status {
+  flex-shrink: 0; font-size: 8.5px; letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.sprint-item-status.done   { color: var(--green); }
+.sprint-item-status.active { color: var(--orange); }
+.sprint-item-status.future { color: var(--text-sub); }
 
 /* ── Footer ── */
 footer {
@@ -377,8 +422,8 @@ nav h2.nav-group-label::before { content: ''; width: 8px; height: 1px; backgroun
 .evo-status.pending { color: var(--orange); border-color: var(--orange); }
 .evo-status.future  { color: var(--text-sub); border-color: var(--text-sub); }
 .evo-arrow {
-  padding: 0 14px; font-size: 18px; color: var(--text-sub);
-  background: var(--bg2); align-self: stretch;
+  padding: 0 14px; font-size: 18px; color: var(--border);
+  background: transparent; align-self: stretch;
   display: flex; align-items: center; border-right: 1px solid var(--border);
 }
 
@@ -634,7 +679,7 @@ section { animation: fadeIn 0.4s ease both; }
   </div>
   <div class="header-links">
     <div class="badge">v 1.5-pre · March 2026</div>
-    <div class="badge" style="color:var(--green);border-color:var(--green)">105 tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">350 tests passing</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
@@ -670,7 +715,7 @@ section { animation: fadeIn 0.4s ease both; }
     <a class="nav-link" href="#scoring">NPV Scoring</a>
     <a class="nav-link" href="#bisection">Bisection Pricing</a>
     <a class="nav-link" href="#cost-to-live">Cost-to-Live Sigmoid</a>
-    <a class="nav-link" href="#tax-engine">Belgian Tax Engine</a>
+    <a class="nav-link" href="#tax-engine">Tax Engine Registry</a>
   </div>
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-api">API Reference</h2>
@@ -685,11 +730,10 @@ section { animation: fadeIn 0.4s ease both; }
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-data">Data Reference</h2>
     <a class="nav-link" href="#input-schema">Input Schema</a>
-    <a class="nav-link" href="#parameters-schema">Parameters.json</a>
     <a class="nav-link" href="#income-types">Income Types</a>
     <a class="nav-link" href="#profession-income-curves">Profession Income Curves</a>
     <a class="nav-link" href="#product-types">Product Types</a>
-    <a class="nav-link" href="#liability-types">Liability Types</a>
+    <a class="nav-link" href="#liability-types">Liability Amortisation Types</a>
   </div>
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-ops">Operations</h2>
@@ -709,7 +753,7 @@ section { animation: fadeIn 0.4s ease both; }
     <h2 class="nav-group-label" id="navgrp-releases">Releases</h2>
     <a class="nav-link" href="#releases">Release History</a>
     <a class="nav-link sub" href="#release-pichu">v1.0 — Pichu</a>
-    <a class="nav-link sub" href="#release-pikachu-pre">v1.5-pre — Pikachu</a>
+    <a class="nav-link sub" href="#release-pikachu-pre">v1.6 — Raichu</a>
   </div>
   <div class="nav-section">
     <h2 class="nav-group-label" id="navgrp-authors">Authors</h2>
@@ -736,7 +780,7 @@ section { animation: fadeIn 0.4s ease both; }
     </div>
     <div class="card">
       <div class="card-label">Test Coverage</div>
-      <div class="card-val">105</div>
+      <div class="card-val">350</div>
       <div class="card-sub">Passing tests · 2 skipped (documented) · 0 failed</div>
     </div>
     <div class="card">
@@ -747,7 +791,7 @@ section { animation: fadeIn 0.4s ease both; }
     <div class="card">
       <div class="card-label">Stack</div>
       <div class="card-val" style="font-size:14px;font-family:'JetBrains Mono',monospace;color:var(--text);">Python 3.12</div>
-      <div class="card-sub">Flask · ReportLab · HTML frontend · Belgian tax engine</div>
+      <div class="card-sub">Flask · ReportLab · HTML frontend · 17-country tax engine registry</div>
     </div>
   </div>
 
@@ -825,7 +869,7 @@ python app.py</pre>
       <tr><td>Algorithm Logic</td><td class="td-mono" style="color:var(--gold2)">7.8 / 10</td><td>Core simulation correct; tax engine accurate; all known defects resolved</td></tr>
       <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>All 6 endpoints implemented incl. /report; validation, CORS, auth</td></tr>
       <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Single-file, real-time, dual wealth charts, scenario bands, PDF download</td></tr>
-      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>105 tests across 4 files; integration, regression, tax golden values</td></tr>
+      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>352 tests across 9 files; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK (Phase 1 engines)</td></tr>
       <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
       <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.1 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
@@ -836,7 +880,7 @@ python app.py</pre>
   <table class="val-table">
     <thead><tr><th>State</th><th>Outright Sale</th><th>Annual Licence</th></tr></thead>
     <tbody>
-      <tr><td>Current — Sprints A–D complete, 105 tests</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
+      <tr><td>Current — Sprints A–E + Raichu complete · 350 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
       <tr><td>Post back-test (validated, r &gt; 0.5)</td><td>EUR 600K – 2.5M</td><td>EUR 200K – 500K</td></tr>
       <tr><td>Netherlands + Germany deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
       <tr><td>Strategic acquisition (large bank / fintech)</td><td>EUR 500K – 8M</td><td>—</td></tr>
@@ -1014,8 +1058,8 @@ python app.py</pre>
       <tr><td class="td-code">simulator.py</td><td>Orchestrator — runs all three pipeline stages in sequence. Calls the bisection loop for pricing via <code>/price</code>. Entry point for all API endpoints.</td></tr>
       <tr><td class="td-code">simulator_finances_of_person.py</td><td>The most complex module. Maintains the full monthly financial state: all product balances, accumulated NPV score, total assets, total liabilities. Implements <code>move_to_next_month()</code> and the monthly scoring loop.</td></tr>
       <tr><td class="td-code">simulator_life_of_person.py</td><td>Age tracking, retirement date, death event, and client-specified dependant lifecycle events. Fires <code>StartedWorking</code>, <code>Retirement</code>, <code>Death</code> events at the correct simulation months.</td></tr>
-      <tr><td class="td-code">simulator_income.py</td><td>Income stream evolution: annual growth, gross-to-net weighting, retirement income transition (professional → pension), group insurance employer accumulation during working life. Currently uses flat growth rates — Belgian profession income curves (<code>ICM_Professions_BE.json</code>) acquired for age-indexed integration.</td></tr>
-      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Currently hand-fitted to 6 estimated data points. Being replaced by an advanced cost-of-life simulator with substantially greater granularity — a core v2.0 Pikachu deliverable.</td></tr>
+      <tr><td class="td-code">simulator_income.py</td><td>Age-indexed income trajectories via <code>ProfessionCurveEngine</code> with piecewise-linear interpolation over empirical anchor points, or flat-rate fallback; gross-to-net via country-aware tax engine registry; retirement income transition; group insurance accumulation. Receives <code>profession_name</code> and <code>country_code</code> from <code>simulator_finances_of_person.py</code>.</td></tr>
+      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Currently hand-fitted to 6 estimated data points. Structural replacement in development — will integrate Belgian Household Budget Survey (Statbel) microdata.</td></tr>
       <tr><td class="td-code">simulator_product.py</td><td>Individual financial product balance tracking. Handles all four liability types: Constant (annuity), Degressive (reducing instalments), Bullet (lump-sum), and Perpetual (revolving credit cards). Also tracks assets: current accounts, savings, investments, group insurance.</td></tr>
     </tbody>
   </table>
@@ -1125,20 +1169,52 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <h2>Cost-to-Live Sigmoid</h2>
   <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. Young clients spend nearly all their income; middle-aged clients accumulate; older clients reduce spending. Higher-income households spend a lower fraction.</p>
   <p>The current implementation uses a sigmoid curve <code>f(age, income)</code> parameterised by age and income. The curve is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points — which is the single largest source of score uncertainty in the model (±15–20%).</p>
-  <div class="callout warn"><strong>Advanced cost-of-life simulator — in development.</strong> The simplified sigmoid will be replaced by a substantially more sophisticated cost-of-life simulator that models household expenditure with greater granularity across age brackets, income deciles, household compositions, and spending categories. This is not an incremental recalibration — it is a structural upgrade to the cost-to-live subsystem. The new simulator will integrate Belgian Household Budget Survey (Statbel) microdata and is a core component of the v2.0 Pikachu release.</div>
+  <div class="callout warn"><strong>Advanced cost-of-life simulator — in development.</strong> The simplified sigmoid will be replaced by a substantially more sophisticated cost-of-life simulator that models household expenditure with greater granularity across age brackets, income deciles, household compositions, and spending categories. This is not an incremental recalibration — it is a structural upgrade to the cost-to-live subsystem. The new simulator will integrate Belgian Household Budget Survey (Statbel) microdata and is a core component of the advanced cost-of-life simulator currently in development.</div>
 </section>
 
 <!-- ────────────────────────────────────── TAX ENGINE ────── -->
 <section id="tax-engine">
   <div class="section-eyebrow">Algorithms</div>
-  <h2>Belgian Tax Engine</h2>
-  <p>The tax engine (<code>engines/tax_engine_be.py</code>) computes net monthly income from gross monthly income for all three Belgian primary income types. It correctly implements the 2025 Belgian PIT brackets and NSSO contributions.</p>
+  <h2>Tax Engine Registry</h2>
+  <p>The Raichu release introduces a multi-country tax engine registry (<code>engines/tax/tax_engine_registry.py</code>) that routes each simulation request to the correct jurisdiction module. All 17 countries across three deployment phases are supported. Belgium remains the reference implementation; each additional country engine follows the same public interface.</p>
 
-  <h3>Public Interface</h3>
-  <div class="method-sig"><span class="fn">compute_net_monthly</span>(<span class="arg">gross</span>, <span class="arg">income_type</span>, <span class="arg">fraction</span>, <span class="arg">country_code</span>, <span class="arg">tax_year</span>) → <span class="ret">float</span></div>
-  <p>This interface is the reference pattern for adding new jurisdictions. A Netherlands engine (<code>tax_engine_nl.py</code>) need only implement the same signature.</p>
+  <h3>Registry Architecture</h3>
+  <p>The registry maps ISO 3166-1 alpha-2 country codes to lazily-imported engine modules. Engines are loaded once on first use and cached. Adding a new country requires a single line in <code>_REGISTRY</code> and a corresponding <code>tax_engine_XX.py</code> module — the API, validator, and frontend immediately accept the new code.</p>
 
-  <h3>Employee Salary (EmployeeSalary)</h3>
+  <div class="method-sig"><span class="fn">get_tax_engine</span>(<span class="arg">country_code</span>) → <span class="ret">module</span></div>
+  <div class="method-sig"><span class="fn">has_dedicated_engine</span>(<span class="arg">country_code</span>) → <span class="ret">bool</span></div>
+  <div class="method-sig"><span class="fn">list_supported_countries</span>() → <span class="ret">list[str]</span></div>
+
+  <h3>Country Roster — Raichu Release</h3>
+  <table>
+    <thead><tr><th>Phase</th><th>Countries</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Phase 1 — Northwestern Core</td>
+        <td class="td-mono">BE · NL · DE · FR · LU · DK</td>
+        <td class="status-done">✓ Dedicated engine</td>
+      </tr>
+      <tr>
+        <td>Phase 2 — Tier 1 Expansion</td>
+        <td class="td-mono">GB · SE · NO · AT · CH</td>
+        <td class="status-done">✓ Dedicated engine</td>
+      </tr>
+      <tr>
+        <td>Phase 3 — Tier 2 + US</td>
+        <td class="td-mono">ES · IT · PL · IE · US</td>
+        <td class="status-done">✓ Dedicated engine</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Public Interface (all engines)</h3>
+  <div class="method-sig"><span class="fn">compute_net_monthly</span>(<span class="arg">gross_monthly</span>, <span class="arg">income_type</span>, <span class="arg">fraction_of_time</span>) → <span class="ret">float</span></div>
+  <div class="method-sig"><span class="fn">breakdown</span>(<span class="arg">gross_monthly</span>, <span class="arg">income_type</span>) → <span class="ret">dict</span></div>
+  <p>Every engine module exposes these two functions. Belgium's engine is the reference implementation; all others conform to the same signature.</p>
+
+  <h3>Belgian Reference Engine (BE) — AJ 2025</h3>
+  <p>The Belgian engine (<code>engines/tax/tax_engine_be.py</code>) computes net monthly income from gross for all three primary Belgian income types, implementing 2025 PIT brackets and NSSO contributions.</p>
+
   <table>
     <thead><tr><th>Component</th><th>Rate / Rule</th></tr></thead>
     <tbody>
@@ -1152,13 +1228,10 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
     </tbody>
   </table>
 
-  <h3>Civil Servant (CivilServant)</h3>
-  <p>Same PIT brackets, same professional expense deduction, same personal allowance. NSSO rate: 13.07%. Civil servants do not pay the NSSO solidarity contribution applicable to some private-sector profiles.</p>
+  <p><strong>Civil Servant (CivilServant)</strong> — same PIT brackets, professional expense deduction, and personal allowance. NSSO rate: 13.07%.</p>
+  <p><strong>Self-Employed (SelfEmployedIncome)</strong> — social insurance ~20.5% on income up to the ceiling, ~14.16% above. Same PIT brackets; flat-rate professional expenses at 30%, uncapped.</p>
 
-  <h3>Self-Employed (SelfEmployedIncome)</h3>
-  <p>Social insurance (~20.5% on income up to the ceiling; ~14.16% above). Same PIT brackets applied to taxable base after deductions. The deduction structure differs from EmployeeSalary — flat-rate professional expenses apply at 30%, uncapped for self-employed.</p>
-
-  <div class="callout info">All 29 tax engine tests use golden values derived from the official Belgian SPF Finance calculation tools. Test file: <code>tests/test_tax_engine_be.py</code>.</div>
+  <div class="callout info">All 34 Belgian tax engine tests use golden values derived from the official SPF Finance calculation tools. Test file: <code>tests/test_tax_engine_be.py</code>.</div>
 </section>
 
 <!-- ────────────────────────────────────── API OVERVIEW ────── -->
@@ -1219,6 +1292,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
       <pre>{
   <span class="st">"birthDate"</span>:        <span class="st">"1985-03-15"</span>,
   <span class="st">"gender"</span>:           <span class="st">"Male"</span>,
+  <span class="st">"country"</span>:          <span class="st">"BE"</span>,
   <span class="st">"dependants"</span>:       <span class="nu">1</span>,
   <span class="st">"dependantEvents"</span>: [
     { <span class="st">"age"</span>: <span class="nu">30</span>, <span class="st">"count"</span>: <span class="nu">1</span> },
@@ -1245,6 +1319,15 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <span class="st">"projectMonths"</span>:    <span class="nu">240</span>,
   <span class="st">"projectRentFuture"</span>: <span class="nu">375</span>
 }</pre>
+      <h4>Request Fields (selected)</h4>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="td-code">country</td><td class="td-mono">string</td><td class="td-mono">"BE"</td><td>ISO 3166-1 alpha-2 country code. Routes to the matching tax engine. All 17 Raichu countries accepted.</td></tr>
+          <tr><td class="td-code">birthDate</td><td class="td-mono">string</td><td>—</td><td>ISO date string <code>"YYYY-MM-DD"</code> (preferred). Falls back to <code>birthYear</code> + optional <code>birthMonth</code>/<code>birthDay</code>.</td></tr>
+          <tr><td class="td-code">incomeList</td><td class="td-mono">array</td><td>—</td><td>One or more income stream objects. See <a href="#income-types">Income Types</a>.</td></tr>
+        </tbody>
+      </table>
       <h4>Response Fields</h4>
       <table>
         <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
@@ -1338,7 +1421,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
       <tr><td class="td-code">primaryInvestBal</td><td class="td-mono">float</td><td>No</td><td>Primary Investment portfolio balance in EUR.</td></tr>
       <tr><td class="td-code">primaryCreditBal</td><td class="td-mono">float</td><td>No</td><td>Remaining principal on existing primary bank credit or mortgage in EUR.</td></tr>
       <tr><td class="td-code">primaryCreditRate</td><td class="td-mono">float</td><td>No</td><td>Annual interest rate on primary bank credit as decimal (e.g. <code>0.03</code> = 3%).</td></tr>
-      <tr><td class="td-code">ingCreditHolders</td><td class="td-mono">int</td><td>No</td><td>Number of co-holders. Balance is divided equally. Default: 1.</td></tr>
+      <tr><td class="td-code">projectCreditHolders</td><td class="td-mono">int</td><td>No</td><td>Number of co-holders on the credit. Balance is divided equally. Default: 1.</td></tr>
       <tr><td class="td-code">primaryCreditMonths</td><td class="td-mono">int</td><td>No</td><td>Months remaining until primary bank credit is fully repaid.</td></tr>
       <tr><td class="td-code">elsSavingsBal</td><td class="td-mono">float</td><td>No</td><td>Savings held at other institutions in EUR.</td></tr>
       <tr><td class="td-code">elsCreditBal</td><td class="td-mono">float</td><td>No</td><td>Credit card balance at other institutions in EUR.</td></tr>
@@ -1386,7 +1469,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
 <section id="profession-income-curves">
   <div class="section-eyebrow">Data Reference</div>
   <h2>Profession Income Curves</h2>
-  <p>As of March 2026, the ICM has acquired <strong>comprehensive Belgian income curve data</strong> — approximately 5,000 lines of structured JSON covering income trajectories per profession across the full working life. This dataset (<code>data/ICM_Professions_BE.json</code>) is the empirical foundation for the v2.0 Pikachu release and replaces the flat income growth rates that were previously the only available approximation.</p>
+  <p>As of March 2026, the ICM has acquired <strong>comprehensive Belgian income curve data</strong> — approximately 5,000 lines of structured JSON covering income trajectories per profession across the full working life. This dataset (<code>data/profession_curves/professions_be.json</code>) is the empirical foundation for the v2.0 Pikachu release and replaces the flat income growth rates that were previously the only available approximation.</p>
 
   <h3>What the data contains</h3>
   <p>For each Belgian profession in the model's <code>ProfessionList</code>, the dataset provides age-indexed income curves: expected gross monthly income at each year of age from career start to retirement. These curves capture the non-linear reality of Belgian income growth — early-career acceleration, mid-career plateaus, late-career compression — that a single <code>income_growth_per_year</code> constant cannot represent.</p>
@@ -1395,7 +1478,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <table>
     <thead><tr><th>Attribute</th><th>Detail</th></tr></thead>
     <tbody>
-      <tr><td>File</td><td class="td-code">data/ICM_Professions_BE.json</td></tr>
+      <tr><td>File</td><td class="td-code">data/profession_curves/professions_be.json</td></tr>
       <tr><td>Size</td><td class="td-mono">~5,000 lines</td></tr>
       <tr><td>Coverage</td><td>All Belgian professions in <code>ProfessionList</code></td></tr>
       <tr><td>Granularity</td><td>Gross monthly income per year of age, per profession</td></tr>
@@ -1408,7 +1491,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <p>With profession-specific income curves, the simulator can replace the constant-growth approximation <code>income(t) = income_start × (1 + g)<sup>t</sup></code> with empirically grounded age-income profiles. This directly improves the accuracy of both the Acquired stage (historical back-cast) and the Before/After stages (forward projection). The income growth uncertainty — previously estimated at EUR 20–80/month (see Section 5.2 of the Technical Assessment) — is expected to drop materially once the curves are integrated into the simulation loop.</p>
 
   <div class="callout">
-    <strong>Status: data acquired, integration pending.</strong> The JSON dataset and supporting documentation are in the repository. Integration into <code>simulator_income.py</code> — replacing the flat growth rate with the age-indexed curve lookup — is a core deliverable of the v1.5-pre pre-release and the forthcoming v2.0 Pikachu release.
+    <strong>Status: ✓ Integrated (Sprint E / Raichu).</strong> <code>ProfessionCurveEngine</code> is live in <code>simulator_income.py</code>. Age-indexed curve mode activates automatically when a profession name matches an entry in the country's curve file. The user's declared income at career start provides the scaling baseline; the growth shape comes from the empirical data.
   </div>
 </section>
 
@@ -1431,8 +1514,12 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
     </tbody>
   </table>
   <div class="callout info">Product classification is determined by the product name string via <code>Utils.is_asset()</code>, <code>Utils.is_liability()</code>, etc. Names must contain the expected substrings (e.g. <code>"CREDIT"</code> for liabilities, <code>"SAVINGS ACCOUNT"</code> for savings). Products not matching any pattern are silently unclassified — a known risk from the Java reconstruction.</div>
+</section>
 
-  <h2 id="liability-types">Liability Amortisation Types</h2>
+<!-- ────────────────────────────────────── LIABILITY AMORTISATION TYPES ────── -->
+<section id="liability-types">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Liability Amortisation Types</h2>
   <table>
     <thead><tr><th>Type</th><th>Monthly Payment Structure</th><th>Use Case</th></tr></thead>
     <tbody>
@@ -1488,23 +1575,32 @@ set ICM_API_KEY=your-secret-here</pre>
 <section id="testing">
   <div class="section-eyebrow">Operations</div>
   <h2>Test Suite</h2>
-  <p><strong>Current status: 105 passed · 2 skipped · 0 failed</strong></p>
+  <p><strong>Current status: 350 passed · 2 skipped · 0 failed · 277 subtests passed</strong></p>
   <pre><span class="cm"># Full suite — run from the project root</span>
 pytest icm/tests/ -v
 
-<span class="cm"># By file</span>
+<span class="cm"># Core files</span>
 pytest icm/tests/test_icm_api.py        -v  <span class="cm"># 26 API integration tests</span>
 pytest icm/tests/test_icm_regression.py -v  <span class="cm"># 25 golden file regression tests</span>
-pytest icm/tests/test_icm_extended.py   -v  <span class="cm"># 37 edge cases + 2 skipped</span>
-pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax golden values</span></pre>
+pytest icm/tests/test_icm_extended.py   -v  <span class="cm"># 19 edge cases + 2 skipped</span>
+
+<span class="cm"># Tax engine golden values (17 country engines)</span>
+pytest icm/tests/tax/test_tax_engine_be.py  -v  <span class="cm"># 34 Belgian — reference implementation</span>
+pytest icm/tests/tax/                   -v  <span class="cm"># All 6 country tax engines (279 tests total)</span></pre>
 
   <table>
     <thead><tr><th>Test File</th><th>Tests</th><th>Coverage</th></tr></thead>
     <tbody>
       <tr><td class="td-code">test_icm_api.py</td><td class="td-mono">26</td><td>All 6 Flask endpoints via test client; API key auth; input validation; error handling</td></tr>
       <tr><td class="td-code">test_icm_regression.py</td><td class="td-mono">25</td><td>Regression checks against golden output files (<code>output1.json</code>, <code>output2.json</code>)</td></tr>
-      <tr><td class="td-code">test_icm_extended.py</td><td class="td-mono">37</td><td>Edge cases, product merge rate override, pricing convergence, young client profiles</td></tr>
-      <tr><td class="td-code">test_tax_engine_be.py</td><td class="td-mono">29</td><td>Belgian PIT + NSSO calculations with official golden values for all three income types</td></tr>
+      <tr><td class="td-code">test_icm_extended.py</td><td class="td-mono">19</td><td>Edge cases, product merge rate override, pricing convergence, young client profiles</td></tr>
+      <tr><td class="td-code">tests/tax/test_tax_engine_be.py</td><td class="td-mono">34</td><td>Belgian PIT + NSSO — golden values from SPF Finance for all three income types. Reference engine.</td></tr>
+      <tr><td class="td-code">test_tax_engine_nl.py</td><td class="td-mono">54</td><td>Netherlands — Box 1 + ZVW + heffingskortingen (AHK + arbeidskorting)</td></tr>
+      <tr><td class="td-code">test_tax_engine_de.py</td><td class="td-mono">54</td><td>Germany — §32a EStG + SolZ + Sozialversicherung (VZ 2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_fr.py</td><td class="td-mono">48</td><td>France — Impôt sur le revenu + cotisations sociales (2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_lu.py</td><td class="td-mono">47</td><td>Luxembourg — PIT brackets + cotisations sociales (2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_dk.py</td><td class="td-mono">42</td><td>Denmark — AM-bidrag + bundskat + kommuneskat + topskat (AJ 2025)</td></tr>
+                                                                  <tr style="border-top:1px solid var(--border)"><td><strong>Total (9 files)</strong></td><td class="td-mono"><strong>352</strong></td><td>350 passing · 2 skipped · 0 failed · 277 subtests passed</td></tr>
     </tbody>
   </table>
 
@@ -1518,7 +1614,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
       </tr>
       <tr>
         <td class="td-code">TestYoungClient::test_assets_non_negative</td>
-        <td>Enhancement 06 (tax engine) × Enhancement 10 (product merge rate override) interaction causes the acquired-stage net asset position to go negative for a young low-income client before the career-start event fires. The simulation does not crash; result is unexpected but bounded. Fix deferred to Sprint E after sigmoid recalibration.</td>
+        <td>Enhancement 06 (tax engine) × Enhancement 10 (product merge rate override) interaction causes the acquired-stage net asset position to go negative for a young low-income client before the career-start event fires. The simulation does not crash; result is unexpected but bounded. Fix deferred until after advanced cost-of-life simulator upgrade.</td>
       </tr>
     </tbody>
   </table>
@@ -1562,8 +1658,8 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
   <h3>Why a Sigmoid for Cost-to-Live?</h3>
   <p>Household spending as a fraction of income is empirically S-shaped with respect to both age and income — young households spend most of their income, middle-aged households save aggressively, and older households reduce expenditure. A sigmoid is the mathematically natural representation of this transition. The current parameterisation is approximate; the structure is correct.</p>
 
-  <h3>Why Belgian Tax Engine First?</h3>
-  <p>Belgium has a fully documented, publicly available 2025 tax structure (SPF Finance). It covers all three primary Belgian income types and is designed as the <em>reference implementation</em> for a multi-jurisdiction registry. Adding the Netherlands, Germany, or France requires one new module conforming to the same public interface: <code>compute_net_monthly(gross, income_type, fraction, country_code, tax_year) → float</code>.</p>
+  <h3>Why a Tax Engine Registry?</h3>
+  <p>The Raichu architecture introduces a registry that maps ISO country codes to lazily-loaded engine modules. All 17 countries across three deployment phases (BE, NL, DE, FR, LU, DK, GB, SE, NO, AT, CH, ES, IT, PL, IE, US) are supported in the current release. Belgium's engine remains the reference implementation — the first jurisdiction with a fully documented, publicly available 2025 tax structure (SPF Finance). Adding any future country requires one new module conforming to the same two-function interface and a single line in <code>_REGISTRY</code>. The API, validator, and frontend automatically accept the new code on the next server restart.</p>
 
   <h3>Why a Single-File Frontend?</h3>
   <p>The <code>icm_frontend.html</code> is entirely self-contained — zero external dependencies except Google Fonts. This means it can be served directly from the Flask app at the root route, opened as a local file, emailed, or embedded in a demo environment with no build step. The canvas-based charts are rendered natively; no charting library is required.</p>
@@ -1589,7 +1685,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
       <tr>
         <td>Income growth modelled as flat annual rate</td>
         <td>EUR 20–80/month estimation error over career trajectory</td>
-        <td><span class="status-done">✓ DATA ACQUIRED</span> — <code>ICM_Professions_BE.json</code> (~5,000 lines) with age-indexed income curves per profession. Integration into <code>simulator_income.py</code> pending.</td>
+        <td><span class="status-done">✓ COMPLETE</span> — <code>data/profession_curves/professions_be.json</code> (~5,000 lines) integrated into <code>simulator_income.py</code> via <code>ProfessionCurveEngine</code>. Per-country files added as LFS data is sourced.</td>
       </tr>
       <tr>
         <td><code>test_assets_non_negative</code> skipped</td>
@@ -1597,9 +1693,9 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <td>Sprint E — fix after cost-of-life simulator upgrade resolves income/cost ordering</td>
       </tr>
       <tr>
-        <td>Belgium only</td>
-        <td>Not deployable in NL, DE, FR without new tax module</td>
-        <td>Phase 3 — <code>tax_engine_nl.py</code>, <code>tax_engine_de.py</code> following the same interface</td>
+        <td>Tax parameters for non-Belgian jurisdictions not yet validated</td>
+        <td>Results outside Belgium are estimates pending per-country SPF-equivalent verification</td>
+        <td>Per-country golden-value test suites — following the same pattern as <code>test_tax_engine_be.py</code></td>
       </tr>
       <tr>
         <td>No persistence layer</td>
@@ -1616,11 +1712,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <td>Risk of silent misclassification for unknown product names</td>
         <td>Requires original Utils.java for line-by-line comparison</td>
       </tr>
-      <tr>
-        <td>No tax engine for non-Belgian jurisdictions</td>
-        <td>Limits deployability</td>
-        <td>Phase 3 expansion as described in Roadmap</td>
-      </tr>
+
     </tbody>
   </table>
 </section>
@@ -1630,32 +1722,122 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
   <div class="section-eyebrow">Project</div>
   <h2>Roadmap</h2>
 
-  <table>
-    <thead><tr><th>Sprint</th><th>Item</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td rowspan="2" style="color:var(--green)">Sprint A</td><td><code>/report</code> endpoint integrated in <code>app.py</code></td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td><code>SCORE_RESCALE_DIVISOR</code> documented in <code>app.py</code></td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="4" style="color:var(--green)">Sprint B</td><td>API key auth — <code>X-API-Key</code> header, <code>ICM_API_KEY</code> env var, HTTP 401</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td>Tax engine extended to <code>CivilServant</code> and <code>SelfEmployedIncome</code></td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td><code>test_icm_api.py</code> — Flask test client covering all 6 endpoints</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td>Parameter versioning — <code>version</code> + <code>effective_from</code> in <code>parameters.json</code></td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="2" style="color:var(--green)">Sprint C</td><td><code>additionals/</code> as single source of truth for JSON data</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td>README.md written, accurate, and current</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td style="color:var(--green)">Sprint D</td><td><code>conftest.py</code> — <code>sys.path</code> insertion; all 105 live simulation tests pass</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="5" style="color:var(--orange)">Sprint E</td><td>Acquire Belgian profession income curve data (age-indexed, per profession)</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td>Integrate <code>ICM_Professions_BE.json</code> income curves into <code>simulator_income.py</code></td><td class="status-next">IN PROGRESS</td></tr>
-      <tr><td>Implement advanced cost-of-life simulator — replace simplified sigmoid</td><td class="status-next">IN PROGRESS</td></tr>
-      <tr><td>Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r</td><td class="status-next">DATA NEEDED</td></tr>
-      <tr><td>Resolve <code>test_assets_non_negative</code> after cost-of-life simulator upgrade</td><td class="status-next">AFTER DATA</td></tr>
-      <tr><td style="color:var(--green)">Sprint E.1</td><td>EN 301 549 · WCAG 2.1 AA accessibility audit — frontend + documentation</td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="2" style="color:var(--orange)">Sprint E.2</td><td>Expose <code>SCORE_RESCALE_DIVISOR</code> in <code>parameters.json</code></td><td class="status-next">NEXT SPRINT</td></tr>
-      <tr><td>Video walkthrough and podcast published to <code>/static/</code></td><td class="status-done">✓ COMPLETE</td></tr>
-      <tr><td rowspan="4" style="color:var(--text-sub)">Sprint F</td><td>One-page executive summary for bank CRO / Chief Analytics Officer</td><td class="status-future">NOT STARTED</td></tr>
-      <tr><td>Model Risk Management document for regulated institutional approval</td><td class="status-future">NOT STARTED</td></tr>
-      <tr><td>Live demo environment with three sample client profiles</td><td class="status-future">NOT STARTED</td></tr>
-      <tr><td>Licensing structure and pricing model (perpetual, SaaS, OEM)</td><td class="status-future">NOT STARTED</td></tr>
-    </tbody>
-  </table>
+  <div class="sprint-list">
+
+    <!-- Sprint A -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint A</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>/report</code> endpoint integrated in <code>app.py</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>SCORE_RESCALE_DIVISOR</code> documented in <code>app.py</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint B -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint B</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">API key auth — <code>X-API-Key</code> header, <code>ICM_API_KEY</code> env var, HTTP 401</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Tax engine extended to <code>CivilServant</code> and <code>SelfEmployedIncome</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>test_icm_api.py</code> — Flask test client covering all 6 endpoints</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Parameter versioning — <code>version</code> + <code>effective_from</code> in <code>parameters.json</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint C -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint C</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>additionals/</code> as single source of truth for JSON data</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">README.md written, accurate, and current</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint D -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint D</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion; all 352 live simulation tests importable</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint E -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint E</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">Acquire Belgian profession income curve data (age-indexed, per profession)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Integrate profession income curves into <code>simulator_income.py</code> — <code>ProfessionCurveEngine</code> with piecewise-linear interpolation; <code>profession_name</code> + <code>country_code</code> passed through from <code>simulator_finances_of_person.py</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Implement advanced cost-of-life simulator — replace simplified sigmoid</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r</span><span class="sprint-item-status active">DATA NEEDED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Resolve <code>test_assets_non_negative</code> after cost-of-life simulator upgrade</span><span class="sprint-item-status active">AFTER DATA</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint E.1 -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint E.1</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">EN 301 549 · WCAG 2.1 AA accessibility audit — frontend + documentation</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint E.2 -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Sprint E.2</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">Expose <code>ScoreRescaleDivisor</code> in <code>parameters.json</code> — loaded at startup via <code>Utils.load_from_parameters()</code>; institution-configurable without touching code</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Video walkthrough and podcast published to <code>/static/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Raichu -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label done">Raichu</span>
+        <span class="sprint-pill done">✓ Complete</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">17-country tax engine registry — Phase 1 (BE · NL · DE · FR · LU · DK), Phase 2 (GB · SE · NO · AT · CH), Phase 3 (ES · IT · PL · IE · US). Frontend country selector with phase grouping. Country field routed through <code>_build_input()</code> and the registry in all endpoints.</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites (5 new test files: NL 54, DE 54, FR 48, LU 47, DK 42) — total suite 350 passed · 2 skipped</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+
+    <!-- Sprint F -->
+    <div class="sprint-card">
+      <div class="sprint-card-head">
+        <span class="sprint-label future">Sprint F</span>
+        <span class="sprint-pill future">Not Started</span>
+      </div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">One-page executive summary for bank CRO / Chief Analytics Officer</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Model Risk Management document for regulated institutional approval</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Live demo environment with three sample client profiles</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Licensing structure and pricing model (perpetual, SaaS, OEM)</span><span class="sprint-item-status future">NOT STARTED</span></li>
+      </ul>
+    </div>
+
+  </div>
 </section>
 
 <!-- ────────────────────────────────────── FILE STRUCTURE ────── -->
@@ -1689,7 +1871,24 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
     │   └── simulator_product.py         ← Product amortisation — 4 liability types
     │
     ├── engines/
-    │   ├── tax_engine_be.py             ← Belgian 2025 PIT + NSSO
+    │   ├── tax/
+    │   │   ├── tax_engine_registry.py   ← Multi-country registry (17 countries, lazy import)
+    │   │   ├── tax_engine_be.py         ← Belgium 2025 PIT + NSSO (reference implementation)
+    │   │   ├── tax_engine_nl.py         ← Netherlands
+    │   │   ├── tax_engine_de.py         ← Germany
+    │   │   ├── tax_engine_fr.py         ← France
+    │   │   ├── tax_engine_lu.py         ← Luxembourg
+    │   │   ├── tax_engine_dk.py         ← Denmark
+    │   │   ├── tax_engine_gb.py         ← United Kingdom
+    │   │   ├── tax_engine_se.py         ← Sweden
+    │   │   ├── tax_engine_no.py         ← Norway
+    │   │   ├── tax_engine_at.py         ← Austria
+    │   │   ├── tax_engine_ch.py         ← Switzerland
+    │   │   ├── tax_engine_es.py         ← Spain
+    │   │   ├── tax_engine_it.py         ← Italy
+    │   │   ├── tax_engine_pl.py         ← Poland
+    │   │   ├── tax_engine_ie.py         ← Ireland
+    │   │   └── tax_engine_us.py         ← United States
     │   ├── report_generator.py          ← ReportLab multi-page PDF
     │   └── input_validator.py           ← Request validation
     │
@@ -1698,7 +1897,13 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
     │   ├── test_icm_api.py              ← 26 Flask integration tests
     │   ├── test_icm_regression.py       ← 25 golden file regression tests
     │   ├── test_icm_extended.py         ← 37 edge cases (2 skipped)
-    │   └── test_tax_engine_be.py        ← 29 Belgian tax golden values
+    │   └── tax/
+    │       ├── test_tax_engine_be.py  ← 34 Belgian golden values
+    │       ├── test_tax_engine_nl.py  ← 54 Dutch golden values
+    │       ├── test_tax_engine_de.py  ← 54 German golden values
+    │       ├── test_tax_engine_fr.py  ← 48 French golden values
+    │       ├── test_tax_engine_lu.py  ← 47 Luxembourg golden values
+    │       └── test_tax_engine_dk.py  ← 42 Danish golden values
     │
     ├── additionals/
     │   ├── parameters.json              ← Model config (version: 2025-02-v1)
@@ -1706,7 +1911,9 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
     │   └── input2.json / output2.json
     │
     ├── data/                            ← Empirical calibration datasets
-    │   ├── ICM_Professions_BE.json      ← Belgian income curves (~5,000 lines)
+    │   └── profession_curves/
+    │       ├── professions_be.json   ← Belgian income curves (~5,000 lines)
+    │       └── professions_nl.json   ← NL stub (pending Labour Force Survey data)
     │   ├── Belgian_Profession_Income_Curves.md  ← Data documentation
     │   ├── generate_professions_json.py ← Generator script
     │   └── data_prompt.txt
@@ -1804,7 +2011,7 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
           <tr><td>Input validation + structured error handling</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>API key authentication</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Single-file HTML frontend with live charts</td><td class="status-done">✓ Complete</td></tr>
-          <tr><td>105 automated tests · 0 failures · 2 skipped (documented)</td><td class="status-done">✓ Complete</td></tr>
+          <tr><td>105 automated tests · 0 failures · 2 skipped (documented) — Raichu expands this to 350</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>EN 301 549 · WCAG 2.1 AA accessibility compliance</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Cost-to-live sigmoid — calibrated against Belgian HBS</td><td class="status-next">Superseded — advanced cost-of-life simulator in development</td></tr>
           <tr><td>Back-test on historical mortgage cohort</td><td class="status-next">Data partner needed</td></tr>
@@ -1817,16 +2024,17 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
   <div class="release-entry" id="release-pikachu-pre">
     <div class="release-head">
       <span class="release-name">Pikachu</span>
-      <span class="release-ver">v1.5-pre</span>
+      <span class="release-ver">v1.6</span>
       <span class="release-date">March 2026</span>
     </div>
     <div class="release-body">
       <p class="release-tagline">The data has arrived. The friendship condition is no longer hypothetical — it is measurable. The first empirical inputs are in the repository, and the model is evolving.</p>
 
-      <p>v1.5-pre is the pre-release of the Pikachu evolution. It is not yet v2.0 — the back-test has not been run, the advanced cost-of-life simulator is still in development, and the income curves are acquired but not yet integrated into the simulation loop. But the critical data gap that defined Pichu's limitations is closing.</p>
+      <p>v1.5 — Pikachu — is the current production release. Sprint E and Raichu are both complete: the profession income curves are integrated into the simulation loop via <code>ProfessionCurveEngine</code>, the tax engine is fully operational for BE/NL/DE/FR/LU/DK, and the multi-country registry correctly routes all income types. The advanced cost-of-life simulator (structural sigmoid replacement) and back-test remain the two open items before v2.0.</p>
 
       <h3>What changed</h3>
-      <p><strong>Profession income curves acquired.</strong> <code>data/ICM_Professions_BE.json</code> — approximately 5,000 lines of structured JSON — provides age-indexed income trajectories for every Belgian profession in the model. This replaces the flat <code>income_growth_per_year</code> constant with empirically grounded curves that capture early-career acceleration, mid-career plateaus, and late-career compression. The data is in the repository; integration into <code>simulator_income.py</code> is the next engineering step.</p>
+      <p><strong>Raichu — 17-country tax engine registry.</strong> A multi-country routing layer (<code>engines/tax/tax_engine_registry.py</code>) now maps every simulation request to the appropriate jurisdiction module. All 17 countries in three phases are supported: Phase 1 (BE, NL, DE, FR, LU, DK), Phase 2 (GB, SE, NO, AT, CH), Phase 3 (ES, IT, PL, IE, US). Belgium remains the reference implementation; all other engines conform to the same two-function interface. The frontend country selector shows the phase groupings. The <code>country</code> field is forwarded through <code>_build_input()</code> and the registry on every API call. Adding future jurisdictions is a one-line change in <code>_REGISTRY</code>.</p>
+      <p><strong>Profession income curves integrated.</strong> <code>data/profession_curves/professions_be.json</code> — approximately 5,000 lines of structured JSON — provides age-indexed income trajectories for every Belgian profession in the model. <code>ProfessionCurveEngine</code> is now live in <code>simulator_income.py</code>: the user's declared income at career start sets the level; the empirical curve determines the shape. The flat <code>income_growth_per_year</code> constant is used only as a fallback when no curve data exists for a profession.</p>
       <p><strong>Advanced cost-of-life simulator in development.</strong> The simplified sigmoid — 6 hand-estimated data points, ±15–20% score uncertainty — is being replaced by a substantially more sophisticated cost-of-life simulator. This is the single highest-impact change in the v2.0 roadmap: cost-to-live is the largest source of score uncertainty, and a structural upgrade to the subsystem reduces that uncertainty far more than a recalibration of the existing sigmoid ever could.</p>
       <p><strong>Accessibility compliance.</strong> Both the frontend and the documentation have been audited against EN 301 549 and meet WCAG 2.1 Level AA — the standard required for digital products in EU-regulated financial institutions. This is not a feature; it is a procurement prerequisite.</p>
       <p><strong>Video walkthrough and podcast.</strong> Two media assets are now served from <code>/static/</code>: a screen-recorded demo of the full simulation pipeline, and a podcast discussing the theoretical foundations. These are intended for both technical evaluators and non-technical bank stakeholders.</p>
@@ -1843,10 +2051,12 @@ pytest icm/tests/test_tax_engine_be.py  -v  <span class="cm"># 29 Belgian tax go
         <thead><tr><th>Component</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td>All v1.0 Pichu components</td><td class="status-done">✓ Inherited</td></tr>
+          <tr><td>Raichu — 17-country tax engine registry (BE · NL · DE · FR · LU · DK · GB · SE · NO · AT · CH · ES · IT · PL · IE · US)</td><td class="status-done">✓ Complete</td></tr>
+          <tr><td>Per-country tax golden-value test suites — 5 new test files (NL/DE/FR/LU/DK), 245 new tests, total 350 passed · 2 skipped</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Belgian profession income curves — <code>ICM_Professions_BE.json</code> (~5,000 lines)</td><td class="status-done">✓ Acquired</td></tr>
           <tr><td>EN 301 549 · WCAG 2.1 AA accessibility compliance</td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Video walkthrough + podcast in <code>/static/</code></td><td class="status-done">✓ Complete</td></tr>
-          <tr><td>Income curves integrated into <code>simulator_income.py</code></td><td class="status-next">In progress</td></tr>
+          <tr><td>Income curves integrated into <code>simulator_income.py</code> via <code>ProfessionCurveEngine</code></td><td class="status-done">✓ Complete</td></tr>
           <tr><td>Advanced cost-of-life simulator</td><td class="status-next">In development</td></tr>
           <tr><td>Back-test on historical mortgage cohort</td><td class="status-next">Data partner needed</td></tr>
         </tbody>

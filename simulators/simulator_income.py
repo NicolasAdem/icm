@@ -2,29 +2,38 @@
 simulator_income.py
 Converted from SimulatorIncome.java
 
-Sprint E enhancement: age-indexed income trajectories via ProfessionCurveEngine.
+Sprint E / Raichu: age-indexed income trajectories via ProfessionCurveEngine,
+with per-country curve selection via profession_curve_registry.
 
 Backward compatibility
 ----------------------
-All existing call sites that do NOT pass profession_name to initialize() are
-completely unaffected.  The flat growth-rate logic is the unchanged fallback.
+All existing call sites that do NOT pass profession_name or country_code to
+initialize() are completely unaffected.  country_code defaults to "BE".
 
 Curve mode activation
 ---------------------
-Pass profession_name to initialize().  If the name matches a profession in
-ICM_Professions_BE.json, income will be derived from the empirical age-indexed
-curve each month rather than from a flat growth multiplier.
+Pass profession_name (and optionally country_code) to initialize().  If the name
+matches a profession in the country's curve file, income will be derived from the
+empirical age-indexed curve each month rather than from a flat growth multiplier.
 
-The user's declared income at career start is used as the scaling baseline:
-the curve's *shape* comes from the data; the absolute level comes from the
-user's input.  This preserves per-client variation while eliminating the
-±EUR 20–80/month flat-rate estimation error documented in the known limitations.
+The user's declared income at career start is the scaling baseline: the curve's
+shape comes from the data; the level from the user's input.
+
+Caller responsibility
+---------------------
+Wherever SimulatorIncome.initialize() is called for each income stream, pass:
+
+    sim_income.initialize(
+        ...,
+        profession_name = income.profession,
+        country_code    = getattr(input_obj, "country", "BE"),
+    )
 
 Assumption on situation_person
 -------------------------------
-curve mode reads situation_person.age_in_years (float property).
+Curve mode reads situation_person.age_in_years (float property).
 This must be provided by SimulatorLifeOfPerson.  If the attribute is absent
-(AttributeError), income falls back to the last known flat-growth value and a
+(AttributeError), income falls back to flat growth for that tick and a
 one-time warning is printed.
 """
 
@@ -68,6 +77,7 @@ class SimulatorIncome:
         income_when_retired: float,
         group_insurance_employer: float,
         profession_name: str | None = None,
+        country_code: str = "BE",
     ) -> None:
         """
         Initialise the income stream.
@@ -79,10 +89,15 @@ class SimulatorIncome:
             — identical to the original interface; unchanged callers work as before.
 
         profession_name : str | None
-            When provided, the engine attempts to match this name against
-            ICM_Professions_BE.json.  On a successful match, income will follow
-            the empirical age-indexed curve instead of the flat growth rate.
+            When provided, the engine attempts to match this name against the
+            country's profession curve file.  On a successful match, income will
+            follow the empirical age-indexed curve instead of the flat growth rate.
             Pass None (default) to retain legacy flat-growth behaviour.
+
+        country_code : str
+            ISO 3166-1 alpha-2 code (default "BE").  Selects which country's
+            curve file the engine loads.  Callers that do not pass this parameter
+            receive the Belgian engine — zero behaviour change.
         """
         self.name = name
         self.amount = amount
@@ -102,7 +117,7 @@ class SimulatorIncome:
         self._curve_mode_warning_issued = False
 
         if profession_name is not None:
-            engine = ProfessionCurveEngine.instance()
+            engine = ProfessionCurveEngine.instance(country_code)
             if engine.has_profession(profession_name):
                 self._use_curve = True
                 self._profession_name = profession_name

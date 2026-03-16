@@ -60,6 +60,13 @@ from engines.input_validator import validate_simulate_request, validate_price_re
 # ── Enhancement 09 — PDF report generation ───────────────────────────────────
 from engines.report_generator import generate_report
 
+# ── Raichu — Tax engine registry (multi-country routing) ─────────────────────
+from engines.tax.tax_engine_registry import (
+    get_tax_engine,
+    has_dedicated_engine,
+    list_supported_countries,
+)
+
 # ── Logging setup ────────────────────────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
@@ -121,7 +128,13 @@ app = Flask(__name__)
 def _add_cors(response: Response) -> Response:
     response.headers["Access-Control-Allow-Origin"]  = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    # X-API-Key must be listed here — without it the browser's CORS preflight
+    # (OPTIONS) succeeds but the browser then blocks the real POST for /report,
+    # /simulate/scenarios, and /price because X-API-Key is a non-simple header
+    # that was not advertised as allowed.  This was the root cause of the
+    # "Cannot reach server on port 5000" and "Scenario analysis failed: Failed
+    # to fetch" errors seen when using the frontend against a running server.
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-API-Key"
     return response
 
 
@@ -208,6 +221,7 @@ def get_parameters():
         "ageOfStart":          PARAMETERS.age_of_start,
         "discountRatePerYear": PARAMETERS.discount_rate_per_year,
         "scoreRescaleDivisor": Utils.SCORE_RESCALE_DIVISOR,   # Sprint E.2
+        "supportedCountries":  list_supported_countries(),    # Raichu
     })
 
 
@@ -378,6 +392,20 @@ def _build_input(data: dict) -> Input:
     Enhancement 04 — dependant lifecycle events via dependantEvents array
     """
     input_obj = Input()
+
+    # ── Raichu — Country selection ────────────────────────────────────────────
+    # Resolve and store the country code.  The registry handles fallback to the
+    # Belgian engine when no dedicated engine exists yet for the requested country.
+    # setattr avoids static-analyser complaints for the dynamically added field.
+    _country_code = str(data.get("country", "BE")).upper().strip()
+    setattr(input_obj, "country", _country_code)
+    if has_dedicated_engine(_country_code):
+        log.info("Country: %s — dedicated tax engine available.", _country_code)
+    else:
+        log.info(
+            "Country: %s — no dedicated engine yet; Belgian parameters used as proxy.",
+            _country_code,
+        )
 
     # ── Personalia ────────────────────────────────────────────────────────
     personalia = InputPersonalia()
@@ -875,19 +903,8 @@ def _run_scenarios(input_obj: Input) -> dict:
 # Routes
 # ══════════════════════════════════════════════════════════════════════════════
 
-@app.route("/", methods=["GET"])
-def index():
-    html_path = ROOT / "icm_frontend.html"
-    if html_path.exists():
-        return send_from_directory(str(ROOT), "icm_frontend.html")
-    return (
-        "<h2 style='font-family:monospace;padding:40px'>"
-        "ICM server is running &#10003;<br><br>"
-        "<span style='font-size:14px;color:#888'>"
-        "Place <code>icm_frontend.html</code> next to <code>app.py</code> and refresh.<br><br>"
-        "Checks: <a href='/health'>/health</a> &nbsp; <a href='/parameters'>/parameters</a>"
-        "</span></h2>"
-    )
+# Root route is defined once in the Static HTML routes section below.
+# (Removed duplicate "/" route that was previously here.)
 
 
 @app.route("/health", methods=["GET"])
@@ -1129,10 +1146,20 @@ def report():
 # Static HTML routes — serve frontend and docs from the same directory as app.py
 # ══════════════════════════════════════════════════════════════════════════════
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def frontend():
-    """Serve the ICM frontend at the root URL."""
-    return send_from_directory(ROOT, "icm_frontend.html")
+    """Serve the ICM frontend at the root URL, with a diagnostic fallback when not present."""
+    html_path = ROOT / "icm_frontend.html"
+    if html_path.exists():
+        return send_from_directory(str(ROOT), "icm_frontend.html")
+    return (
+        "<h2 style='font-family:monospace;padding:40px'>"
+        "ICM server is running &#10003;<br><br>"
+        "<span style='font-size:14px;color:#888'>"
+        "Place <code>icm_frontend.html</code> next to <code>app.py</code> and refresh.<br><br>"
+        "Checks: <a href='/health'>/health</a> &nbsp; <a href='/parameters'>/parameters</a>"
+        "</span></h2>"
+    )
 
 
 @app.route("/docs")

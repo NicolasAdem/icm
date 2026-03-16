@@ -1,30 +1,60 @@
 """
 engines/profession_curve_engine.py
 
-Loads ICM_Professions_BE.json once at startup and provides age-indexed income
-evaluation for all 54 Belgian professions.
+Loads a country's profession income curve JSON once per country at first access,
+then serves age-indexed income evaluations for all professions in that dataset.
 
-Public interface
-----------------
-ProfessionCurveEngine.instance()          -> singleton
-engine.has_profession(name)               -> bool
-engine.evaluate_income(name, age, start)  -> float  (gross monthly, scaled)
-engine.get_profession(name)               -> dict | None
-engine.income_when_retired(name, start)   -> float  (scaled retirement income)
+Public interface (unchanged from pre-Raichu)
+--------------------------------------------
+ProfessionCurveEngine.instance(country_code="BE")  -> engine
+engine.has_profession(name)                         -> bool
+engine.evaluate_income(name, age, start)            -> float
+engine.get_profession(name)                         -> dict | None
+engine.income_when_retired(name, start)             -> float
+engine.average_growth_per_year(name)                -> float | None
 
-Design notes
-------------
-* Piecewise-linear interpolation over anchor_points is used for ALL archetypes.
-  This is archetype-agnostic, accurate to the empirical data, and robust at the
-  curve boundaries without any special-casing per formula.
+Raichu change — country awareness
+----------------------------------
+instance() now accepts an optional country_code parameter (default "BE").
+One engine instance is cached per country code.  File path resolution is
+delegated to profession_curve_registry.py.
 
-* Proportional scaling: the user's declared income at career start may differ
-  from the profession average.  Every curve value is multiplied by
+All existing callers that call ProfessionCurveEngine.instance() with no
+arguments continue to receive the Belgian engine — zero behaviour change.
+
+JSON schema (unchanged)
+-----------------------
+{
+  "professions": [
+    {
+      "name": "EMPLOYEE PRIVATE SECTOR",
+      "income_at_start": 2800.0,
+      "income_when_retired": 1400.0,
+      "income_growth_per_year": 0.021,
+      "income_curve": {
+        "anchor_points": [
+          {"age": 23, "gross_monthly": 2800.0},
+          {"age": 28, "gross_monthly": 3197.6},
+          ...
+        ]
+      }
+    },
+    ...
+  ]
+}
+
+Stub files (data/profession_curves/professions_XX.json for non-BE countries)
+contain "professions": [] — the engine loads them without error; has_profession()
+returns False for every name; the simulator falls back to flat growth.  This is
+correct documented behaviour until per-country data is sourced.
+
+Design notes (unchanged)
+------------------------
+* Piecewise-linear interpolation over anchor_points is used for all archetypes.
+* Proportional scaling: every curve value is multiplied by
       scale = user_income_at_career_start / profession_income_at_start
-  so the growth *shape* comes from the data while the absolute level comes from
-  the user's input.
-
-* Thread safety: the singleton is built once; after that it is read-only.
+  so the growth shape comes from the data and the level from the user's input.
+* Thread safety: each per-country instance is built once, then read-only.
 """
 
 from __future__ import annotations
@@ -38,35 +68,57 @@ from model.utils import Utils
 
 
 # ---------------------------------------------------------------------------
-# Path resolution
-# ---------------------------------------------------------------------------
-_DATA_PATH = Path(__file__).parent.parent / "data" / "ICM_Professions_BE.json"
-
-
-# ---------------------------------------------------------------------------
 # Engine
 # ---------------------------------------------------------------------------
 class ProfessionCurveEngine:
     """
-    Singleton that serves age-indexed income values for Belgian professions.
+    Per-country engine that serves age-indexed income values.
 
-    Usage
-    -----
-    engine = ProfessionCurveEngine.instance()
-    if engine.has_profession("Software Developer"):
-        gross = engine.evaluate_income("Software Developer", age=34.5, income_at_career_start=3200.0)
+    One instance is created and cached per country code.
     """
 
-    _instance: Optional["ProfessionCurveEngine"] = None
+    # Raichu: per-country instance cache (was a single _instance)
+    _instances: dict[str, "ProfessionCurveEngine"] = {}
 
     # ------------------------------------------------------------------
     # Singleton access
     # ------------------------------------------------------------------
     @classmethod
-    def instance(cls) -> "ProfessionCurveEngine":
-        if cls._instance is None:
-            cls._instance = cls(_DATA_PATH)
-        return cls._instance
+    def instance(cls, country_code: str = "BE") -> "ProfessionCurveEngine":
+        """
+        Return the cached engine for country_code, creating it on first access.
+
+        Parameters
+        ----------
+        country_code : str
+            ISO 3166-1 alpha-2 code.  Defaults to "BE" so existing callers
+            that pass no argument are completely unaffected.
+        """
+        code = (country_code or "BE").upper().strip()
+        if code not in cls._instances:
+            path = cls._resolve_path(code)
+            cls._instances[code] = cls(path)
+        return cls._instances[code]
+
+    @classmethod
+    def _resolve_path(cls, country_code: str) -> Path:
+        """
+        Delegate path resolution to the registry.
+
+        Import is deferred to avoid a circular-import risk at module load time.
+        """
+        try:
+            from engines.profession_curve_registry import get_curve_path  # noqa: PLC0415
+            return get_curve_path(country_code)
+        except ImportError:
+            # Registry not yet installed — fall back to legacy BE path so the
+            # engine degrades gracefully on older installations.
+            return Path(__file__).parent.parent / "data" / "ICM_Professions_BE.json"
+
+    @classmethod
+    def clear_cache(cls) -> None:
+        """Flush the per-country instance cache.  Intended for testing only."""
+        cls._instances.clear()
 
     # ------------------------------------------------------------------
     # Construction
@@ -75,9 +127,6 @@ class ProfessionCurveEngine:
         self._professions: dict[str, dict] = {}  # normalised_name -> profession dict
 
         if not json_path.exists():
-            # Graceful degradation: engine is empty; all callers fall back to
-            # flat-growth mode.  A warning is printed once so it is visible in
-            # server logs without raising.
             print(
                 f"[ProfessionCurveEngine] WARNING: data file not found at {json_path}. "
                 "Income curve mode disabled; flat growth rate will be used for all professions."
@@ -92,10 +141,10 @@ class ProfessionCurveEngine:
             self._professions[key] = prof
 
     # ------------------------------------------------------------------
-    # Public interface
+    # Public interface — identical to pre-Raichu
     # ------------------------------------------------------------------
     def has_profession(self, name: str) -> bool:
-        """Return True if *name* matches a known profession (case-insensitive)."""
+        """Return True if name matches a known profession (case-insensitive)."""
         return self._normalise(name) in self._professions
 
     def get_profession(self, name: str) -> Optional[dict]:
@@ -109,20 +158,10 @@ class ProfessionCurveEngine:
         income_at_career_start: float,
     ) -> float:
         """
-        Return the gross monthly income for *profession_name* at *age_years*,
-        scaled so that the profession's career-start income maps to
-        *income_at_career_start*.
+        Return gross monthly income for profession_name at age_years, scaled to
+        income_at_career_start.
 
-        Parameters
-        ----------
-        profession_name     : matches a known profession name (case-insensitive)
-        age_years           : current age in decimal years, e.g. 34.5
-        income_at_career_start : user's declared gross monthly at career start
-
-        Returns
-        -------
-        Gross monthly income in EUR, rounded to the nearest euro cent.
-        Returns *income_at_career_start* unchanged if the profession is unknown.
+        Returns income_at_career_start unchanged if the profession is unknown.
         """
         prof = self.get_profession(profession_name)
         if prof is None:
@@ -147,13 +186,7 @@ class ProfessionCurveEngine:
         profession_name: str,
         income_at_career_start: float,
     ) -> float:
-        """
-        Return the scaled retirement income for *profession_name*.
-
-        This is the profession's empirical post-retirement income
-        (pension + group insurance), scaled by the same factor used for
-        in-career income.
-        """
+        """Return the scaled retirement income for profession_name."""
         prof = self.get_profession(profession_name)
         if prof is None:
             return 0.0
@@ -169,9 +202,7 @@ class ProfessionCurveEngine:
 
     def average_growth_per_year(self, profession_name: str) -> Optional[float]:
         """
-        Return the profession's average annual income growth rate (decimal),
-        or None if the profession is not matched.
-
+        Return the profession's average annual growth rate, or None if unknown.
         Useful for fallback initialisation when curve mode is disabled.
         """
         prof = self.get_profession(profession_name)
@@ -180,38 +211,32 @@ class ProfessionCurveEngine:
         return prof.get("income_growth_per_year")
 
     # ------------------------------------------------------------------
-    # Private helpers
+    # Private helpers — identical to pre-Raichu
     # ------------------------------------------------------------------
     @staticmethod
     def _normalise(name: str) -> str:
-        """Lowercase, collapse whitespace, strip — makes matching forgiving."""
+        """Lowercase, collapse whitespace — makes matching forgiving."""
         return re.sub(r"\s+", " ", name.strip().lower())
 
     @staticmethod
     def _interpolate_anchor_points(anchor_points: list[dict], age: float) -> float:
         """
         Piecewise-linear interpolation over anchor_points.
-
-        Each anchor point is {"age": <int>, "gross_monthly": <float>}.
-        Ages below the first anchor clamp to the first value.
-        Ages above the last anchor clamp to the last value.
+        Each point: {"age": int, "gross_monthly": float}.
+        Clamps at both ends.
         """
         if not anchor_points:
             return 0.0
 
-        # Sort defensively (they should already be ordered, but be safe).
         points = sorted(anchor_points, key=lambda p: p["age"])
 
         if age <= points[0]["age"]:
             return points[0]["gross_monthly"]
-
         if age >= points[-1]["age"]:
             return points[-1]["gross_monthly"]
 
-        # Find the bracket [p_lo, p_hi] that contains age.
         for i in range(len(points) - 1):
-            lo = points[i]
-            hi = points[i + 1]
+            lo, hi = points[i], points[i + 1]
             if lo["age"] <= age <= hi["age"]:
                 span = hi["age"] - lo["age"]
                 if span == 0:
@@ -219,5 +244,4 @@ class ProfessionCurveEngine:
                 t = (age - lo["age"]) / span
                 return lo["gross_monthly"] + t * (hi["gross_monthly"] - lo["gross_monthly"])
 
-        # Should never reach here.
         return points[-1]["gross_monthly"]

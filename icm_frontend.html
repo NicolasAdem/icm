@@ -33,7 +33,7 @@
   --panel-w:   380px;
 }
 
-html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; height: 100%; overflow-x: hidden; }
+html, body { background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* scrollbars */
 ::-webkit-scrollbar { width: 3px; }
@@ -167,6 +167,72 @@ button.cs-trigger { text-align: left; font: inherit; }
 .cs-dropdown::-webkit-scrollbar { width: 3px; }
 .cs-dropdown::-webkit-scrollbar-thumb { background: var(--border); }
 
+/* Optgroup label inside custom dropdown */
+.cs-optgroup-label {
+  padding: 5px 10px 3px; font-size: 8.5px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--gold-dim);
+  border-top: 1px solid var(--border2); pointer-events: none; user-select: none;
+  margin-top: 2px;
+}
+.cs-optgroup-label:first-child { border-top: none; margin-top: 0; }
+
+/* ── Profession typeahead widget ── */
+.prof-typeahead { position: relative; }
+.prof-ta-input {
+  width: 100%; box-sizing: border-box;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 6px 28px 6px 8px;
+  outline: none; transition: border-color 0.15s;
+}
+.prof-ta-input:focus { border-color: var(--gold-dim); }
+.prof-ta-input::placeholder { color: var(--text-sub); }
+.prof-ta-arrow {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; color: var(--text-sub); font-size: 8px;
+}
+.prof-ta-list {
+  display: none; position: absolute; z-index: 200;
+  left: 0; right: 0; top: 100%; margin-top: 1px;
+  background: var(--bg3); border: 1px solid var(--gold-dim);
+  max-height: 210px; overflow-y: auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+}
+.prof-ta-list.open { display: block; }
+.prof-ta-item {
+  padding: 7px 10px; font-size: 11px; cursor: pointer;
+  color: var(--text-dim); border-bottom: 1px solid var(--border2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.prof-ta-item:last-child { border-bottom: none; }
+.prof-ta-item:hover, .prof-ta-item.ta-focused { background: rgba(201,168,76,0.12); color: var(--gold); }
+.prof-ta-item.ta-selected { color: var(--gold2); background: rgba(201,168,76,0.06); }
+.prof-ta-none { padding: 8px 10px; font-size: 10px; color: var(--text-sub); font-style: italic; }
+.prof-ta-list::-webkit-scrollbar { width: 3px; }
+.prof-ta-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* Search box inside searchable dropdowns (profession selector) */
+.cs-search-wrap {
+  position: sticky; top: 0; z-index: 2;
+  padding: 6px 8px; background: var(--bg4);
+  border-bottom: 1px solid var(--border2);
+  list-style: none;
+}
+.cs-search-inp {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  padding: 5px 8px; outline: none;
+  transition: border-color 0.15s;
+}
+.cs-search-inp::placeholder { color: var(--text-sub); }
+.cs-search-inp:focus { border-color: var(--gold-dim); }
+.cs-option.cs-hidden { display: none; }
+.cs-no-results {
+  padding: 8px 10px; font-size: 10.5px; color: var(--text-sub);
+  font-style: italic; display: none;
+}
+.cs-no-results.visible { display: block; }
+
 /* Custom number input with brand steppers */
 .num-wrap {
   display: flex; align-items: stretch; width: 100%;
@@ -226,7 +292,7 @@ button.cs-trigger { text-align: left; font: inherit; }
 .collapsible.open { max-height: 600px; }
 
 /* run button */
-.run-wrap { padding: 14px 22px 18px; }
+.run-wrap { padding: 14px 22px 32px; }
 .run-btn {
   width: 100%; padding: 11px;
   background: transparent; border: 1px solid var(--gold-dim);
@@ -244,7 +310,7 @@ button.cs-trigger { text-align: left; font: inherit; }
 .panel-right { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
 
 /* ── chart zone ── */
-.chart-zone { padding: 22px 28px 10px; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.chart-zone { padding: 22px 28px 10px; flex-shrink: 0; border-bottom: 1px solid var(--border); overflow: hidden; }
 .chart-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .chart-title { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300; color: var(--text); letter-spacing: 0.06em; }
 .chart-controls { display: flex; gap: 6px; }
@@ -279,15 +345,33 @@ canvas { display: block; width: 100%; height: var(--chart-h); }
 .delta.up { color: var(--green); }
 .delta.dn { color: var(--red); }
 
-/* ── breakdown tabs ── */
-.tabs-row { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-.tab {
-  padding: 7px 14px; font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--text-sub); cursor: pointer; border-bottom: 1px solid transparent;
-  transition: all 0.15s; user-select: none;
+/* ── breakdown tabs (redesigned) ── */
+.tabs-row {
+  display: flex;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  padding: 0 4px;
+  gap: 2px;
 }
-.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-.tab:hover:not(.active) { color: var(--text-dim); }
+.tab {
+  padding: 9px 16px 8px;
+  font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-sub); cursor: pointer;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  user-select: none;
+  background: transparent;
+  position: relative;
+}
+.tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: rgba(201,168,76,0.04);
+}
+.tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.02); }
 
 /* ── table pane ── */
 .table-pane { flex: 1; overflow-y: auto; padding: 16px 22px 24px; display: none; }
@@ -932,6 +1016,35 @@ button.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: -2px;
         </div>
       </div>
     </div>
+    <!-- Raichu: Country selection -->
+    <div class="fg">
+      <label for="country">Country</label>
+      <div class="custom-select-wrap">
+        <select id="country" onchange="onCountryChange(this.value)">
+          <optgroup label="Full Tax Engine">
+            <option value="BE">Belgium</option>
+            <option value="NL">Netherlands</option>
+            <option value="DE">Germany</option>
+            <option value="FR">France</option>
+            <option value="LU">Luxembourg</option>
+            <option value="DK">Denmark</option>
+          </optgroup>
+          <optgroup label="Belgian Tax Proxy">
+            <option value="GB">United Kingdom</option>
+            <option value="SE">Sweden</option>
+            <option value="NO">Norway</option>
+            <option value="AT">Austria</option>
+            <option value="CH">Switzerland</option>
+            <option value="ES">Spain</option>
+            <option value="IT">Italy</option>
+            <option value="PL">Poland</option>
+            <option value="IE">Ireland</option>
+            <option value="US">United States</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="info-note" id="countryProxyNote" style="display:none" role="status" aria-live="polite"></div>
     <div class="fg">
       <div class="label-row">
         <label for="dependants">Dependants</label>
@@ -1451,16 +1564,21 @@ let _incomeRowCounter = 0;
  * Build the innerHTML for a profession <select> using server data or static fallback.
  * selectedName — pre-select this profession name.
  */
+/**
+ * Convert ALL CAPS profession names to Title Case for display.
+ * e.g. "EMPLOYEE PRIVATE SECTOR" → "Employee Private Sector"
+ */
+function _toTitleCase(str) {
+  return str.toLowerCase().replace(/(?:^|\s)\S/g, c => c.toUpperCase());
+}
+
 function _professionOptionsHTML(selectedName) {
   const profs = (_params && _params.professions && _params.professions.length)
     ? _params.professions.map(p => p.name)
     : STATIC_PROFESSIONS;
   return profs.map(name => {
     const sel = name === (selectedName || 'EMPLOYEE PRIVATE SECTOR') ? ' selected' : '';
-    const hint = (_params && _params.professions)
-      ? (() => { const p = _params.professions.find(x=>x.name===name); return (p&&p.incomeAtStart)?` (€${p.incomeAtStart})`:''; })()
-      : '';
-    return `<option value="${name}"${sel}>${name}${hint}</option>`;
+    return `<option value="${name}"${sel}>${_toTitleCase(name)}</option>`;
   }).join('');
 }
 
@@ -1494,11 +1612,125 @@ function _rebuildAllIncomeRowDropdowns() {
     const profSel = row.querySelector('.income-prof-sel');
     if (!typeSel || !profSel) return;
     const curType = typeSel.value;
-    const curProf = profSel.value;
     typeSel.innerHTML = _incomeTypeOptionsHTML(curType);
-    profSel.innerHTML = _professionOptionsHTML(curProf);
+    // Rebuild typeahead list after parameters reload
+    _buildTypeaheadList(row);
     _updateRowProfVisibility(row);
   });
+}
+
+/**
+ * Build the <ul> option items inside a profession typeahead.
+ */
+function _buildTypeaheadList(row) {
+  const list   = row.querySelector('.prof-ta-list');
+  const hidden = row.querySelector('.income-prof-sel');
+  if (!list || !hidden) return;
+  const profs = (_params && _params.professions && _params.professions.length)
+    ? _params.professions.map(p => p.name)
+    : STATIC_PROFESSIONS;
+  // Remove old items (keep .prof-ta-none if present)
+  list.querySelectorAll('.prof-ta-item').forEach(li => li.remove());
+  profs.forEach(name => {
+    const li = document.createElement('li');
+    li.className = 'prof-ta-item' + (name === hidden.value ? ' ta-selected' : '');
+    li.setAttribute('role', 'option');
+    li.dataset.val = name;
+    li.textContent = _toTitleCase(name);
+    list.insertBefore(li, list.querySelector('.prof-ta-none') || null);
+  });
+}
+
+/**
+ * Wire up the profession typeahead inside an income row.
+ */
+function _initProfTypeahead(row) {
+  const inp    = row.querySelector('.income-prof-ta');
+  const hidden = row.querySelector('.income-prof-sel');
+  const list   = row.querySelector('.prof-ta-list');
+  const wrap   = row.querySelector('.prof-typeahead');
+  if (!inp || !hidden || !list || !wrap) return;
+
+  _buildTypeaheadList(row);
+
+  let focusIdx = -1;
+
+  function openList(filterVal) {
+    const q = (filterVal || '').trim().toLowerCase();
+    let visible = 0;
+    list.querySelectorAll('.prof-ta-item').forEach(li => {
+      const show = !q || li.textContent.toLowerCase().includes(q);
+      li.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    let none = list.querySelector('.prof-ta-none');
+    if (visible === 0) {
+      if (!none) {
+        none = document.createElement('li');
+        none.className = 'prof-ta-none';
+        none.textContent = 'No matching professions';
+        list.appendChild(none);
+      }
+      none.style.display = '';
+    } else if (none) { none.style.display = 'none'; }
+    focusIdx = -1;
+    list.classList.add('open');
+  }
+
+  function closeList(restore) {
+    list.classList.remove('open');
+    if (restore) inp.value = _toTitleCase(hidden.value);
+    focusIdx = -1;
+  }
+
+  function selectItem(val, text) {
+    hidden.value = val;
+    inp.value    = text;
+    list.querySelectorAll('.prof-ta-item').forEach(li => {
+      li.classList.toggle('ta-selected', li.dataset.val === val);
+    });
+    closeList(false);
+    hidden.dispatchEvent(new Event('change'));
+  }
+
+  function moveFocus(delta) {
+    const items = [...list.querySelectorAll('.prof-ta-item:not([style*="none"])')];
+    if (!items.length) return;
+    focusIdx = Math.max(0, Math.min(items.length - 1, focusIdx + delta));
+    items.forEach((li, i) => li.classList.toggle('ta-focused', i === focusIdx));
+    items[focusIdx]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  inp.addEventListener('focus', () => openList(null));
+  inp.addEventListener('click', () => {
+    const q = inp.value === _toTitleCase(hidden.value) ? '' : inp.value;
+    openList(q);
+  });
+  inp.addEventListener('input', () => { openList(inp.value); focusIdx = -1; });
+  inp.addEventListener('keydown', e => {
+    if (!list.classList.contains('open')) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter') openList(null);
+      return;
+    }
+    if      (e.key === 'ArrowDown')  { e.preventDefault(); moveFocus(1); }
+    else if (e.key === 'ArrowUp')    { e.preventDefault(); moveFocus(-1); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const items = [...list.querySelectorAll('.prof-ta-item:not([style*="none"])')];
+      const target = focusIdx >= 0 ? items[focusIdx] : items[0];
+      if (target) selectItem(target.dataset.val, target.textContent);
+    }
+    else if (e.key === 'Escape') closeList(true);
+    else if (e.key === 'Tab')    closeList(true);
+  });
+  list.addEventListener('mousedown', e => {
+    const li = e.target.closest('.prof-ta-item');
+    if (li) { e.preventDefault(); selectItem(li.dataset.val, li.textContent); }
+  });
+  // Close on outside click
+  document.addEventListener('click', e => {
+    if (!wrap.contains(e.target)) closeList(true);
+  }, true);
 }
 
 /**
@@ -1566,8 +1798,15 @@ function addIncomeRow(opts = {}) {
         <div class="custom-select-wrap"><select class="income-type-sel" id="income-type-${id}">${_incomeTypeOptionsHTML(defaultType)}</select></div>
       </div>
       <div class="prof-wrap">
-        <label class="sub-label" for="income-prof-${id}">Profession</label>
-        <div class="custom-select-wrap"><select class="income-prof-sel" id="income-prof-${id}">${_professionOptionsHTML(defaultProf)}</select></div>
+        <label class="sub-label" for="income-ta-${id}">Profession</label>
+        <div class="prof-typeahead">
+          <input type="text" class="prof-ta-input income-prof-ta" id="income-ta-${id}"
+                 autocomplete="off" spellcheck="false" placeholder="Type to search…"
+                 value="${_toTitleCase(defaultProf)}" />
+          <span class="prof-ta-arrow" aria-hidden="true">▾</span>
+          <ul class="prof-ta-list" role="listbox" aria-label="Professions"></ul>
+          <input type="hidden" class="income-prof-sel" id="income-prof-${id}" value="${defaultProf}" />
+        </div>
       </div>
     </div>
     <div class="income-amt-frac">
@@ -1583,6 +1822,7 @@ function addIncomeRow(opts = {}) {
   `;
 
   container.appendChild(row);
+  _initProfTypeahead(row);  // wire up profession typeahead
 
   // -- Type change: show/hide profession, auto-run
   row.querySelector('.income-type-sel').addEventListener('change', () => {
@@ -1776,6 +2016,7 @@ function payload() {
   return {
     birthDate:        s('birthDate'),
     gender:           s('gender'),
+    country:          s('country') || 'BE',
     dependants:       i('dependants'),
     // Enhancement 04: dependant event timeline
     dependantEvents: (() => {
@@ -1808,6 +2049,45 @@ function payload() {
     projectMonths:    i('projectMonths'),
     projectRentFuture:n('projectRentFuture'),
   };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RAICHU — COUNTRY SELECTION
+   All 17 countries have dedicated tax engines.
+   Profession income curves are Belgian reference data for now —
+   per-country curve data is in development (Sprint F).
+═══════════════════════════════════════════════════════════ */
+const _COUNTRIES_WITH_ENGINE = [
+  // Phase 1
+  'BE', 'NL', 'DE', 'FR', 'LU', 'DK',
+  // Phase 2
+  'GB', 'SE', 'NO', 'AT', 'CH',
+  // Phase 3
+  'ES', 'IT', 'PL', 'IE', 'US',
+];
+const _COUNTRY_NAMES = {
+  BE:'Belgium', NL:'Netherlands', DE:'Germany', FR:'France', LU:'Luxembourg', DK:'Denmark',
+  GB:'United Kingdom', SE:'Sweden', NO:'Norway', AT:'Austria', CH:'Switzerland',
+  ES:'Spain', IT:'Italy', PL:'Poland', IE:'Ireland', US:'United States',
+};
+
+function onCountryChange(code) {
+  const note = document.getElementById('countryProxyNote');
+  if (!note) return;
+  if (code === 'BE' || !code) {
+    note.style.display = 'none';
+    note.textContent   = '';
+  } else {
+    const name = _COUNTRY_NAMES[code] || code;
+    note.style.display = 'block';
+    note.textContent   =
+      `${name} — dedicated tax engine active. ` +
+      `Profession income curves currently use Belgian reference data; ` +
+      `per-country profession data is in development.`;
+  }
+  // Ensure simulation re-runs on country change (belt-and-suspenders alongside
+  // the auto-run listener already bound to the native select element)
+  maybeAutoRun();
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1896,35 +2176,84 @@ function renderPriceResult(data) {
   const inner   = document.getElementById('priceCalloutInner');
 
   const rate     = data.optimal_rate_per_year;
-  const rateDisp = data.optimal_rate_display  || `${(rate*100).toFixed(4)} %`;
   const roe      = data.roe_at_optimal_rate;
   const iters    = data.iterations;
   const conv     = data.converged;
   const sim      = data.simulation_after || {};
+
+  // Detect infeasible result: not converged AND rate is unrealistically large.
+  // This happens when no feasible rate exists (bisection doubles without finding
+  // a lower ROE) — the server returns the last tried rate, which can be
+  // astronomical (e.g. 14073748835532 = 2^50 × initial rate).
+  const RATE_SANITY = 0.5;  // 50 % — no real mortgage ever exceeds this
+  const infeasible = !conv && rate > RATE_SANITY;
+
+  // Formatted rate — clamp display when infeasible
+  const rateDisp = infeasible
+    ? 'No feasible rate'
+    : (data.optimal_rate_display || `${(rate * 100).toFixed(4)} %`);
+
+  // Formatted ROE — cap display to ±999.99 % to avoid quadrillion-% nonsense
+  const fmtRoe = v => {
+    if (v == null) return '—';
+    const pct = v * 100;
+    if (!isFinite(pct) || Math.abs(pct) > 99999) return infeasible ? 'N/A' : '> 99999 %';
+    return pct.toFixed(2) + ' %';
+  };
 
   // Update header KPI
   document.getElementById('hOptRate').textContent = rateDisp;
 
   // Convergence badge
   const badgeCls = conv ? 'ok' : 'warn';
-  const badgeTxt = conv ? 'CONVERGED' : 'MAX ITER';
+  const badgeTxt = conv ? 'CONVERGED' : (infeasible ? 'NO FEASIBLE RATE' : 'MAX ITER');
   const badge    = `<span class="convergence-badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</span>`;
 
   // Net worth at optimal rate
-  const net    = (sim.net != null)    ? fmtEuro(sim.net)    : '—';
-  const assets = (sim.assets != null) ? fmtEuro(sim.assets) : '—';
-  const liabs  = (sim.liabilities != null) ? fmtEuro(sim.liabilities) : '—';
-  const score  = (sim.score != null)  ? sim.score.toFixed(2) : '—';
+  const net    = (!infeasible && sim.net != null)         ? fmtEuro(sim.net)         : '—';
+  const assets = (!infeasible && sim.assets != null)      ? fmtEuro(sim.assets)      : '—';
+  const liabs  = (!infeasible && sim.liabilities != null) ? fmtEuro(sim.liabilities) : '—';
+  const score  = (!infeasible && sim.score != null)       ? sim.score.toFixed(2)     : '—';
+
+  // Explanation paragraph for infeasible case
+  // "No feasible rate" can mean two opposite situations:
+  //  alwaysProfitable: ROE ≤ target at every rate the bisection tried →
+  //    the client is so valuable the bank hits its target at any rate (good news).
+  //  neverProfitable: ROE > target at every rate →
+  //    the project simply cannot be priced profitably (bad news).
+  const alwaysProfitable = infeasible && (roe != null && roe <= (data.roe_target || 0.14));
+  const infeasibleNote = infeasible
+    ? `<div class="price-meta-row"><div class="price-meta" style="grid-column:1/-1;padding:8px 0">
+        ${alwaysProfitable
+          ? `<div style="color:var(--green);font-size:9px;font-weight:bold;margin-bottom:4px">✓ Exceptionally attractive client profile.</div>
+             <div style="color:var(--text-sub);font-size:9px;line-height:1.6">
+               The bank achieves its ROE target at <em>every</em> feasible mortgage rate for this client —
+               their projected lifetime value is high enough that the relationship is unconditionally profitable.
+               The algorithm could not find an upper bound because none exists below 50 %.
+               To get a specific rate: raise the ROE target, reduce the credit amount, or run again with
+               different parameters. This is a client the bank should actively want to retain.
+             </div>`
+          : `<div style="color:var(--red);font-size:9px;font-weight:bold;margin-bottom:4px">✗ Project not viable at current parameters.</div>
+             <div style="color:var(--text-sub);font-size:9px;line-height:1.6">
+               The bank cannot meet its ${((data.roe_target||0.14)*100).toFixed(0)} % ROE target at any feasible mortgage rate
+               for this client profile. The project should not be granted as specified.
+               Consider: reducing the credit amount, requiring a higher own-funds contribution,
+               or lowering the ROE target before re-running the pricing.
+             </div>`
+        }
+       </div></div><div class="price-divider"></div>`
+    : '';
 
   inner.innerHTML = `
     ${badge}
     <div class="price-rate-main">${rateDisp}</div>
     <div class="price-rate-label">Optimal mortgage rate &nbsp;·&nbsp; ROE ≤ ${((data.roe_target||0.14)*100).toFixed(0)}%</div>
     <div class="price-divider"></div>
+    ${infeasibleNote}
     <div class="price-meta-row">
       <div class="price-meta">
         <div class="price-meta-lbl">ROE at Rate</div>
-        <div class="price-meta-val">${(roe*100).toFixed(2)} %</div>
+        <div class="price-meta-val">${fmtRoe(roe)}</div>
       </div>
       <div class="price-meta">
         <div class="price-meta-lbl">Iterations</div>
@@ -1947,7 +2276,7 @@ function renderPriceResult(data) {
       </div>
       <div class="price-meta">
         <div class="price-meta-lbl">Net Worth</div>
-        <div class="price-meta-val" style="color:${(sim.net||0)>=0?'var(--green)':'var(--red)'}">${net}</div>
+        <div class="price-meta-val" style="color:${(!infeasible&&(sim.net||0)>=0)?'var(--green)':'var(--red)'}">${net}</div>
       </div>
     </div>
   `;
@@ -1967,7 +2296,7 @@ function setScenView(v, el) {
   _scenView = v;
   document.querySelectorAll('.scenario-toggle-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
-  if (_scenarioResult) drawScenarioChart(_scenarioResult);
+  if (_scenarioResult) requestAnimationFrame(() => drawScenarioChart(_scenarioResult));
 }
 
 /**
@@ -1997,11 +2326,16 @@ async function runScenarios() {
     const tabEl = document.getElementById('tab-scenarios');
     if (tabEl) tabEl.style.display = 'inline-block';
 
+    // Populate data (does NOT draw chart yet)
     renderScenarios(data);
     setStatus('live');
 
-    // Auto-switch to the Scenarios tab
+    // Switch to tab FIRST so the pane has layout dimensions, THEN draw chart
     if (tabEl) switchTab('scenarios', tabEl);
+    // rAF ensures canvas.offsetWidth is measured after the layout pass
+    requestAnimationFrame(() => {
+      if (_scenarioResult) requestAnimationFrame(() => drawScenarioChart(_scenarioResult));
+    });
 
   } catch (e) {
     showErr('Scenario analysis failed: ' + e.message);
@@ -2050,8 +2384,8 @@ function renderScenarios(data) {
   // ── Milestone table ────────────────────────────────────────────────────
   renderScenMilestoneTable(opt, base, pess);
 
-  // ── Chart ──────────────────────────────────────────────────────────────
-  drawScenarioChart(data);
+  // Chart is drawn AFTER the pane is made visible (called from runScenarios)
+  // to ensure canvas.offsetWidth is non-zero. See runScenarios().
 }
 
 function renderScenMilestoneTable(opt, base, pess) {
@@ -2902,7 +3236,8 @@ class ICMSelect {
     trigger.setAttribute('aria-autocomplete', 'none');
 
     // Link to label if available
-    const labelEl = this.wrap.closest('.fg')?.querySelector('label');
+    const labelEl = this.wrap.closest('.fg')?.querySelector('label') ||
+                    this.wrap.closest('[class]')?.querySelector('.sub-label');
     if (labelEl) {
       const labelId = labelEl.getAttribute('for') || labelEl.id;
       if (labelId) trigger.setAttribute('aria-labelledby', labelId);
@@ -2928,13 +3263,67 @@ class ICMSelect {
     this.trigger  = trigger;
     this.valueEl  = valueEl;
     this.dropdown = dropdown;
+    this.searchInp = null;
 
     this.wrap.appendChild(trigger);
     this.wrap.appendChild(dropdown);
 
+    // Inject search box for searchable selects (e.g. profession list)
+    if (this.select.dataset.searchable) {
+      const searchWrap = document.createElement('li');
+      searchWrap.className = 'cs-search-wrap';
+      searchWrap.setAttribute('role', 'presentation');
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'cs-search-inp';
+      inp.placeholder = 'Filter professions…';
+      inp.setAttribute('aria-label', 'Filter options');
+      inp.setAttribute('autocomplete', 'off');
+
+      // Don't close dropdown or blur trigger when clicking search input
+      inp.addEventListener('mousedown', e => e.stopPropagation());
+      inp.addEventListener('keydown',   e => e.stopPropagation());
+
+      inp.addEventListener('input', () => this._filterOptions(inp.value));
+
+      searchWrap.appendChild(inp);
+      dropdown.appendChild(searchWrap);
+      this.searchInp = inp;
+
+      // "No results" sentinel
+      const noRes = document.createElement('li');
+      noRes.className = 'cs-no-results';
+      noRes.textContent = 'No matching professions';
+      noRes.setAttribute('role', 'presentation');
+      dropdown.appendChild(noRes);
+      this.noResults = noRes;
+    }
+
     this._syncDisplay();
     this._buildOptions();
     this._bindEvents();
+  }
+
+  _filterOptions(query) {
+    const q = query.trim().toLowerCase();
+    let visible = 0;
+    this.dropdown.querySelectorAll('.cs-option').forEach(opt => {
+      const match = !q || opt.textContent.toLowerCase().includes(q);
+      opt.classList.toggle('cs-hidden', !match);
+      if (match) visible++;
+    });
+    // Show/hide optgroup labels: hide if all their options are hidden
+    this.dropdown.querySelectorAll('.cs-optgroup-label').forEach(lbl => {
+      let next = lbl.nextElementSibling;
+      let anyVisible = false;
+      while (next && !next.classList.contains('cs-optgroup-label') && !next.classList.contains('cs-no-results')) {
+        if (!next.classList.contains('cs-hidden')) anyVisible = true;
+        next = next.nextElementSibling;
+      }
+      lbl.classList.toggle('cs-hidden', !anyVisible);
+    });
+    if (this.noResults) this.noResults.classList.toggle('visible', visible === 0);
   }
 
   _syncDisplay() {
@@ -2946,12 +3335,15 @@ class ICMSelect {
   _buildOptions() {
     this.dropdown.innerHTML = '';
     const sel = this.select;
-    Array.from(sel.options).forEach((opt, idx) => {
+    let idx = 0;
+
+    const makeOption = (opt) => {
+      const currentIdx = idx++;
       const item = document.createElement('li');
-      item.className = 'cs-option' + (sel.selectedIndex === idx ? ' selected' : '');
+      item.className = 'cs-option' + (sel.selectedIndex === currentIdx ? ' selected' : '');
       item.setAttribute('role', 'option');
-      item.setAttribute('aria-selected', String(sel.selectedIndex === idx));
-      item.id = this.dropdown.id + '-opt-' + idx;
+      item.setAttribute('aria-selected', String(sel.selectedIndex === currentIdx));
+      item.id = this.dropdown.id + '-opt-' + currentIdx;
       item.textContent = opt.text;
       item.dataset.value = opt.value;
       item.addEventListener('mousedown', (e) => {
@@ -2962,7 +3354,22 @@ class ICMSelect {
         this._buildOptions();
         this.close();
       });
-      this.dropdown.appendChild(item);
+      return item;
+    };
+
+    // Render optgroups with phase headers, or plain options if no optgroups
+    Array.from(sel.children).forEach(child => {
+      if (child.tagName === 'OPTGROUP') {
+        const header = document.createElement('li');
+        header.className = 'cs-optgroup-label';
+        header.setAttribute('role', 'presentation');
+        header.setAttribute('aria-hidden', 'true');
+        header.textContent = child.label;
+        this.dropdown.appendChild(header);
+        Array.from(child.children).forEach(opt => this.dropdown.appendChild(makeOption(opt)));
+      } else if (child.tagName === 'OPTION') {
+        this.dropdown.appendChild(makeOption(child));
+      }
     });
   }
 
@@ -2976,6 +3383,12 @@ class ICMSelect {
     this.dropdown.classList.add('open');
     this.trigger.classList.add('open');
     this.trigger.setAttribute('aria-expanded', 'true');
+    // Reset search when opening
+    if (this.searchInp) {
+      this.searchInp.value = '';
+      this._filterOptions('');
+      setTimeout(() => this.searchInp.focus(), 30);
+    }
   }
 
   close() {
@@ -3185,7 +3598,7 @@ function stepField(id, delta, min, max) {
 ═══════════════════════════════════════════════════════════ */
 window.addEventListener('resize', () => {
   if (_result) drawChart(_result);
-  if (_scenarioResult) drawScenarioChart(_scenarioResult);
+  if (_scenarioResult) requestAnimationFrame(() => drawScenarioChart(_scenarioResult));
 });
 
 /* ═══════════════════════════════════════════════════════════

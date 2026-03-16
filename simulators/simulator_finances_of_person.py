@@ -10,15 +10,24 @@ from simulators.simulator_income import SimulatorIncome
 from simulators.simulator_product import SimulatorProduct
 from simulators.simulator_cost_to_live import SimulatorCostToLive
 
-# Enhancement 06 — Belgian Tax Engine
-# Imported here so the rest of the file has access without touching every call site.
-# The engine is intentionally imported at the top level so import errors surface early.
+# Enhancement 06 — Tax Engine (multi-country via registry)
+# The registry is imported at the top level so import errors surface early.
+# get_tax_engine(country_code) returns the correct engine module for BE, NL, DE, FR, LU, DK;
+# falls back to the Belgian engine as proxy for any unsupported country code.
 try:
-    from engines.tax_engine_be import compute_net_monthly as _be_compute_net_monthly
+    from engines.tax.tax_engine_registry import get_tax_engine as _get_tax_engine
     _TAX_ENGINE_AVAILABLE = True
-except ImportError:  # pragma: no cover — only happens if file is missing in deployment
+except ImportError:  # pragma: no cover — only triggered if engines/ tree is missing
     _TAX_ENGINE_AVAILABLE = False
-    _be_compute_net_monthly = None  # type: ignore[assignment]
+    _get_tax_engine = None  # type: ignore[assignment]
+
+# Income types that all deployed tax engines support.
+# The registry will raise ValueError for anything else → falls through to weight-based.
+_TAX_ENGINE_INCOME_TYPES: frozenset[str] = frozenset({
+    "employeesalary",
+    "civilservant",
+    "selfemployedincome",
+})
 
 
 class SimulatorFinancesOfPerson:
@@ -277,36 +286,43 @@ class SimulatorFinancesOfPerson:
             amount = Utils.to_euro_amount(Utils.to_usable_double(input_income.amount, 0.0))
 
             # ----------------------------------------------------------------
-            # Enhancement 06 — Belgian Tax Engine
-            # For EmployeeSalary we replace the flat weight-factor conversion
-            # with a full 2025 Belgian PIT + NSSO calculation, which gives a
-            # materially more accurate net-income figure for Belgian employees.
+            # Enhancement 06 — Multi-country Tax Engine (Raichu)
+            # For EmployeeSalary, CivilServant, and SelfEmployedIncome we
+            # replace the flat weight-factor conversion with a full PIT +
+            # social-contribution calculation via the country-appropriate
+            # engine (resolved through the registry).
             #
-            # All other income types continue to use the existing lookup-table
-            # weight from parameters.json (Utils.to_weighted_income_amount).
-            # This is intentional: the tax engine is scoped to EmployeeSalary
-            # in this enhancement; other types are tracked in the Known Issues
-            # section of ICM_Full_Report_With_Reference.pdf.
+            # All other income types (RentExisting, RentFuture, …) continue
+            # to use the lookup-table weight from parameters.json because no
+            # generic tax treatment applies to them.
             #
             # use_tax_engine is False for the acquired (historical back-cast)
-            # simulation: applying 2025 tax law to income from 10-25 years ago
-            # is semantically wrong, and would break golden-output regression
-            # tests that were calibrated against the weight-based approach.
+            # simulation: applying today's tax law to income from 10-25 years
+            # ago is semantically wrong, and the acquired stage uses the
+            # weight-based approximation which was the calibration baseline.
             # ----------------------------------------------------------------
+            country_code = getattr(input_data, "country", "BE")
             if (
                 use_tax_engine
                 and _TAX_ENGINE_AVAILABLE
-                and _be_compute_net_monthly is not None
-                and income_type.strip().upper() == "EMPLOYEESALARY"
+                and _get_tax_engine is not None
+                and income_type.strip().lower().replace(" ", "") in _TAX_ENGINE_INCOME_TYPES
             ):
-                fraction = Utils.to_usable_double(
-                    getattr(input_income, "fraction_of_time", 1.0), 1.0
-                )
-                amount_weighted = _be_compute_net_monthly(amount, income_type, fraction)
-                amount_weighted = Utils.to_euro_amount(amount_weighted)
+                try:
+                    engine_module = _get_tax_engine(country_code)
+                    fraction = Utils.to_usable_double(
+                        getattr(input_income, "fraction_of_time", 1.0), 1.0
+                    )
+                    amount_weighted = engine_module.compute_net_monthly(
+                        amount, income_type, fraction
+                    )
+                    amount_weighted = Utils.to_euro_amount(amount_weighted)
+                except (ValueError, Exception):
+                    # Unknown income type for this engine or registry error →
+                    # fall through to weight-based conversion below.
+                    amount_weighted = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
             else:
-                # Original path for all non-EmployeeSalary types (or fallback
-                # if tax_engine_be.py is somehow absent from the deployment).
+                # All other income types (RentExisting, etc.) — weight-based.
                 amount_weighted = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
 
             if input_income.is_professional():
@@ -322,12 +338,19 @@ class SimulatorFinancesOfPerson:
                     group_insurance_employer_fraction = Utils.to_usable_double(
                         params_profession.group_insurance_employer_fraction, 0.0
                     )
+                    # BUG FIX (Sprint E / Raichu): pass profession_name and country_code
+                    # so SimulatorIncome can activate age-indexed curve mode when the
+                    # profession is present in the country's curve data file.
+                    # country_code is resolved from input_data.country (set by _build_input
+                    # from the API request) or defaults to "BE".
                     sim_income.initialize(
                         income_type, amount_weighted,
                         Utils.year_to_month(growth_per_year),
                         growth_per_month_after_retirement,
                         income_retirement_fraction, income_when_retired,
                         group_insurance_employer_fraction,
+                        profession_name=profession,
+                        country_code=country_code,
                     )
             else:
                 growth_per_year = Utils.to_usable_double(parameters.income_other_growth_per_year, 0.0)
