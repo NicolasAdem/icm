@@ -517,11 +517,12 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | Limitation | Score impact | Fix path |
 |------------|-------------|----------|
-| Cost-to-live sigmoid fitted to 6 hand-estimated points | ±15–20% score uncertainty | Advanced cost-of-life simulator in development (structural replacement) |
-| No back-test against historical outcomes | Scores are estimates, not validated predictions | Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019) |
+| **No back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. **This is the single most important remaining step. Everything else is secondary to this milestone.** |
+| Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team | ±15–20% score uncertainty | Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration. |
+| Profession curves missing for NL, DE, FR, LU, DK | All non-Belgian clients fall back to a flat income growth rate instead of age-indexed trajectories | EU Labour Force Survey (LFS) data covers all Phase 1 countries — curves can be generated the same way as the 54 Belgian profession curves and dropped into `backend/data/profession_curves/professions_XX.json`. |
 | `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget tunable per institution |
-| Phase 2/3 countries (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) | Tax engine files not yet created; Belgian engine used as proxy | Phase 2/3 — `tax_engine_XX.py` following same interface as Phase 1 |
+| Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) | Results for non-Phase-1 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
 
 ---
@@ -566,14 +567,16 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - ✓ Frontend refactored from 3,600-line monolith to modular ES modules (`frontend/js/`, 10 modules)
 - ✓ `backend/` / `frontend/` directory split — hard Python/browser boundary enforced
 - ✓ `pytest.ini`, `config/`, `fixtures/`, `tests/` repositioned to match professional layout
-- 🔵 Advanced cost-of-life simulator — structural replacement for the simplified sigmoid
-- ⏳ Back-test: 200–500 Belgian mortgage originations (2016–2019). Target: Pearson r > 0.5
+- ⏳ **Back-test — highest priority remaining item.** Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r > 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.
+- ⏳ **Cost-of-living replacement.** Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.
+- ⏳ **Profession curves for NL, DE, FR, LU, DK.** Belgium has 54 age-indexed profession curves. Every other Phase 1 country currently falls back to a flat growth rate. EU Labour Force Survey (LFS) data covers all five countries — curves can be generated the same way as the Belgian ones and dropped into `backend/data/profession_curves/professions_XX.json`.
 
 **Sprint F — Not started**
 - One-page executive summary for bank CRO / Chief Analytics Officer
 - Model Risk Management document for internal model validation
 - Live demo environment with three sample profiles
 - Licensing structure and pricing model (perpetual, SaaS, OEM)
+- Phase 2/3 tax engines: one new `tax_engine_XX.py` per country + one line in `tax_engine_registry.py`. The registry framework is complete — only the per-jurisdiction tax logic remains to be written.
 
 ### Valuation path
 
