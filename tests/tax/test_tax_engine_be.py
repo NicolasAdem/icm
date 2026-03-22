@@ -19,7 +19,7 @@ All test amounts are EmployeeSalary, fraction_of_time=1.0 unless noted.
 """
 
 import pytest
-from icm.engines.tax.tax_engine_be import compute_net_monthly, breakdown, _apply_pit_brackets
+from icm.backend.engines.tax.tax_engine_be import compute_net_monthly, breakdown, _apply_pit_brackets
 
 
 # ─────────────────────────────────────────────────────────────────────────────

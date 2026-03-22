@@ -29,7 +29,7 @@ NL SE pays ZVW (5.32 %, capped at EUR 71,628) and deducts ZA (EUR 2,470) +
 """
 
 import pytest
-from icm.engines.tax.tax_engine_nl import compute_net_monthly, breakdown, _apply_pit_brackets
+from icm.backend.engines.tax.tax_engine_nl import compute_net_monthly, breakdown, _apply_pit_brackets
 
 
 # ─────────────────────────────────────────────────────────────────────────────

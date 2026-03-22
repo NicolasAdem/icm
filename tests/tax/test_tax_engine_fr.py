@@ -32,7 +32,7 @@ Key parameters used for golden value derivation (AJ 2025 / revenus 2024):
 """
 
 import pytest
-from icm.engines.tax.tax_engine_fr import compute_net_monthly, breakdown, _apply_pit_brackets
+from icm.backend.engines.tax.tax_engine_fr import compute_net_monthly, breakdown, _apply_pit_brackets
 
 
 # ─────────────────────────────────────────────────────────────────────────────

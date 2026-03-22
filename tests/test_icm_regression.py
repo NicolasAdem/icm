@@ -55,11 +55,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Optional, Type
 
 # ── Locate fixtures relative to this file ────────────────────────────────────
-_HERE        = Path(__file__).resolve().parent   # icm/tests/
-_ADDITIONALS = _HERE.parent / "additionals"      # icm/additionals/
-_INPUT_PATH  = _ADDITIONALS / "input1.json"
-_OUTPUT_PATH = _ADDITIONALS / "output1.json"
-_PARAMS_PATH = _ADDITIONALS / "parameters.json"
+_HERE        = Path(__file__).resolve().parent
+_ICM         = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists())
+_INPUT_PATH  = _ICM / "fixtures" / "input1.json"
+_OUTPUT_PATH = _ICM / "fixtures" / "output1.json"
+_PARAMS_PATH = _ICM / "config"   / "parameters.json"
 
 # ── Tolerance (euros) ─────────────────────────────────────────────────────────
 TOLERANCE_EUR = 1.00

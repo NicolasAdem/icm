@@ -92,6 +92,7 @@ log = logging.getLogger("icm")
 
 def _find_and_load_parameters() -> Parameters:
     candidates = [
+        ROOT / "config" / "parameters.json",
         ROOT / "additionals" / "parameters.json",
         ROOT / "parameters.json",
     ]
@@ -133,7 +134,7 @@ _PROTECTED_PREFIXES: frozenset[str] = frozenset({
     "/report",
 })
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 
 
 def _add_cors(response: Response) -> Response:

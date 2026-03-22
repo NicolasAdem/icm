@@ -70,10 +70,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 # ── Locate fixtures relative to this file ─────────────────────────────────────
-_HERE        = Path(__file__).parent
-_ADDITIONALS = _HERE.parent / "additionals"
-_INPUT_PATH  = _ADDITIONALS / "input1.json"
-_PARAMS_PATH = _ADDITIONALS / "parameters.json"
+_HERE        = Path(__file__).resolve().parent
+_ICM         = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists())
+_INPUT_PATH  = _ICM / "fixtures" / "input1.json"
+_OUTPUT_PATH = _ICM / "fixtures" / "output1.json"
+_PARAMS_PATH = _ICM / "config"   / "parameters.json"
 
 # ── Import the simulation stack (mirrors test_icm_regression.py pattern) ─────
 Input: Any = None
@@ -566,7 +567,7 @@ class TestPricingConvergence(unittest.TestCase):
             self.skipTest("BiSection class not available — Enhancement 02 not yet implemented")
 
         from decimal import Decimal  # noqa: PLC0415
-        from model.model_simple import PairXY  # noqa: PLC0415
+        from icm.backend.model.model_simple import PairXY  # noqa: PLC0415
 
         assert Input is not None
         assert Simulator is not None

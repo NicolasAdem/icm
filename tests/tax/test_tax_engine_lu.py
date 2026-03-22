@@ -29,7 +29,7 @@ Key parameters under test:
 """
 
 import pytest
-from icm.engines.tax.tax_engine_lu import compute_net_monthly, breakdown, _apply_pit_brackets
+from icm.backend.engines.tax.tax_engine_lu import compute_net_monthly, breakdown, _apply_pit_brackets
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -371,7 +371,7 @@ class TestGoldenValues:
         bracket schedule produce structurally higher take-home in Luxembourg.
         """
         try:
-            from icm.engines.tax.tax_engine_be import compute_net_monthly as be_net
+            from icm.backend.engines.tax.tax_engine_be import compute_net_monthly as be_net
             for gross in [2000.0, 3500.0, 5000.0, 8000.0]:
                 lu = compute_net_monthly(gross, "EmployeeSalary", 1.0)
                 be = be_net(gross, "EmployeeSalary", 1.0)

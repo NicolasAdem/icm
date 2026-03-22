@@ -30,7 +30,7 @@ Skipping behaviour
 
 Run with:
     From the project root (the folder CONTAINING icm/):
-    python -m pytest icm/tests/test_icm_api.py -v
+    python -m pytest icm/backend/tests/test_icm_api.py -v
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
 
@@ -143,7 +143,7 @@ class TestHealth(unittest.TestCase):
         data = json.loads(c.get("/health").data)
         self.assertTrue(
             data.get("parameters_loaded"),
-            "parameters.json was not loaded — check resources/parameters.json exists.",
+            "parameters.json was not loaded — check config/parameters.json exists.",
         )
 
 
