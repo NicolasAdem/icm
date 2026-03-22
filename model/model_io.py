@@ -34,10 +34,12 @@ class Input:
         self.product_elsewhere_list: List[InputProduct] = []
         self.project: InputProject = InputProject()
         self.expected_results: InputExpectedResults = InputExpectedResults()
+        self.country: str = "BE"   # ISO 3166-1 alpha-2; default Belgium
 
     @classmethod
     def from_dict(cls, d: dict) -> "Input":
         obj = cls()
+        obj.country = str(d.get("country", "BE") or "BE").upper().strip()
         if d.get("Personalia"):
             obj.personalia = InputPersonalia.from_dict(d["Personalia"])
         obj.income_list = [InputIncome.from_dict(i) for i in d.get("IncomeList") or []]
@@ -51,6 +53,7 @@ class Input:
 
     def deep_copy(self) -> "Input":
         obj = Input()
+        obj.country = self.country  # must be copied before anything else uses it
         if self.personalia is not None:
             obj.personalia = self.personalia.deep_copy()
         obj.income_list = [i.deep_copy() for i in self.income_list]
@@ -64,6 +67,7 @@ class Input:
 
     def to_dict(self) -> dict:
         return {
+            "country": self.country,
             "Personalia": self.personalia.to_dict() if self.personalia else None,
             "IncomeList": [i.to_dict() for i in self.income_list],
             "ProductAtPrimaryList": [p.to_dict() for p in self.product_at_primary_list],

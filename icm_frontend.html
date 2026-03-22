@@ -2053,18 +2053,16 @@ function payload() {
 
 /* ═══════════════════════════════════════════════════════════
    RAICHU — COUNTRY SELECTION
-   All 17 countries have dedicated tax engines.
-   Profession income curves are Belgian reference data for now —
-   per-country curve data is in development (Sprint F).
+   Country note logic — reflects actual engine and curve availability.
 ═══════════════════════════════════════════════════════════ */
-const _COUNTRIES_WITH_ENGINE = [
-  // Phase 1
-  'BE', 'NL', 'DE', 'FR', 'LU', 'DK',
-  // Phase 2
-  'GB', 'SE', 'NO', 'AT', 'CH',
-  // Phase 3
-  'ES', 'IT', 'PL', 'IE', 'US',
-];
+
+// Phase 1 countries with a dedicated tax engine (real PIT + social contributions)
+const _COUNTRIES_WITH_ENGINE = new Set(['BE','NL','DE','FR','LU','DK']);
+
+// Countries with empirical age-indexed profession income curves
+// (all Phase 1 countries now have their own curve files)
+const _COUNTRIES_WITH_CURVES = new Set(['BE','NL','DE','FR','LU','DK']);
+
 const _COUNTRY_NAMES = {
   BE:'Belgium', NL:'Netherlands', DE:'Germany', FR:'France', LU:'Luxembourg', DK:'Denmark',
   GB:'United Kingdom', SE:'Sweden', NO:'Norway', AT:'Austria', CH:'Switzerland',
@@ -2074,19 +2072,27 @@ const _COUNTRY_NAMES = {
 function onCountryChange(code) {
   const note = document.getElementById('countryProxyNote');
   if (!note) return;
-  if (code === 'BE' || !code) {
+  if (!code || code === 'BE') {
     note.style.display = 'none';
     note.textContent   = '';
   } else {
-    const name = _COUNTRY_NAMES[code] || code;
+    const name          = _COUNTRY_NAMES[code] || code;
+    const hasEngine     = _COUNTRIES_WITH_ENGINE.has(code);
+    const hasCurves     = _COUNTRIES_WITH_CURVES.has(code);
+    let msg;
+    if (hasEngine && hasCurves) {
+      // Full Phase 1 country — dedicated engine + local profession curves
+      msg = `${name} — dedicated tax engine active · local profession income curves active.`;
+    } else if (hasEngine) {
+      // Has engine but no local curves yet (shouldn't occur in current build)
+      msg = `${name} — dedicated tax engine active · profession curves use Belgian reference data.`;
+    } else {
+      // Phase 2/3 proxy country
+      msg = `${name} — Belgian tax engine used as proxy · profession curves use Belgian reference data.`;
+    }
     note.style.display = 'block';
-    note.textContent   =
-      `${name} — dedicated tax engine active. ` +
-      `Profession income curves currently use Belgian reference data; ` +
-      `per-country profession data is in development.`;
+    note.textContent   = msg;
   }
-  // Ensure simulation re-runs on country change (belt-and-suspenders alongside
-  // the auto-run listener already bound to the native select element)
   maybeAutoRun();
 }
 

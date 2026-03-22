@@ -398,7 +398,7 @@ def _build_input(data: dict) -> Input:
     # Belgian engine when no dedicated engine exists yet for the requested country.
     # setattr avoids static-analyser complaints for the dynamically added field.
     _country_code = str(data.get("country", "BE")).upper().strip()
-    setattr(input_obj, "country", _country_code)
+    input_obj.country = _country_code  # proper field on Input; survives deep_copy
     if has_dedicated_engine(_country_code):
         log.info("Country: %s — dedicated tax engine available.", _country_code)
     else:
