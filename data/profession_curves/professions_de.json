@@ -1,0 +1,4212 @@
+{
+  "$schema": "icm_professions_de/v2.0",
+  "metadata": {
+    "title": "ICM German Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 43 German professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "DE",
+    "country_name": "Germany",
+    "generated_date": "2026-03-21",
+    "generator": "generate_professions_json_de.py",
+    "total_professions": 43,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary (Bruttomonatsgehalt) before personal income tax, after employer social security contributions. Civil servants (Beamte): gross Grundgehalt — note Beamte pay no employee social security contributions (~20% of gross for Angestellte), making effective net substantially higher. Self-employed: gross professional income (Reinertrag/Überschuss) after business expenses, before personal income tax and social contributions (Versorgungswerk or GRV), divided by 12.",
+    "data_sources": [
+      "TVöD-P Entgelttabelle 2025 (Pflege), ver.di",
+      "TV-Ärzte/VKA Entgelttabelle 2024, Marburger Bund",
+      "Bundesbesoldungstabelle 2024 (BBesG 01.03.2024), A- und W-Besoldung",
+      "TVöD-SuE (Sozial- und Erziehungsdienst) 2025, ver.di",
+      "Post-TV (Deutsche Post AG) EG-Tabelle 2024, ver.di",
+      "Bautarifvertrag 2025 West (allgemeinverbindlich), IG BAU",
+      "IG Metall ERA Entgelttarifvertrag (West), Metallindustrie 2024",
+      "Banktarifvertrag 2024–2026, private Banken",
+      "Bundesagentur für Arbeit Entgeltatlas 2024",
+      "WSI Lohnspiegel 2024–2025 (Wirtschafts- und Sozialwissenschaftliches Institut)",
+      "Destatis Verdienststrukturerhebung 2022",
+      "Destatis Kostenstruktur Arztpraxen/Zahnarztpraxen 2022–2023",
+      "BRAK STAR 2025 (Statistisches Berichtssystem Rechtsanwälte)",
+      "PowerUs Gehaltsreport SHK-Handwerk 2025 (N=165,000+)",
+      "BAK Strukturumfrage Architektur 2024",
+      "BMEL Situationsbericht Landwirtschaft 2023/24",
+      "Consulting.de Marktreport, talent.com, Glassdoor DE"
+    ]
+  },
+  "german_parameters": {
+    "social_security_contributions_2025": {
+      "employee_total_rate": 0.2095,
+      "note": "Employee share: KV 8.55% (incl. avg Zusatzbeitrag 1.25%), RV 9.3%, PV 1.8% (+0.6% childless surcharge for age 23+), ALV 1.3%. Beamte pay NONE of these.",
+      "beitragsbemessungsgrenze_kv_pv_monthly": 5512.5,
+      "beitragsbemessungsgrenze_rv_alv_monthly": 8050,
+      "civil_servant_note": "Beamte pay no GRV/GKV/PV/ALV contributions. They receive Beihilfe (50–80% cost reimbursement) + private Krankenversicherung (PKV, ~€200–400/month)."
+    },
+    "income_tax_2025": {
+      "grundfreibetrag_annual": 12096,
+      "spitzensteuersatz_rate": 0.42,
+      "spitzensteuersatz_from_annual": 68481,
+      "reichensteuersatz_rate": 0.45,
+      "reichensteuersatz_from_annual": 277826,
+      "solidaritaetszuschlag": "Applies only to high earners; ~90% of taxpayers pay none (2025 threshold ~€18,130 income tax).",
+      "kirchensteuer": "8% (Bayern, BW) or 9% (all other Länder) of income tax for church members (~50% of population)."
+    },
+    "tarifbindung_2024": {
+      "overall_coverage_pct": 49,
+      "public_sector_pct": 98,
+      "finance_insurance_pct": 72,
+      "it_communications_pct": 14,
+      "note": "IAB-Betriebspanel 2024. Down from 67% in 1996. Critical for income interpretation: tariff wages are 10–25% above non-tariff equivalents in most sectors. Tariferhöhungen negotiated periodically — NOT indexed to inflation (unlike Belgian automatic indexation).",
+      "recent_tarif_increases": {
+        "2024": "5.5% average",
+        "2025": "2.6% headline (underlying ~4.2% ex Inflationsausgleichsprämie expiry)",
+        "long_run_average": "~2.5% per year"
+      }
+    },
+    "retirement": {
+      "regelaltersgrenze_born_1964_plus": 67,
+      "effective_average_retirement_age": 64.4,
+      "rente_mit_63_requirement_versicherungsjahre": 45,
+      "rente_mit_63_actual_age_born_1964": 65,
+      "early_retirement_abschlag_per_month": 0.003,
+      "early_retirement_max_abschlag": 0.144,
+      "special_altergrenzen": {
+        "police": "60–62 (special Altersgrenze, Bundesland-specific)",
+        "firefighters": "60 (Einsatzdienst)",
+        "military": "varies by rank, typically 55–62"
+      },
+      "beamtenpension_formula": "peak_gross × min(years × 1.79375%, 71.75%)",
+      "beamtenpension_max_fraction": 0.7175,
+      "beamtenpension_max_years": 40,
+      "grv_aktueller_rentenwert_west_2024": 39.32,
+      "grv_durchschnittsentgelt_monthly_2025": 3780,
+      "note": "Profession-specific retirement ages reflect effective actual retirement, not always the legal Regelaltersgrenze."
+    },
+    "minimum_wage": {
+      "2024_hourly": 12.41,
+      "2025_hourly": 12.82,
+      "2025_monthly_fulltime_approx": 2220,
+      "2026_hourly": 13.9,
+      "2026_monthly_fulltime_approx": 2320,
+      "2027_hourly": 14.6,
+      "minijob_grenze_2025_monthly": 556,
+      "minijob_grenze_2027_monthly": 633
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee_tariff": 13.0,
+      "gross_annual_from_monthly_civil_servant": 12.9,
+      "gross_annual_from_monthly_ig_metall": 13.7,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "IG Metall metal/electrical: Weihnachtsgeld (55%), T-ZUG, Urlaubsgeld → ~13.7 months. TVöD/Besoldung: Jahressonderzahlung → ~12.9 months. Non-tariff private sector: ~12.0–12.5 months. Self-employed: no mandatory bonus; 12.0 months assumed."
+    },
+    "regional_wage_multipliers": {
+      "hamburg": 1.12,
+      "baden_wuerttemberg": 1.08,
+      "hessen": 1.06,
+      "bayern": 1.04,
+      "nrw": 1.0,
+      "schleswig_holstein": 0.93,
+      "sachsen": 0.88,
+      "mecklenburg_vorpommern": 0.83,
+      "west_east_gap_pct": 17.4,
+      "note": "Relative to national average. Destatis 2024. West-East gap: 17.4% (narrowed from 24% in 2014). Tariff-level gap: only 1.5% — actual gap driven by lower Tarifbindung in East (42% vs. 50%)."
+    },
+    "beamte_erfahrungsstufen": {
+      "number_of_steps": 8,
+      "step_intervals_years": [
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "total_years_to_max": 23,
+      "familienzuschlag_married_monthly": 162,
+      "familienzuschlag_per_child_monthly": 265,
+      "note": "Stufe 1→2 after 2 years, then 3-3-3-4-4-4. Maximum Stufe 8 after 23 years of service."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with a natural earnings ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Nurse, HVAC technician, software developer, electrician"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous skill-based advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Civil engineer, financial analyst, IT sysadmin, bank employee"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start (building reputation/practice), peak at 45–58, gradual decline. Common for self-employed professionals.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "GP, dentist, lawyer, architect, independent consultant"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span, driven by physical demands or age-related market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer (most pronounced physical hump in dataset)"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of Beamte roles (Erfahrungsstufen) and TVöD/tariff-regulated Angestellte.",
+      "function": "Breakpoint table (exact) + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Teacher, police officer, firefighter, nurse (TVöD-P), kindergarten teacher"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: approximately constant EUR/month increase per year of service. Flattest trajectories, often near minimum wage.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Physiotherapist, truck driver, factory worker, hairdresser, restaurant server"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_de": "Krankenpfleger/in",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 4250.0,
+      "income_at_peak": 5400.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 5400.0,
+      "income_when_retired": 2089.58,
+      "income_growth_per_year": 0.006005,
+      "average_gross_monthly": 5022.0,
+      "total_growth_percent": 27.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4470.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4820.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4940.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 5180.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 5250.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5330.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5380.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 4250.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4470.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4820.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4940.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 5180.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 5250.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5330.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5380.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 5400.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 5400.0,
+          "logarithmic_approximation": {
+            "y_max": 5395.55,
+            "c": 1187.97,
+            "k": 0.119379
+          },
+          "logarithmic_r_squared": 0.983,
+          "parameters": {
+            "y_max": 5395.55,
+            "c": 1187.97,
+            "k": 0.119379
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "TVöD-P Entgeltgruppe P7–P8 (01.04.2025), Destatis Verdienststrukturerhebung",
+      "confidence": "high",
+      "notes": "TVöD-P P7–P8 with Pflegezulage (~€120/month) and average shift allowances (~€150/month). Pay ceiling reached in early 30s via Stufenprogression; subsequent growth negligible. Physical demands drive effective retirement well below statutory age.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 2,
+      "name": "Care Aide",
+      "name_de": "Pflegehelfer/in",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 61,
+      "career_span_years": 41,
+      "income_at_start": 3400.0,
+      "income_at_peak": 4690.0,
+      "age_at_peak": 61,
+      "income_at_retirement": 4690.0,
+      "income_when_retired": 1789.11,
+      "income_growth_per_year": 0.007876,
+      "average_gross_monthly": 4195.0,
+      "total_growth_percent": 37.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4550.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4610.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 4690.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 3400.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4050.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4550.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4610.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4650.0
+            },
+            {
+              "age": 61,
+              "gross_monthly": 4690.0
+            }
+          ],
+          "ceiling_age": 61,
+          "ceiling_income": 4690.0,
+          "logarithmic_approximation": {
+            "y_max": 4758.37,
+            "c": 1381.64,
+            "k": 0.074075
+          },
+          "logarithmic_r_squared": 0.9962,
+          "parameters": {
+            "y_max": 4758.37,
+            "c": 1381.64,
+            "k": 0.074075
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "TVöD-P Entgeltgruppe P5–P6 (01.04.2025), ver.di",
+      "confidence": "high",
+      "notes": "1-year Helferausbildung gives access to P6 Stufe 6 maximum (€4,685). Very limited upward mobility without further qualification. TVöD-P P5 Stufe 1: €3,394, P5 Stufe 6: €4,236. Highest earners transition to P7+ via Krankenpflegeausbildung.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 3,
+      "name": "Doctor (GP)",
+      "name_de": "Hausarzt/Hausärztin",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 66,
+      "career_span_years": 31,
+      "income_at_start": 13500.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.032481,
+      "average_gross_monthly": 19700.0,
+      "total_growth_percent": 77.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 17823.71,
+            "shape": 2.0544,
+            "scale": 7.1411,
+            "baseline": 13623.93
+          },
+          "r_squared": 0.9818
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Destatis Kostenstruktur Arztpraxen 2023, Kassenärztliche Bundesvereinigung, KBV-Honorarbericht",
+      "confidence": "medium",
+      "notes": "Reinertrag after practice expenses, before personal income tax and social contributions (Versorgungswerk). Start age reflects Niederlassung (~35). Training as Assistenzarzt (ages 27–34) under TV-Ärzte (~€5,500–7,000/month) not captured here. Destatis 2023 average Reinertrag all Arztpraxen €310,000/year; GP-specific €236,000–292,000/year.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor",
+      "name_de": "Facharzt/Fachärztin",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 5500.0,
+      "income_at_peak": 11400.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 11400.0,
+      "income_when_retired": 3182.01,
+      "income_growth_per_year": 0.019366,
+      "average_gross_monthly": 9099.6,
+      "total_growth_percent": 107.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 7259.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9092.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 10695.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 11350.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5106.97,
+            "b": 931.8449,
+            "c": 0.5553
+          },
+          "r_squared": 0.951
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "TV-Ärzte/VKA Entgelttabelle 2024, Marburger Bund Tarifabschluss",
+      "confidence": "high",
+      "notes": "TV-Ärzte tariff: Ä1 Stufe 1 €5,500 → Ä2 (Facharzt ~age 33) €7,259 → Ä3 (Oberarzt ~age 40) €9,092 → Ä4 (Leitender Oberarzt) €10,695–11,460. Chefarzt positions außertariflich at €20,000–25,000/month not reflected here. Hospital-employed (EMPLOYEESALARY), unlike Belgian equivalent (SELFEMPLOYEDINCOME).",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "name_de": "Apotheker/in",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 4200.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 5300.0,
+      "income_when_retired": 1918.3,
+      "income_growth_per_year": 0.00614,
+      "average_gross_monthly": 4853.0,
+      "total_growth_percent": 26.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 4720.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5260.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5475.5,
+            "c": 1281.1,
+            "k": 0.053541
+          },
+          "r_squared": 0.9956
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "ADEXA Gehaltstarifvertrag 2024, Bundesvereinigung Deutscher Apothekerverbände",
+      "confidence": "medium",
+      "notes": "ADEXA tariff very compressed: year-1 €4,045, year-11+ €4,779. Market adds €500–1,000 above tariff due to Fachkräftemangel. Hospital pharmacists (TVöD EG 13) earn €4,600–6,500. Figures represent community pharmacy reality. Early plateau (~10 years) characteristic of profession.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "name_de": "Physiotherapeut/in",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 41,
+      "income_at_start": 2500.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1355.8,
+      "income_growth_per_year": 0.010913,
+      "average_gross_monthly": 3179.0,
+      "total_growth_percent": 40.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3160.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3460.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 3420.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2819.59,
+            "b": 18.9166
+          },
+          "r_squared": 0.6634
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "BA Entgeltatlas 2024, WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "BA Entgeltatlas median €2,911–3,067. WSI: entry €2,970, 10yr €3,290, 20yr €3,430. One of Germany's flattest career trajectories — total growth from entry to peak only ~€700/month over 20 years. Notoriously underpaid relative to 3-year vocational training. Late-career slight decline reflects part-time transition.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 7,
+      "name": "Dentist",
+      "name_de": "Zahnarzt/Zahnärztin",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 11500.0,
+      "income_at_peak": 20000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 13500.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.025473,
+      "average_gross_monthly": 15950.0,
+      "total_growth_percent": 73.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 3851.51,
+            "shape": 3.359,
+            "scale": 5.1647,
+            "baseline": 12009.12
+          },
+          "r_squared": 0.9243
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Destatis Kostenstruktur Zahnarztpraxen 2022, BZÄK Jahrbuch",
+      "confidence": "medium",
+      "notes": "Reinertrag after practice expenses. Destatis 2022 average Reinertrag: €243,000/year. Assistenzzahnarzt phase (ages 27–30): €4,130–5,900/month under tariff. Practice income begins at Niederlassung. Peak at age 43–53 reflects mature practice. Precision demands reduce output in late career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher",
+      "name_de": "Grundschullehrer/in",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 66,
+      "career_span_years": 39,
+      "income_at_start": 4334.0,
+      "income_at_peak": 5815.0,
+      "age_at_peak": 51,
+      "income_at_retirement": 5815.0,
+      "income_when_retired": 4067.96,
+      "income_growth_per_year": 0.012323,
+      "average_gross_monthly": 5248.9,
+      "total_growth_percent": 34.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4334.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4527.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4740.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 5104.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 5249.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 5458.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5632.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 5815.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5815.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 5815.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 4334.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 4527.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4740.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 5104.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 5249.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 5458.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 5632.0
+            },
+            {
+              "age": 51,
+              "gross_monthly": 5815.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5815.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 5815.0
+            }
+          ],
+          "ceiling_age": 51,
+          "ceiling_income": 5815.0,
+          "logarithmic_approximation": {
+            "y_max": 5984.56,
+            "c": 1686.87,
+            "k": 0.07178
+          },
+          "logarithmic_r_squared": 0.9894,
+          "parameters": {
+            "y_max": 5984.56,
+            "c": 1686.87,
+            "k": 0.07178
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024 (BBesG 01.03.2024), A12/A13 Erfahrungsstufen",
+      "confidence": "high",
+      "notes": "A12 (most Länder); increasingly A13 in NRW, Berlin, Brandenburg (A13 Stufe 8: €6,428). Erfahrungsstufen: 8 steps over 23 years (2-3-3-3-4-4-4 year intervals). Beamte pay no employee social security contributions (~20% gross savings vs. Angestellte) — effective net substantially higher than gross implies.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Secondary School Teacher",
+      "name_de": "Gymnasiallehrer/in",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 66,
+      "career_span_years": 38,
+      "income_at_start": 5046.0,
+      "income_at_peak": 6973.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 6973.0,
+      "income_when_retired": 4752.97,
+      "income_growth_per_year": 0.013568,
+      "average_gross_monthly": 6124.0,
+      "total_growth_percent": 38.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 5046.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5228.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 5526.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 5750.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5932.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 6329.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 6510.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 6973.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6973.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 6973.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 5046.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5228.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 5526.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 5750.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5932.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 6329.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 6510.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 6973.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 6973.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 6973.0
+            }
+          ],
+          "ceiling_age": 52,
+          "ceiling_income": 6973.0,
+          "logarithmic_approximation": {
+            "y_max": 7523.27,
+            "c": 2524.58,
+            "k": 0.046807
+          },
+          "logarithmic_r_squared": 0.9761,
+          "parameters": {
+            "y_max": 7523.27,
+            "c": 2524.58,
+            "k": 0.046807
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024, A13/A14/A15 Erfahrungsstufen",
+      "confidence": "high",
+      "notes": "A13 Stufe 1 entry (€5,046) → A13 Stufe 8 (€6,428) → typical A14 (Oberstudienrat) promotion at ~age 40 → A14 Stufe 8 (€6,973). A15 (Studiendirektor) Stufe 8: €7,846 for a minority. Data reflects typical A14 career track. Beamte: no employee social security.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "University Professor",
+      "name_de": "Professor/in",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 42,
+      "age_of_retirement": 67,
+      "career_span_years": 25,
+      "income_at_start": 7200.0,
+      "income_at_peak": 10500.0,
+      "age_at_peak": 64,
+      "income_at_retirement": 10500.0,
+      "income_when_retired": 4708.59,
+      "income_growth_per_year": 0.017298,
+      "average_gross_monthly": 9340.0,
+      "total_growth_percent": 45.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 42,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9900.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 10400.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 10500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 42,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 9100.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9900.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 61,
+              "gross_monthly": 10400.0
+            },
+            {
+              "age": 64,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 10500.0
+            }
+          ],
+          "ceiling_age": 64,
+          "ceiling_income": 10500.0,
+          "logarithmic_approximation": {
+            "y_max": 10901.47,
+            "c": 3743.54,
+            "k": 0.098357
+          },
+          "logarithmic_r_squared": 0.9969,
+          "parameters": {
+            "y_max": 10901.47,
+            "c": 3743.54,
+            "k": 0.098357
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024 W-Besoldung (W2/W3), HRK Besoldungsreport, Ländervergleich",
+      "confidence": "medium",
+      "notes": "W3 (university) base: Stufe 1 €7,589 → Stufe 3 €8,625. Individually negotiated Leistungszulagen add €300–1,500/month (here ~€1,000/month typical). W2 (FH/HAW): €6,813–7,589. Significant Bundesland variation: BW W3 base €8,430 vs. lowest states ~€6,900. Late career start typical after Habilitation/Juniorprofessur (W1 from ~age 33).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Kindergarten Teacher",
+      "name_de": "Erzieher/in",
+      "sector": "Education",
+      "isco_08": "5311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 4095.0,
+      "income_at_peak": 5420.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 5420.0,
+      "income_when_retired": 2338.88,
+      "income_growth_per_year": 0.007404,
+      "average_gross_monthly": 4996.6,
+      "total_growth_percent": 32.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4095.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4637.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4720.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 5023.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 5180.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5291.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5380.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5420.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 5420.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 4095.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4637.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4720.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 5023.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 5180.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5291.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5380.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5420.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 5420.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 5420.0,
+          "logarithmic_approximation": {
+            "y_max": 5437.42,
+            "c": 1245.54,
+            "k": 0.087739
+          },
+          "logarithmic_r_squared": 0.9737,
+          "parameters": {
+            "y_max": 5437.42,
+            "c": 1245.54,
+            "k": 0.087739
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "TVöD-SuE S8a (2025), ver.di Tarifabschluss",
+      "confidence": "high",
+      "notes": "TVöD-SuE S8a Stufe 1 €3,965 + SuE-Zulage €130/month = €4,095. Stufe 3 (~age 25) €4,507 + €130 = €4,637. Stufe 6 (~age 37) €5,291 + €130 = €5,421. Kita-Leitung S13–S15 reaches €6,200–6,600. Angestellter (not Beamter) — pays full ~20% employee social security unlike Beamte colleagues.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 12,
+      "name": "Police Officer",
+      "name_de": "Polizeibeamter/Polizeibeamtin",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 3482.0,
+      "income_at_peak": 5600.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 5600.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.01195,
+      "average_gross_monthly": 4675.2,
+      "total_growth_percent": 60.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3482.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4310.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 4880.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 5380.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3482.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3750.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4050.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4310.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4600.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 4880.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 5380.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 5600.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 5600.0,
+          "logarithmic_approximation": {
+            "y_max": 6135.95,
+            "c": 2733.36,
+            "k": 0.047549
+          },
+          "logarithmic_r_squared": 0.9843,
+          "parameters": {
+            "y_max": 6135.95,
+            "c": 2733.36,
+            "k": 0.047549
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024, A9–A12; Deutsche Polizeigewerkschaft",
+      "confidence": "high",
+      "notes": "Entry A9 gehobener Dienst after 3-year Bachelor at Fachhochschule der Polizei. Includes Polizeizulage ~€128/month and shift allowances €50–150/month. Career ladder: A9 → A10 (~age 28) → A11 (~age 35) → A12 (~age 42). Special Altersgrenze 60–62. Beamte: no employee social security contributions.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Firefighter",
+      "name_de": "Feuerwehrmann/Feuerwehrfrau",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 3130.0,
+      "income_at_peak": 4450.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 4450.0,
+      "income_when_retired": 2953.41,
+      "income_growth_per_year": 0.011415,
+      "average_gross_monthly": 3920.0,
+      "total_growth_percent": 42.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3130.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3730.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 4060.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 4380.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 4450.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 3130.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 3730.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 4060.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 4380.0
+            },
+            {
+              "age": 54,
+              "gross_monthly": 4450.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4450.0
+            }
+          ],
+          "ceiling_age": 54,
+          "ceiling_income": 4450.0,
+          "logarithmic_approximation": {
+            "y_max": 4912.55,
+            "c": 1800.08,
+            "k": 0.041112
+          },
+          "logarithmic_r_squared": 0.9901,
+          "parameters": {
+            "y_max": 4912.55,
+            "c": 1800.08,
+            "k": 0.041112
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024, A7–A9; dbb Feuerwehrgewerkschaft",
+      "confidence": "high",
+      "notes": "Entry A7 mittlerer Dienst after Ausbildung. Includes Feuerwehrzulage ~€66/month and DUZ-Zulage €100–200/month for 24h shift rotations. Career: A7 → A8 (~age 30) → A9 (~age 38). Special Altersgrenze at age 60 (Einsatzdienst). Beamte status: no social security contributions.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Postal Worker",
+      "name_de": "Briefträger/in",
+      "sector": "Public Sector",
+      "isco_08": "4412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 3290.0,
+      "income_at_peak": 4120.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 4120.0,
+      "income_when_retired": 1780.63,
+      "income_growth_per_year": 0.006269,
+      "average_gross_monthly": 3804.0,
+      "total_growth_percent": 25.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3290.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3380.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3480.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3680.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3830.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 3970.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4120.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4120.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 4120.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3290.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3380.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 3480.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 3680.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3830.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 3970.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 4050.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 4120.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 4120.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 4120.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 4120.0,
+          "logarithmic_approximation": {
+            "y_max": 4286.66,
+            "c": 1025.98,
+            "k": 0.045826
+          },
+          "logarithmic_r_squared": 0.9942,
+          "parameters": {
+            "y_max": 4286.66,
+            "c": 1025.98,
+            "k": 0.045826
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Post-TV (Deutsche Post AG) EG 3 (2024), ver.di",
+      "confidence": "high",
+      "notes": "Post-TV EG 3: Stufe 0 entry €3,288 → Stufe 7 (26+ years) €4,116. Total range only ~€828 over 27 years — among Germany's most compressed pay scales. Not a Beamter (Deutsche Post AG privatized in 1990s): pays full ~20% employee social security. Regelaltersgrenze 67.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 15,
+      "name": "Municipal Clerk",
+      "name_de": "Verwaltungsbeamter/Verwaltungsbeamtin",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 66,
+      "career_span_years": 46,
+      "income_at_start": 2833.0,
+      "income_at_peak": 4280.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 4280.0,
+      "income_when_retired": 3070.9,
+      "income_growth_per_year": 0.014845,
+      "average_gross_monthly": 3593.3,
+      "total_growth_percent": 51.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2833.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3330.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 4060.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4280.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 4280.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 2833.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 2950.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 3330.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 4060.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 4280.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 4280.0
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 4280.0,
+          "logarithmic_approximation": {
+            "y_max": 4603.58,
+            "c": 1875.57,
+            "k": 0.047527
+          },
+          "logarithmic_r_squared": 0.9723,
+          "parameters": {
+            "y_max": 4603.58,
+            "c": 1875.57,
+            "k": 0.047527
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.9
+      },
+      "data_source": "Bundesbesoldungstabelle 2024, A6–A9 mittlerer Dienst",
+      "confidence": "high",
+      "notes": "Entry A6 mittlerer Dienst after 2.5-year Ausbildung. Career ladder: A6 → A7 (~age 24) → A8 (~age 32) → A9 (~age 40). Total career spread: +51%. A9 Stufe 8: €4,283. Beamte: no employee social security. gehobener Dienst (A9g, university degree) earns significantly more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Electrician",
+      "name_de": "Elektriker/in",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 2950.0,
+      "income_at_peak": 4550.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4250.0,
+      "income_when_retired": 1799.45,
+      "income_growth_per_year": 0.017484,
+      "average_gross_monthly": 4023.0,
+      "total_growth_percent": 54.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3980.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4450.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4550.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4494.63,
+            "c": 1625.32,
+            "k": 0.106295
+          },
+          "r_squared": 0.945
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Elektrohandwerk Tarifvertrag NRW 2024, BA Entgeltatlas, WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "NRW tariff 2024: E3 entry €16.97/hr, E5 Geselle €20.00/hr, E8 Meister €23.99/hr. BA Entgeltatlas median: €3,395. Meister qualification (~age 28–35) provides the key income jump of €700–1,200/month. Slight physical decline visible after age 55.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 17,
+      "name": "Plumber",
+      "name_de": "Klempner/in",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 2550.0,
+      "income_at_peak": 3900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3600.0,
+      "income_when_retired": 1535.55,
+      "income_growth_per_year": 0.017141,
+      "average_gross_monthly": 3433.0,
+      "total_growth_percent": 52.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3780.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3828.73,
+            "c": 1361.8,
+            "k": 0.106072
+          },
+          "r_squared": 0.938
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "SHK-Handwerk Tarifvertrag, WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "WSI: entry €2,400, 10yr €2,890, 20yr €3,110. Meister adds ~€700/month. Physical demands gradually reduce output from age 50–55. Shortage occupation especially in Sanitär and Heizungsbau segments.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 18,
+      "name": "Carpenter",
+      "name_de": "Tischler/in",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 2350.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 44,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 1414.73,
+      "income_growth_per_year": 0.014884,
+      "average_gross_monthly": 3091.0,
+      "total_growth_percent": 44.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3080.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3370.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3360.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3348.86,
+            "c": 1042.12,
+            "k": 0.136545
+          },
+          "r_squared": 0.9523
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Tischler/Schreiner Tarifvertrag, WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "WSI: entry €2,630, 10yr €3,080, 20yr €3,240. One of the lower-paid trades — many small workshops without Tarifbindung. Very gentle income slope. Meister adds only €400–600/month in craft workshops. Late-career slight decline reflects physical wear and part-time preference.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 19,
+      "name": "Bricklayer",
+      "name_de": "Maurer/in",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 61,
+      "career_span_years": 42,
+      "income_at_start": 2950.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1610.81,
+      "income_growth_per_year": 0.018768,
+      "average_gross_monthly": 3687.0,
+      "total_growth_percent": 42.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3870.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7085.58,
+            "alpha": 1.3833,
+            "beta": 1.3127,
+            "baseline": 3108.56,
+            "span": 42
+          },
+          "r_squared": 0.9534
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Bautarifvertrag 2025 West (allgemeinverbindlich), IG BAU, Sozialkasse Bau",
+      "confidence": "high",
+      "notes": "Bau tariff 2025 West: LG3 (Facharbeiter) €23.07/hr, LG4 (Ecklohn) €25.02/hr, LG6 (Werkpolier) €28.57/hr. Most physically demanding trade — only 19% of Bauarbeiter believe they can work until statutory retirement age. Hump shape is the most pronounced physical-decline pattern of all 43 professions.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 20,
+      "name": "HVAC Technician",
+      "name_de": "Anlagenmechaniker/in SHK",
+      "sector": "Construction & Trades",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 3250.0,
+      "income_at_peak": 4800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4400.0,
+      "income_when_retired": 1911.27,
+      "income_growth_per_year": 0.015721,
+      "average_gross_monthly": 4273.0,
+      "total_growth_percent": 47.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4680.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4686.42,
+            "c": 1511.28,
+            "k": 0.117802
+          },
+          "r_squared": 0.9281
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "PowerUs Gehaltsreport 2025 (N=165,000+), SHK-Handwerk Tarifvertrag",
+      "confidence": "high",
+      "notes": "PowerUs 2025: entry €3,523–3,629, 10yr €3,993–4,113, 20yr+ €4,468. Meister adds ~€1,000/month (reflected at age 35). Highest earning potential among the six core trades. Exceptional labour demand driven by Wärmewende and Heizungsgesetz (GEG). Physical demands reduce output after age 55.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 21,
+      "name": "Painter",
+      "name_de": "Maler/in und Lackierer/in",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 44,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 1407.41,
+      "income_growth_per_year": 0.01403,
+      "average_gross_monthly": 3075.0,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3060.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3360.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3330.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3306.07,
+            "c": 961.04,
+            "k": 0.142595
+          },
+          "r_squared": 0.9055
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Maler-Lackierer Tarifvertrag 2025 West, WSI Lohnspiegel (N=945)",
+      "confidence": "medium",
+      "notes": "Tariff 2025 Ecklohn West: €19.42/hr → ~€3,379/month. WSI: entry €2,580, 10yr €3,020, 20yr €3,170. Lowest-paid among the six surveyed trades. Gradual physical decline from late 50s. Meister/Betriebsleiter premium modest in small craft firms.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 22,
+      "name": "Factory Worker",
+      "name_de": "Fabrikarbeiter/in",
+      "sector": "Industry & Logistics",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 3160.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 3400.0,
+      "income_when_retired": 1475.17,
+      "income_growth_per_year": 0.001704,
+      "average_gross_monthly": 3298.0,
+      "total_growth_percent": 7.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3160.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3175.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3240.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 3280.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3340.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3360.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3375.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3390.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3182.63,
+            "b": 6.0086
+          },
+          "r_squared": 0.9248
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "IG Metall ERA Entgelttarifvertrag (35hr West), Destatis Verdienststrukturerhebung 2022",
+      "confidence": "medium",
+      "notes": "IG Metall ERA EG 5 (35hr/week): €2,872 base + ~10% Leistungszulage ≈ €3,160. Progression to EG 7: ~€3,340. ERA groups are task-based (not seniority-based) — income growth comes from reclassification only. Shift premiums add €300–600/month. Effective annual compensation: ~13.7 monthly salaries (Weihnachtsgeld 55%, T-ZUG, Urlaubsgeld).",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 23,
+      "name": "Machine Operator",
+      "name_de": "Maschinenführer/in",
+      "sector": "Industry & Logistics",
+      "isco_08": "8100",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 3200.0,
+      "income_at_peak": 4100.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 4100.0,
+      "income_when_retired": 1695.23,
+      "income_growth_per_year": 0.00578,
+      "average_gross_monthly": 3790.0,
+      "total_growth_percent": 28.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3340.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3680.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3960.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4080.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4090.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4194.39,
+            "c": 1018.55,
+            "k": 0.06733
+          },
+          "r_squared": 0.9924
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (38hr, N=5,360), IG Metall ERA",
+      "confidence": "medium",
+      "notes": "WSI (38hr): entry €3,020, 10yr €3,400, 20yr €3,720. 40hr-equivalent shown. Steeper progression than factory worker due to machine specialisation value and certifications. IG Metall tariff companies pay substantially above non-tariff employers.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 24,
+      "name": "Warehouse Worker",
+      "name_de": "Lagerarbeiter/in",
+      "sector": "Industry & Logistics",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 2500.0,
+      "income_at_peak": 3250.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 3250.0,
+      "income_when_retired": 1343.66,
+      "income_growth_per_year": 0.00612,
+      "average_gross_monthly": 3004.0,
+      "total_growth_percent": 30.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2630.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 2960.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3130.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3180.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3210.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3230.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3270.87,
+            "c": 785.73,
+            "k": 0.085532
+          },
+          "r_squared": 0.9967
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (38hr, N=2,329), gehalt.de",
+      "confidence": "medium",
+      "notes": "WSI: entry €2,580, 10yr €2,910, 20yr €3,060. gehalt.de median (40hr): €2,794. Near-minimum-wage territory for untrained Lagerhelfer. Figures represent Fachlagerist (2-year Ausbildung) level. Very flat progression; ceiling reached within 10 years.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 25,
+      "name": "Truck Driver",
+      "name_de": "LKW-Fahrer/in",
+      "sector": "Industry & Logistics",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 62,
+      "career_span_years": 41,
+      "income_at_start": 2750.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1330.21,
+      "income_growth_per_year": 0.004457,
+      "average_gross_monthly": 3119.0,
+      "total_growth_percent": 20.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3230.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 3270.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 3290.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2879.27,
+            "b": 12.3571
+          },
+          "r_squared": 0.8426
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (38hr, N=4,479), LKW-Fahrer-gesucht.com (40hr, N=27,101)",
+      "confidence": "medium",
+      "notes": "WSI (38hr): entry €2,690, 10yr €2,780, 20yr €2,830 — only €140/month difference over 20 years, the flattest documented trajectory. 40hr-equivalent shown. Tax-free Spesen for Fernverkehr add €500–700/month effective income (not captured here). 82% of drivers report pay dissatisfaction.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 26,
+      "name": "Quality Controller",
+      "name_de": "Qualitätsprüfer/in",
+      "sector": "Industry & Logistics",
+      "isco_08": "3111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 64,
+      "career_span_years": 42,
+      "income_at_start": 3000.0,
+      "income_at_peak": 4700.0,
+      "age_at_peak": 64,
+      "income_at_retirement": 4700.0,
+      "income_when_retired": 1781.63,
+      "income_growth_per_year": 0.010747,
+      "average_gross_monthly": 4078.0,
+      "total_growth_percent": 56.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 4680.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 4700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4911.01,
+            "c": 1937.25,
+            "k": 0.058816
+          },
+          "r_squared": 0.9961
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "meingehalt.net, IG Metall ERA EG 7–9, Six Sigma certification salary data",
+      "confidence": "medium",
+      "notes": "meingehalt.net median: €3,934 (40hr). IG Metall ERA EG 7–9 + Leistungszulage: €4,020–4,340. Strongest progression among the five Industry & Logistics professions due to knowledge accumulation and professional certifications (Six Sigma, IATF 16949, VDA 6.3).",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 27,
+      "name": "Accountant",
+      "name_de": "Buchhalter/in",
+      "sector": "Finance & Law",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2950.0,
+      "income_at_peak": 4100.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 1613.83,
+      "income_growth_per_year": 0.010675,
+      "average_gross_monthly": 3784.0,
+      "total_growth_percent": 39.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3610.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3790.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4060.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 4080.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2834.85,
+            "b": 373.3199,
+            "c": 0.3356
+          },
+          "r_squared": 0.9169
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel, IHK Bilanzbuchhalter Gehaltsreport",
+      "confidence": "medium",
+      "notes": "WSI: entry €2,990, 10yr €3,610, 20yr €3,830. IHK Bilanzbuchhalter certification adds €400–1,400/month above base. Slight post-55 income plateau reflects seniority ceiling in most SMEs. Late-career drop reflects part-time and Altersteilzeit.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 28,
+      "name": "Financial Analyst",
+      "name_de": "Finanzanalyst/in",
+      "sector": "Finance & Law",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 4000.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2570.0,
+      "income_growth_per_year": 0.021913,
+      "average_gross_monthly": 6335.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 7350.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3706.33,
+            "b": 941.5293,
+            "c": 0.3829
+          },
+          "r_squared": 0.9225
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "talent.com Germany, Glassdoor DE, Frankfurt financial sector wage surveys",
+      "confidence": "medium",
+      "notes": "Frankfurt premium: 15–25% above national average (figures reflect national median). Glassdoor Senior FA: €74,500/year (~€6,208/month). Variable bonuses (10–30% in banking) not included. Late-career decline reflects partial Altersteilzeit arrangements.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 29,
+      "name": "Lawyer",
+      "name_de": "Rechtsanwalt/Rechtsanwältin",
+      "sector": "Finance & Law",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 29,
+      "age_of_retirement": 66,
+      "career_span_years": 37,
+      "income_at_start": 3000.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 1702.5,
+      "income_growth_per_year": 0.037883,
+      "average_gross_monthly": 6810.0,
+      "total_growth_percent": 216.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 29,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 10610.53,
+            "shape": 2.0695,
+            "scale": 11.0925,
+            "baseline": 3205.19
+          },
+          "r_squared": 0.9638
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BRAK STAR 2025 (Wirtschaftsjahr 2024, N≈3,600), BRAK STAR 2018 age-stratified data",
+      "confidence": "medium",
+      "notes": "BRAK STAR 2025: average personal Überschuss €106,000/year (€8,833/month); Fachanwälte €124,000/year (€10,333/month). STAR 2018 age-stratified: under-40 €63,000, 40–50 €90,000, 50–65 €98,000. Enormous dispersion: bottom quartile <€40,000, top quartile >€150,000. Figures represent median trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Bank Employee",
+      "name_de": "Bankkaufmann/Bankkauffrau",
+      "sector": "Finance & Law",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 2850.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 56,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2240.41,
+      "income_growth_per_year": 0.020509,
+      "average_gross_monthly": 4895.0,
+      "total_growth_percent": 103.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 5550.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 5750.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2674.19,
+            "b": 602.9892,
+            "c": 0.4488
+          },
+          "r_squared": 0.9356
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Banktarifvertrag 2024–2026 (Private Banken), WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "Private Banken tariff 2024–2026: TG 4 entry ~€2,800, TG 6 (after 4yr) ~€3,499 (from July 2026). WSI: 10yr €4,500, 20yr €5,130. 13. Monatsgehalt standard in banking sector. Late-career income reduction reflects Altersteilzeit and voluntary part-time arrangements.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 31,
+      "name": "Software Developer",
+      "name_de": "Softwareentwickler/in",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 4100.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2321.75,
+      "income_growth_per_year": 0.014954,
+      "average_gross_monthly": 5580.0,
+      "total_growth_percent": 56.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6350.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6373.46,
+            "c": 2396.08,
+            "k": 0.101047
+          },
+          "r_squared": 0.9665
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel 2025 (N=6,921), BA Entgeltatlas, Stack Overflow Developer Survey DE",
+      "confidence": "medium",
+      "notes": "WSI 2025: entry €4,080, 5yr €4,750, 10yr €5,260, 20yr €5,860. BA Entgeltatlas median: €5,627 overall. IG Metall tariff companies and automotive IT significantly higher. Growth flattens markedly after 10–15 years unless moving to management (not captured).",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 32,
+      "name": "IT Sysadmin",
+      "name_de": "IT-Systemadministrator/in",
+      "sector": "Technology",
+      "isco_08": "2522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 3400.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 1960.56,
+      "income_growth_per_year": 0.014908,
+      "average_gross_monthly": 4597.0,
+      "total_growth_percent": 55.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3670.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3253.98,
+            "b": 391.2584,
+            "c": 0.4611
+          },
+          "r_squared": 0.9275
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (N=7,487), gehalt.de",
+      "confidence": "medium",
+      "notes": "WSI: entry €3,450, 10yr €4,380, 20yr €5,100. West/East wage gap: €4,520 vs. €4,240 at 10yr (national figures shown). Career ceiling lower than Software Developer. Slight late-career income reduction reflects part-time preference.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 33,
+      "name": "Data Analyst",
+      "name_de": "Datenanalyst/in",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 4200.0,
+      "income_at_peak": 7200.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2492.35,
+      "income_growth_per_year": 0.01876,
+      "average_gross_monthly": 5990.0,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7036.66,
+            "c": 2966.19,
+            "k": 0.093612
+          },
+          "r_squared": 0.9458
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "get-in-IT Gehaltsreport 2024, stepstone.de Gehaltsreport, BA Entgeltatlas",
+      "confidence": "medium",
+      "notes": "get-in-IT: entry €4,140, 5+ years €6,018, 10+ years (team lead) €7,744. Relatively new profession — limited long-career empirical data. Strong upward salary pressure due to AI/ML demand. Slight late-career decline reflects market preference for toolset freshness.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 34,
+      "name": "Chef",
+      "name_de": "Koch/Köchin",
+      "sector": "Services",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 1950.0,
+      "income_at_peak": 2750.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2750.0,
+      "income_when_retired": 1117.69,
+      "income_growth_per_year": 0.009595,
+      "average_gross_monthly": 2442.0,
+      "total_growth_percent": 41.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2310.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2480.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2570.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2680.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2730.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2750.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2077.25,
+            "b": 19.2987
+          },
+          "r_squared": 0.8831
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (38hr), DEHOGA Tarifvertrag Gastgewerbe",
+      "confidence": "medium",
+      "notes": "WSI (38hr): entry €2,030, 10yr €2,390, 20yr+ €2,560. 40hr-adjusted shown. Executive chefs in large establishments reach €3,500–5,000+ but are outliers. Gastgewerbe has the lowest average wages in Germany after Landwirtschaft. Physical demands and irregular hours reduce workforce participation above age 60.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 35,
+      "name": "Hairdresser",
+      "name_de": "Friseur/in",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 2080.0,
+      "income_at_peak": 2600.0,
+      "age_at_peak": 44,
+      "income_at_retirement": 2400.0,
+      "income_when_retired": 1047.11,
+      "income_growth_per_year": 0.008966,
+      "average_gross_monthly": 2341.0,
+      "total_growth_percent": 25.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2120.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2160.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2330.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 2490.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2151.57,
+            "b": 10.1844
+          },
+          "r_squared": 0.6709
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Friseurhandwerk Tarifvertrag NRW 2024, Jobted.de, WSI Lohnspiegel",
+      "confidence": "medium",
+      "notes": "The lowest-paid profession in Germany. Entry salary at or barely above Mindestlohn (~€2,080/month). NRW tariff 2024: ~€13.20/hr (only 6.4% above minimum wage). Hessen LG 4: €15.01/hr → ~€2,520/month. Peak at ~age 44 reflects Meister/salon manager position; later decline reflects physical demands and part-time preference.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 36,
+      "name": "Retail Salesperson",
+      "name_de": "Einzelhandelskaufmann/frau",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 64,
+      "career_span_years": 44,
+      "income_at_start": 2200.0,
+      "income_at_peak": 2950.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 1217.46,
+      "income_growth_per_year": 0.008417,
+      "average_gross_monthly": 2660.0,
+      "total_growth_percent": 34.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2270.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2620.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2860.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2339.01,
+            "b": 17.1654
+          },
+          "r_squared": 0.8278
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Einzelhandel Tarifvertrag NRW, WSI Lohnspiegel (N=993)",
+      "confidence": "medium",
+      "notes": "WSI: entry €2,200, 10yr €2,620. NRW tariff Gehaltsgruppe 2: €2,382–2,544/month. Tarifbindung adds ~13% above non-tariff. 85% of retail workers consider themselves underpaid (WSI survey). Late-career slight reduction reflects Altersteilzeit.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 37,
+      "name": "Hotel Receptionist",
+      "name_de": "Hotelrezeptionist/in",
+      "sector": "Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 64,
+      "career_span_years": 43,
+      "income_at_start": 2180.0,
+      "income_at_peak": 2770.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 1139.03,
+      "income_growth_per_year": 0.007756,
+      "average_gross_monthly": 2546.5,
+      "total_growth_percent": 27.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2180.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2240.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 2485.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 2580.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 2680.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 2730.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2770.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2296.81,
+            "b": 13.2109
+          },
+          "r_squared": 0.7929
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "gehalt.de, meingehalt.net, DEHOGA Tarifvertrag Gastgewerbe",
+      "confidence": "medium",
+      "notes": "gehalt.de median: €2,541 (40hr). meingehalt.net: entry €2,181, max €2,836. Total career growth of only ~€600. Gastgewerbe tariff applies; actual wages often 10–20% below tariff outside major cities. Shift premiums and Nachtzuschläge add €150–300/month not captured here.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 38,
+      "name": "Restaurant Server",
+      "name_de": "Kellner/in",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 2080.0,
+      "income_at_peak": 2620.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 1069.47,
+      "income_growth_per_year": 0.006812,
+      "average_gross_monthly": 2391.0,
+      "total_growth_percent": 26.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2120.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2310.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2610.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2620.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2570.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2144.0,
+            "b": 11.9902
+          },
+          "r_squared": 0.825
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "meingehalt.net, WSI Lohnspiegel, DEHOGA Tarifvertrag",
+      "confidence": "medium",
+      "notes": "Base salary only: meingehalt median €2,227, max €2,621. Tax-free Trinkgeld (§3 Nr. 51 EStG) adds €200–500/month in practice — significant in premium restaurants but highly variable and not captured here. Physical demands and irregular hours cause early effective career exit.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 39,
+      "name": "Journalist",
+      "name_de": "Journalist/in",
+      "sector": "Other",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 3230.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 1914.34,
+      "income_growth_per_year": 0.020857,
+      "average_gross_monthly": 4843.0,
+      "total_growth_percent": 85.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3230.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 4420.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 5180.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3153.52,
+            "b": 334.1397,
+            "c": 0.5981
+          },
+          "r_squared": 0.9766
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel (Redakteur), DJV Gehaltstarifvertrag, Medienbranche surveys",
+      "confidence": "medium",
+      "notes": "WSI (Redakteur): entry €3,230, 10yr €4,420, 20yr €5,180. After university degree + 2-year Volontariat. Career progression tied to editorial responsibility: Ressortleiter ~€4,800, Chefredakteur €6,000–8,000+. Free journalists earn much less (€1,600–3,300/month). Employed journalists only.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 40,
+      "name": "Architect",
+      "name_de": "Architekt/in",
+      "sector": "Other",
+      "isco_08": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 2800.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 56,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 1470.0,
+      "income_growth_per_year": 0.045932,
+      "average_gross_monthly": 5880.0,
+      "total_growth_percent": 221.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 4728.75,
+            "shape": 2.7489,
+            "scale": 9.0995,
+            "baseline": 3222.74
+          },
+          "r_squared": 0.9411
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BAK Strukturumfrage 2024, Architektur+Ingenieur surveys",
+      "confidence": "low",
+      "notes": "BAK Strukturumfrage 2024: median Überschuss per Büroinhaber €74,000/year (€6,167/month); Solo-Selbständige €64,900/year. Büros with 10+ employees: €294,000 (highly skewed mean). 66% are Einzelunternehmer. Extreme income variance. Start age follows Master degree + Architektenkammereintrag.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Civil Engineer",
+      "name_de": "Bauingenieur/in",
+      "sector": "Other",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 4000.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 2418.7,
+      "income_growth_per_year": 0.015839,
+      "average_gross_monthly": 5813.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 5330.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 5950.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 7350.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3953.2,
+            "b": 163.7277,
+            "c": 0.8403
+          },
+          "r_squared": 0.9939
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WSI Lohnspiegel, Bauingenieur24 Gehaltsumfrage 2024, ingenieur.de",
+      "confidence": "medium",
+      "notes": "WSI: entry €4,160, 10yr €5,330, 20yr €5,950. Bauingenieur24 survey 2024: avg €70,200/year (~€5,850/month); 20.7% earn >€90,000/year. Tariff premium: +23.3% above non-tariff. Strong late-career growth for project managers and Niederlassungsleiter — unusually steep concave growth continuing into 60s.",
+      "group_insurance_employer_fraction": 0.02
+    },
+    {
+      "id": 42,
+      "name": "Farmer",
+      "name_de": "Landwirt/in",
+      "sector": "Other",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 66,
+      "career_span_years": 45,
+      "income_at_start": 2200.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 888.75,
+      "income_growth_per_year": 0.030874,
+      "average_gross_monthly": 3555.0,
+      "total_growth_percent": 127.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 414.71,
+            "shape": 4.0914,
+            "scale": 5.8671,
+            "baseline": 2458.84
+          },
+          "r_squared": 0.931
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BMEL Situationsbericht Landwirtschaft 2023/24, Destatis Landwirtschaftszählung 2020",
+      "confidence": "low",
+      "notes": "BMEL 2023/24 average ~€46,800/AK/year (€3,900/month); exceptional 2022/23: €61,000; trough 2015/16: €26,900. EU CAP subsidies form 30–40% of income. Extreme year-to-year volatility driven by commodity prices and weather — model represents smoothed trajectory. Typical farm succession at ~50 with retained management income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Independent Consultant",
+      "name_de": "Selbständiger Berater/Selbständige Beraterin",
+      "sector": "Other",
+      "isco_08": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 66,
+      "career_span_years": 34,
+      "income_at_start": 3500.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2175.0,
+      "income_growth_per_year": 0.071773,
+      "average_gross_monthly": 8700.0,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 9886.54,
+            "shape": 2.609,
+            "scale": 6.3807,
+            "baseline": 4174.31
+          },
+          "r_squared": 0.9301
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Consulting.de Marktreport, BA Entgeltatlas Unternehmensberater Experten",
+      "confidence": "low",
+      "notes": "BA Entgeltatlas employed Unternehmensberater Experten median €6,537/month. Self-employed survivors: €10,000–15,000+/month. ~60% fail within 5 years (Consulting.de). Figures represent survival trajectory. Highly positively skewed: many earn €40,000–60,000/year while a smaller group earns €150,000+. Senior day rates: €1,200–2,500.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

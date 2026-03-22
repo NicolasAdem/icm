@@ -1,0 +1,4947 @@
+{
+  "$schema": "icm_professions_dk/v2.0",
+  "metadata": {
+    "title": "ICM Danish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 57 Danish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "DKK",
+    "country": "DK",
+    "country_name": "Denmark",
+    "generated_date": "2026-03-21",
+    "generator": "generate_professions_dk.py",
+    "total_professions": 57,
+    "income_type": "gross_monthly",
+    "income_definition": "Gross monthly DKK (standardberegnet månedsfortjeneste for 37-hour / 160.33-hour working month). Includes base salary (grundløn), qualification and function supplements (tillæg), employer pension contributions, and holiday pay accrual. Excludes overtime. For self-employed (GP, dentist, farmer, fisherman): typical gross personal income before tax, not business revenue.",
+    "data_sources": [
+      "Danmarks Statistik (DST) register-based standardberegnet månedsfortjeneste",
+      "DA StrukturStatistik (employer-reported payroll, Dansk Arbejdsgiverforening)",
+      "DSR overenskomst 2024/2025 (nurses)",
+      "Danmarks Lærerforening salary scales (primary school teachers)",
+      "GL (Gymnasieskolernes Lærerforening) salary scales",
+      "University of Copenhagen 2024 salary data / DM.dk lønrammer",
+      "BUPL overenskomst (kindergarten teachers)",
+      "IDA Lønstatistik 2024/2025 (27,851 engineering responses)",
+      "Yngre Læger overenskomst / PLO data (doctors)",
+      "Overlægeforeningen data (surgeons)",
+      "Dansk Psykolog Forening overenskomst",
+      "Pharma Danmark salary data",
+      "Danske Fysioterapeuter overenskomst",
+      "CEPOS cross-profession analyses (DST 2022-2024)",
+      "Finansforbundet sector data",
+      "Politiforbundet salary data Nov 2025",
+      "HKKF military salary data",
+      "FOA overenskomster (care workers, firefighters)",
+      "HK Handel overenskomst 2024",
+      "3F Transport / HORESTA / Blik og Rør overenskomster",
+      "DJ Lønstatistik 2024 (journalists)",
+      "Djøf.dk 2025 salary tables (lawyers, civil servants)",
+      "Lederne salary survey (managers)",
+      "Arkitektforbundet / FAOD salary data",
+      "lontjek.dk 2026 (WageIndicator / ILO methodology)",
+      "indkomsten.dk 2025",
+      "CA Løntjek, Jobindex, Randstad DK salary guides",
+      "ansogningshjaelpen.dk 2026 (maritime / transport)",
+      "SAS captain salary data",
+      "DA StrukturStatistik 2023"
+    ]
+  },
+  "danish_parameters": {
+    "indexation": {
+      "mechanism": "overenskomst_regulation",
+      "description": "Danish wages are set through collective bargaining (overenskomst) in 2-4 year rounds. OK24 (2024 settlement) delivered ~6.5% general increase plus targeted trepartsmidler for care workers. No automatic indexation equivalent to Belgian gezondheidsindex; wage growth is negotiated, not triggered by a price pivot.",
+      "ok24_general_increase_pct": 6.5,
+      "note": "Income curves reflect 2024-2025 salary levels post-OK24. Forward projection requires adding negotiated increases from future overenskomst rounds."
+    },
+    "retirement": {
+      "legal_folkepension_age_2025": 67,
+      "legal_folkepension_age_2030": 68,
+      "effective_average_private_sector": 64.0,
+      "effective_average_civil_servant": 63.5,
+      "effective_average_self_employed": 65.5,
+      "no_statutory_early_retirement_age": true,
+      "efterloen_abolished": true,
+      "note": "Efterløn (early retirement scheme) was effectively abolished via gradual reform. Pension age rises with life expectancy. Profession-specific retirement ages in this dataset reflect effective (actual) retirement, not the legal folkepension age."
+    },
+    "minimum_wage": {
+      "statutory_minimum": false,
+      "note": "Denmark has no statutory national minimum wage. Minimum pay rates are determined per sector by collective overenskomst. Lowest effective minimums: ufaglærte ~22,000-24,000 DKK/month (HK Handel, 3F rates 2024).",
+      "lowest_overenskomst_minimum_approx_dkk": 22000
+    },
+    "national_average_gross_monthly_dkk": {
+      "dst_2024_estimate": 50000,
+      "dst_2022_standardberegnet": 48572,
+      "note": "National average gross monthly salary. Wide sectoral variation: public sector ~47,000; private sector ~52,000."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.5,
+      "gross_annual_from_monthly_civil_servant": 12.5,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Employee/civil servant: 12 months + feriegodtgørelse (12.5% holiday allowance = ~0.5 extra months). Self-employed: no feriegodtgørelse entitlement. Note: pension figures are typically already included in the monthly gross in this dataset (standardberegnet concept includes employer pension contribution)."
+    },
+    "pension_system": {
+      "folkepension_monthly_dkk_2025": 11800,
+      "folkepension_description": "Universal state pension for all Danish residents age 67+. Grundbeløb ~DKK 83,508/year (2025) plus means-tested pensionstillæg. Single person without occupational pension receives up to ~DKK 14,700/month total.",
+      "atp_annual_dkk_approx": 2200,
+      "occupational_pension_typical_total_rate": 0.15,
+      "occupational_pension_employer_share_typical": 0.12,
+      "occupational_pension_employee_share_typical": 0.03,
+      "tjenestemandspension_rate": 0.66,
+      "tjenestemandspension_full_service_years": 37,
+      "note": "Occupational pension rates vary by overenskomst: trades ~12% employer + 2% employee, public sector AC staff ~15% employer + 5% employee, financial sector ~12% employer + 4-6% employee. Tjenestemandspension (civil servants): 66% of final base salary after 37 years."
+    },
+    "regional_wage_multipliers": {
+      "copenhagen_greater_area": 1.12,
+      "zealand_excl_copenhagen": 1.05,
+      "jutland_funen": 0.93,
+      "note": "Relative to national average. Copenhagen/Sjælland salaries typically 8-15% higher per DST regional data."
+    },
+    "working_hours": {
+      "standard_weekly_hours": 37,
+      "monthly_hours_standard": 160.33,
+      "note": "37-hour work week is the Danish standard per overenskomst. Overtime excluded from standardberegnet figures."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Rapid early growth that progressively flattens as experience-based anciennitet increases deliver diminishing marginal returns. Most common pattern in Danish salary data (28 of 57 professions). Parameters: b = starting salary; a = (peak - base) / ln(career_years + 1).",
+      "function": "a * ln(t+1) + b  [t = age - start_age]",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Nurse, electrician, software developer, engineer, journalist"
+    },
+    "s_curve": {
+      "description": "Logistic sigmoid: slow start, rapid mid-career growth triggered by a distinct transition (certification, specialization, rank change), then plateau. L = peak - base (total salary range); x0 = midpoint year (steepest growth); k = steepness (higher k = sharper transition). Note: income(0) slightly above stated base due to sigmoid boundary: L/(1+exp(k*x0)).",
+      "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+      "parameters_schema": [
+        "base",
+        "L",
+        "k",
+        "x0"
+      ],
+      "typical_professions": "Doctor (GP), surgeon, lawyer, accountant, airline pilot"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete salary steps defined by formal overenskomst or lønramme scales. A smoothed logarithmic approximation is also provided for continuous simulation. Steps represent gross monthly income at specific career-year milestones.",
+      "function": "Breakpoint table (overenskomst steps) + a*ln(t+1)+b logarithmic approximation",
+      "parameters_schema": [
+        "steps[]{year, income}",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Primary school teacher, high school teacher, university professor, police officer, judge, civil servant"
+    },
+    "near_linear": {
+      "description": "Approximately constant DKK/month increase per year of service. Characteristic of low-skilled or ufaglært positions where overenskomst growth is flat and steady. slope = (peak - base) / career_years; intercept = base.",
+      "function": "slope * t + intercept  [t = age - start_age]",
+      "parameters_schema": [
+        "slope",
+        "intercept"
+      ],
+      "typical_professions": "Truck driver, retail salesperson, cashier, childcare worker, secretary, firefighter"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped hump curve: income builds during mid-career then declines as physical capacity or client base reduces. peaks at t = peak_year = alpha/beta. scale parameter is computed so income(peak_year) = peak_monthly_gross_dkk.",
+      "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
+      "parameters_schema": [
+        "base",
+        "scale",
+        "alpha",
+        "beta",
+        "peak_year"
+      ],
+      "typical_professions": "Farmer, fisherman"
+    },
+    "flat": {
+      "description": "Constant income throughout career — no salary progression. Used only for military soldier (konstabel), where HKKF union data explicitly documents near-zero progression: a 17-year veteran earns only ~1,000 DKK more than a recruit.",
+      "function": "income  [constant]",
+      "parameters_schema": [
+        "income"
+      ],
+      "typical_professions": "Soldier (Konstabel / Military)"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_da": "Sygeplejerske",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 30000.0,
+      "income_at_peak": 41998.2,
+      "age_at_peak": 67,
+      "income_at_retirement": 41998.2,
+      "income_when_retired": 23456.36,
+      "income_growth_per_year": 0.008042,
+      "average_gross_monthly": 38854.52,
+      "total_growth_percent": 40.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 35715.7
+          },
+          {
+            "age": 35,
+            "gross_monthly": 37649.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 38844.6
+          },
+          {
+            "age": 45,
+            "gross_monthly": 39712.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 40393.3
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40954.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41431.4
+          },
+          {
+            "age": 65,
+            "gross_monthly": 41846.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 41998.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3190.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "DSR overenskomst 2024/2025, CEPOS/DST 2024 avg 45,300 incl. pension",
+      "confidence": "high",
+      "notes": "Logarithmic fits anciennitet steps at 4yr, 8yr, 10yr. Base: nyuddannet grundløn ~30,000; peak: experienced specialist nurse.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 2,
+      "name": "Doctor (GP)",
+      "name_da": "Praktiserende Læge",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 42863.3,
+      "income_at_peak": 89999.6,
+      "age_at_peak": 67,
+      "income_at_retirement": 89999.6,
+      "income_when_retired": 21366.09,
+      "income_growth_per_year": 0.019202,
+      "average_gross_monthly": 76651.4,
+      "total_growth_percent": 110.0,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 42863.3
+          },
+          {
+            "age": 33,
+            "gross_monthly": 47721.7
+          },
+          {
+            "age": 38,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 84278.3
+          },
+          {
+            "age": 48,
+            "gross_monthly": 89136.7
+          },
+          {
+            "age": 53,
+            "gross_monthly": 89881.3
+          },
+          {
+            "age": 58,
+            "gross_monthly": 89983.9
+          },
+          {
+            "age": 63,
+            "gross_monthly": 89997.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 89999.6
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 42000.0,
+            "L": 48000.0,
+            "k": 0.4,
+            "x0": 10.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Yngre Læger overenskomst, PLO data",
+      "confidence": "medium",
+      "notes": "S-curve: slow early years as KBU/reservelæge, rapid growth during specialization, plateau as established GP. PLO avg ~116,000 self-employed; employed specialist ~68,000; 90,000 blended estimate.",
+      "pension_employer_contribution_rate": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Surgeon",
+      "name_da": "Kirurg",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 45664.8,
+      "income_at_peak": 89996.5,
+      "age_at_peak": 67,
+      "income_at_retirement": 89996.5,
+      "income_when_retired": 33879.05,
+      "income_growth_per_year": 0.017548,
+      "average_gross_monthly": 75483.93,
+      "total_growth_percent": 97.1,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 45664.8
+          },
+          {
+            "age": 33,
+            "gross_monthly": 48574.7
+          },
+          {
+            "age": 38,
+            "gross_monthly": 59931.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 78334.9
+          },
+          {
+            "age": 48,
+            "gross_monthly": 87420.4
+          },
+          {
+            "age": 53,
+            "gross_monthly": 89529.4
+          },
+          {
+            "age": 58,
+            "gross_monthly": 89917.5
+          },
+          {
+            "age": 63,
+            "gross_monthly": 89985.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 89996.5
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 45000.0,
+            "L": 45000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Overlægeforeningen data, Yngre Læger overenskomst",
+      "confidence": "medium",
+      "notes": "S-curve reflects long surgical training before overlæge appointment at ~12 years. Overlæge range 75,000-95,000 incl. tillæg and pension.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 4,
+      "name": "Dentist",
+      "name_da": "Tandlæge",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 45000.0,
+      "income_at_peak": 69996.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 69996.1,
+      "income_when_retired": 19857.13,
+      "income_growth_per_year": 0.011106,
+      "average_gross_monthly": 62946.3,
+      "total_growth_percent": 55.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 57060.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 61140.2
+          },
+          {
+            "age": 42,
+            "gross_monthly": 63662.3
+          },
+          {
+            "age": 47,
+            "gross_monthly": 65492.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 66930.2
+          },
+          {
+            "age": 57,
+            "gross_monthly": 68114.2
+          },
+          {
+            "age": 62,
+            "gross_monthly": 69120.7
+          },
+          {
+            "age": 67,
+            "gross_monthly": 69996.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 6731.0,
+            "b": 45000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CEPOS/DST 2022 avg 66,400",
+      "confidence": "medium",
+      "notes": "Employed dentist. Klinikejere (practice owners) earn 80,000-150,000. Logarithmic growth as experience and reputation accumulate.",
+      "pension_employer_contribution_rate": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Physiotherapist",
+      "name_da": "Fysioterapeut",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 30000.0,
+      "income_at_peak": 40001.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 40001.0,
+      "income_when_retired": 23014.19,
+      "income_growth_per_year": 0.006874,
+      "average_gross_monthly": 37380.63,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 34764.3
+          },
+          {
+            "age": 35,
+            "gross_monthly": 36376.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37372.3
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38095.4
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38663.3
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39131.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 39528.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 39874.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40001.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 2659.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Danske Fysioterapeuter overenskomst, CEPOS 2022 avg 40,400",
+      "confidence": "high",
+      "notes": "Modest logarithmic growth. Public sector dominant with anciennitet-based increases. Limited salary ceiling vs other healthcare roles.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 6,
+      "name": "Pharmacist",
+      "name_da": "Farmaceut",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 38000.0,
+      "income_at_peak": 64997.7,
+      "age_at_peak": 67,
+      "income_at_retirement": 64997.7,
+      "income_when_retired": 29015.02,
+      "income_growth_per_year": 0.01351,
+      "average_gross_monthly": 57383.4,
+      "total_growth_percent": 71.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 51026.1
+          },
+          {
+            "age": 37,
+            "gross_monthly": 55432.7
+          },
+          {
+            "age": 42,
+            "gross_monthly": 58156.7
+          },
+          {
+            "age": 47,
+            "gross_monthly": 60133.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 61686.4
+          },
+          {
+            "age": 57,
+            "gross_monthly": 62965.1
+          },
+          {
+            "age": 62,
+            "gross_monthly": 64052.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 64997.7
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 7270.0,
+            "b": 38000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Pharma Danmark nyuddannet data, CEPOS 2022 avg 69,500 incl. pension",
+      "confidence": "medium",
+      "notes": "Pharma industry salaries boost the growth trajectory. Hospital/apotek pharmacists earn less (~55,000). CEPOS avg skewed by high-earning industry roles.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 7,
+      "name": "Psychologist",
+      "name_da": "Psykolog",
+      "sector": "Healthcare",
+      "isco_08": "2634",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 35783.3,
+      "income_at_peak": 54999.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 54999.9,
+      "income_when_retired": 26518.49,
+      "income_growth_per_year": 0.011083,
+      "average_gross_monthly": 50319.63,
+      "total_growth_percent": 53.7,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 35783.3
+          },
+          {
+            "age": 33,
+            "gross_monthly": 39629.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 48799.5
+          },
+          {
+            "age": 43,
+            "gross_monthly": 53853.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 54836.7
+          },
+          {
+            "age": 53,
+            "gross_monthly": 54977.7
+          },
+          {
+            "age": 58,
+            "gross_monthly": 54997.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 54999.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 54999.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 35000.0,
+            "L": 20000.0,
+            "k": 0.4,
+            "x0": 8.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Dansk Psykolog Forening overenskomst, CEPOS 2022 avg 49,400",
+      "confidence": "medium",
+      "notes": "S-curve: slow start, significant jump at autorisation (~2-3 years), further growth to specialkonsulent/chefkonsulent level.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher",
+      "name_da": "Folkeskolelærer",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 33000.0,
+      "income_at_peak": 48000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 48000.0,
+      "income_when_retired": 31680.0,
+      "income_growth_per_year": 0.012568,
+      "average_gross_monthly": 42750.0,
+      "total_growth_percent": 45.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 48000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 48000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 48000.0,
+          "logarithmic_approximation": {
+            "a": 4459.54,
+            "b": 31615.73
+          },
+          "logarithmic_r_squared": 0.9438,
+          "parameters": {
+            "a": 4459.54,
+            "b": 31615.73
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Danmarks Lærerforening salary scale, CEPOS 2024 avg ~48,400 incl. pension",
+      "confidence": "high",
+      "notes": "Automatic trin increases at 4, 8, 12 years plus undervisertillæg. kvalifikationstillæg at seniority ceiling.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 9,
+      "name": "High School Teacher",
+      "name_da": "Gymnasielærer",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 39000.0,
+      "income_at_peak": 52000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 52000.0,
+      "income_when_retired": 34320.0,
+      "income_growth_per_year": 0.011574,
+      "average_gross_monthly": 47250.0,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 52000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 52000.0
+            }
+          ],
+          "ceiling_age": 52,
+          "ceiling_income": 52000.0,
+          "logarithmic_approximation": {
+            "a": 4236.56,
+            "b": 37991.57
+          },
+          "logarithmic_r_squared": 0.9463,
+          "parameters": {
+            "a": 4236.56,
+            "b": 37991.57
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "GL (Gymnasieskolernes Lærerforening) salary scales, CEPOS avg ~51,900",
+      "confidence": "high",
+      "notes": "Steps correspond to adjunkt/lektor promotion and annual increments for first 7 years. Avg local tillæg ~10.7% on top of central minimums.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 10,
+      "name": "University Professor",
+      "name_da": "Universitetsprofessor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 43000.0,
+      "income_at_peak": 85000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 85000.0,
+      "income_when_retired": 56100.0,
+      "income_growth_per_year": 0.03466,
+      "average_gross_monthly": 66666.67,
+      "total_growth_percent": 97.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 85000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 85000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 85000.0,
+          "logarithmic_approximation": {
+            "a": 12659.58,
+            "b": 37663.72
+          },
+          "logarithmic_r_squared": 0.7879,
+          "parameters": {
+            "a": 12659.58,
+            "b": 37663.72
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "University of Copenhagen 2024 salary data, DM.dk lønrammer",
+      "confidence": "high",
+      "notes": "Career path: postdoc (43k) → adjunkt (50k) → lektor (62k) → professor MSO (75k) → full professor (85k). Lønramme 37 for professors.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 11,
+      "name": "Kindergarten Teacher",
+      "name_da": "Pædagog",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 29000.0,
+      "income_at_peak": 40001.5,
+      "age_at_peak": 67,
+      "income_at_retirement": 40001.5,
+      "income_when_retired": 22935.68,
+      "income_growth_per_year": 0.007687,
+      "average_gross_monthly": 37118.95,
+      "total_growth_percent": 37.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 34240.9
+          },
+          {
+            "age": 35,
+            "gross_monthly": 36013.8
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37109.8
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37905.2
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38529.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39044.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 39481.8
+          },
+          {
+            "age": 65,
+            "gross_monthly": 39862.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40001.5
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 2925.0,
+            "b": 29000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "BUPL overenskomst, CEPOS 2024 avg ~40,100 incl. pension",
+      "confidence": "high",
+      "notes": "Grundløn increases at 6 and 10 years per BUPL overenskomst. Trepartsaftale 2024 added ~1,800 kr/month lønløft.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 12,
+      "name": "Electrician",
+      "name_da": "Elektriker",
+      "sector": "Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 30000.0,
+      "income_at_peak": 45000.2,
+      "age_at_peak": 67,
+      "income_at_retirement": 45000.2,
+      "income_when_retired": 24165.59,
+      "income_growth_per_year": 0.008854,
+      "average_gross_monthly": 41218.62,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 36980.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 39342.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40802.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41861.5
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42693.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43378.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43961.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44468.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44916.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45000.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3896.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "TEKNIQ/Dansk El-Forbund overenskomst, CEPOS/DST 2024 total compensation avg 45,300",
+      "confidence": "high",
+      "notes": "Rapid initial increases then plateau. Akkordløn can push higher. Base: nyuddannet svend.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 13,
+      "name": "Plumber",
+      "name_da": "VVS-installatør",
+      "sector": "Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 30000.0,
+      "income_at_peak": 45000.2,
+      "age_at_peak": 67,
+      "income_at_retirement": 45000.2,
+      "income_when_retired": 24165.59,
+      "income_growth_per_year": 0.008854,
+      "average_gross_monthly": 41218.62,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 36980.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 39342.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40802.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41861.5
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42693.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43378.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43961.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44468.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44916.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45000.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3896.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Blik og Rør union 2025 (avg svend timeløn ~243 kr/hr), DST LONS30",
+      "confidence": "high",
+      "notes": "VVS-installatører among highest-paid trades. Similar trajectory to electrician.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 14,
+      "name": "Carpenter",
+      "name_da": "Tømrer",
+      "sector": "Trades",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 28000.0,
+      "income_at_peak": 40000.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 40000.9,
+      "income_when_retired": 22892.64,
+      "income_growth_per_year": 0.007784,
+      "average_gross_monthly": 36975.46,
+      "total_growth_percent": 42.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33584.9
+          },
+          {
+            "age": 31,
+            "gross_monthly": 35474.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36642.2
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37489.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 38155.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 38703.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 39169.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 39575.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 39933.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40000.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3117.0,
+            "b": 28000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Bygningsoverenskomsten 3F/Dansk Byggeri, UG.dk nyuddannet tømrer",
+      "confidence": "high",
+      "notes": "Minimalløn 142.40 kr/hr (2024). Akkordarbejde can significantly increase earnings. Lower without akkord.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 15,
+      "name": "Bricklayer",
+      "name_da": "Murer",
+      "sector": "Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 28000.0,
+      "income_at_peak": 40000.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 40000.9,
+      "income_when_retired": 22892.64,
+      "income_growth_per_year": 0.007784,
+      "average_gross_monthly": 36975.46,
+      "total_growth_percent": 42.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33584.9
+          },
+          {
+            "age": 31,
+            "gross_monthly": 35474.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36642.2
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37489.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 38155.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 38703.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 39169.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 39575.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 39933.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40000.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3117.0,
+            "b": 28000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "DA StrukturStatistik 2023 (median employer cost 313 kr/hr), Randstad avg ~34,000",
+      "confidence": "high",
+      "notes": "Akkord earnings can push higher. Overenskomst: DI/3F.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 16,
+      "name": "Welder",
+      "name_da": "Svejser",
+      "sector": "Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 47,
+      "income_at_start": 27000.0,
+      "income_at_peak": 37998.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 37998.1,
+      "income_when_retired": 22355.85,
+      "income_growth_per_year": 0.007297,
+      "average_gross_monthly": 35186.17,
+      "total_growth_percent": 40.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 32090.4
+          },
+          {
+            "age": 30,
+            "gross_monthly": 33812.4
+          },
+          {
+            "age": 35,
+            "gross_monthly": 34876.9
+          },
+          {
+            "age": 40,
+            "gross_monthly": 35649.5
+          },
+          {
+            "age": 45,
+            "gross_monthly": 36256.3
+          },
+          {
+            "age": 50,
+            "gross_monthly": 36756.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 37180.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37550.3
+          },
+          {
+            "age": 65,
+            "gross_monthly": 37877.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37998.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 2841.0,
+            "b": 27000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "lontjek.dk 2026, Dansk Metal/3F overenskomst. Range 23,151-39,904",
+      "confidence": "medium",
+      "notes": "Slightly lower than other trades due to shorter training. Offshore and specialized welders can earn significantly more.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 17,
+      "name": "Auto Mechanic",
+      "name_da": "Automekaniker",
+      "sector": "Trades",
+      "isco_08": "7231",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 27000.0,
+      "income_at_peak": 37999.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 37999.9,
+      "income_when_retired": 22368.04,
+      "income_growth_per_year": 0.007457,
+      "average_gross_monthly": 35226.8,
+      "total_growth_percent": 40.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 32119.1
+          },
+          {
+            "age": 31,
+            "gross_monthly": 33850.8
+          },
+          {
+            "age": 36,
+            "gross_monthly": 34921.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 35698.2
+          },
+          {
+            "age": 46,
+            "gross_monthly": 36308.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 36810.9
+          },
+          {
+            "age": 56,
+            "gross_monthly": 37238.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 37609.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 37938.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37999.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 2857.0,
+            "b": 27000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "indkomsten.dk 2025 avg 32,500, Dansk Metal overenskomst",
+      "confidence": "medium",
+      "notes": "Brand specialization and heavy vehicle certification can boost salary. Værkfører roles reach 42,000+.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 18,
+      "name": "Software Developer",
+      "name_da": "Softwareudvikler",
+      "sector": "Technology",
+      "isco_08": "2513",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 38000.0,
+      "income_at_peak": 70000.3,
+      "age_at_peak": 67,
+      "income_at_retirement": 70000.3,
+      "income_when_retired": 30284.74,
+      "income_growth_per_year": 0.014652,
+      "average_gross_monthly": 61615.79,
+      "total_growth_percent": 84.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 53244.3
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58401.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 61589.2
+          },
+          {
+            "age": 45,
+            "gross_monthly": 63902.8
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65719.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 67216.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68488.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 69595.1
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70000.3
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 8508.0,
+            "b": 38000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "PROSA/IDA nyuddannet data, Levels.fyi Denmark",
+      "confidence": "high",
+      "notes": "Steep logarithmic growth driven by high demand. Lead/CTO roles exceed 80,000-120,000. Very low unemployment (~2-3%) driving salary growth.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 19,
+      "name": "IT Systems Administrator",
+      "name_da": "IT-systemadministrator",
+      "sector": "Technology",
+      "isco_08": "2522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 44,
+      "income_at_start": 33000.0,
+      "income_at_peak": 50004.4,
+      "age_at_peak": 67,
+      "income_at_retirement": 50004.4,
+      "income_when_retired": 25425.83,
+      "income_growth_per_year": 0.00949,
+      "average_gross_monthly": 45419.43,
+      "total_growth_percent": 51.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 41003.8
+          },
+          {
+            "age": 33,
+            "gross_monthly": 43711.4
+          },
+          {
+            "age": 38,
+            "gross_monthly": 45385.2
+          },
+          {
+            "age": 43,
+            "gross_monthly": 46599.9
+          },
+          {
+            "age": 48,
+            "gross_monthly": 47553.9
+          },
+          {
+            "age": 53,
+            "gross_monthly": 48339.6
+          },
+          {
+            "age": 58,
+            "gross_monthly": 49007.6
+          },
+          {
+            "age": 63,
+            "gross_monthly": 49588.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 50004.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 4467.0,
+            "b": 33000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "lontjek.dk 2026, CA løntjek (range 35,970-53,280)",
+      "confidence": "medium",
+      "notes": "Lower paid than software developers; more operational/support focused. indkomsten.dk 2025 avg ~41,500.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 20,
+      "name": "Data Scientist",
+      "name_da": "Data Scientist",
+      "sector": "Technology",
+      "isco_08": "2120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 42000.0,
+      "income_at_peak": 74996.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 74996.1,
+      "income_when_retired": 31744.97,
+      "income_growth_per_year": 0.014241,
+      "average_gross_monthly": 66483.22,
+      "total_growth_percent": 78.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 57817.7
+          },
+          {
+            "age": 36,
+            "gross_monthly": 63168.6
+          },
+          {
+            "age": 41,
+            "gross_monthly": 66476.4
+          },
+          {
+            "age": 46,
+            "gross_monthly": 68877.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 70762.5
+          },
+          {
+            "age": 56,
+            "gross_monthly": 72315.2
+          },
+          {
+            "age": 61,
+            "gross_monthly": 73635.3
+          },
+          {
+            "age": 66,
+            "gross_monthly": 74783.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 74996.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 8828.0,
+            "b": 42000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "IDA cand.scient. minimalløn 2026 (47,400), Djøf/Randstad avg 55,000-63,000",
+      "confidence": "medium",
+      "notes": "Strong growth driven by high demand in pharma (Novo Nordisk) and finance sectors. Senior roles 75,000-108,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 21,
+      "name": "UX Designer",
+      "name_da": "UX-designer",
+      "sector": "Technology",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 33000.0,
+      "income_at_peak": 55003.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 55003.0,
+      "income_when_retired": 26571.38,
+      "income_growth_per_year": 0.012238,
+      "average_gross_monthly": 49237.93,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 43481.8
+          },
+          {
+            "age": 35,
+            "gross_monthly": 47027.7
+          },
+          {
+            "age": 40,
+            "gross_monthly": 49219.6
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50810.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 52059.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 53088.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53963.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 54724.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 55003.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 5850.0,
+            "b": 33000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Randstad entry-level, Levels.fyi Denmark median ~47,600/month",
+      "confidence": "medium",
+      "notes": "Wide salary spread depending on education level (bootcamp vs. master's). Head of Design roles at upper end.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 22,
+      "name": "Accountant",
+      "name_da": "Revisor",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 36175.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 29404.46,
+      "income_growth_per_year": 0.013722,
+      "average_gross_monthly": 58681.53,
+      "total_growth_percent": 79.7,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 36175.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 41944.3
+          },
+          {
+            "age": 34,
+            "gross_monthly": 55699.2
+          },
+          {
+            "age": 39,
+            "gross_monthly": 63280.3
+          },
+          {
+            "age": 44,
+            "gross_monthly": 64755.1
+          },
+          {
+            "age": 49,
+            "gross_monthly": 64966.6
+          },
+          {
+            "age": 54,
+            "gross_monthly": 64995.5
+          },
+          {
+            "age": 59,
+            "gross_monthly": 64999.4
+          },
+          {
+            "age": 64,
+            "gross_monthly": 64999.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 35000.0,
+            "L": 30000.0,
+            "k": 0.4,
+            "x0": 8.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Randstad, lontjek.dk, DST data",
+      "confidence": "medium",
+      "notes": "Significant salary jump at statsautoriseret revisor certification (~5-8 years). Partners at Big 4 firms earn substantially more.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 23,
+      "name": "Financial Analyst",
+      "name_da": "Finansanalytiker",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 38000.0,
+      "income_at_peak": 65004.7,
+      "age_at_peak": 67,
+      "income_at_retirement": 65004.7,
+      "income_when_retired": 29211.26,
+      "income_growth_per_year": 0.013181,
+      "average_gross_monthly": 58037.55,
+      "total_growth_percent": 71.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 50945.5
+          },
+          {
+            "age": 36,
+            "gross_monthly": 55324.8
+          },
+          {
+            "age": 41,
+            "gross_monthly": 58032.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 59996.7
+          },
+          {
+            "age": 51,
+            "gross_monthly": 61539.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 62810.6
+          },
+          {
+            "age": 61,
+            "gross_monthly": 63890.9
+          },
+          {
+            "age": 66,
+            "gross_monthly": 64830.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 65004.7
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 7225.0,
+            "b": 38000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Finansforbundet data, lontjek.dk 2025",
+      "confidence": "medium",
+      "notes": "Finance sector pays well with 5-10% bonus typical. Investment banking roles can exceed 80,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 24,
+      "name": "Bank Clerk",
+      "name_da": "Bankrådgiver",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 28000.0,
+      "income_at_peak": 45002.3,
+      "age_at_peak": 67,
+      "income_at_retirement": 45002.3,
+      "income_when_retired": 24014.79,
+      "income_growth_per_year": 0.010369,
+      "average_gross_monthly": 40715.97,
+      "total_growth_percent": 60.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 35912.4
+          },
+          {
+            "age": 31,
+            "gross_monthly": 38589.1
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40243.8
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41444.6
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42387.8
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43164.5
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43824.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44399.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44907.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45002.3
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 4416.0,
+            "b": 28000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "BlivFinanselev.dk, Finansforbundet, lontjek.dk",
+      "confidence": "medium",
+      "notes": "Entry bankrådgiver to senior positions. Filialdirektør roles reach 67,000-100,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 25,
+      "name": "HR Manager",
+      "name_da": "HR-chef",
+      "sector": "Finance",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 38472.8,
+      "income_at_peak": 69998.2,
+      "age_at_peak": 67,
+      "income_at_retirement": 69998.2,
+      "income_when_retired": 29703.26,
+      "income_growth_per_year": 0.015075,
+      "average_gross_monthly": 59677.54,
+      "total_growth_percent": 81.9,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 38472.8
+          },
+          {
+            "age": 32,
+            "gross_monthly": 40542.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 48618.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 61704.8
+          },
+          {
+            "age": 47,
+            "gross_monthly": 68165.6
+          },
+          {
+            "age": 52,
+            "gross_monthly": 69665.4
+          },
+          {
+            "age": 57,
+            "gross_monthly": 69941.3
+          },
+          {
+            "age": 62,
+            "gross_monthly": 69989.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 69998.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 38000.0,
+            "L": 32000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "CA Løntjek (range 57,366-108,978), indkomsten.dk 2025 avg ~63,000",
+      "confidence": "medium",
+      "notes": "Slow konsulent-level start, then acceleration through HRBP to HR-chef/direktør level.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 26,
+      "name": "Marketing Manager",
+      "name_da": "Marketingchef",
+      "sector": "Finance",
+      "isco_08": "1221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 32967.3,
+      "income_at_peak": 64999.4,
+      "age_at_peak": 67,
+      "income_at_retirement": 64999.4,
+      "income_when_retired": 28818.73,
+      "income_growth_per_year": 0.016695,
+      "average_gross_monthly": 56729.09,
+      "total_growth_percent": 97.2,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 32967.3
+          },
+          {
+            "age": 31,
+            "gross_monthly": 36885.6
+          },
+          {
+            "age": 36,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 60114.4
+          },
+          {
+            "age": 46,
+            "gross_monthly": 64032.7
+          },
+          {
+            "age": 51,
+            "gross_monthly": 64827.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 64969.9
+          },
+          {
+            "age": 61,
+            "gross_monthly": 64994.8
+          },
+          {
+            "age": 66,
+            "gross_monthly": 64999.1
+          },
+          {
+            "age": 67,
+            "gross_monthly": 64999.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 32000.0,
+            "L": 33000.0,
+            "k": 0.35,
+            "x0": 10.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Business Danmark 2022 avg ~55,068 for marketingchef, CA Løntjek 40,145-77,478",
+      "confidence": "medium",
+      "notes": "Progression from coordinator to marketingchef. Cand.merc. marketing entry.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 27,
+      "name": "Lawyer",
+      "name_da": "Advokat",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 37773.4,
+      "income_at_peak": 80000.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 32789.23,
+      "income_growth_per_year": 0.018938,
+      "average_gross_monthly": 69964.11,
+      "total_growth_percent": 111.8,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 37773.4
+          },
+          {
+            "age": 32,
+            "gross_monthly": 44844.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 68435.5
+          },
+          {
+            "age": 42,
+            "gross_monthly": 78739.6
+          },
+          {
+            "age": 47,
+            "gross_monthly": 79893.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 79991.3
+          },
+          {
+            "age": 57,
+            "gross_monthly": 79999.3
+          },
+          {
+            "age": 62,
+            "gross_monthly": 79999.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 37000.0,
+            "L": 43000.0,
+            "k": 0.5,
+            "x0": 8.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Djøf.dk 2025 salary tables, Jobindex avg ~65,582",
+      "confidence": "medium",
+      "notes": "Steep mid-career transition at advokatbestalling (after 3 years as fuldmægtig). Partners at top firms earn 150,000-200,000+.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 28,
+      "name": "Judge",
+      "name_da": "Dommer",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 42,
+      "age_of_retirement": 70,
+      "career_span_years": 28,
+      "income_at_start": 70000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 47448.65,
+      "income_growth_per_year": 0.015386,
+      "average_gross_monthly": 85500.0,
+      "total_growth_percent": 35.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 42,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 42,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 95000.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 95000.0,
+          "logarithmic_approximation": {
+            "a": 7696.22,
+            "b": 68081.05
+          },
+          "logarithmic_r_squared": 0.9018,
+          "parameters": {
+            "a": 7696.22,
+            "b": 68081.05
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Danmarks Domstole lønramme 37-40, dommerbystaal.dk",
+      "confidence": "high",
+      "notes": "Byretsdommer (70k) → landsdommer (85k) → højesteretsdommer (95k+). Late career entry after 15-20 years legal experience. May serve to age 70.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 29,
+      "name": "Civil Servant (Mid-Level)",
+      "name_da": "Embedsmand (AC-niveau)",
+      "sector": "Legal",
+      "isco_08": "2422",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 36000.0,
+      "income_at_peak": 60000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 60000.0,
+      "income_when_retired": 39600.0,
+      "income_growth_per_year": 0.02587,
+      "average_gross_monthly": 49285.71,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 60000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 36000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 60000.0
+            }
+          ],
+          "ceiling_age": 47,
+          "ceiling_income": 60000.0,
+          "logarithmic_approximation": {
+            "a": 7693.9,
+            "b": 32692.82
+          },
+          "logarithmic_r_squared": 0.8737,
+          "parameters": {
+            "a": 7693.9,
+            "b": 32692.82
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Djøf.dk 2025 salary tables, SDU budget data",
+      "confidence": "high",
+      "notes": "AC fuldmægtig → specialkonsulent → chefkonsulent → kontorchef. Rådighedstillæg ~5,000-7,000 extra. Pension 18.07% employer-paid. OK24 +5.9%.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 30,
+      "name": "Secretary / Administrative Assistant",
+      "name_da": "Sekretær / Administrativ Assistent",
+      "sector": "Legal",
+      "isco_08": "3343",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 47,
+      "income_at_start": 25500.0,
+      "income_at_peak": 34998.7,
+      "age_at_peak": 67,
+      "income_at_retirement": 34998.7,
+      "income_when_retired": 20949.21,
+      "income_growth_per_year": 0.00676,
+      "average_gross_monthly": 30497.38,
+      "total_growth_percent": 37.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 26510.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 27521.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28531.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 29542.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30552.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 31563.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 32573.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 33584.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 34594.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34998.7
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 202.1,
+            "intercept": 25500.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "HK overenskomst løngrupper, lontjek.dk 2026",
+      "confidence": "medium",
+      "notes": "Slow linear growth with limited promotion pathways. Range 25,000-41,000 with most at lower end. Pension ~12-15%.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 31,
+      "name": "Retail Salesperson",
+      "name_da": "Butiksassistent",
+      "sector": "Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 22000.0,
+      "income_at_peak": 27997.6,
+      "age_at_peak": 67,
+      "income_at_retirement": 27997.6,
+      "income_when_retired": 19314.66,
+      "income_growth_per_year": 0.004932,
+      "average_gross_monthly": 25048.87,
+      "total_growth_percent": 27.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 22612.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 23224.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 23836.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 24448.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 25060.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 25672.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 26284.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 26896.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 27508.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 27997.6
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 122.4,
+            "intercept": 22000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "HK Handel overenskomst 2024",
+      "confidence": "high",
+      "notes": "Faglært 139.78 kr/hr (~22,411/month). Most workers near minimum rates. Afdelingsleder roles offer modest uplift.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 32,
+      "name": "Cashier",
+      "name_da": "Kasseassistent",
+      "sector": "Retail",
+      "isco_08": "5230",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 22000.0,
+      "income_at_peak": 25998.4,
+      "age_at_peak": 67,
+      "income_at_retirement": 25998.4,
+      "income_when_retired": 19009.77,
+      "income_growth_per_year": 0.003414,
+      "average_gross_monthly": 24032.58,
+      "total_growth_percent": 18.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 22408.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 22816.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 23224.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 23632.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 24040.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 24448.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 24856.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 25264.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 25672.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 25998.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 81.6,
+            "intercept": 22000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Dagens.dk, HK.dk, HK Handel overenskomst",
+      "confidence": "high",
+      "notes": "Near-flat; lowest slope in this dataset. Often part-time roles. Avg nyuddannet ~22,679.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 33,
+      "name": "Waiter / Waitress",
+      "name_da": "Tjener",
+      "sector": "Retail",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 23000.0,
+      "income_at_peak": 30002.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 30002.1,
+      "income_when_retired": 19767.85,
+      "income_growth_per_year": 0.005439,
+      "average_gross_monthly": 26559.51,
+      "total_growth_percent": 30.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 23714.5
+          },
+          {
+            "age": 28,
+            "gross_monthly": 24429.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 25143.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25858.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 26572.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 27287.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 28001.5
+          },
+          {
+            "age": 58,
+            "gross_monthly": 28716.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 29430.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 30002.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 142.9,
+            "intercept": 23000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "3F/HORESTA overenskomst 2025",
+      "confidence": "high",
+      "notes": "Ufaglært 147.02 kr/hr, tillært 172.26 kr/hr, faglært 178.20 kr/hr. Provisionsløn tjenere may earn more. OK25 added 10.75 kr/hr.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 34,
+      "name": "Chef / Cook",
+      "name_da": "Kok",
+      "sector": "Retail",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 26000.0,
+      "income_at_peak": 41996.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 41996.1,
+      "income_when_retired": 23087.53,
+      "income_growth_per_year": 0.010712,
+      "average_gross_monthly": 37625.11,
+      "total_growth_percent": 61.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 33486.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 36018.4
+          },
+          {
+            "age": 37,
+            "gross_monthly": 37583.9
+          },
+          {
+            "age": 42,
+            "gross_monthly": 38720.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 39612.3
+          },
+          {
+            "age": 52,
+            "gross_monthly": 40347.2
+          },
+          {
+            "age": 57,
+            "gross_monthly": 40971.9
+          },
+          {
+            "age": 62,
+            "gross_monthly": 41515.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 41996.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 4178.0,
+            "b": 26000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "CEPOS/DST 2024 avg 33,900, 3F hotel/restaurant overenskomst",
+      "confidence": "medium",
+      "notes": "Growth as skills develop to souschef/køkkenchef. Michelin chefs earn significantly more. 3F hotel/restaurant overenskomst.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 35,
+      "name": "Hotel Receptionist",
+      "name_da": "Hotelreceptionist",
+      "sector": "Retail",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 24000.0,
+      "income_at_peak": 34999.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 34999.9,
+      "income_when_retired": 21468.04,
+      "income_growth_per_year": 0.008236,
+      "average_gross_monthly": 32226.8,
+      "total_growth_percent": 45.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 29119.1
+          },
+          {
+            "age": 31,
+            "gross_monthly": 30850.8
+          },
+          {
+            "age": 36,
+            "gross_monthly": 31921.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 32698.2
+          },
+          {
+            "age": 46,
+            "gross_monthly": 33308.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 33810.9
+          },
+          {
+            "age": 56,
+            "gross_monthly": 34238.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 34609.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 34938.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34999.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 2857.0,
+            "b": 24000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "indkomsten.dk 2025 avg 28,500, lontjek.dk: entry 24,742-30,521",
+      "confidence": "medium",
+      "notes": "Moderate logarithmic growth. Front Office Manager roles at upper end. 3F Privat Service overenskomst.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 36,
+      "name": "Social Worker",
+      "name_da": "Socialrådgiver",
+      "sector": "Social",
+      "isco_08": "2635",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 30000.0,
+      "income_at_peak": 44995.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 44995.9,
+      "income_when_retired": 24120.03,
+      "income_growth_per_year": 0.009698,
+      "average_gross_monthly": 41066.76,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 37143.7
+          },
+          {
+            "age": 35,
+            "gross_monthly": 39560.4
+          },
+          {
+            "age": 40,
+            "gross_monthly": 41054.3
+          },
+          {
+            "age": 45,
+            "gross_monthly": 42138.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 42990.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 43691.3
+          },
+          {
+            "age": 60,
+            "gross_monthly": 44287.5
+          },
+          {
+            "age": 65,
+            "gross_monthly": 44806.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 44995.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 3987.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "socialraadgiverne.dk, CEPOS 2022 avg 41,200",
+      "confidence": "medium",
+      "notes": "Progression through løntrin system. Specialization (children, psychiatry, hospital) commands higher salary. Diplom/master tillæg adds 2,000-5,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 37,
+      "name": "Childcare Worker",
+      "name_da": "Pædagogmedhjælper",
+      "sector": "Social",
+      "isco_08": "5311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 47,
+      "income_at_start": 21000.0,
+      "income_at_peak": 24999.7,
+      "age_at_peak": 67,
+      "income_at_retirement": 24999.7,
+      "income_when_retired": 18731.29,
+      "income_growth_per_year": 0.003716,
+      "average_gross_monthly": 23104.29,
+      "total_growth_percent": 19.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 21425.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 21851.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22276.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22702.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 23127.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23553.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23978.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24404.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 24829.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 24999.7
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 85.1,
+            "intercept": 21000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "FOA overenskomst løntrin 13-19, OK24",
+      "confidence": "high",
+      "notes": "Ufaglært position (no formal education required). OK24 increased grundlønstillæg by 5,267 kr/year from April 2025. Pension rising to ~15.29%.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 38,
+      "name": "Elderly Care Worker",
+      "name_da": "SOSU-hjælper",
+      "sector": "Social",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 47,
+      "income_at_start": 25000.0,
+      "income_at_peak": 31998.3,
+      "age_at_peak": 67,
+      "income_at_retirement": 31998.3,
+      "income_when_retired": 20404.57,
+      "income_growth_per_year": 0.005265,
+      "average_gross_monthly": 28681.89,
+      "total_growth_percent": 28.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 25744.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 26489.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 27233.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 27978.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28722.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 29467.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 30211.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 30956.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 31700.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 31998.3
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 148.9,
+            "intercept": 25000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "FOA data, DST, OK24",
+      "confidence": "high",
+      "notes": "OK24 delivered historically large increases (6.5% general + trepartsmidler). Vagttillæg can add significantly for shift work. SOSU-assistent avg ~34,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 39,
+      "name": "Truck Driver",
+      "name_da": "Lastbilchauffør",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 28000.0,
+      "income_at_peak": 35001.2,
+      "age_at_peak": 67,
+      "income_at_retirement": 35001.2,
+      "income_when_retired": 21324.9,
+      "income_growth_per_year": 0.004863,
+      "average_gross_monthly": 31749.65,
+      "total_growth_percent": 25.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 28761.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 29522.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 30283.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 31044.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 31805.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 32566.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 33327.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 34088.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 34849.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 35001.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 152.2,
+            "intercept": 28000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "3F Transport overenskomst, Jobindex avg 30,109, DST standardberegnet ~36,300",
+      "confidence": "high",
+      "notes": "2023 overenskomst added ~3,150 kr/month (~11-12% total increase). Faglærte chauffører earn more from start.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 40,
+      "name": "Bus Driver",
+      "name_da": "Buschauffør",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 28500.0,
+      "income_at_peak": 34001.6,
+      "age_at_peak": 67,
+      "income_at_retirement": 34001.6,
+      "income_when_retired": 21233.95,
+      "income_growth_per_year": 0.003844,
+      "average_gross_monthly": 31446.51,
+      "total_growth_percent": 19.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 29098.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 29696.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 30294.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 30892.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 31490.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 32088.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 32686.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 33284.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 33882.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34001.6
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 119.6,
+            "intercept": 28500.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "AKT/3F overenskomst, DST avg ~34,290 incl. pension",
+      "confidence": "high",
+      "notes": "13 anciennitetstrin over career. Tillæg for ledbuskørsel, delt tjeneste, and uddannelse. Pension: 12% (10% employer, 2% employee).",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 41,
+      "name": "Airline Pilot",
+      "name_da": "Pilot",
+      "sector": "Transport",
+      "isco_08": "3153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 36108.1,
+      "income_at_peak": 109997.1,
+      "age_at_peak": 65,
+      "income_at_retirement": 109997.1,
+      "income_when_retired": 38267.74,
+      "income_growth_per_year": 0.027542,
+      "average_gross_monthly": 88225.79,
+      "total_growth_percent": 204.6,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 36108.1
+          },
+          {
+            "age": 29,
+            "gross_monthly": 40957.9
+          },
+          {
+            "age": 34,
+            "gross_monthly": 59885.9
+          },
+          {
+            "age": 39,
+            "gross_monthly": 90558.1
+          },
+          {
+            "age": 44,
+            "gross_monthly": 105700.7
+          },
+          {
+            "age": 49,
+            "gross_monthly": 109215.7
+          },
+          {
+            "age": 54,
+            "gross_monthly": 109862.5
+          },
+          {
+            "age": 59,
+            "gross_monthly": 109976.1
+          },
+          {
+            "age": 64,
+            "gross_monthly": 109995.8
+          },
+          {
+            "age": 65,
+            "gross_monthly": 109997.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 35000.0,
+            "L": 75000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SAS avg ~108,000 captain salary",
+      "confidence": "medium",
+      "notes": "S-curve: co-pilot to captain transition at ~10-15 years. Budget carriers start 19,000-25,000; SAS starts ~58,000. Mandatory retirement at 65 per aviation regulations.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 42,
+      "name": "Ship Captain",
+      "name_da": "Skibskaptajn",
+      "sector": "Transport",
+      "isco_08": "3151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 33260.4,
+      "income_at_peak": 74998.8,
+      "age_at_peak": 65,
+      "income_at_retirement": 74998.8,
+      "income_when_retired": 30707.61,
+      "income_growth_per_year": 0.020536,
+      "average_gross_monthly": 63025.37,
+      "total_growth_percent": 125.5,
+      "income_curve": {
+        "archetype": "s_curve",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 33260.4
+          },
+          {
+            "age": 30,
+            "gross_monthly": 38366.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68634.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 73739.6
+          },
+          {
+            "age": 50,
+            "gross_monthly": 74775.5
+          },
+          {
+            "age": 55,
+            "gross_monthly": 74960.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 74993.2
+          },
+          {
+            "age": 65,
+            "gross_monthly": 74998.8
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
+          "parameters": {
+            "base": 32000.0,
+            "L": 43000.0,
+            "k": 0.35,
+            "x0": 10.0
+          },
+          "r_squared": 1.0,
+          "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "ansogningshjaelpen.dk 2026 comprehensive maritime salary guide",
+      "confidence": "medium",
+      "notes": "Junior officer through ranks to captain. Container 60-85k, tanker 65-90k, offshore 70-100k. DIS tax benefit makes effective income higher. Søtillæg 8,000-15,000 extra.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 43,
+      "name": "Journalist",
+      "name_da": "Journalist",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 34000.0,
+      "income_at_peak": 52000.6,
+      "age_at_peak": 67,
+      "income_at_retirement": 52000.6,
+      "income_when_retired": 26006.95,
+      "income_growth_per_year": 0.010417,
+      "average_gross_monthly": 47356.51,
+      "total_growth_percent": 52.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 42629.1
+          },
+          {
+            "age": 36,
+            "gross_monthly": 45548.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 47352.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 48662.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 49691.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 50538.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 51258.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 51884.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 52000.6
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 4816.0,
+            "b": 34000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "DJ Lønstatistik 2024 (avg ~45,000 incl. pension, 3.0% annual growth)",
+      "confidence": "high",
+      "notes": "Peak for redaktør/pressechef level. DR journalists start higher (~52,500). Kommunikationschefer at top end (51,000-57,000).",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 44,
+      "name": "Graphic Designer",
+      "name_da": "Grafisk Designer",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 44,
+      "income_at_start": 30000.0,
+      "income_at_peak": 48001.7,
+      "age_at_peak": 67,
+      "income_at_retirement": 48001.7,
+      "income_when_retired": 24744.35,
+      "income_growth_per_year": 0.01074,
+      "average_gross_monthly": 43147.84,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 38473.2
+          },
+          {
+            "age": 33,
+            "gross_monthly": 41339.6
+          },
+          {
+            "age": 38,
+            "gross_monthly": 43111.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 44397.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 45407.5
+          },
+          {
+            "age": 53,
+            "gross_monthly": 46239.3
+          },
+          {
+            "age": 58,
+            "gross_monthly": 46946.5
+          },
+          {
+            "age": 63,
+            "gross_monthly": 47561.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 48001.7
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 4729.0,
+            "b": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "CA løntjek range 35,738-52,520, indkomsten.dk 2024 avg 32,000-33,000",
+      "confidence": "medium",
+      "notes": "Lower-paid creative profession. Art directors and specialized digital designers earn more. Wide variation between print and digital roles.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 45,
+      "name": "Architect",
+      "name_da": "Arkitekt",
+      "sector": "Creative",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 35000.0,
+      "income_at_peak": 59843.8,
+      "age_at_peak": 67,
+      "income_at_retirement": 59843.8,
+      "income_when_retired": 27651.1,
+      "income_growth_per_year": 0.0135,
+      "average_gross_monthly": 52836.99,
+      "total_growth_percent": 71.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 46986.9
+          },
+          {
+            "age": 37,
+            "gross_monthly": 51041.9
+          },
+          {
+            "age": 42,
+            "gross_monthly": 53548.6
+          },
+          {
+            "age": 47,
+            "gross_monthly": 55367.9
+          },
+          {
+            "age": 52,
+            "gross_monthly": 56796.7
+          },
+          {
+            "age": 57,
+            "gross_monthly": 57973.4
+          },
+          {
+            "age": 62,
+            "gross_monthly": 58973.7
+          },
+          {
+            "age": 67,
+            "gross_monthly": 59843.8
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 6690.0,
+            "b": 35000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Arkitektforbundet/FAOD data, Jobindex 2024 avg ~47,500",
+      "confidence": "medium",
+      "notes": "Earns ~8-12% less than engineers at equivalent experience. Sustainability/BIM credentials command 10-20% premium. Partner/director roles reach 55,000-75,000.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 46,
+      "name": "Civil Engineer",
+      "name_da": "Civilingeniør",
+      "sector": "Engineering",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 46000.0,
+      "income_at_peak": 70007.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 70007.1,
+      "income_when_retired": 30943.99,
+      "income_growth_per_year": 0.010295,
+      "average_gross_monthly": 63813.31,
+      "total_growth_percent": 52.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 57508.5
+          },
+          {
+            "age": 36,
+            "gross_monthly": 61401.7
+          },
+          {
+            "age": 41,
+            "gross_monthly": 63808.3
+          },
+          {
+            "age": 46,
+            "gross_monthly": 65555.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 66926.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 68056.5
+          },
+          {
+            "age": 61,
+            "gross_monthly": 69016.9
+          },
+          {
+            "age": 66,
+            "gross_monthly": 69852.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70007.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 6423.0,
+            "b": 46000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "IDA Lønstatistik 2024/2025 (27,851 responses), IDA minimalløn 2026: 48,200",
+      "confidence": "high",
+      "notes": "Private sector 15-20% higher than public. IDA new grad avg 45,492. IDA peak at ~33yr experience ~82,000. High demand.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 47,
+      "name": "Mechanical Engineer",
+      "name_da": "Maskiningeniør",
+      "sector": "Engineering",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 45000.0,
+      "income_at_peak": 70005.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 70005.0,
+      "income_when_retired": 30866.14,
+      "income_growth_per_year": 0.010836,
+      "average_gross_monthly": 63553.79,
+      "total_growth_percent": 55.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 56986.9
+          },
+          {
+            "age": 36,
+            "gross_monthly": 61041.9
+          },
+          {
+            "age": 41,
+            "gross_monthly": 63548.6
+          },
+          {
+            "age": 46,
+            "gross_monthly": 65367.9
+          },
+          {
+            "age": 51,
+            "gross_monthly": 66796.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 67973.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 68973.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 69843.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70005.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 6690.0,
+            "b": 45000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "IDA Lønstatistik 2024/2025",
+      "confidence": "high",
+      "notes": "3rd-highest among engineering specializations in IDA data. Broad industrial application creates stable demand. Very similar trajectory to civil engineer.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 48,
+      "name": "Chemical Engineer",
+      "name_da": "Kemiingeniør",
+      "sector": "Engineering",
+      "isco_08": "2145",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 45000.0,
+      "income_at_peak": 67857.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 67857.0,
+      "income_when_retired": 30223.17,
+      "income_growth_per_year": 0.010321,
+      "average_gross_monthly": 61410.56,
+      "total_growth_percent": 50.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 56028.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 59759.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 62065.3
+          },
+          {
+            "age": 47,
+            "gross_monthly": 63739.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 65053.6
+          },
+          {
+            "age": 57,
+            "gross_monthly": 66136.2
+          },
+          {
+            "age": 62,
+            "gross_monthly": 67056.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 67857.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 6155.0,
+            "b": 45000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "IDA data, ansogningshjaelpen.dk 2026",
+      "confidence": "high",
+      "notes": "2nd-highest paid engineering specialization per IDA. Pharma sector (Novo Nordisk) offers premium salaries. Diplomingeniør food/chem starting ~49,000-50,500.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 49,
+      "name": "Farmer",
+      "name_da": "Landmand",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 46,
+      "income_at_start": 25000.0,
+      "income_at_peak": 37998.1,
+      "age_at_peak": 41,
+      "income_at_retirement": 29043.4,
+      "income_when_retired": 15935.61,
+      "income_growth_per_year": 0.021154,
+      "average_gross_monthly": 32309.45,
+      "total_growth_percent": 52.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 27648.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 33020.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36829.5
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37998.1
+          },
+          {
+            "age": 46,
+            "gross_monthly": 37154.1
+          },
+          {
+            "age": 51,
+            "gross_monthly": 35262.2
+          },
+          {
+            "age": 56,
+            "gross_monthly": 33075.6
+          },
+          {
+            "age": 61,
+            "gross_monthly": 31035.6
+          },
+          {
+            "age": 66,
+            "gross_monthly": 29336.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 29043.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
+          "parameters": {
+            "base": 25000.0,
+            "scale": 88.52,
+            "alpha": 2.5,
+            "beta": 0.125,
+            "peak_year": 20
+          },
+          "r_squared": 1.0,
+          "note": "Gamma-shaped hump curve. Peaks at t=peak_year (=alpha/beta). scale computed so income(peak_year)=peak_income. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "3F agricultural overenskomst, DST (agriculture excluded from standard lønstatistik)",
+      "confidence": "low",
+      "notes": "Gamma/hump reflects physical demands and income peaking mid-career. Base for employed farmworker. Self-employed farm owners have highly variable income.",
+      "pension_employer_contribution_rate": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Factory Worker",
+      "name_da": "Fabriksarbejder / Produktionsmedarbejder",
+      "sector": "Industry",
+      "isco_08": "8111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 25000.0,
+      "income_at_peak": 29998.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 29998.0,
+      "income_when_retired": 20062.22,
+      "income_growth_per_year": 0.003726,
+      "average_gross_monthly": 27540.73,
+      "total_growth_percent": 20.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 25510.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 26020.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 26530.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 27040.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 27550.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 28060.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 28570.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 29080.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 29590.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 29998.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 102.0,
+            "intercept": 25000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Industriens Overenskomst DI/CO-Industri, Randstad avg 26,645",
+      "confidence": "high",
+      "notes": "Mindsteløn 124.65 kr/hr. Shift tillæg (aften/nat/weekend) can significantly increase total pay. Pension 11% employer-paid. Fritvalgsordning rising to 11%.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 51,
+      "name": "Warehouse Worker",
+      "name_da": "Lagermedarbejder",
+      "sector": "Industry",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 24000.0,
+      "income_at_peak": 27998.4,
+      "age_at_peak": 67,
+      "income_at_retirement": 27998.4,
+      "income_when_retired": 19609.77,
+      "income_growth_per_year": 0.00315,
+      "average_gross_monthly": 26032.58,
+      "total_growth_percent": 16.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 24408.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 24816.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 25224.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25632.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 26040.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26448.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 26856.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 27264.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 27672.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 27998.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 81.6,
+            "intercept": 24000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Randstad avg 25,000, DEKRA avg ~27,000, juuldanmark avg 26,434",
+      "confidence": "medium",
+      "notes": "Near-flat ufaglært position. Truckcertifikat and specialized logistics skills provide modest uplift. Covered by 3F/DI overenskomster. Pension ~12%.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 52,
+      "name": "Fisherman",
+      "name_da": "Fisker",
+      "sector": "Agriculture",
+      "isco_08": "6221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 25000.0,
+      "income_at_peak": 38008.8,
+      "age_at_peak": 35,
+      "income_at_retirement": 27146.5,
+      "income_when_retired": 15877.74,
+      "income_growth_per_year": 0.028323,
+      "average_gross_monthly": 31857.35,
+      "total_growth_percent": 52.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 30481.6
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36259.4
+          },
+          {
+            "age": 35,
+            "gross_monthly": 38008.8
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36875.7
+          },
+          {
+            "age": 45,
+            "gross_monthly": 34528.4
+          },
+          {
+            "age": 50,
+            "gross_monthly": 32045.7
+          },
+          {
+            "age": 55,
+            "gross_monthly": 29924.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28302.9
+          },
+          {
+            "age": 65,
+            "gross_monthly": 27146.5
+          }
+        ],
+        "fitted_curve": {
+          "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
+          "parameters": {
+            "base": 25000.0,
+            "scale": 427.0,
+            "alpha": 2.0,
+            "beta": 0.1333,
+            "peak_year": 15
+          },
+          "r_squared": 1.0,
+          "note": "Gamma-shaped hump curve. Peaks at t=peak_year (=alpha/beta). scale computed so income(peak_year)=peak_income. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DST (fishery excluded from standard lønstatistik), partsfiskere data",
+      "confidence": "low",
+      "notes": "Gamma/hump: physically demanding, peak mid-career then decline as capacity reduces. Many work as partsfiskere (share of catch value). Income extremely variable by season and catch. Earlier retirement due to physical toll.",
+      "pension_employer_contribution_rate": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Police Officer",
+      "name_da": "Politibetjent",
+      "sector": "Public Safety",
+      "isco_08": "3355",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 44,
+      "income_at_start": 30000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 33000.0,
+      "income_growth_per_year": 0.017173,
+      "average_gross_monthly": 41437.5,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 36000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 50000.0
+            }
+          ],
+          "ceiling_age": 53,
+          "ceiling_income": 50000.0,
+          "logarithmic_approximation": {
+            "a": 5642.9,
+            "b": 27235.31
+          },
+          "logarithmic_r_squared": 0.8752,
+          "parameters": {
+            "a": 5642.9,
+            "b": 27235.31
+          }
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Politiforbundet salary data Nov 2025, CEPOS avg 43,300 incl. pension",
+      "confidence": "high",
+      "notes": "Anciennitet-based increases through ranks. Nights/weekends add 15-25%. Politikommissær ranks reach 48,000-58,000. Tjenestemandspension ~18%.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 54,
+      "name": "Firefighter",
+      "name_da": "Brandmand",
+      "sector": "Public Safety",
+      "isco_08": "5411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 30000.0,
+      "income_at_peak": 37998.9,
+      "age_at_peak": 67,
+      "income_at_retirement": 37998.9,
+      "income_when_retired": 21768.17,
+      "income_growth_per_year": 0.006079,
+      "average_gross_monthly": 34079.21,
+      "total_growth_percent": 26.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 31025.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 32051.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 33076.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 34102.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 35127.5
+          },
+          {
+            "age": 58,
+            "gross_monthly": 36153.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 37178.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37998.9
+          }
+        ],
+        "fitted_curve": {
+          "function": "slope * t + intercept  [t = age - start_age]",
+          "parameters": {
+            "slope": 205.1,
+            "intercept": 30000.0
+          },
+          "r_squared": 1.0,
+          "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "joblexia.com (DST data), FOA/Falck overenskomst, DST avg ~34,564",
+      "confidence": "medium",
+      "notes": "Most Danish firefighters are part-time (deltidsbrandmænd). Full-time positions rare. Holdleder/specialist roles add tillæg. Later career entry after other training.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 55,
+      "name": "Soldier (Military)",
+      "name_da": "Konstabel / Soldat",
+      "sector": "Public Safety",
+      "isco_08": "0310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 35,
+      "career_span_years": 15,
+      "income_at_start": 26000.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 20,
+      "income_at_retirement": 26000.0,
+      "income_when_retired": 6956.76,
+      "income_growth_per_year": 0.0,
+      "average_gross_monthly": 26000.0,
+      "total_growth_percent": 0.0,
+      "income_curve": {
+        "archetype": "flat",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 26000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "income  [constant throughout career]",
+          "parameters": {
+            "income": 26000.0
+          },
+          "r_squared": 1.0,
+          "note": "Flat curve: no salary progression. Documented by HKKF union data. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "HKKF data",
+      "confidence": "high",
+      "notes": "Near-zero salary progression: konstabel with 17 years earns only ~1,000 kr more than new hire. Entry ~24,159 + militærtillæg 2,035. Most leave military by age 35. Ufaglærte classification. Korporal/sergent ranks offer modest uplift.",
+      "pension_employer_contribution_rate": 0.18
+    },
+    {
+      "id": 56,
+      "name": "Middle Manager",
+      "name_da": "Mellemleder",
+      "sector": "Management",
+      "isco_08": "1219",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 33,
+      "age_of_retirement": 67,
+      "career_span_years": 34,
+      "income_at_start": 45000.0,
+      "income_at_peak": 74765.4,
+      "age_at_peak": 67,
+      "income_at_retirement": 74765.4,
+      "income_when_retired": 28679.98,
+      "income_growth_per_year": 0.015044,
+      "average_gross_monthly": 66196.01,
+      "total_growth_percent": 66.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 33,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 60000.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 65075.2
+          },
+          {
+            "age": 48,
+            "gross_monthly": 68212.1
+          },
+          {
+            "age": 53,
+            "gross_monthly": 70488.7
+          },
+          {
+            "age": 58,
+            "gross_monthly": 72276.8
+          },
+          {
+            "age": 63,
+            "gross_monthly": 73749.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 74765.4
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 8372.0,
+            "b": 45000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Lederne avg 60,439, DM 2024: afdelingsleder median 62,431-74,224",
+      "confidence": "medium",
+      "notes": "Entry varies hugely by sector and prior experience. Sektionsleder/larger departments at upper end.",
+      "pension_employer_contribution_rate": 0.12
+    },
+    {
+      "id": 57,
+      "name": "CEO / Director (Large Company)",
+      "name_da": "Administrerende Direktør (stor virksomhed)",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 45,
+      "age_of_retirement": 67,
+      "career_span_years": 22,
+      "income_at_start": 100000.0,
+      "income_at_peak": 180002.1,
+      "age_at_peak": 67,
+      "income_at_retirement": 180002.1,
+      "income_when_retired": 37521.43,
+      "income_growth_per_year": 0.027078,
+      "average_gross_monthly": 155887.45,
+      "total_growth_percent": 80.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 145716.7
+          },
+          {
+            "age": 55,
+            "gross_monthly": 161182.3
+          },
+          {
+            "age": 60,
+            "gross_monthly": 170742.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 177681.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 180002.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "a * ln(t+1) + b  [t = age - start_age]",
+          "parameters": {
+            "a": 25515.0,
+            "b": 100000.0
+          },
+          "r_squared": 1.0,
+          "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
+        },
+        "currency": "DKK",
+        "reference_year": 2025,
+        "includes_feriegodtgoerelse": false,
+        "includes_pension_contribution": true,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "DM 2024, Lederstof.dk, Økonomisk Ugebrev",
+      "confidence": "medium",
+      "notes": "Represents director of a company with 200-1000 employees. C25 listed company CEOs earn avg ~2.5 million/month. Enormous variation in CEO compensation.",
+      "pension_employer_contribution_rate": 0.12
+    }
+  ]
+}

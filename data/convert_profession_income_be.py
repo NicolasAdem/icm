@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 ICM Profession Income Curve Dataset Generator
 ==============================================

@@ -1,0 +1,4440 @@
+{
+  "$schema": "icm_professions_lu/v2.0",
+  "metadata": {
+    "title": "ICM Luxembourg Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 53 Luxembourg professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "LU",
+    "country_name": "Luxembourg",
+    "generated_date": "2026-03-22",
+    "generator": "generate_professions_lu.py",
+    "total_professions": 53,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary before personal income tax, after employee social security contributions. Self-employed: gross professional income after practice overhead, before PIT and social contributions (IVS), divided by 12.",
+    "data_sources": [
+      "STATEC Enquête sur la Structure des Salaires (ESS) 2022",
+      "Luxembourg civil service point indiciaire barema (€24.45588/pt, May 2025)",
+      "CCT FHL (Fédération des Hôpitaux Luxembourgeois) 2025",
+      "CCT SAS (Secteur d'Aide et de Soins) 2025",
+      "CCT ABBL-ALEBA banking sector 2024–2026",
+      "CCT Bâtiment et Génie Civil 2025",
+      "CCT Bus LCGB (official salary grid Feb 2025)",
+      "CCT POST Luxembourg 2025–2027",
+      "Hays Luxembourg Salary Guide 2024",
+      "Robert Half Luxembourg Salary Guide 2025",
+      "Morgan Philips Banking Salary Guide 2025",
+      "Lohnspiegel.lu (WageIndicator Luxembourg)",
+      "Glassdoor Luxembourg (profession-level samples)",
+      "IGSS healthcare income data 2014 (extrapolated +3.6%/yr)",
+      "Paperjam / Delano salary reporting 2020–2025"
+    ]
+  },
+  "luxembourg_parameters": {
+    "indexation": {
+      "mechanism": "échelle mobile des salaires",
+      "description": "All salaries, pensions, and social benefits increase by 2.5% when the 6-month moving average of the IPCN consumer price index crosses the trigger threshold.",
+      "trigger_increase_percent": 2.5,
+      "current_index": 968.04,
+      "current_index_date": "2025-05-01",
+      "next_trigger_point": 992.24,
+      "next_trigger_forecast": "Q3 2026",
+      "recent_tranches": [
+        "2023-02",
+        "2023-04",
+        "2023-09",
+        "2025-05"
+      ],
+      "note": "The income curves already reflect May 2025 index. For forward projection, apply 2.5% nominal step each time index is crossed."
+    },
+    "retirement": {
+      "legal_pension_age": 65,
+      "early_retirement_age_minimum": 57,
+      "early_retirement_contributions_months_required": 480,
+      "early_retirement_at_60_contributions_months": 480,
+      "effective_average_retirement_age_2024": 60.2,
+      "percent_taking_early_retirement": 0.76,
+      "minimum_pension_monthly_40yr": 2244.82,
+      "maximum_pension_monthly": 10392.67,
+      "pension_ceiling_monthly": 13518.7,
+      "reform_2026_note": "Pension contribution rises from 24% to 25.5% total (8.5% each: employee/employer/state). Early retirement at 60 requires progressively longer career by 2030.",
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement, not legal age."
+    },
+    "minimum_wage_2025": {
+      "non_qualified_monthly": 2703.74,
+      "qualified_monthly": 3244.48,
+      "non_qualified_hourly": 15.63,
+      "qualified_hourly": 18.75,
+      "effective_date": "2025-05-01"
+    },
+    "employee_social_security_2026": {
+      "pension_rate": 0.085,
+      "health_insurance_rate": 0.0305,
+      "dependency_insurance_rate": 0.014,
+      "total_employee_rate": 0.1295,
+      "contribution_ceiling_monthly": 13518.7
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 13.0,
+      "gross_annual_from_monthly_civil_servant": 13.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Employee/civil servant: 12 months + 13th month (standard in most CCTs). Self-employed: no 13th month. STATEC estimates non-regular bonuses ~15% of total annual remuneration in finance sector."
+    },
+    "civil_service": {
+      "point_value_monthly_eur": 24.45588,
+      "grades": {
+        "A1": {
+          "education": "Master's degree",
+          "entry_points": 340,
+          "entry_gross_monthly": 8315
+        },
+        "A2": {
+          "education": "Bachelor's degree",
+          "entry_points": 278,
+          "entry_gross_monthly": 6799
+        },
+        "B1": {
+          "education": "Secondary diploma (lycée)",
+          "entry_points": 203,
+          "entry_gross_monthly": 4965
+        },
+        "C1": {
+          "education": "Lower secondary / DAP",
+          "entry_points": 168,
+          "entry_gross_monthly": 4109
+        }
+      },
+      "extras": "13th month (December allocation) + meal allowance €204/month net + biennial step increases"
+    },
+    "statec_2022_benchmarks": {
+      "overall_mean_monthly": 6327,
+      "overall_median_monthly": 4844,
+      "p10_monthly": 2759,
+      "p90_monthly": 11316,
+      "finance_insurance_mean_monthly": 9418,
+      "construction_mean_monthly": 4132,
+      "horeca_mean_monthly": 3372,
+      "note": "Luxembourg nationals earn avg €92,093/yr vs cross-border workers at €65,487 (71% of nationals). Profession data targets overall workforce P50."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with a natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Moderate-growth salaried roles with an early skill premium and long plateau"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Dominant pattern for salaried Luxembourg workers across sectors.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Nurse, teachers, police, engineers, financial analysts, accountants, most trades"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48–55, gradual decline. Common for self-employed and partnership-track roles.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Doctor GP, specialist doctor, dentist, auditor (Big 4), management consultant"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands, market cycles, or practice wind-down.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Real estate agent, notary, CEO/SME (late-career step-down)"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete rank/grade jumps. Characteristic of barema-regulated civil service and CCT-governed roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Military, bus driver, CEO/Director"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: roughly constant EUR/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Care aide, train conductor, warehouse worker, hairdresser, retail salesperson, graphic designer"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_fr": "Infirmier/Infirmière",
+      "name_de": "Krankenschwester/Krankenpfleger",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 5312.0,
+      "income_at_peak": 10366.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 10366.0,
+      "income_when_retired": 5476.06,
+      "income_growth_per_year": 0.017749,
+      "average_gross_monthly": 7789.56,
+      "total_growth_percent": 95.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5312.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5733.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6412.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7090.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7769.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8447.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9149.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9828.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10366.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5298.7,
+            "b": 149.4041,
+            "c": 0.9721
+          },
+          "r_squared": 0.9996
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT FHL career CS7, point value ~€23.40; 227→443 points over 37 years",
+      "confidence": "high",
+      "notes": "Base salary only. Total annual compensation with 13th month + vacation bonus + shift premiums ~1.3× base.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 2,
+      "name": "Care Aide",
+      "name_fr": "Aide-soignant(e)",
+      "name_de": "Pflegehilfskraft",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 3908.0,
+      "income_at_peak": 8307.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 8307.0,
+      "income_when_retired": 4547.3,
+      "income_growth_per_year": 0.019523,
+      "average_gross_monthly": 6302.56,
+      "total_growth_percent": 112.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3908.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4610.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5195.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5780.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6365.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6950.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7535.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8073.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 8307.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3937.17,
+            "b": 114.454
+          },
+          "r_squared": 0.9992
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT SAS career C3, point value €23.40; 167→355 points over 39 years",
+      "confidence": "high",
+      "notes": "CCT SAS-regulated. Very steady linear progression. Effective retirement often at 58.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 3,
+      "name": "Doctor (GP)",
+      "name_fr": "Médecin généraliste",
+      "name_de": "Allgemeinmediziner",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 32,
+      "income_at_start": 6667.0,
+      "income_at_peak": 19167.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 16667.0,
+      "income_when_retired": 5000.0,
+      "income_growth_per_year": 0.049172,
+      "average_gross_monthly": 15000.12,
+      "total_growth_percent": 187.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 6667.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14167.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16667.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18333.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19167.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18333.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16667.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 31715.97,
+            "shape": 1.0331,
+            "scale": 19.9969,
+            "baseline": 6847.19
+          },
+          "r_squared": 0.99
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IGSS 2014 data (€164,247/yr) extrapolated +3.6%/yr; Lohnspiegel cross-ref",
+      "confidence": "medium",
+      "notes": "Gross revenue before ~22% practice overhead. Builds patient base slowly; peak around 50–55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor",
+      "name_fr": "Médecin spécialiste",
+      "name_de": "Facharzt",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 8333.0,
+      "income_at_peak": 37500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 31667.0,
+      "income_when_retired": 5000.0,
+      "income_growth_per_year": 0.078106,
+      "average_gross_monthly": 28809.43,
+      "total_growth_percent": 350.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 8333.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20833.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 31667.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 35833.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 35833.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 31667.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 71997.94,
+            "shape": 1.4554,
+            "scale": 12.7325,
+            "baseline": 8334.91
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IGSS 2014 (€343,000/yr average), OECD data; enormous variation by specialty",
+      "confidence": "medium",
+      "notes": "Gross revenue before ~24% practice overhead. Enormous specialty variation. Peak 50–55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "name_fr": "Pharmacien(ne)",
+      "name_de": "Apotheker/in",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 36,
+      "income_at_start": 4500.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 4695.3,
+      "income_growth_per_year": 0.020973,
+      "average_gross_monthly": 7050.0,
+      "total_growth_percent": 111.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4378.43,
+            "b": 340.0783,
+            "c": 0.7624
+          },
+          "r_squared": 0.996
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu, CCT SAS C6 extrapolation",
+      "confidence": "medium",
+      "notes": "Employed pharmacist. Self-employed pharmacy owners earn significantly more.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "name_fr": "Kinésithérapeute",
+      "name_de": "Physiotherapeut/in",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 4200.0,
+      "income_at_peak": 7900.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7900.0,
+      "income_when_retired": 4281.93,
+      "income_growth_per_year": 0.017222,
+      "average_gross_monthly": 6255.56,
+      "total_growth_percent": 88.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4089.12,
+            "b": 322.5541,
+            "c": 0.6964
+          },
+          "r_squared": 0.9927
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu, SalaryExpert, appines.fr",
+      "confidence": "medium",
+      "notes": "Employed physiotherapist in hospital/private clinic. Strong demand from aging population.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 7,
+      "name": "Dentist",
+      "name_fr": "Dentiste",
+      "name_de": "Zahnarzt/Zahnärztin",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 34,
+      "income_at_start": 6667.0,
+      "income_at_peak": 24583.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 20833.0,
+      "income_when_retired": 5000.0,
+      "income_growth_per_year": 0.055875,
+      "average_gross_monthly": 19322.88,
+      "total_growth_percent": 268.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 6667.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 13333.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 19167.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24167.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 24583.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23333.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 20833.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 46523.34,
+            "shape": 1.2301,
+            "scale": 16.8535,
+            "baseline": 6739.38
+          },
+          "r_squared": 0.9962
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IGSS 2014 (€193,868/yr) extrapolated; Indeed.fr cross-ref",
+      "confidence": "medium",
+      "notes": "Gross revenue before ~22% overhead. Builds practice slowly; precision demands may reduce hours later.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher",
+      "name_fr": "Instituteur/rice",
+      "name_de": "Grundschullehrer/in",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 6799.0,
+      "income_at_peak": 11739.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11739.0,
+      "income_when_retired": 8364.04,
+      "income_growth_per_year": 0.014476,
+      "average_gross_monthly": 9486.11,
+      "total_growth_percent": 72.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6799.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7092.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7973.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8853.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9782.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10516.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11127.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11494.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11739.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6598.29,
+            "b": 304.6662,
+            "c": 0.7937
+          },
+          "r_squared": 0.9862
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; A2 barema 278→~480 points",
+      "confidence": "high",
+      "notes": "Grade A2. Biennial step increases via point indiciaire system (€24.46/pt).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Secondary School Teacher",
+      "name_fr": "Professeur de lycée",
+      "name_de": "Sekundarschullehrer/in",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 36,
+      "income_at_start": 8315.0,
+      "income_at_peak": 13695.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 13695.0,
+      "income_when_retired": 9244.12,
+      "income_growth_per_year": 0.013957,
+      "average_gross_monthly": 11168.22,
+      "total_growth_percent": 64.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 8315.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8315.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9660.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10394.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11494.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12228.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12962.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13451.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13695.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8102.82,
+            "b": 435.9709,
+            "c": 0.7262
+          },
+          "r_squared": 0.9914
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; A1 barema 340→~560 points",
+      "confidence": "high",
+      "notes": "Grade A1. Among the highest-paid secondary teachers in the world. Requires Master's degree.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "University Professor",
+      "name_fr": "Professeur universitaire",
+      "name_de": "Universitätsprofessor/in",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 32,
+      "age_of_retirement": 65,
+      "career_span_years": 28,
+      "income_at_start": 7500.0,
+      "income_at_peak": 13000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 5402.0,
+      "income_growth_per_year": 0.019839,
+      "average_gross_monthly": 10428.57,
+      "total_growth_percent": 73.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7491.75,
+            "b": 400.8903,
+            "c": 0.7934
+          },
+          "r_squared": 0.9974
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor Uni.lu, SalaryExpert, Academic Positions; private contract (not civil servant)",
+      "confidence": "medium",
+      "notes": "University of Luxembourg private contract. Not a civil servant; different scale from state teachers.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 11,
+      "name": "Police Officer",
+      "name_fr": "Agent de police",
+      "name_de": "Polizeibeamter",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 4965.0,
+      "income_at_peak": 8682.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8682.0,
+      "income_when_retired": 6348.71,
+      "income_growth_per_year": 0.014432,
+      "average_gross_monthly": 6953.56,
+      "total_growth_percent": 74.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4965.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5405.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5845.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6505.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7092.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7581.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8070.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8437.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8682.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4892.86,
+            "b": 167.5212,
+            "c": 0.8627
+          },
+          "r_squared": 0.994
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; B1 barema + 15 p.i. military regime prime",
+      "confidence": "high",
+      "notes": "Excludes shift premiums (prime d'astreinte) which can add €300–600/month.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Firefighter",
+      "name_fr": "Pompier professionnel CGDIS",
+      "name_de": "Berufsfeuerwehrmann",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 4109.0,
+      "income_at_peak": 7092.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7092.0,
+      "income_when_retired": 5319.0,
+      "income_growth_per_year": 0.013738,
+      "average_gross_monthly": 5804.0,
+      "total_growth_percent": 72.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4109.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4477.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5062.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5451.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5992.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6358.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6725.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6970.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7092.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4021.99,
+            "b": 170.8256,
+            "c": 0.7986
+          },
+          "r_squared": 0.9889
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; C1 barema 168→~290 points",
+      "confidence": "high",
+      "notes": "CGDIS (Corps Grand-Ducal d'Incendie et de Secours). Grade C1 with biennial step increases.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Military Personnel",
+      "name_fr": "Militaire",
+      "name_de": "Soldat",
+      "sector": "Public Sector",
+      "isco_08": "0210",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 18,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 2550.0,
+      "income_at_peak": 7200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7200.0,
+      "income_when_retired": 4995.0,
+      "income_growth_per_year": 0.028451,
+      "average_gross_monthly": 5246.44,
+      "total_growth_percent": 182.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 3668.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 2550.0
+            },
+            {
+              "age": 21,
+              "gross_monthly": 3668.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4100.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 7200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 7200.0,
+          "logarithmic_approximation": {
+            "y_max": 9044.87,
+            "c": 6281.46,
+            "k": 0.033543
+          },
+          "logarithmic_r_squared": 0.992,
+          "parameters": {
+            "y_max": 9044.87,
+            "c": 6281.46,
+            "k": 0.033543
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; Paperjam 2020 scaled; C2→B1 track",
+      "confidence": "medium",
+      "notes": "Enlisted → NCO track. Officer track ~30–40% higher. Rank-jump steps visible at key promotions.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Municipal Clerk",
+      "name_fr": "Fonctionnaire communal",
+      "name_de": "Gemeindebeamter",
+      "sector": "Public Sector",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 4965.0,
+      "income_at_peak": 8804.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8804.0,
+      "income_when_retired": 6272.85,
+      "income_growth_per_year": 0.015188,
+      "average_gross_monthly": 6942.67,
+      "total_growth_percent": 77.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4965.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5185.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5845.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6505.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7092.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7581.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8070.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8437.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8804.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4855.44,
+            "b": 186.4971,
+            "c": 0.8465
+          },
+          "r_squared": 0.9955
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "fonction-publique.public.lu; B1 barema parallel to state civil service",
+      "confidence": "high",
+      "notes": "Communal B1 grade. Follows state civil service point indiciaire with biennial steps.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Judge / Magistrate",
+      "name_fr": "Magistrat",
+      "name_de": "Richter/in",
+      "sector": "Public Sector",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 32,
+      "income_at_start": 8315.0,
+      "income_at_peak": 15500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 15500.0,
+      "income_when_retired": 9300.0,
+      "income_growth_per_year": 0.019652,
+      "average_gross_monthly": 11826.88,
+      "total_growth_percent": 86.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 8315.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8228.27,
+            "b": 356.3733,
+            "c": 0.8714
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Paperjam 2020 scaled ×1.212 to current point value",
+      "confidence": "medium",
+      "notes": "Top magistrates (Président Cour suprême) can reach ~€17,100/month. Special M-grades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Postal Worker",
+      "name_fr": "Préposé postal POST Luxembourg",
+      "name_de": "Postbote",
+      "sector": "Public Sector",
+      "isco_08": "4412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 41,
+      "income_at_start": 2960.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 2779.94,
+      "income_growth_per_year": 0.009767,
+      "average_gross_monthly": 3756.67,
+      "total_growth_percent": 41.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2960.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4150.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2913.33,
+            "b": 123.2665,
+            "c": 0.6561
+          },
+          "r_squared": 0.9693
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "OGBL/LCGB CCT POST 2025–2027; Paperjam 2020 scaled",
+      "confidence": "medium",
+      "notes": "POST Luxembourg is a société anonyme since 1992; employees are not civil servants.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 17,
+      "name": "Bank Employee",
+      "name_fr": "Employé de banque",
+      "name_de": "Bankangestellter",
+      "sector": "Finance & Banking",
+      "isco_08": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 3640.0,
+      "income_at_peak": 6050.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6050.0,
+      "income_when_retired": 3670.4,
+      "income_growth_per_year": 0.012783,
+      "average_gross_monthly": 4960.0,
+      "total_growth_percent": 66.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3640.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5050.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6050.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3570.19,
+            "b": 111.2999,
+            "c": 0.8545
+          },
+          "r_squared": 0.9912
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT ABBL-ALEBA 2024–2026; Group A minimum €3,640",
+      "confidence": "high",
+      "notes": "CCT guarantees 1%/yr skill acquisition for first 10 years. 13th month mandatory. Major employers: BGL, BCEE, ING, BNP.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 18,
+      "name": "Financial Analyst",
+      "name_fr": "Analyste financier",
+      "name_de": "Finanzanalyst",
+      "sector": "Finance & Banking",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 37,
+      "income_at_start": 3750.0,
+      "income_at_peak": 9400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9400.0,
+      "income_when_retired": 4802.91,
+      "income_growth_per_year": 0.025148,
+      "average_gross_monthly": 7016.67,
+      "total_growth_percent": 150.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3517.29,
+            "b": 619.276,
+            "c": 0.6399
+          },
+          "r_squared": 0.9869
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (172 salaries), Robert Half 2025, Hays 2024",
+      "confidence": "high",
+      "notes": "Bonuses typically 10–20% of base. Fund sector (UCITS/AIF) pays a premium over commercial banking.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 19,
+      "name": "Private Banker / Wealth Manager",
+      "name_fr": "Banquier privé",
+      "name_de": "Privatbankier",
+      "sector": "Finance & Banking",
+      "isco_08": "2412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 63,
+      "career_span_years": 35,
+      "income_at_start": 5000.0,
+      "income_at_peak": 10900.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 10900.0,
+      "income_when_retired": 5395.83,
+      "income_growth_per_year": 0.022516,
+      "average_gross_monthly": 8333.33,
+      "total_growth_percent": 118.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4795.24,
+            "b": 654.3406,
+            "c": 0.644
+          },
+          "r_squared": 0.9899
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (median €93K), PayScale, Robert Walters",
+      "confidence": "medium",
+      "notes": "Bonuses of 20–50% of base are standard. Total comp for senior PBs can reach €180K–250K+.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 20,
+      "name": "Compliance Officer",
+      "name_fr": "Responsable conformité",
+      "name_de": "Compliance-Beauftragter",
+      "sector": "Finance & Banking",
+      "isco_08": "2421",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 4100.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 5076.4,
+      "income_growth_per_year": 0.027793,
+      "average_gross_monthly": 7622.22,
+      "total_growth_percent": 168.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4074.63,
+            "b": 407.3714,
+            "c": 0.7959
+          },
+          "r_squared": 0.999
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Hays Luxembourg 2024 (detailed by experience), Robert Half 2025",
+      "confidence": "high",
+      "notes": "Very high demand. CCO roles can reach €200K. Bonuses 15–30%. CSSF oversight drives premiums.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 21,
+      "name": "Risk Manager",
+      "name_fr": "Gestionnaire des risques",
+      "name_de": "Risikomanager",
+      "sector": "Finance & Banking",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 4300.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 5320.6,
+      "income_growth_per_year": 0.027703,
+      "average_gross_monthly": 7988.89,
+      "total_growth_percent": 167.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4187.27,
+            "b": 431.3176,
+            "c": 0.7998
+          },
+          "r_squared": 0.9964
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Hays Luxembourg 2024, Glassdoor (29 salaries), Morgan Philips 2025",
+      "confidence": "high",
+      "notes": "CRO roles reach €180K+. Basel IV driving sustained demand in fund/banking sector.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 22,
+      "name": "Accountant",
+      "name_fr": "Comptable",
+      "name_de": "Buchhalter/in",
+      "sector": "Finance & Banking",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 38,
+      "income_at_start": 2900.0,
+      "income_at_peak": 7600.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7600.0,
+      "income_when_retired": 3921.18,
+      "income_growth_per_year": 0.025678,
+      "average_gross_monthly": 5577.78,
+      "total_growth_percent": 162.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2797.22,
+            "b": 392.9723,
+            "c": 0.7
+          },
+          "r_squared": 0.995
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Robert Half 2025 (detailed percentiles), Glassdoor (65+ salaries)",
+      "confidence": "high",
+      "notes": "Alternative fund sector pays ~15–20% premium over commercial/industrial accounting.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 23,
+      "name": "Auditor (Big 4)",
+      "name_fr": "Auditeur (Big 4)",
+      "name_de": "Wirtschaftsprüfer (Big 4)",
+      "sector": "Finance & Banking",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 3400.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 7712.04,
+      "income_growth_per_year": 0.053461,
+      "average_gross_monthly": 11266.67,
+      "total_growth_percent": 429.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 16431.34,
+            "shape": 2.5726,
+            "scale": 14.2654,
+            "baseline": 3959.26
+          },
+          "r_squared": 0.9942
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Robert Half 2025, Glassdoor (KPMG, PwC, Deloitte, EY Luxembourg data)",
+      "confidence": "high",
+      "notes": "Partner compensation (age 38+) is profit-sharing, not salary. Many exit to industry at manager level for 30–50% pay increase.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 24,
+      "name": "Software Developer",
+      "name_fr": "Développeur IT",
+      "name_de": "Softwareentwickler",
+      "sector": "Technology & IT",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 37,
+      "income_at_start": 3500.0,
+      "income_at_peak": 8200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 4357.99,
+      "income_growth_per_year": 0.023277,
+      "average_gross_monthly": 6366.67,
+      "total_growth_percent": 134.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3234.98,
+            "b": 742.6007,
+            "c": 0.5431
+          },
+          "r_squared": 0.9782
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (140–164 salaries), Hays IT, Levels.fyi",
+      "confidence": "medium",
+      "notes": "Financial sector IT roles command 15–25% premium above these figures. Luxembourg fintech growing.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 25,
+      "name": "IT Project Manager",
+      "name_fr": "Chef de projet IT",
+      "name_de": "IT-Projektleiter",
+      "sector": "Technology & IT",
+      "isco_08": "1330",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 63,
+      "career_span_years": 33,
+      "income_at_start": 4700.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 4670.32,
+      "income_growth_per_year": 0.021554,
+      "average_gross_monthly": 7650.0,
+      "total_growth_percent": 102.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4532.06,
+            "b": 737.6734,
+            "c": 0.561
+          },
+          "r_squared": 0.9864
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (53 salaries), Hays (IT PM 8+yrs €95–120K), BGL.lu",
+      "confidence": "medium",
+      "notes": "Financial sector PM roles (CSSF reporting, fund platforms) attract a 10–15% premium.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 26,
+      "name": "Data Analyst",
+      "name_fr": "Analyste de données",
+      "name_de": "Datenanalyst",
+      "sector": "Technology & IT",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 37,
+      "income_at_start": 3400.0,
+      "income_at_peak": 7400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7400.0,
+      "income_when_retired": 3992.91,
+      "income_growth_per_year": 0.021241,
+      "average_gross_monthly": 5833.33,
+      "total_growth_percent": 117.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3206.74,
+            "b": 582.4463,
+            "c": 0.5654
+          },
+          "r_squared": 0.9822
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (22–26 salaries), SalaryExplorer",
+      "confidence": "medium",
+      "notes": "Demand driven by AIFMD/UCITS IV regulatory reporting. Growth trajectory may shift as field matures.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 27,
+      "name": "Cybersecurity Analyst",
+      "name_fr": "Analyste cybersécurité",
+      "name_de": "Cybersicherheitsanalyst",
+      "sector": "Technology & IT",
+      "isco_08": "2529",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 3800.0,
+      "income_at_peak": 9400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9400.0,
+      "income_when_retired": 4743.4,
+      "income_growth_per_year": 0.025478,
+      "average_gross_monthly": 7122.22,
+      "total_growth_percent": 147.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3506.35,
+            "b": 869.2678,
+            "c": 0.552
+          },
+          "r_squared": 0.983
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (5 salaries), SalaryExpert, Hays (CISO track)",
+      "confidence": "low",
+      "notes": "CISO roles reach €150–250K. Luxembourg Cybersecurity Board reports 8% salary growth. LHC/CIRCL driving demand.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 28,
+      "name": "Civil Engineer",
+      "name_fr": "Ingénieur civil",
+      "name_de": "Bauingenieur",
+      "sector": "Engineering & Industry",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 3800.0,
+      "income_at_peak": 7300.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7300.0,
+      "income_when_retired": 3951.6,
+      "income_growth_per_year": 0.018301,
+      "average_gross_monthly": 5933.33,
+      "total_growth_percent": 92.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3619.07,
+            "b": 640.4931,
+            "c": 0.5043
+          },
+          "r_squared": 0.9851
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "AlleyesOnMe.jobs (median €65K), Hays BTP, Glassdoor",
+      "confidence": "medium",
+      "notes": "Strong demand driven by infrastructure investment (Pont Grande-Duchesse, tram extension).",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 29,
+      "name": "Mechanical / Industrial Engineer",
+      "name_fr": "Ingénieur mécanique",
+      "name_de": "Maschinenbauingenieur",
+      "sector": "Engineering & Industry",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 3800.0,
+      "income_at_peak": 7400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7400.0,
+      "income_when_retired": 3988.6,
+      "income_growth_per_year": 0.018686,
+      "average_gross_monthly": 5988.89,
+      "total_growth_percent": 94.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3659.53,
+            "b": 636.7764,
+            "c": 0.5085
+          },
+          "r_squared": 0.9914
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (25 salaries, avg €58.45K), WorldSalaries, AlleyesOnMe",
+      "confidence": "medium",
+      "notes": "ArcelorMittal CBA roles likely 5–10% above market. Space sector (SES, OHB) pays premium.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 30,
+      "name": "Electrical Engineer",
+      "name_fr": "Ingénieur électricien",
+      "name_de": "Elektroingenieur",
+      "sector": "Engineering & Industry",
+      "isco_08": "2151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 3700.0,
+      "income_at_peak": 7300.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7300.0,
+      "income_when_retired": 3914.6,
+      "income_growth_per_year": 0.019055,
+      "average_gross_monthly": 5877.78,
+      "total_growth_percent": 97.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3529.09,
+            "b": 635.2088,
+            "c": 0.5121
+          },
+          "r_squared": 0.9899
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (3 salaries, avg €66K), TalentUp",
+      "confidence": "low",
+      "notes": "Limited Luxembourg-specific data. Energy transition (heat pumps, EV) driving demand.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 31,
+      "name": "Construction Project Manager",
+      "name_fr": "Conducteur de travaux",
+      "name_de": "Bauleiter",
+      "sector": "Engineering & Industry",
+      "isco_08": "1323",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 62,
+      "career_span_years": 33,
+      "income_at_start": 3200.0,
+      "income_at_peak": 6100.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6100.0,
+      "income_when_retired": 3083.03,
+      "income_growth_per_year": 0.019742,
+      "average_gross_monthly": 5050.0,
+      "total_growth_percent": 90.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3068.19,
+            "b": 566.8902,
+            "c": 0.4954
+          },
+          "r_squared": 0.9788
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Hays BTP (detailed by experience), Glassdoor (9 salaries), Les Frontaliers",
+      "confidence": "medium",
+      "notes": "German language proficiency strongly valued for site roles. CCT Bâtiment floor applies.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 32,
+      "name": "Quality Controller",
+      "name_fr": "Contrôleur qualité",
+      "name_de": "Qualitätskontrolleur",
+      "sector": "Engineering & Industry",
+      "isco_08": "2141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 37,
+      "income_at_start": 3000.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 3498.55,
+      "income_growth_per_year": 0.021117,
+      "average_gross_monthly": 5111.11,
+      "total_growth_percent": 116.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2855.34,
+            "b": 487.8435,
+            "c": 0.5737
+          },
+          "r_squared": 0.9864
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "SalaryExpert (QA Manager), WorldSalaries, Hays Industry",
+      "confidence": "low",
+      "notes": "White-collar adjacent. Quality/regulatory roles growing in fintech and pharma-services sector.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 33,
+      "name": "Lawyer",
+      "name_fr": "Avocat(e)",
+      "name_de": "Rechtsanwalt/Rechtsanwältin",
+      "sector": "Legal & Advisory",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 62,
+      "career_span_years": 35,
+      "income_at_start": 3500.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 3975.0,
+      "income_growth_per_year": 0.042456,
+      "average_gross_monthly": 9937.5,
+      "total_growth_percent": 328.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3330.15,
+            "b": 647.8374,
+            "c": 0.8265
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor (mean €91K), CJBL survey, Les Frontaliers Salairoscope",
+      "confidence": "medium",
+      "notes": "Enormous disparity: 42% of independent juniors under €2,500/month per CJBL. Figures represent P50 of those practicing.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Notary",
+      "name_fr": "Notaire",
+      "name_de": "Notar/Notarin",
+      "sector": "Legal & Advisory",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 65,
+      "career_span_years": 28,
+      "income_at_start": 12000.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 5000.0,
+      "income_growth_per_year": 0.036805,
+      "average_gross_monthly": 19285.71,
+      "total_growth_percent": 91.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 27773.2,
+            "alpha": 0.7571,
+            "beta": 0.5912,
+            "baseline": 11833.23,
+            "span": 33
+          },
+          "r_squared": 0.9986
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "French notary income data as proxy, Luxembourg market context. Only 36 notaries nationwide.",
+      "confidence": "low",
+      "notes": "Very limited Luxembourg-specific data. Conveyancing market dominates; Luxembourg property prices highest in EU.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Management Consultant",
+      "name_fr": "Consultant en management",
+      "name_de": "Unternehmensberater",
+      "sector": "Legal & Advisory",
+      "isco_08": "2421",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 4200.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 7688.6,
+      "income_growth_per_year": 0.048064,
+      "average_gross_monthly": 11544.44,
+      "total_growth_percent": 328.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 15845.48,
+            "shape": 2.5147,
+            "scale": 12.9543,
+            "baseline": 4538.01
+          },
+          "r_squared": 0.996
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Levels.fyi (Deloitte LU median €57K), Glassdoor, Hays",
+      "confidence": "medium",
+      "notes": "Many consultants exit to industry by 30–35. Partner level (40+) is profit-sharing. Bonuses 10–30%.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 36,
+      "name": "Electrician",
+      "name_fr": "Électricien",
+      "name_de": "Elektriker",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3300.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 3276.56,
+      "income_growth_per_year": 0.011293,
+      "average_gross_monthly": 4427.78,
+      "total_growth_percent": 51.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3251.52,
+            "b": 198.3297,
+            "c": 0.6025
+          },
+          "r_squared": 0.9782
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT Bâtiment 2025, Luxtoday, Lohnspiegel.lu",
+      "confidence": "medium",
+      "notes": "CCT B2 classification (DAP-holder). Energy transition demand (EV chargers, solar) driving growth.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 37,
+      "name": "Plumber",
+      "name_fr": "Plombier",
+      "name_de": "Klempner",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3350.0,
+      "income_at_peak": 5150.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 3367.0,
+      "income_growth_per_year": 0.01169,
+      "average_gross_monthly": 4550.0,
+      "total_growth_percent": 53.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4950.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5150.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3295.93,
+            "b": 223.9784,
+            "c": 0.5846
+          },
+          "r_squared": 0.9708
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu (€3,569–5,223 range), CCT Bâtiment",
+      "confidence": "medium",
+      "notes": "Near-plateau in 50s; slight decline at 60 from reduced physical work. CCT Bâtiment floor.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 38,
+      "name": "Carpenter",
+      "name_fr": "Menuisier",
+      "name_de": "Schreiner/Tischler",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3250.0,
+      "income_at_peak": 4650.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4600.0,
+      "income_when_retired": 3116.22,
+      "income_growth_per_year": 0.011257,
+      "average_gross_monthly": 4211.11,
+      "total_growth_percent": 43.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4550.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3198.97,
+            "b": 207.7076,
+            "c": 0.5413
+          },
+          "r_squared": 0.957
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT Bâtiment, tack.lu market data",
+      "confidence": "medium",
+      "notes": "CCT B2 classification. Near-flat after 50. Custom woodwork specialists command premiums.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 39,
+      "name": "Bricklayer / Mason",
+      "name_fr": "Maçon",
+      "name_de": "Maurer",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 3200.0,
+      "income_at_peak": 4400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4300.0,
+      "income_when_retired": 2988.78,
+      "income_growth_per_year": 0.010001,
+      "average_gross_monthly": 4038.89,
+      "total_growth_percent": 37.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3149.98,
+            "b": 208.9827,
+            "c": 0.5
+          },
+          "r_squared": 0.9391
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT Bâtiment (core profession), tack.lu",
+      "confidence": "medium",
+      "notes": "Overtime adds ~10–20% to base. Physically demanding — shorter careers; effective retirement often 58.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 40,
+      "name": "HVAC Technician",
+      "name_fr": "Technicien CVC",
+      "name_de": "HLK-Techniker",
+      "sector": "Construction & Trades",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 41,
+      "income_at_start": 3400.0,
+      "income_at_peak": 5400.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5350.0,
+      "income_when_retired": 3506.78,
+      "income_growth_per_year": 0.012934,
+      "average_gross_monthly": 4738.89,
+      "total_growth_percent": 58.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5350.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3331.77,
+            "b": 295.2611,
+            "c": 0.5425
+          },
+          "r_squared": 0.9717
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT Bâtiment, tack.lu, AtoZ (€3,000–5,000)",
+      "confidence": "medium",
+      "notes": "Highest-paid trade due to energy transition demand (heat pumps, near-zero energy buildings).",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 41,
+      "name": "Truck Driver",
+      "name_fr": "Chauffeur poids lourd",
+      "name_de": "LKW-Fahrer",
+      "sector": "Transport & Logistics",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 3085.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2752.52,
+      "income_growth_per_year": 0.009727,
+      "average_gross_monthly": 3815.0,
+      "total_growth_percent": 45.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 3085.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3050.74,
+            "b": 49.4359,
+            "c": 0.9341
+          },
+          "r_squared": 0.9938
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "CCT Transport, Randstad.lu (€3,250 avg), Mobilecube",
+      "confidence": "medium",
+      "notes": "ADR (hazardous goods) and citerne specializations command premiums. Tax-exempt overtime at 40%.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 42,
+      "name": "Train Conductor CFL",
+      "name_fr": "Conducteur de train CFL",
+      "name_de": "Zugführer CFL",
+      "sector": "Transport & Logistics",
+      "isco_08": "8311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 38,
+      "income_at_start": 3800.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 3706.37,
+      "income_growth_per_year": 0.013813,
+      "average_gross_monthly": 5272.22,
+      "total_growth_percent": 68.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6350.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3956.26,
+            "b": 72.2175
+          },
+          "r_squared": 0.9736
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu (€3,664–7,187), CFL point system (Grade I→B), forums",
+      "confidence": "medium",
+      "notes": "CFL is Luxembourg's largest employer (5,000+ staff). Semi-state with strong job security and public-sector-like progression.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 43,
+      "name": "Bus Driver",
+      "name_fr": "Conducteur de bus",
+      "name_de": "Busfahrer",
+      "sector": "Transport & Logistics",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 3724.0,
+      "income_at_peak": 4519.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4519.0,
+      "income_when_retired": 2995.41,
+      "income_growth_per_year": 0.006934,
+      "average_gross_monthly": 4260.89,
+      "total_growth_percent": 21.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3724.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3847.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4091.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4274.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4397.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4458.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4519.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4519.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4519.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3724.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3847.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4091.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4274.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4397.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4458.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4519.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4519.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4519.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 4519.0,
+          "logarithmic_approximation": {
+            "y_max": 4596.32,
+            "c": 901.39,
+            "k": 0.077748
+          },
+          "logarithmic_r_squared": 0.9935,
+          "parameters": {
+            "y_max": 4596.32,
+            "c": 901.39,
+            "k": 0.077748
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "LCGB official CCT Bus salary grid (Feb 2025) — exact figures",
+      "confidence": "high",
+      "notes": "Plateau at year 25+ (€4,519). Plus 13th month, €10.80 meal vouchers, amplitude premiums. CCT binding.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 44,
+      "name": "Warehouse Worker",
+      "name_fr": "Magasinier",
+      "name_de": "Lagerarbeiter",
+      "sector": "Transport & Logistics",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 2704.0,
+      "income_at_peak": 3550.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3550.0,
+      "income_when_retired": 2405.33,
+      "income_growth_per_year": 0.007384,
+      "average_gross_monthly": 3250.44,
+      "total_growth_percent": 31.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2704.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3550.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2789.56,
+            "b": 21.1631
+          },
+          "r_squared": 0.9386
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Randstad.lu (€2,800 avg), Glassdoor (€2,838 median)",
+      "confidence": "medium",
+      "notes": "Starts at SSM non-qualifié. CACES forklift certification adds value. Major employers: CFL Multimodal, Cargolux.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 45,
+      "name": "Chef / Cook",
+      "name_fr": "Cuisinier/Cuisinière",
+      "name_de": "Koch/Köchin",
+      "sector": "Hospitality & Services",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 2850.0,
+      "income_at_peak": 4900.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4900.0,
+      "income_when_retired": 3087.44,
+      "income_growth_per_year": 0.015167,
+      "average_gross_monthly": 4172.22,
+      "total_growth_percent": 71.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2784.05,
+            "b": 216.9716,
+            "c": 0.6351
+          },
+          "r_squared": 0.977
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Glassdoor (€3,650 median), Catering CCT, HORECA sector data",
+      "confidence": "medium",
+      "notes": "HORECA sector average is €40,461/year (lowest major sector). Special working time rules: up to 10h/day.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 46,
+      "name": "Hotel Receptionist",
+      "name_fr": "Réceptionniste d'hôtel",
+      "name_de": "Hotelrezeptionist/in",
+      "sector": "Hospitality & Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 41,
+      "income_at_start": 2704.0,
+      "income_at_peak": 4100.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4100.0,
+      "income_when_retired": 2664.33,
+      "income_growth_per_year": 0.01163,
+      "average_gross_monthly": 3600.44,
+      "total_growth_percent": 51.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2704.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2659.18,
+            "b": 147.731,
+            "c": 0.6338
+          },
+          "r_squared": 0.9785
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu (€3,411–4,062 start range), Moovijob ads",
+      "confidence": "medium",
+      "notes": "Starts at SSM. Multi-lingual fluency (FR/DE/EN) is a key wage differentiator.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 47,
+      "name": "Hairdresser",
+      "name_fr": "Coiffeur/Coiffeuse",
+      "name_de": "Friseur/in",
+      "sector": "Hospitality & Services",
+      "isco_08": "5141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 63,
+      "career_span_years": 42,
+      "income_at_start": 2704.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 2771.22,
+      "income_growth_per_year": 0.011973,
+      "average_gross_monthly": 3744.89,
+      "total_growth_percent": 55.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2704.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4150.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3005.67,
+            "b": 33.9437
+          },
+          "r_squared": 0.8949
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu (€3,389–4,623 start), CCT Coiffure",
+      "confidence": "medium",
+      "notes": "With DAP Coiffure qualifies for SSM qualifié (€3,244). One of the lower-paid professions.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 48,
+      "name": "Retail Salesperson",
+      "name_fr": "Vendeur/Vendeuse",
+      "name_de": "Verkäufer/in",
+      "sector": "Hospitality & Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 63,
+      "career_span_years": 42,
+      "income_at_start": 2704.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 2615.0,
+      "income_growth_per_year": 0.010639,
+      "average_gross_monthly": 3533.78,
+      "total_growth_percent": 47.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2704.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2800.37,
+            "b": 33.6771
+          },
+          "r_squared": 0.9266
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Randstad.lu (€30K–40K/yr), Paperjam (boutique manager >8yr: €40–60K)",
+      "confidence": "medium",
+      "notes": "Luxury retail and automotive sales offer substantial commissions above base salary.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 49,
+      "name": "HR Manager",
+      "name_fr": "Directeur RH",
+      "name_de": "Personalleiter/in",
+      "sector": "Management",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 3200.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 5476.0,
+      "income_growth_per_year": 0.043559,
+      "average_gross_monthly": 8222.22,
+      "total_growth_percent": 275.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2629.07,
+            "b": 795.43,
+            "c": 0.7173
+          },
+          "r_squared": 0.9613
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Paperjam/Badenoch+Clark (DRH €90K–180K), Glassdoor (avg €76.5K), Hays 2024",
+      "confidence": "medium",
+      "notes": "Pre-manager roles (HR Officer/Generalist) from age 24. Full HR Manager responsibility from ~30.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 50,
+      "name": "CEO / Director SME",
+      "name_fr": "Directeur général PME",
+      "name_de": "Geschäftsführer KMU",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 37,
+      "age_of_retirement": 63,
+      "career_span_years": 23,
+      "income_at_start": 11000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 5751.91,
+      "income_growth_per_year": 0.039259,
+      "average_gross_monthly": 17333.33,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 37,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 37,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 17000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 22000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 20000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 22000.0,
+          "logarithmic_approximation": {
+            "y_max": 21898.99,
+            "c": 11084.51,
+            "k": 0.119821
+          },
+          "logarithmic_r_squared": 0.9541,
+          "parameters": {
+            "y_max": 21898.99,
+            "c": 11084.51,
+            "k": 0.119821
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Paperjam (CEO €150K–300K), Glassdoor (avg €161K), WorldSalaries",
+      "confidence": "low",
+      "notes": "Variable compensation (bonus 30–50%, car, pension plan) often exceeds base. Enormous variability by company size.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 51,
+      "name": "Real Estate Agent",
+      "name_fr": "Agent immobilier",
+      "name_de": "Immobilienmakler",
+      "sector": "Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 2500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2355.56,
+      "income_growth_per_year": 0.066758,
+      "average_gross_monthly": 5888.89,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 12539.51,
+            "alpha": 0.6867,
+            "beta": 0.5856,
+            "baseline": 2299.3,
+            "span": 42
+          },
+          "r_squared": 0.9742
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor (avg €77.5K), RE/MAX commission structure",
+      "confidence": "low",
+      "notes": "Commission-based (3–5% of property price; avg property >€700K). Highly market-cycle sensitive.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Graphic Designer",
+      "name_fr": "Graphiste",
+      "name_de": "Grafikdesigner/in",
+      "sector": "Services",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 2800.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5300.0,
+      "income_when_retired": 3093.2,
+      "income_growth_per_year": 0.019524,
+      "average_gross_monthly": 4400.0,
+      "total_growth_percent": 89.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3173.71,
+            "b": 67.2963
+          },
+          "r_squared": 0.9106
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "WorldSalaries (experience-based progression), PayScale, Talent.com",
+      "confidence": "medium",
+      "notes": "Mid-tier profession in Luxembourg. Demand from financial communications, fund marketing, and EU institutions.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 53,
+      "name": "Insurance Agent",
+      "name_fr": "Conseiller en assurances",
+      "name_de": "Versicherungsberater",
+      "sector": "Services",
+      "isco_08": "3321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6800.0,
+      "income_when_retired": 3858.69,
+      "income_growth_per_year": 0.02033,
+      "average_gross_monthly": 5488.89,
+      "total_growth_percent": 94.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3334.83,
+            "b": 339.6423,
+            "c": 0.6647
+          },
+          "r_squared": 0.9722
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Lohnspiegel.lu (€3,614–7,111 range), SalaryExplorer",
+      "confidence": "medium",
+      "notes": "Major Luxembourg insurers: Foyer, AXA Luxembourg, Lalux, Bâloise. Life/unit-linked specialists command premiums.",
+      "group_insurance_employer_fraction": 0.03
+    }
+  ]
+}

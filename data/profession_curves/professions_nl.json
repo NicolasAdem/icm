@@ -1,14 +1,5112 @@
 {
-  "country": "NL",
-  "version": "stub-2025-v1",
-  "stub": true,
-  "source": "CBS / Statistics Netherlands Labour Force Survey \u2014 data not yet acquired",
-  "notes": [
-    "STUB \u2014 Netherlands per-country profession income data not yet sourced.",
-    "professions: [] means ProfessionCurveEngine.has_profession() returns False",
-    "for every profession name \u2014 SimulatorIncome falls back to flat growth.",
-    "Replace with validated Netherlands Labour Force Survey data when available.",
-    "Set stub: false and populate professions: [...] \u2014 zero code change required."
-  ],
-  "professions": []
+  "$schema": "icm_professions_nl/v2.0",
+  "metadata": {
+    "title": "ICM Netherlands Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 52 Dutch professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "NL",
+    "country_name": "The Netherlands",
+    "generated_date": "2026-03-20",
+    "generator": "generate_professions_json_nl.py",
+    "total_professions": 52,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary before personal income tax, after employer social security contributions. Self-employed: gross professional income after practice expenses, before income tax and social contributions, divided by 12.",
+    "data_sources": [
+      "CAO Ziekenhuizen FWG (NVZ, Jun 2024)",
+      "CAO VVT FWG (ActiZ, Jul 2024)",
+      "CAO GGZ FWG (GGZ Nederland, Dec 2024)",
+      "AMS salaristabel medisch specialisten (Feb 2025)",
+      "CAO AiD apothekers (Jul 2024)",
+      "CAO PO / VO / MBO harmonized scales (Nov 2025 / Jan 2025)",
+      "CAO NU universitaire docenten (Jul 2025)",
+      "CAO Bouw en Infra (Jul 2025)",
+      "CAO Metaal en Techniek (Jul 2024, Mar 2025 adj.)",
+      "CAO Schilders SAVG (Jan 2025)",
+      "CAO Gemeenten (Jan 2024)",
+      "CAO Politie (Jul 2024)",
+      "CAO Veiligheidsregio's / Brandweer (May 2024)",
+      "Defensie salaristabel (Jan 2024)",
+      "CAO Rechterlijke Macht (Jul 2024)",
+      "CAO Beroepsgoederenvervoer TLN (Jan 2025)",
+      "CAO Openbaar Vervoer",
+      "CAO Horeca KHN (Jan 2024)",
+      "CAO Retail Non-Food (2024)",
+      "CAO Kappersbedrijf (2024)",
+      "CAO Dagbladjournalisten (Jan 2024)",
+      "NZa norminkomen huisarts 2024",
+      "NZa NAC tandartsen 2026",
+      "Robert Half Netherlands Salary Guide 2024",
+      "CBS loonstructuuronderzoek / arbeidsmarktstatistieken 2023-2024",
+      "Wageningen Economic Research 2023",
+      "Indeed NL, Werkzoeken, Nationaleberoepengids, Glassdoor NL, Loonwijzer"
+    ]
+  },
+  "netherlands_parameters": {
+    "indexation": {
+      "mechanism": "cao_negotiation",
+      "description": "No automatic wage indexation (unlike Belgium). Dutch salaries rise only through CAO collective negotiations, typically every 1-2 years. Average realized wage increase 2024: 6.6% (CBS); AWVN agreed 4.9-5.3%.",
+      "note": "The income curves represent 2024-2025 CAO rates. For forward projection, apply negotiated CAO increases (typically 3-6% per round) rather than automatic inflation indexation."
+    },
+    "retirement": {
+      "aow_pension_age_2025": 67,
+      "aow_pension_age_2028": 67.25,
+      "aow_monthly_single_2025": 1389,
+      "aow_monthly_partner_household_2025": 1148,
+      "wet_toekomst_pensioenen": "Transition from defined-benefit to defined-contribution (WTP 2023) fundamentally changes how income translates to retirement wealth.",
+      "note": "Profession-specific retirement ages in this dataset reflect CAO/legal retirement age (67), not effective early retirement."
+    },
+    "minimum_wage_2025_monthly_36hr": 2191,
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.96,
+      "gross_annual_from_monthly_employee_note": "12 months × 1.08 (8% statutory vakantiegeld, WMM)",
+      "gross_annual_from_monthly_education": 13.96,
+      "gross_annual_from_monthly_education_note": "12 × (1 + 0.08 + 0.083): vakantiegeld + eindejaarsuitkering per CAO PO/VO/MBO/NU",
+      "gross_annual_from_monthly_civil_servant": 13.98,
+      "gross_annual_from_monthly_civil_servant_note": "CAO Rijk IKB 16.5% includes vakantiegeld + eindejaarsuitkering (12 × 1.165)",
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "gross_annual_from_monthly_self_employed_note": "No statutory holiday pay or eindejaarsuitkering for self-employed"
+    },
+    "regional_wage_variation": {
+      "note": "Negligible after controlling for sector and education (AWVN Beloningsmonitor). Unlike Belgium, the Netherlands has no systematic regional wage differential in official data.",
+      "randstad_premium_observed": "~3-5% above national average in practice due to sector composition, not pure regional premium"
+    },
+    "salary_scale_structure": {
+      "bbra_cao_rijk": "18 salary scales (schalen), 11 steps (treden) each. Range: €2,337/mo (Schaal 1, trede 0) to €12,021/mo (Schaal 18, trede 10). Steps annual, contingent on satisfactory performance.",
+      "proportion_at_ceiling": "44% of Dutch employees reach salary ceiling within 12-15 years of career entry.",
+      "cao_coverage": "~80% of Dutch employees covered by a collective labor agreement."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "(Not primary archetype in NL dataset; most plateau roles reclassified to hump_shaped due to late-career decline)"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "(Not primary archetype in NL dataset; see hump_shaped)"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start as practice/reputation builds, peak at 45-55, gradual decline. Common for self-employed professions.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "GP, dentist, physiotherapist, lawyer, notary, ZZP consultant, makelaar, hairdresser (self-employed)"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span. In NL, applies broadly to most non-CAO and non-self-employed professions due to genuine late-career income decline (partial retirement, role transitions, physical limitations). Peak typically age 45-55.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Construction trades, technology, finance employees, engineers, creative professionals, management"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete annual seniority steps (treden). Characteristic of all CAO-regulated healthcare and public sector roles in NL. Hard salary ceiling reached within 5-15 years.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Nurse, teacher, police officer, firefighter, civil servant, judge, military"
+    },
+    "near_linear": {
+      "description": "Near-constant EUR/month increase per year. Flattest trajectories. Common in transport and retail.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Truck driver, bus driver, warehouse worker, hotel receptionist, retail salesperson"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "MBO Nurse",
+      "name_nl": "Verpleegkundige MBO-V",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2982.0,
+      "income_at_peak": 4015.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 4015.0,
+      "income_when_retired": 3670.38,
+      "income_growth_per_year": 0.023144,
+      "average_gross_monthly": 3802.3,
+      "total_growth_percent": 34.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2982.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3278.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3658.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4015.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 2982.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3278.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3658.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4015.0
+            }
+          ],
+          "ceiling_age": 35,
+          "ceiling_income": 4015.0,
+          "logarithmic_approximation": {
+            "y_max": 4043.97,
+            "c": 1281.92,
+            "k": 0.151517
+          },
+          "logarithmic_r_squared": 0.9775,
+          "parameters": {
+            "y_max": 4043.97,
+            "c": 1281.92,
+            "k": 0.151517
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Ziekenhuizen FWG 45 (Jun 2024)",
+      "confidence": "high",
+      "notes": "Scale FWG 45. Maximum reached at ~age 33 (step 12). Based on 38-hr week. Add 8% vakantiegeld + 8.33% eindejaarsuitkering.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 2,
+      "name": "Registered Nurse",
+      "name_nl": "Verpleegkundige HBO-V",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3523.0,
+      "income_at_peak": 4540.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 4540.0,
+      "income_when_retired": 3891.1,
+      "income_growth_per_year": 0.025686,
+      "average_gross_monthly": 4378.67,
+      "total_growth_percent": 28.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3523.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4105.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4540.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4540.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3523.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4105.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4540.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4540.0
+            }
+          ],
+          "ceiling_age": 35,
+          "ceiling_income": 4540.0,
+          "logarithmic_approximation": {
+            "y_max": 4558.36,
+            "c": 1598.12,
+            "k": 0.209721
+          },
+          "logarithmic_r_squared": 0.9782,
+          "parameters": {
+            "y_max": 4558.36,
+            "c": 1598.12,
+            "k": 0.209721
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Ziekenhuizen FWG 50 (Jun 2024)",
+      "confidence": "high",
+      "notes": "Scale FWG 50. FWG 55 specialist nurses reach €5,084 maximum. Based on 38-hr week.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 3,
+      "name": "Care Aide",
+      "name_nl": "Zorgassistent / Helpende",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2399.0,
+      "income_at_peak": 2929.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 2929.0,
+      "income_when_retired": 3087.55,
+      "income_growth_per_year": 0.020161,
+      "average_gross_monthly": 2830.91,
+      "total_growth_percent": 22.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2399.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2537.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2772.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2929.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2929.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 2399.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 2537.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2772.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2929.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2929.0
+            }
+          ],
+          "ceiling_age": 30,
+          "ceiling_income": 2929.0,
+          "logarithmic_approximation": {
+            "y_max": 2936.66,
+            "c": 896.14,
+            "k": 0.234417
+          },
+          "logarithmic_r_squared": 0.9845,
+          "parameters": {
+            "y_max": 2936.66,
+            "c": 896.14,
+            "k": 0.234417
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO VVT FWG 25 (Jul 2024)",
+      "confidence": "high",
+      "notes": "Scale FWG 25. Maximum reached at ~age 27. Based on 36-hr week. Lowest-paid CAO-regulated healthcare role.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 4,
+      "name": "Hospital-Employed Medical Specialist",
+      "name_nl": "Medisch Specialist (loondienst)",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 35,
+      "income_at_start": 8356.0,
+      "income_at_peak": 14504.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 14504.0,
+      "income_when_retired": 7389.0,
+      "income_growth_per_year": 0.056693,
+      "average_gross_monthly": 13606.12,
+      "total_growth_percent": 73.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 8356.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 13469.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14504.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14504.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14504.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14504.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14504.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14504.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 8356.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 13469.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 14504.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 14504.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 14504.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 14504.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 14504.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 14504.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 14504.0,
+          "logarithmic_approximation": {
+            "y_max": 14530.28,
+            "c": 6178.02,
+            "k": 0.361132
+          },
+          "logarithmic_r_squared": 0.9992,
+          "parameters": {
+            "y_max": 14530.28,
+            "c": 6178.02,
+            "k": 0.361132
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "AMS salaristabel (Feb 2025)",
+      "confidence": "high",
+      "notes": "Highest-paid CAO-regulated employee in Dutch healthcare. 7 treden (0–6), one per year. Maximum at ~age 36. Inconveniëntentoeslag adds 0–15% on top.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 5,
+      "name": "Employed Pharmacist",
+      "name_nl": "Apotheker (loondienst)",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3409.0,
+      "income_at_peak": 5831.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5831.0,
+      "income_when_retired": 4455.61,
+      "income_growth_per_year": 0.036433,
+      "average_gross_monthly": 5366.56,
+      "total_growth_percent": 71.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3409.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4351.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5553.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5831.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5831.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5831.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5831.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5831.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5831.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3409.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4351.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5553.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5831.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5831.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5831.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5831.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5831.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5831.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 5831.0,
+          "logarithmic_approximation": {
+            "y_max": 5911.72,
+            "c": 2591.47,
+            "k": 0.149965
+          },
+          "logarithmic_r_squared": 0.9642,
+          "parameters": {
+            "y_max": 5911.72,
+            "c": 2591.47,
+            "k": 0.149965
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO AiD (Jul 2024)",
+      "confidence": "high",
+      "notes": "Tweede Apotheker scale shown. Gevestigd Apotheker scale reaches €7,472 maximum. Based on 38-hr week.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 6,
+      "name": "Healthcare Psychologist",
+      "name_nl": "GZ-Psycholoog",
+      "sector": "Healthcare",
+      "isco_08": "2634",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 38,
+      "income_at_start": 4272.0,
+      "income_at_peak": 5548.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5548.0,
+      "income_when_retired": 4268.74,
+      "income_growth_per_year": 0.020308,
+      "average_gross_monthly": 5304.78,
+      "total_growth_percent": 29.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4272.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4795.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5388.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5548.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5548.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5548.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5548.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5548.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5548.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 4272.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4795.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5388.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5548.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5548.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5548.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5548.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5548.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5548.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 5548.0,
+          "logarithmic_approximation": {
+            "y_max": 5569.05,
+            "c": 1325.19,
+            "k": 0.215357
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 5569.05,
+            "c": 1325.19,
+            "k": 0.215357
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO GGZ FWG 60 (Dec 2024)",
+      "confidence": "high",
+      "notes": "Scale FWG 60. Based on 36-hr week. Klinisch Psycholoog (FWG 65) reaches €6,504 maximum.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 7,
+      "name": "General Practitioner",
+      "name_nl": "Huisarts",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 35,
+      "income_at_start": 9750.0,
+      "income_at_peak": 14250.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 2189.0,
+      "income_growth_per_year": 0.025622,
+      "average_gross_monthly": 12312.5,
+      "total_growth_percent": 46.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 9750.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12250.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14250.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13250.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 8614.26,
+            "shape": 2.1821,
+            "scale": 6.2383,
+            "baseline": 9348.49
+          },
+          "r_squared": 0.8368
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NZa norminkomen 2024, VvAA, CBS",
+      "confidence": "medium",
+      "notes": "NZa norminkomen 2024: €171,940/yr. Actual practice income averages ~€150,000/yr. Gross professional income after practice expenses, before income tax and social contributions.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Dentist",
+      "name_nl": "Tandarts",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 4250.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7250.0,
+      "income_when_retired": 2189.0,
+      "income_growth_per_year": 0.055422,
+      "average_gross_monthly": 9833.33,
+      "total_growth_percent": 194.1,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8250.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 19101.45,
+            "shape": 1.6656,
+            "scale": 10.8148,
+            "baseline": 4252.48
+          },
+          "r_squared": 0.9492
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NZa NAC, KNMT, CBS",
+      "confidence": "medium",
+      "notes": "NZa NAC 2026: €211,346/yr all-in. Practical profit typically €100,000–€120,000/yr for standard practice. High variance based on practice size.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Physiotherapist",
+      "name_nl": "Fysiotherapeut",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3150.0,
+      "income_at_peak": 6250.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3500.0,
+      "income_when_retired": 2129.0,
+      "income_growth_per_year": 0.034853,
+      "average_gross_monthly": 4933.33,
+      "total_growth_percent": 98.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6250.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5750.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 495.69,
+            "shape": 4.2275,
+            "scale": 5.1075,
+            "baseline": 3168.59
+          },
+          "r_squared": 0.9227
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "FDV, KNGF, CBS",
+      "confidence": "low",
+      "notes": "Lowest-earning self-employed healthcare profession. Good practice ~€85,000/yr. Specialisation (sports, manual) raises income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Primary School Teacher",
+      "name_nl": "Leraar Basisonderwijs",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 3622.0,
+      "income_at_peak": 5520.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 5520.0,
+      "income_when_retired": 4432.68,
+      "income_growth_per_year": 0.032943,
+      "average_gross_monthly": 5072.8,
+      "total_growth_percent": 52.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3622.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3933.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4533.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5520.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5520.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3622.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3933.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4533.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5520.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5520.0
+            }
+          ],
+          "ceiling_age": 35,
+          "ceiling_income": 5520.0,
+          "logarithmic_approximation": {
+            "y_max": 5613.36,
+            "c": 2137.22,
+            "k": 0.120741
+          },
+          "logarithmic_r_squared": 0.9427,
+          "parameters": {
+            "y_max": 5613.36,
+            "c": 2137.22,
+            "k": 0.120741
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.96
+      },
+      "data_source": "CAO PO Scale LB (Nov 2025)",
+      "confidence": "high",
+      "notes": "Scale LB maximum reached at ~age 34. Higher scales available: LC max €6,432; LD max €7,313; LE max €8,065. Both 8% vakantiegeld and 8.3% eindejaarsuitkering apply.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 11,
+      "name": "Secondary School Teacher",
+      "name_nl": "Leraar Voortgezet Onderwijs",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3644.0,
+      "income_at_peak": 6432.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 6432.0,
+      "income_when_retired": 4858.26,
+      "income_growth_per_year": 0.048489,
+      "average_gross_monthly": 5782.1,
+      "total_growth_percent": 76.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3644.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4015.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5138.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6432.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6432.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 3644.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4015.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5138.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 6432.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 6432.0
+            }
+          ],
+          "ceiling_age": 35,
+          "ceiling_income": 6432.0,
+          "logarithmic_approximation": {
+            "y_max": 6528.75,
+            "c": 3070.73,
+            "k": 0.146832
+          },
+          "logarithmic_r_squared": 0.9637,
+          "parameters": {
+            "y_max": 6528.75,
+            "c": 3070.73,
+            "k": 0.146832
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.96
+      },
+      "data_source": "CAO VO Scale LC (Nov 2025)",
+      "confidence": "high",
+      "notes": "Scale LC (most common for qualified VO teachers). LD scale for first-degree teachers reaches €7,313 maximum.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 12,
+      "name": "Vocational Education Teacher",
+      "name_nl": "MBO-Docent",
+      "sector": "Education",
+      "isco_08": "2320",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 4226.0,
+      "income_at_peak": 6210.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6210.0,
+      "income_when_retired": 4708.43,
+      "income_growth_per_year": 0.025992,
+      "average_gross_monthly": 5809.0,
+      "total_growth_percent": 46.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4226.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4947.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5848.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6210.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6210.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6210.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6210.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6210.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6210.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 4226.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4947.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5848.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6210.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6210.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 6210.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6210.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 6210.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 6210.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 6210.0,
+          "logarithmic_approximation": {
+            "y_max": 6286.73,
+            "c": 2139.48,
+            "k": 0.137263
+          },
+          "logarithmic_r_squared": 0.9673,
+          "parameters": {
+            "y_max": 6286.73,
+            "c": 2139.48,
+            "k": 0.137263
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.96
+      },
+      "data_source": "CAO MBO Scale LC (Jan 2025)",
+      "confidence": "high",
+      "notes": "MBO scales not harmonized with PO/VO. Based on 36-hr week.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 13,
+      "name": "University Lecturer",
+      "name_nl": "Universitair Docent",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 4728.0,
+      "income_at_peak": 7297.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7297.0,
+      "income_when_retired": 4811.44,
+      "income_growth_per_year": 0.019921,
+      "average_gross_monthly": 6474.89,
+      "total_growth_percent": 54.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 4728.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5057.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5870.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6433.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6998.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7297.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7297.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7297.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7297.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 4728.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5057.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5870.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6433.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6998.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 7297.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 7297.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 7297.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 7297.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 7297.0,
+          "logarithmic_approximation": {
+            "y_max": 7528.36,
+            "c": 2882.46,
+            "k": 0.087862
+          },
+          "logarithmic_r_squared": 0.9887,
+          "parameters": {
+            "y_max": 7528.36,
+            "c": 2882.46,
+            "k": 0.087862
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.96
+      },
+      "data_source": "CAO NU Schaal 11 (Jul 2025)",
+      "confidence": "high",
+      "notes": "UD2 (Schaal 11) transitions to UD1 (Schaal 12, max €7,297) around age 40. Hoogleraar H2 reaches €10,441; H1 reaches €12,584. Based on 38-hr week.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 14,
+      "name": "Bricklayer",
+      "name_nl": "Metselaar / Bouwvakker",
+      "sector": "Construction",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2200.0,
+      "income_at_peak": 3950.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 3471.0,
+      "income_growth_per_year": 0.029695,
+      "average_gross_monthly": 3470.0,
+      "total_growth_percent": 79.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5405.13,
+            "alpha": 0.2535,
+            "beta": 0.2056,
+            "baseline": 0.0,
+            "span": 49
+          },
+          "r_squared": 0.9564
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Bouw en Infra (Jul 2025)",
+      "confidence": "high",
+      "notes": "Function group B (Metselaar II) → D (Metselaar I). Physical decline and reduced hours from 55+. Zwaarwerkregeling available from age 64.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 15,
+      "name": "Electrician",
+      "name_nl": "Electricien",
+      "sector": "Construction",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2000.0,
+      "income_at_peak": 3750.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3050.0,
+      "income_when_retired": 3345.0,
+      "income_growth_per_year": 0.025463,
+      "average_gross_monthly": 3260.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3050.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3003.93,
+            "alpha": 0.4302,
+            "beta": 0.3117,
+            "baseline": 1853.82,
+            "span": 47
+          },
+          "r_squared": 0.9809
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Metaal en Techniek (Jul 2024 + Mar 2025 adj.)",
+      "confidence": "high",
+      "notes": "Function groups E/6 → F/7 → G/8. 38-hr week. Late-career decline due to physical demands; reclassified to hump_shaped for better curve fit (NL MD labels logarithmic).",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 16,
+      "name": "Plumber",
+      "name_nl": "Loodgieter",
+      "sector": "Construction",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2000.0,
+      "income_at_peak": 3600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 3276.0,
+      "income_growth_per_year": 0.02379,
+      "average_gross_monthly": 3145.0,
+      "total_growth_percent": 80.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2795.82,
+            "alpha": 0.4273,
+            "beta": 0.3358,
+            "baseline": 1863.86,
+            "span": 47
+          },
+          "r_squared": 0.9822
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Metaal en Techniek (Jul 2024 + Mar 2025 adj.)",
+      "confidence": "high",
+      "notes": "Similar trajectory to electrician. ZZP loodgieters charge €100–120/hr at peak demand. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 17,
+      "name": "Carpenter",
+      "name_nl": "Timmerman",
+      "sector": "Construction",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2200.0,
+      "income_at_peak": 3875.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2800.0,
+      "income_when_retired": 3433.5,
+      "income_growth_per_year": 0.028709,
+      "average_gross_monthly": 3407.5,
+      "total_growth_percent": 76.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3575.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3875.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3875.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5302.07,
+            "alpha": 0.2457,
+            "beta": 0.2119,
+            "baseline": 0.0,
+            "span": 49
+          },
+          "r_squared": 0.948
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Bouw en Infra (Jul 2025)",
+      "confidence": "high",
+      "notes": "Near-identical to bricklayer. Function group B → D progression.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 18,
+      "name": "Painter",
+      "name_nl": "Schilder",
+      "sector": "Construction",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2100.0,
+      "income_at_peak": 3575.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 3261.0,
+      "income_growth_per_year": 0.021509,
+      "average_gross_monthly": 3120.0,
+      "total_growth_percent": 70.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3425.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3575.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4693.35,
+            "alpha": 0.2353,
+            "beta": 0.1871,
+            "baseline": 0.0,
+            "span": 49
+          },
+          "r_squared": 0.9553
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Schilders SAVG (Jan 2025)",
+      "confidence": "high",
+      "notes": "37.5-hr week. Loongroep 2–3 progression. RVU/Generatiepact offers early exit pathways.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 19,
+      "name": "HVAC Technician",
+      "name_nl": "HVAC-Monteur",
+      "sector": "Construction",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2000.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 3351.0,
+      "income_growth_per_year": 0.026007,
+      "average_gross_monthly": 3270.0,
+      "total_growth_percent": 90.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3197.83,
+            "alpha": 0.4691,
+            "beta": 0.3573,
+            "baseline": 1885.35,
+            "span": 47
+          },
+          "r_squared": 0.979
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Metaal en Techniek (Jul 2024 + Mar 2025 adj.)",
+      "confidence": "high",
+      "notes": "Energy transition (warmtepompen) driving premium salaries for HVAC specialists. Reclassified to hump_shaped for accurate decline modeling.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 20,
+      "name": "Software Developer",
+      "name_nl": "Software Ontwikkelaar",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3200.0,
+      "income_at_peak": 7200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 4761.0,
+      "income_growth_per_year": 0.03049,
+      "average_gross_monthly": 5620.0,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 9164.81,
+            "alpha": 0.9455,
+            "beta": 0.4084,
+            "baseline": 3114.48,
+            "span": 44
+          },
+          "r_squared": 0.9891
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Indeed NL, Robert Half, levels.fyi",
+      "confidence": "high",
+      "notes": "Market-priced, no dominant CAO. Big Tech (Booking, ASML) pays 50-100% above these mainstream figures. Reclassified to hump_shaped due to genuine late-career decline.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 21,
+      "name": "Data Analyst",
+      "name_nl": "Data Analist",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3000.0,
+      "income_at_peak": 5600.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4600.0,
+      "income_when_retired": 4182.0,
+      "income_growth_per_year": 0.023386,
+      "average_gross_monthly": 4655.0,
+      "total_growth_percent": 86.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5720.87,
+            "alpha": 0.8118,
+            "beta": 0.4216,
+            "baseline": 2963.23,
+            "span": 44
+          },
+          "r_squared": 0.9876
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Indeed NL, Nationaleberoepengids, Profilink",
+      "confidence": "high",
+      "notes": "Reclassified to hump_shaped; late-career decline of ~18% from peak reflects partial retirement and role transitions.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 22,
+      "name": "IT Admin",
+      "name_nl": "IT Beheerder",
+      "sector": "Technology",
+      "isco_08": "2522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 3777.0,
+      "income_growth_per_year": 0.020761,
+      "average_gross_monthly": 3980.0,
+      "total_growth_percent": 77.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5693.0,
+            "alpha": 0.998,
+            "beta": 0.5054,
+            "baseline": 2561.79,
+            "span": 46
+          },
+          "r_squared": 0.9874
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Jelling IT, Indeed NL, Nationaleberoepengids",
+      "confidence": "high",
+      "notes": "Reclassified to hump_shaped; peak at age 50 then gradual decline of ~21%.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 23,
+      "name": "Cybersecurity Specialist",
+      "name_nl": "Cybersecurity Specialist",
+      "sector": "Technology",
+      "isco_08": "2529",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 4830.27,
+      "income_growth_per_year": 0.030955,
+      "average_gross_monthly": 6022.22,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 10390.24,
+            "alpha": 0.9627,
+            "beta": 0.4754,
+            "baseline": 3198.11,
+            "span": 43
+          },
+          "r_squared": 0.9734
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Indeed NL, Nationaleberoepengids, ICTerGezocht",
+      "confidence": "medium",
+      "notes": "Rapidly evolving market. CISO-level roles command €90,000+ annually. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 24,
+      "name": "Register Accountant",
+      "name_nl": "Register Accountant",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3200.0,
+      "income_at_peak": 10500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 5750.9,
+      "income_growth_per_year": 0.048677,
+      "average_gross_monthly": 7633.33,
+      "total_growth_percent": 228.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 19630.32,
+            "alpha": 1.12,
+            "beta": 0.5067,
+            "baseline": 3104.43,
+            "span": 42
+          },
+          "r_squared": 0.9818
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Robert Half 2024, Rousch, Jobted",
+      "confidence": "high",
+      "notes": "Long qualification path (~7-8 years for RA title). Partner-level compensation drives steep curve then decline. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 25,
+      "name": "Financial Analyst",
+      "name_nl": "Financieel Analist",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3000.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 4917.0,
+      "income_growth_per_year": 0.036995,
+      "average_gross_monthly": 5880.0,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 13900.82,
+            "alpha": 1.1731,
+            "beta": 0.5063,
+            "baseline": 2946.39,
+            "span": 44
+          },
+          "r_squared": 0.9862
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Robert Half 2024, Glassdoor, Werkzoeken",
+      "confidence": "medium",
+      "notes": "Reclassified to hump_shaped; peak at 50, ~25% decline thereafter.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 26,
+      "name": "Bank Employee",
+      "name_nl": "Bankmedewerker",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4600.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3600.0,
+      "income_when_retired": 3687.0,
+      "income_growth_per_year": 0.019211,
+      "average_gross_monthly": 3830.0,
+      "total_growth_percent": 70.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5696.97,
+            "alpha": 1.1237,
+            "beta": 0.5877,
+            "baseline": 2639.18,
+            "span": 46
+          },
+          "r_squared": 0.9882
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Werkzoeken, CBS, Loonwijzer",
+      "confidence": "medium",
+      "notes": "Operations-level banking staff. Specialist roles (risk, compliance) pay significantly more. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 27,
+      "name": "Insurance Consultant",
+      "name_nl": "Verzekeringsconsulent",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2600.0,
+      "income_at_peak": 4700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 3717.0,
+      "income_growth_per_year": 0.02137,
+      "average_gross_monthly": 3880.0,
+      "total_growth_percent": 80.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5631.98,
+            "alpha": 1.0166,
+            "beta": 0.5413,
+            "baseline": 2584.28,
+            "span": 45
+          },
+          "r_squared": 0.9888
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Financial sector salary surveys, Werkzoeken",
+      "confidence": "low",
+      "notes": "Reclassified to hump_shaped; decline of ~21% from peak.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 28,
+      "name": "HR Manager",
+      "name_nl": "HR Manager",
+      "sector": "Finance",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 3200.0,
+      "income_at_peak": 7800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 4700.9,
+      "income_growth_per_year": 0.037822,
+      "average_gross_monthly": 5944.44,
+      "total_growth_percent": 143.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 12384.65,
+            "alpha": 1.1117,
+            "beta": 0.568,
+            "baseline": 3315.34,
+            "span": 41
+          },
+          "r_squared": 0.9801
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Robert Half 2024, Indeed NL, BusinessSuite",
+      "confidence": "high",
+      "notes": "Entered after HR assistant/officer experience. HR Director track drives late-career growth then partial retirement. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 29,
+      "name": "Lawyer",
+      "name_nl": "Advocaat",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3800.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 2189.0,
+      "income_growth_per_year": 0.053547,
+      "average_gross_monthly": 9422.22,
+      "total_growth_percent": 268.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 498.21,
+            "shape": 4.8909,
+            "scale": 5.0333,
+            "baseline": 4657.62
+          },
+          "r_squared": 0.9643
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Advocatie Stand 2025, Nationaleberoepengids",
+      "confidence": "high",
+      "notes": "First-year stagiair: €3,250 (small firm) to €5,547 (Linklaters). Partner track creates extreme income peak. Extremely wide distribution.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Civil Law Notary",
+      "name_nl": "Notaris",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3200.0,
+      "income_at_peak": 13500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 2189.0,
+      "income_growth_per_year": 0.059272,
+      "average_gross_monthly": 8655.56,
+      "total_growth_percent": 321.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 5882.23,
+            "shape": 3.1268,
+            "scale": 5.946,
+            "baseline": 3925.92
+          },
+          "r_squared": 0.9714
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed NL, Advocatie, Werkzoeken",
+      "confidence": "medium",
+      "notes": "Long kandidaat-notaris phase (~6 years). Self-employed notary income peaks at ~€150,000/yr. Peak at age 50.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Tax Advisor",
+      "name_nl": "Belastingadviseur",
+      "sector": "Legal",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 3000.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 5211.22,
+      "income_growth_per_year": 0.047187,
+      "average_gross_monthly": 6688.89,
+      "total_growth_percent": 216.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 19630.81,
+            "alpha": 1.3447,
+            "beta": 0.58,
+            "baseline": 3060.29,
+            "span": 42
+          },
+          "r_squared": 0.9758
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Rousch, Werkzoeken, Accountant.nl",
+      "confidence": "high",
+      "notes": "Big Four partner-track. NOB beroepsopleiding required. Reclassified to hump_shaped; ~32% decline from peak.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 32,
+      "name": "Civil Engineer",
+      "name_nl": "Civiel Ingenieur",
+      "sector": "Engineering",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3100.0,
+      "income_at_peak": 6200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 4335.0,
+      "income_growth_per_year": 0.026004,
+      "average_gross_monthly": 4910.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 8809.57,
+            "alpha": 1.0405,
+            "beta": 0.625,
+            "baseline": 3124.39,
+            "span": 44
+          },
+          "r_squared": 0.9889
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Nationaleberoepengids, Werkzoeken, Loonwijzer",
+      "confidence": "high",
+      "notes": "Reclassified to hump_shaped; ~27% decline from peak reflects partial retirement and consulting transitions.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 33,
+      "name": "Mechanical Engineer",
+      "name_nl": "Werktuigbouwkundig Ingenieur",
+      "sector": "Engineering",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 3100.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 4401.0,
+      "income_growth_per_year": 0.027212,
+      "average_gross_monthly": 5020.0,
+      "total_growth_percent": 106.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 8911.47,
+            "alpha": 1.0333,
+            "beta": 0.5617,
+            "baseline": 3080.2,
+            "span": 44
+          },
+          "r_squared": 0.9831
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Loonwijzer, Werkzoeken, MAKE Center",
+      "confidence": "high",
+      "notes": "Slightly higher than civil engineering due to ASML and semiconductor supply chain. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 34,
+      "name": "Project Manager",
+      "name_nl": "Projectmanager",
+      "sector": "Engineering",
+      "isco_08": "1213",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 67,
+      "career_span_years": 38,
+      "income_at_start": 3200.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 4622.02,
+      "income_growth_per_year": 0.037727,
+      "average_gross_monthly": 5955.56,
+      "total_growth_percent": 134.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 9719.24,
+            "alpha": 0.7803,
+            "beta": 0.4906,
+            "baseline": 3187.14,
+            "span": 40
+          },
+          "r_squared": 0.9896
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Werkzoeken, MAKE Center",
+      "confidence": "medium",
+      "notes": "Management track. Reclassified to hump_shaped; ~27% decline from peak.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 35,
+      "name": "Municipal Civil Servant",
+      "name_nl": "Ambtenaar Gemeente",
+      "sector": "Government",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 3309.0,
+      "income_at_peak": 5957.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5957.0,
+      "income_when_retired": 4765.12,
+      "income_growth_per_year": 0.019146,
+      "average_gross_monthly": 4820.5,
+      "total_growth_percent": 80.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3309.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3438.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4082.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4305.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5957.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5957.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5957.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 3309.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3438.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4082.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4305.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4600.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5100.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5957.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5957.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5957.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 5957.0,
+          "logarithmic_approximation": {
+            "y_max": 7532.88,
+            "c": 4212.35,
+            "k": 0.026797
+          },
+          "logarithmic_r_squared": 0.9825,
+          "parameters": {
+            "y_max": 7532.88,
+            "c": 4212.35,
+            "k": 0.026797
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.98
+      },
+      "data_source": "CAO Gemeenten Schaal 9-11 (Jan 2024)",
+      "confidence": "high",
+      "notes": "Typical career: Schaal 9 → 10 → 11 with promotions. Based on 36-hr week. IKB: 16.5%.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 36,
+      "name": "Police Officer",
+      "name_nl": "Politieagent",
+      "sector": "Government",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2471.0,
+      "income_at_peak": 5055.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5055.0,
+      "income_when_retired": 4233.0,
+      "income_growth_per_year": 0.025892,
+      "average_gross_monthly": 4124.4,
+      "total_growth_percent": 104.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2471.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2826.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3185.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4642.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5055.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5055.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5055.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5055.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 2471.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2826.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3185.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4642.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5055.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 5055.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 5055.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5055.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 5055.0,
+          "logarithmic_approximation": {
+            "y_max": 5747.38,
+            "c": 3373.84,
+            "k": 0.044235
+          },
+          "logarithmic_r_squared": 0.9768,
+          "parameters": {
+            "y_max": 5747.38,
+            "c": 3373.84,
+            "k": 0.044235
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.98
+      },
+      "data_source": "CAO Politie (Jul 2024)",
+      "confidence": "high",
+      "notes": "Career: Agent (Schaal 6) → Hoofdagent (7) → Brigadier (8) → Inspecteur (9). ORT adds €200–500/mo on top.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 37,
+      "name": "Firefighter",
+      "name_nl": "Brandweerman",
+      "sector": "Government",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 2368.0,
+      "income_at_peak": 4835.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4835.0,
+      "income_when_retired": 4079.0,
+      "income_growth_per_year": 0.026791,
+      "average_gross_monthly": 3888.0,
+      "total_growth_percent": 104.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2368.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2574.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2964.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3832.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4302.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4835.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4835.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4835.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4835.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 2368.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2574.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2964.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3832.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4302.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4835.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4835.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4835.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4835.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 4835.0,
+          "logarithmic_approximation": {
+            "y_max": 5610.95,
+            "c": 3330.87,
+            "k": 0.041189
+          },
+          "logarithmic_r_squared": 0.9765,
+          "parameters": {
+            "y_max": 5610.95,
+            "c": 3330.87,
+            "k": 0.041189
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.98
+      },
+      "data_source": "CAO Veiligheidsregio's (May 2024)",
+      "confidence": "high",
+      "notes": "FLO-regeling (Functioneel Leeftijdsontslag) enables earlier exit for operational staff. ORT significant.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 38,
+      "name": "Military Personnel",
+      "name_nl": "Militair",
+      "sector": "Government",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 47,
+      "income_at_start": 2613.0,
+      "income_at_peak": 4652.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4652.0,
+      "income_when_retired": 3950.9,
+      "income_growth_per_year": 0.018188,
+      "average_gross_monthly": 3891.18,
+      "total_growth_percent": 78.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2613.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 2807.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2921.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3397.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3807.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4161.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4489.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4652.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4652.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4652.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4652.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 2613.0
+            },
+            {
+              "age": 20,
+              "gross_monthly": 2807.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2921.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3397.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3807.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4161.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4489.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4652.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4652.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4652.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4652.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 4652.0,
+          "logarithmic_approximation": {
+            "y_max": 5247.12,
+            "c": 2736.35,
+            "k": 0.039362
+          },
+          "logarithmic_r_squared": 0.9691,
+          "parameters": {
+            "y_max": 5247.12,
+            "c": 2736.35,
+            "k": 0.039362
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.98
+      },
+      "data_source": "Defensie salaristabel (Jan 2024)",
+      "confidence": "high",
+      "notes": "Soldier → Korporaal → Sergeant → Adjudant path. IKB: 16.33%. Many exit military well before 67.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 39,
+      "name": "Judge",
+      "name_nl": "Rechter",
+      "sector": "Government",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 35,
+      "age_of_retirement": 67,
+      "career_span_years": 30,
+      "income_at_start": 5515.0,
+      "income_at_peak": 11649.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11649.0,
+      "income_when_retired": 6519.0,
+      "income_growth_per_year": 0.030362,
+      "average_gross_monthly": 9637.57,
+      "total_growth_percent": 111.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 5515.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7887.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9380.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10327.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11056.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11649.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11649.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 35,
+              "gross_monthly": 5515.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7887.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9380.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10327.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11056.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11649.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 11649.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 11649.0,
+          "logarithmic_approximation": {
+            "y_max": 12294.98,
+            "c": 6775.02,
+            "k": 0.084767
+          },
+          "logarithmic_r_squared": 0.9985,
+          "parameters": {
+            "y_max": 12294.98,
+            "c": 6775.02,
+            "k": 0.084767
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": true,
+        "gross_annual_multiplier": 13.98
+      },
+      "data_source": "CAO Rechterlijke Macht (Jul 2024)",
+      "confidence": "high",
+      "notes": "Highest-paid civil servant profession. Lifetime appointment. Entry requires law degree + 6+ years experience + RAIO/RIO training.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 40,
+      "name": "Truck Driver",
+      "name_nl": "Vrachtwagenchauffeur",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2782.0,
+      "income_at_peak": 3550.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 3358.86,
+      "income_growth_per_year": 0.013635,
+      "average_gross_monthly": 3283.1,
+      "total_growth_percent": 27.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2782.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3009.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3255.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3385.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1885.56,
+            "alpha": 0.5703,
+            "beta": 0.4401,
+            "baseline": 2581.24,
+            "span": 46
+          },
+          "r_squared": 0.9755
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Beroepsgoederenvervoer TLN (Jan 2025)",
+      "confidence": "high",
+      "notes": "Scale D (regional/container). Scale E (international): max €3,692. 40-hr week. Reclassified to hump_shaped; late-career decline of ~13% from peak.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 41,
+      "name": "Bus Driver",
+      "name_nl": "Buschauffeur",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 2600.0,
+      "income_at_peak": 3600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 3300.0,
+      "income_growth_per_year": 0.014902,
+      "average_gross_monthly": 3185.0,
+      "total_growth_percent": 38.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3111.12,
+            "alpha": 1.1436,
+            "beta": 0.6452,
+            "baseline": 2610.29,
+            "span": 44
+          },
+          "r_squared": 0.9702
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Openbaar Vervoer, Loonwijzer",
+      "confidence": "medium",
+      "notes": "Significant ORT for evenings/weekends. New CAO 2025: +6.5% over 15 months. Reclassified to hump_shaped; plateau-then-decline pattern fits better than linear.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 42,
+      "name": "Warehouse Worker",
+      "name_nl": "Magazijnmedewerker",
+      "sector": "Transport",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2350.0,
+      "income_at_peak": 3047.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 2800.0,
+      "income_when_retired": 3100.8,
+      "income_growth_per_year": 0.017467,
+      "average_gross_monthly": 2853.0,
+      "total_growth_percent": 29.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2505.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2710.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2930.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3047.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3047.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3047.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3047.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2838.51,
+            "alpha": 0.1647,
+            "beta": 0.1,
+            "baseline": 688.16,
+            "span": 49
+          },
+          "r_squared": 0.9623
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Beroepsgoederenvervoer TLN (Jan 2025)",
+      "confidence": "high",
+      "notes": "Scale B. Maximum reached within ~5 years. Reclassified to hump_shaped; plateau followed by modest late-career decline fits data better than linear.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 43,
+      "name": "Chef / Cook",
+      "name_nl": "Kok / Chef-kok",
+      "sector": "Hospitality",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2069.0,
+      "income_at_peak": 3466.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 3117.65,
+      "income_growth_per_year": 0.020852,
+      "average_gross_monthly": 2881.09,
+      "total_growth_percent": 67.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2069.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2299.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2858.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3466.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3286.14,
+            "alpha": 0.5817,
+            "beta": 0.376,
+            "baseline": 1589.78,
+            "span": 49
+          },
+          "r_squared": 0.953
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Horeca KHN (Jan 2024)",
+      "confidence": "high",
+      "notes": "Function group V (standard cook) → VI-VII (chef-kok). Physical demands and kitchen hours drive hump shape. 38-hr week.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 44,
+      "name": "Hotel Receptionist",
+      "name_nl": "Hotelreceptionist",
+      "sector": "Hospitality",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2069.0,
+      "income_at_peak": 2618.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 2862.33,
+      "income_growth_per_year": 0.009458,
+      "average_gross_monthly": 2455.55,
+      "total_growth_percent": 26.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2069.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2204.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2434.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2618.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2618.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2618.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 892.5,
+            "alpha": 0.4816,
+            "beta": 0.2104,
+            "baseline": 2032.68,
+            "span": 47
+          },
+          "r_squared": 0.9899
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Horeca KHN (Jan 2024)",
+      "confidence": "high",
+      "notes": "Function group III-IV. One of the lowest-paid professions in the dataset. Very flat trajectory with slight late-career decline. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 45,
+      "name": "Hairdresser",
+      "name_nl": "Kapper",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2100.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2600.0,
+      "income_when_retired": 1837.64,
+      "income_growth_per_year": 0.022914,
+      "average_gross_monthly": 2990.91,
+      "total_growth_percent": 76.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 1548.56,
+            "shape": 2.6623,
+            "scale": 7.8879,
+            "baseline": 2201.78
+          },
+          "r_squared": 0.9705
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAO Kappersbedrijf 2024, ANKO",
+      "confidence": "medium",
+      "notes": "Self-employed trajectory. Employed hairdresser max (Topstylist) only ~€2,604/mo. Freelance rate ~€42/hr. Gamma-lognormal fits build-up and decline pattern.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Retail Salesperson",
+      "name_nl": "Verkoopmedewerker Detailhandel",
+      "sector": "Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 2200.0,
+      "income_at_peak": 2900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 2987.18,
+      "income_growth_per_year": 0.011111,
+      "average_gross_monthly": 2663.64,
+      "total_growth_percent": 31.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1636.08,
+            "alpha": 0.4334,
+            "beta": 0.1861,
+            "baseline": 1778.24,
+            "span": 49
+          },
+          "r_squared": 0.9849
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Retail Non-Food 2024",
+      "confidence": "medium",
+      "notes": "Near minimum wage at entry. Sunday toeslag (50%) and feestdag (100%) supplement base pay. Reclassified to hump_shaped; plateau-then-decline fits better than linear.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 47,
+      "name": "Sales Representative",
+      "name_nl": "Commercieel Medewerker",
+      "sector": "Retail",
+      "isco_08": "3322",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2500.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 3459.0,
+      "income_growth_per_year": 0.020645,
+      "average_gross_monthly": 3450.0,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3672.19,
+            "alpha": 0.8696,
+            "beta": 0.5195,
+            "baseline": 2490.53,
+            "span": 45
+          },
+          "r_squared": 0.9793
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Nationaleberoepengids, Werkzoeken, Indeed NL",
+      "confidence": "medium",
+      "notes": "Significant bonus potential. Technical/B2B sectors pay higher. Mild hump shape.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 48,
+      "name": "Graphic Designer",
+      "name_nl": "Grafisch Ontwerper",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2600.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 3447.0,
+      "income_growth_per_year": 0.018906,
+      "average_gross_monthly": 3430.0,
+      "total_growth_percent": 53.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5265.37,
+            "alpha": 1.0947,
+            "beta": 0.8869,
+            "baseline": 2616.93,
+            "span": 45
+          },
+          "r_squared": 0.9707
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "Loonwijzer, Werkzoeken, Glassdoor NL",
+      "confidence": "medium",
+      "notes": "Freelance (ZZP) rate: ~€42/hr excl. BTW. Many shift to UX/UI roles with higher pay. Reclassified to hump_shaped.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 49,
+      "name": "Journalist",
+      "name_nl": "Journalist",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 2741.0,
+      "income_at_peak": 5802.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 4151.88,
+      "income_growth_per_year": 0.028163,
+      "average_gross_monthly": 4604.8,
+      "total_growth_percent": 111.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2741.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4280.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4973.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5802.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5802.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7257.78,
+            "alpha": 1.0588,
+            "beta": 0.375,
+            "baseline": 2686.93,
+            "span": 44
+          },
+          "r_squared": 0.9893
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": true,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.96
+      },
+      "data_source": "CAO Dagbladjournalisten (Jan 2024)",
+      "confidence": "high",
+      "notes": "CAO Dagbladjournalisten Schaal 5 → 7 progression. 38-hr week. 3% annual steps within each schaal. Reclassified to hump_shaped due to late-career decline.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 50,
+      "name": "ZZP Freelance Consultant",
+      "name_nl": "ZZP Consultant",
+      "sector": "Professional Services",
+      "isco_08": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 35,
+      "income_at_start": 4000.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 2189.0,
+      "income_growth_per_year": 0.051535,
+      "average_gross_monthly": 6312.5,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 5330.5,
+            "shape": 2.6055,
+            "scale": 5.3709,
+            "baseline": 3784.49
+          },
+          "r_squared": 0.9322
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CBS ZZP dossier, Informer.nl",
+      "confidence": "low",
+      "notes": "Typical hourly rate €75–125. CBS all-ZZP average much lower (€43,700/yr) as it includes part-timers. Professional consultancy income much higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Real Estate Agent",
+      "name_nl": "Makelaar",
+      "sector": "Professional Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 40,
+      "income_at_start": 2750.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 2075.67,
+      "income_growth_per_year": 0.043948,
+      "average_gross_monthly": 4577.78,
+      "total_growth_percent": 136.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 59.94,
+            "shape": 5.5836,
+            "scale": 3.4942,
+            "baseline": 3066.41
+          },
+          "r_squared": 0.9369
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Werkzoeken, Manly.nl, Huisverkopen.nl",
+      "confidence": "medium",
+      "notes": "Commission-based (courtage 0.85–1.25%). Income highly sensitive to housing market cycles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Farmer",
+      "name_nl": "Boer / Agrariër",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 2000.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3500.0,
+      "income_when_retired": 2105.25,
+      "income_growth_per_year": 0.055979,
+      "average_gross_monthly": 4775.0,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 26016.1,
+            "alpha": 1.3607,
+            "beta": 1.1764,
+            "baseline": 2247.48,
+            "span": 45
+          },
+          "r_squared": 0.9718
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_vakantiegeld": false,
+        "includes_eindejaarsuitkering": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CBS, Wageningen Economic Research",
+      "confidence": "medium",
+      "notes": "Wageningen Economic Research 2023 average: €112,000/yr per labor unit. Massive variance: 20% of farms earn below €8,000/yr; 20% above €165,000/yr. Highly cyclical.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
 }
