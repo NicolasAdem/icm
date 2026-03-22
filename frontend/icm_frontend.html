@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICM — Intertemporal Capital Model</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0e11'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='300' letter-spacing='2' fill='%23c9a84c'%3EICM%3C/text%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/icm.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+
+<header>
+  <div class="logo">ICM <em>INTERTEMPORAL CAPITAL MODEL</em></div>
+
+  <div class="header-mid">
+    <div class="key-stat">
+      <div class="key-stat-label">Net Worth Today</div>
+      <div class="key-stat-value" id="hNetWorth">—</div>
+    </div>
+    <div class="key-stat">
+      <div class="key-stat-label" style="color:var(--blue);opacity:0.85">Retirement Wealth · No Project</div>
+      <div class="key-stat-value" id="hWealthRetBefore" style="color:var(--blue)">—</div>
+    </div>
+    <div class="key-stat">
+      <div class="key-stat-label" style="color:var(--orange);opacity:0.85">Retirement Wealth · With Project</div>
+      <div class="key-stat-value" id="hWealthRetAfter" style="color:var(--orange)">—</div>
+    </div>
+    <div class="key-stat">
+      <div class="key-stat-label">Lifetime Net Impact</div>
+      <div class="key-stat-value" id="hWealthDelta">—</div>
+    </div>
+    <div class="key-stat">
+      <div class="key-stat-label">Optimal Rate</div>
+      <div class="key-stat-value rate" id="hOptRate">—</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <a href="/docs" target="_blank" rel="noopener noreferrer"
+       aria-label="ICM Documentation (opens in new tab)"
+       style="font-size:9px;letter-spacing:0.16em;color:var(--text-dim);text-decoration:none;padding:4px 10px;border:1px solid var(--border);background:var(--bg3);transition:color 0.15s,border-color 0.15s;display:inline-flex;align-items:center;gap:6px;"
+       class="header-doc-link">
+      <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <rect x="1" y="1" width="8" height="8" rx="0" stroke="currentColor" stroke-width="1"/>
+        <line x1="3" y1="3.5" x2="7" y2="3.5" stroke="currentColor" stroke-width="1"/>
+        <line x1="3" y1="5.5" x2="7" y2="5.5" stroke="currentColor" stroke-width="1"/>
+        <line x1="3" y1="7.5" x2="5.5" y2="7.5" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      DOCS
+    </a>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ════════════════ LEFT PANEL ════════════════ -->
+  <aside class="panel-left">
+
+    <!-- PERSONAL -->
+    <div class="sec-head">Personal</div>
+    <div class="fg">
+      <div class="grid2">
+        <div>
+          <div class="label-row">
+            <label for="birthDate">Date of Birth</label>
+          </div>
+          <div class="cal-trigger-wrap" id="calWrap">
+            <div class="cal-display" id="calDisplay" tabindex="0" role="button"
+                 aria-label="Select date of birth" aria-haspopup="dialog"
+                 onclick="toggleCal()"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCal()}">
+              <span class="cal-display-text" id="calDisplayText">01 Jul 1985</span>
+              <span class="cal-icon">
+                <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <rect x="1" y="2" width="10" height="9" rx="0" stroke="currentColor" stroke-width="1"/>
+                  <line x1="1" y1="5" x2="11" y2="5" stroke="currentColor" stroke-width="1"/>
+                  <line x1="4" y1="1" x2="4" y2="3" stroke="currentColor" stroke-width="1"/>
+                  <line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1"/>
+                </svg>
+              </span>
+            </div>
+            <input type="date" id="birthDate" value="1985-07-01" min="1940-01-01" max="2008-12-31" tabindex="-1" />
+            <div class="cal-popup" id="calPopup">
+              <div class="cal-nav">
+                <button class="cal-nav-btn" type="button" aria-label="Previous month" onclick="calShiftMonth(-1)">&#8592;</button>
+                <span class="cal-month-label" id="calMonthLabel"></span>
+                <button class="cal-nav-btn" type="button" aria-label="Next month" onclick="calShiftMonth(1)">&#8594;</button>
+              </div>
+              <div class="cal-weekdays">
+                <div class="cal-wd">Mo</div><div class="cal-wd">Tu</div><div class="cal-wd">We</div>
+                <div class="cal-wd">Th</div><div class="cal-wd">Fr</div><div class="cal-wd">Sa</div>
+                <div class="cal-wd">Su</div>
+              </div>
+              <div class="cal-days" id="calDays"></div>
+              <div class="cal-footer">
+                <button class="cal-today-btn" type="button" onclick="calGoToday()">Today</button>
+                <input class="cal-year-inp" type="number" id="calYearInp" min="1940" max="2008" aria-label="Year" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="gender">Gender</label>
+          <div class="custom-select-wrap">
+            <select id="gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country selection -->
+    <div class="fg">
+      <label for="country">Country</label>
+      <div class="custom-select-wrap">
+        <select id="country" onchange="onCountryChange(this.value)">
+          <optgroup label="Full Tax Engine">
+            <option value="BE">Belgium</option>
+            <option value="NL">Netherlands</option>
+            <option value="DE">Germany</option>
+            <option value="FR">France</option>
+            <option value="LU">Luxembourg</option>
+            <option value="DK">Denmark</option>
+          </optgroup>
+          <optgroup label="Belgian Tax Proxy">
+            <option value="GB">United Kingdom</option>
+            <option value="SE">Sweden</option>
+            <option value="NO">Norway</option>
+            <option value="AT">Austria</option>
+            <option value="CH">Switzerland</option>
+            <option value="ES">Spain</option>
+            <option value="IT">Italy</option>
+            <option value="PL">Poland</option>
+            <option value="IE">Ireland</option>
+            <option value="US">United States</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="info-note" id="countryProxyNote" style="display:none" role="status" aria-live="polite"></div>
+
+    <div class="fg">
+      <div class="label-row">
+        <label for="dependants">Dependants</label>
+        <span class="label-badge" style="color:var(--text-sub);font-size:8px">people financially dependent on you</span>
+      </div>
+      <div class="stepper-wrap">
+        <button class="stepper-btn" type="button" aria-label="Decrease dependants" onclick="stepDep(-1)">−</button>
+        <input class="stepper-inp" type="number" id="dependants" value="0" min="0" max="10" />
+        <button class="stepper-btn" type="button" aria-label="Increase dependants" onclick="stepDep(1)">+</button>
+      </div>
+    </div>
+
+    <!-- DEPENDANT EVENTS -->
+    <div class="info-note">
+      Optionally schedule when your dependant count changes — e.g. a child is born at age 32, leaves home at age 52.
+      Each event overrides the total dependant count at that age.
+    </div>
+    <div class="dep-events-container" id="depEventsContainer">
+      <!-- Injected by addDependantEvent() -->
+    </div>
+    <div class="dep-add-wrap">
+      <button class="dep-add-btn" id="depAddBtn" type="button">+ Add Dependant Life Event</button>
+    </div>
+
+    <!-- INCOME -->
+    <div class="sec-head">Income</div>
+    <div class="fg" id="incomeRowsContainer" style="padding-bottom:4px">
+      <!-- Injected by addIncomeRow() -->
+    </div>
+    <div class="income-add-wrap">
+      <button class="income-add-btn" id="incomeAddBtn" type="button">+ Add Income Stream</button>
+    </div>
+
+    <!-- ASSETS AT PRIMARY BANK -->
+    <div class="sec-head">Assets — Primary Bank</div>
+    <div class="fg">
+      <div class="grid3">
+        <div>
+          <label class="sub-label" for="primaryCurrentBal">Current (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="primaryCurrentBal" value="2000" min="0" step="100" aria-label="Current account balance in euros" />
+            <div class="num-spin" role="group" aria-label="Adjust current account balance">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primaryCurrentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primaryCurrentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="primarySavingsBal">Savings (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="primarySavingsBal" value="0" min="0" step="100" aria-label="Primary Bank savings balance in euros" />
+            <div class="num-spin" role="group" aria-label="Adjust savings balance">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primarySavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primarySavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="primaryInvestBal">Investment (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="primaryInvestBal" value="0" min="0" step="100" aria-label="Primary Bank investment balance in euros" />
+            <div class="num-spin" role="group" aria-label="Adjust investment balance">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('primaryInvestBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('primaryInvestBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIABILITIES AT PRIMARY BANK -->
+    <div class="sec-head">Liabilities — Primary Bank</div>
+    <div class="fg">
+      <label for="primaryCreditBal">Outstanding Credit Balance (€)</label>
+      <div class="num-wrap">
+        <input type="number" id="primaryCreditBal" value="215268" min="0" step="1000" />
+        <div class="num-spin" role="group" aria-label="Adjust outstanding credit balance">
+          <button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('primaryCreditBal',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+          <button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('primaryCreditBal',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+        </div>
+      </div>
+      <div class="field-hint">Remaining principal on your outstanding mortgage or credit</div>
+    </div>
+    <div class="fg">
+      <div class="grid3">
+        <div>
+          <label class="sub-label" for="primaryCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
+          <div class="num-wrap">
+            <input type="number" id="primaryCreditRate" value="3.0" min="0" max="20" step="0.1" />
+            <div class="num-spin" role="group" aria-label="Adjust credit rate">
+              <button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('primaryCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('primaryCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="primaryCreditHolders" data-tip="Number of people jointly liable&#10;for this credit (balance is split equally)">Co-holders</label>
+          <div class="stepper-wrap">
+            <button class="stepper-btn" type="button" aria-label="Decrease co-holders" onclick="stepField('primaryCreditHolders',-1,1,4)">−</button>
+            <input class="stepper-inp" type="number" id="primaryCreditHolders" value="2" min="1" max="4" />
+            <button class="stepper-btn" type="button" aria-label="Increase co-holders" onclick="stepField('primaryCreditHolders',1,1,4)">+</button>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="primaryCreditMonths" data-tip="Months remaining until credit is fully repaid">Months left</label>
+          <div class="num-wrap">
+            <input type="number" id="primaryCreditMonths" value="87" min="1" max="480" />
+            <div class="num-spin" role="group" aria-label="Adjust months left">
+              <button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('primaryCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('primaryCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSETS ELSEWHERE -->
+    <div class="sec-head">Assets — Elsewhere</div>
+    <div class="fg">
+      <div class="grid2">
+        <div>
+          <label class="sub-label" for="elsSavingsBal">Savings (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="elsSavingsBal" value="12000" min="0" step="100" />
+            <div class="num-spin" role="group" aria-label="Adjust external savings">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsSavingsBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsSavingsBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="elsInvestmentBal">Investment (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="elsInvestmentBal" value="0" min="0" step="100" />
+            <div class="num-spin" role="group" aria-label="Adjust external investment">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsInvestmentBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsInvestmentBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIABILITIES ELSEWHERE -->
+    <div class="sec-head">Liabilities — Elsewhere</div>
+    <div class="fg">
+      <div class="grid3">
+        <div>
+          <label class="sub-label" for="elsCreditBal" data-tip="Total revolving credit card balance&#10;across all external cards">Credit Card (€)</label>
+          <div class="num-wrap">
+            <input type="number" id="elsCreditBal" value="3485" min="0" step="100" />
+            <div class="num-spin" role="group" aria-label="Adjust credit card balance">
+              <button class="num-spin-up" type="button" aria-label="Increase by 100" onclick="nudge('elsCreditBal',100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 100" onclick="nudge('elsCreditBal',-100)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="elsCreditRate" data-tip="Annual interest rate on this credit (%)">Rate % / yr</label>
+          <div class="num-wrap">
+            <input type="number" id="elsCreditRate" value="5.0" min="0" max="30" step="0.1" />
+            <div class="num-spin" role="group" aria-label="Adjust external credit rate">
+              <button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('elsCreditRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('elsCreditRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="sub-label" for="elsCreditMonths" data-tip="Months remaining to repay&#10;(use 99999 for revolving / perpetual)">Months left</label>
+          <div class="num-wrap">
+            <input type="number" id="elsCreditMonths" value="99999" min="1" />
+            <div class="num-spin" role="group" aria-label="Adjust months remaining">
+              <button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('elsCreditMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+              <button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('elsCreditMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field-hint">Set months to 99999 for revolving / perpetual credit cards</div>
+    </div>
+
+    <!-- PROJECT TOGGLE -->
+    <button class="tog-row" id="projToggleRow" type="button"
+            role="switch" aria-checked="false" aria-controls="projCollapse">
+      <span class="tog-label">New Mortgage / Credit Project</span>
+      <span class="toggle-sw" id="projSw" aria-hidden="true"></span>
+    </button>
+    <div class="collapsible" id="projCollapse">
+      <div class="fg">
+        <div class="grid2">
+          <div>
+            <label class="sub-label" for="projectCredit" data-tip="Total amount borrowed from the bank">Credit Amount (€)</label>
+            <div class="num-wrap">
+              <input type="number" id="projectCredit" value="200000" min="0" step="5000" />
+              <div class="num-spin" role="group" aria-label="Adjust credit amount">
+                <button class="num-spin-up" type="button" aria-label="Increase by 5000" onclick="nudge('projectCredit',5000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 5000" onclick="nudge('projectCredit',-5000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="projectOwnFunds" data-tip="Client's own contribution — reduces&#10;the credit amount needed">Own Funds (€)</label>
+            <div class="num-wrap">
+              <input type="number" id="projectOwnFunds" value="30000" min="0" step="1000" />
+              <div class="num-spin" role="group" aria-label="Adjust own funds">
+                <button class="num-spin-up" type="button" aria-label="Increase by 1000" onclick="nudge('projectOwnFunds',1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 1000" onclick="nudge('projectOwnFunds',-1000)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="grid3">
+          <div>
+            <label class="sub-label" for="projectRate"
+                   data-tip="Annual interest rate on the mortgage (%)&#10;Used as starting point — Find Optimal Rate&#10;will compute the maximum viable rate">Rate % / yr</label>
+            <div class="num-wrap">
+              <input type="number" id="projectRate" value="2.5" min="0" max="15" step="0.1" />
+              <div class="num-spin" role="group" aria-label="Adjust project rate">
+                <button class="num-spin-up" type="button" aria-label="Increase by 0.1" onclick="nudge('projectRate',0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 0.1" onclick="nudge('projectRate',-0.1)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="projectMonths"
+                   data-tip="Total duration of the mortgage in months&#10;(e.g. 240 = 20 years, 300 = 25 years)">Duration (mo)</label>
+            <div class="num-wrap">
+              <input type="number" id="projectMonths" value="240" min="12" max="480" />
+              <div class="num-spin" role="group" aria-label="Adjust project duration">
+                <button class="num-spin-up" type="button" aria-label="Increase by 12" onclick="nudge('projectMonths',12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 12" onclick="nudge('projectMonths',-12)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="projectRentFuture"
+                   data-tip="Future rental income this property&#10;will generate each month (€)">Rental Income / mo (€)</label>
+            <div class="num-wrap">
+              <input type="number" id="projectRentFuture" value="375" min="0" step="25" />
+              <div class="num-spin" role="group" aria-label="Adjust rental income">
+                <button class="num-spin-up" type="button" aria-label="Increase by 25" onclick="nudge('projectRentFuture',25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 25" onclick="nudge('projectRentFuture',-25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+    <div class="run-wrap">
+      <button class="run-btn" id="runBtn">▶  RUN SIMULATION</button>
+
+      <!-- Pricing button — shown only when project is on -->
+      <div id="pricingWrap" style="display:none">
+        <button class="price-btn" id="priceBtn"
+                data-tip="Find the highest mortgage rate at which&#10;the bank's ROE target (14%) is still met">⬡  FIND OPTIMAL RATE</button>
+      </div>
+
+      <!-- Scenario analysis button -->
+      <div id="scenarioWrap">
+        <button class="scenario-btn" id="scenarioBtn" disabled
+                data-tip="Run optimistic / base / pessimistic&#10;projections simultaneously">◈  SCENARIO ANALYSIS</button>
+      </div>
+
+      <!-- PDF report download button -->
+      <div id="reportWrap">
+        <button class="report-btn" id="reportBtn" disabled>⬇  DOWNLOAD PDF REPORT</button>
+      </div>
+    </div>
+
+    <!-- Pricing result callout -->
+    <div class="price-callout" id="priceCallout">
+      <div id="priceCalloutInner"><!-- filled by renderPriceResult() --></div>
+    </div>
+
+  </aside>
+
+  <!-- ════════════════ RIGHT PANEL ════════════════ -->
+  <main class="panel-right" id="mainContent" tabindex="-1">
+
+    <!-- Chart -->
+    <div class="chart-zone">
+      <div class="chart-top">
+        <span class="chart-title">Wealth Trajectory Over a Lifetime</span>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div class="chart-controls">
+            <button class="ctrl-btn" data-view="assets" onclick="setView('assets',this)">Assets</button>
+            <button class="ctrl-btn" data-view="score" onclick="setView('score',this)"
+                    data-tip="Client Lifetime Value score — bank&#10;profit index (higher = more valuable client)">CLV Score</button>
+            <button class="ctrl-btn active" data-view="net" onclick="setView('net',this)">Net Worth</button>
+          </div>
+          <div class="chart-legend">
+            <div class="leg-item"><div class="leg-line before"></div><span style="color:var(--blue)">NO PROJECT</span></div>
+            <div class="leg-item"><div class="leg-line after"></div><span style="color:var(--orange)">WITH PROJECT</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <canvas id="chart" role="img" aria-label="Wealth trajectory chart — run simulation to populate"
+            aria-describedby="chartSummary"></canvas>
+    <p id="chartSummary" class="sr-only" aria-live="polite"></p>
+
+    <!-- 4-stat strip -->
+    <div class="stat-strip">
+      <div class="stat-card">
+        <div class="stat-card-label" style="color:var(--blue);opacity:0.85">Retirement Wealth · No Project</div>
+        <div class="stat-card-val" id="sWealthRetBefore" style="color:var(--blue)">—</div>
+        <div class="stat-card-sub">current trajectory, no new credit</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label" style="color:var(--orange);opacity:0.85">Retirement Wealth · With Project</div>
+        <div class="stat-card-val" id="sWealthRetAfter" style="color:var(--orange)">—</div>
+        <div class="stat-card-sub">if mortgage / project is granted<span class="delta" id="retirementDelta"></span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label" data-tip="Net worth difference at end of life&#10;(With Project minus No Project)">Lifetime Wealth Impact</div>
+        <div class="stat-card-val" id="sWealthDelta">—</div>
+        <div class="stat-card-sub">net effect of the project at death</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label" data-tip="Client Lifetime Value score — bank profit&#10;index (dimensionless, higher = better client)&#10;Shown as: No Project / With Project">CLV Score · Before / After</div>
+        <div class="stat-card-val" id="sScoreBefore">—</div>
+        <div class="stat-card-sub">bank lifetime margin index<span class="delta" id="scoreDelta"></span></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row" id="tabsRow" role="tablist" aria-label="Simulation results" style="display:none">
+      <button class="tab active" role="tab" id="tab-wealth"    aria-selected="true"  aria-controls="pane-wealth"    tabindex="0"  type="button" onclick="switchTab('wealth',this)">Wealth Projection</button>
+      <button class="tab"        role="tab" id="tab-timeline"  aria-selected="false" aria-controls="pane-timeline"  tabindex="-1" type="button" onclick="switchTab('timeline',this)">Timeline</button>
+      <button class="tab"        role="tab" id="tab-breakdown" aria-selected="false" aria-controls="pane-breakdown" tabindex="-1" type="button" onclick="switchTab('breakdown',this)">Breakdown</button>
+      <button class="tab"        role="tab" id="tab-scenarios" aria-selected="false" aria-controls="pane-scenarios" tabindex="-1" type="button" onclick="switchTab('scenarios',this)" style="display:none">Scenarios</button>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty" id="emptyState">
+      <div class="empty-glyph">∫</div>
+      <p>Fill in client details on the left and press <strong style="color:var(--gold-dim)">Run Simulation</strong>
+         to visualise the wealth trajectory across a full lifetime — with and without the proposed project.</p>
+    </div>
+
+    <!-- Tab: Wealth Projection -->
+    <div class="table-pane active" id="pane-wealth" role="tabpanel"
+         aria-labelledby="tab-wealth" tabindex="0" style="display:none">
+      <div class="pane-title">Wealth Milestones — Current Trajectory vs. With Project</div>
+      <div class="wealth-milestone-grid" id="wealthSummaryCards">
+        <div class="wm-card">
+          <div class="wm-card-label"><span class="swatch before"></span>Retirement Wealth · No Project</div>
+          <div class="wm-card-val blue" id="wmRetBefore">—</div>
+          <div class="wm-card-sub">current trajectory, no new mortgage</div>
+        </div>
+        <div class="wm-card">
+          <div class="wm-card-label"><span class="swatch after"></span>Retirement Wealth · With Project</div>
+          <div class="wm-card-val orange" id="wmRetAfter">—</div>
+          <div class="wm-card-sub">if the mortgage / project is granted</div>
+        </div>
+        <div class="wm-card">
+          <div class="wm-card-label">Lifetime Net Worth Impact</div>
+          <div class="wm-card-val" id="wmDelta">—</div>
+          <div class="wm-card-sub" id="wmDeltaSub">difference at end of projection</div>
+        </div>
+      </div>
+      <div class="wealth-section-title">Net Worth at Key Life Milestones</div>
+      <table id="wealthMilestoneTable">
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th class="num"><span class="swatch before"></span>No Project</th>
+            <th class="num"><span class="swatch after"></span>With Project</th>
+            <th class="num">Difference</th>
+          </tr>
+        </thead>
+        <tbody id="wealthMilestoneBody">
+          <tr><td colspan="4" style="text-align:center;color:var(--text-sub);padding:20px">Run simulation to see milestone data</td></tr>
+        </tbody>
+      </table>
+      <div class="wealth-section-title" style="margin-top:20px">Bank CLV Score
+        <span style="color:var(--text-sub);font-size:8.5px;font-weight:400;letter-spacing:0.08em;text-transform:none">(advanced — bank's lifetime margin index, dimensionless)</span>
+      </div>
+      <table style="font-size:11px">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="num">CLV Score</th>
+            <th class="num">Total Assets (€)</th>
+            <th class="num">Total Liabilities (€)</th>
+            <th class="num">Net Worth (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="swatch before"></span>No Project</td>
+            <td class="num" id="wBScoreBef">—</td>
+            <td class="num pos" id="wBAssetsBef">—</td>
+            <td class="num neg" id="wBLiabsBef">—</td>
+            <td class="num" id="wBNetBef">—</td>
+          </tr>
+          <tr>
+            <td><span class="swatch after"></span>With Project</td>
+            <td class="num" id="wBScoreAft">—</td>
+            <td class="num pos" id="wBAssetsAft">—</td>
+            <td class="num neg" id="wBLiabsAft">—</td>
+            <td class="num" id="wBNetAft">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Timeline -->
+    <div class="table-pane" id="pane-timeline" role="tabpanel"
+         aria-labelledby="tab-timeline" tabindex="0" style="display:none">
+      <div class="pane-title">Simulation Snapshots</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th class="num">Assets</th>
+            <th class="num">Current</th>
+            <th class="num">Savings</th>
+            <th class="num">Investments</th>
+            <th class="num">Liabilities</th>
+            <th class="num">Net</th>
+            <th class="num">Score</th>
+          </tr>
+        </thead>
+        <tbody id="timelineBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Breakdown -->
+    <div class="table-pane" id="pane-breakdown" role="tabpanel"
+         aria-labelledby="tab-breakdown" tabindex="0" style="display:none">
+      <div class="pane-title">Asset Breakdown at Death</div>
+      <div id="breakdownContent"></div>
+    </div>
+
+    <!-- Tab: Scenarios -->
+    <div class="table-pane" id="pane-scenarios" role="tabpanel"
+         aria-labelledby="tab-scenarios" tabindex="0" style="display:none">
+      <div class="pane-title">Scenario Analysis — Optimistic / Base / Pessimistic</div>
+
+      <div class="scenario-summary-grid" id="scenSummaryGrid">
+        <div class="scen-card">
+          <div class="scen-card-label">Optimistic · Net Worth at Death</div>
+          <div class="scen-card-val scen-opt" id="scenOptVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">+0.5% income · −1% discount · +5yr life</div>
+        </div>
+        <div class="scen-card">
+          <div class="scen-card-label">Base · Net Worth at Death</div>
+          <div class="scen-card-val scen-base" id="scenBaseVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">current parameters</div>
+        </div>
+        <div class="scen-card">
+          <div class="scen-card-label">Pessimistic · Net Worth at Death</div>
+          <div class="scen-card-val scen-pess" id="scenPessVal">—</div>
+          <div class="scen-card-label" style="margin-top:4px">−0.5% income · +1% discount · −5yr life</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px">
+        <div class="scenario-legend">
+          <div class="leg-band leg-band-range"></div><span>Uncertainty range (Opt – Pess)</span>
+          <div class="leg-band leg-base" style="width:24px;height:2px;background:var(--text-dim)"></div><span>Base</span>
+        </div>
+        <div class="scenario-toggle">
+          <button class="scenario-toggle-btn active" id="scenToggleBefore" onclick="setScenView('before',this)">No Project</button>
+          <button class="scenario-toggle-btn"        id="scenToggleAfter"  onclick="setScenView('after', this)">With Project</button>
+        </div>
+      </div>
+      <canvas id="scenarioChart" role="img"
+              aria-label="Scenario analysis chart — run scenario analysis to populate"></canvas>
+
+      <div style="padding:12px 16px 4px">
+        <div class="wealth-section-title">Net Worth at Key Milestones — All Scenarios</div>
+        <table id="scenMilestoneTable" style="font-size:11px">
+          <thead>
+            <tr>
+              <th>Milestone</th>
+              <th class="num scen-opt">Optimistic</th>
+              <th class="num scen-base">Base</th>
+              <th class="num scen-pess">Pessimistic</th>
+              <th class="num">Range</th>
+            </tr>
+          </thead>
+          <tbody id="scenMilestoneBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-sub);padding:18px">Run Scenario Analysis to populate this table</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Chart tooltip -->
+<div id="tt">
+  <div class="tt-head" id="ttHead"></div>
+  <div class="tt-row"><span>Assets</span><span id="ttAssets"></span></div>
+  <div class="tt-row"><span>Liabilities</span><span id="ttLiab"></span></div>
+  <div class="tt-row"><span>Net</span><span id="ttNet"></span></div>
+  <div class="tt-row"><span>Score</span><span id="ttScore"></span></div>
+</div>
+
+<!-- Entry point — all application logic in ES modules -->
+<script type="module" src="js/main.js"></script>
+
+</body>
+</html>

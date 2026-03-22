@@ -26,8 +26,9 @@ Enhancements applied in this version:
 Run:
     python app.py
 
-Then open http://localhost:5000 in your browser,
-OR open icm_frontend.html directly (file://) — CORS headers are set.
+Then open http://localhost:5000 in your browser.
+Frontend HTML, CSS, and JS are served from frontend/.
+Python modules (model, simulators, engines) live under backend/.
 """
 
 import json
@@ -43,25 +44,35 @@ from typing import Optional
 
 from flask import Flask, request, jsonify,Response, send_from_directory
 
-# ── Make sure local modules are importable regardless of working directory ──
-ROOT = Path(__file__).parent
-sys.path.insert(0, str(ROOT))
+# ── Directory layout ─────────────────────────────────────────────────────────
+# ROOT        = icm/                      (this file lives here)
+# BACKEND     = icm/backend/              (model, simulators, engines, data, tests)
+# FRONTEND    = icm/frontend/             (HTML shells, css/, js/, static/)
+# ADDITIONALS = icm/additionals/          (parameters.json, golden fixtures)
+ROOT     = Path(__file__).parent
+BACKEND  = ROOT / "backend"
+FRONTEND = ROOT / "frontend"
 
-from model import Input, Parameters, Output, OutputResults, BiSection, PairXY
-from model.utils import Utils                          # Sprint E.2 — ScoreRescaleDivisor
-from model.model_simple import (
+# Add backend/ to sys.path so that `from model import ...`, `from simulators...`
+# and `from engines...` all resolve correctly regardless of working directory.
+sys.path.insert(0, str(BACKEND))
+
+from backend.model import Input, Parameters, Output, OutputResults, BiSection, PairXY
+from backend.model.utils import Utils
+from backend.model.model_simple import (
     InputPersonalia, InputIncome, InputProduct, InputProject, InputExpectedResults
 )
-from simulators.simulator import Simulator
 
-# ── Enhancement 07 — Input validation ────────────────────────────────────────
-from engines.input_validator import validate_simulate_request, validate_price_request
+from backend.simulators.simulator import Simulator
 
-# ── Enhancement 09 — PDF report generation ───────────────────────────────────
-from engines.report_generator import generate_report
+# Enhancement 07 — Input validation
+from backend.engines.input_validator import validate_simulate_request, validate_price_request
 
-# ── Raichu — Tax engine registry (multi-country routing) ─────────────────────
-from engines.tax.tax_engine_registry import (
+# Enhancement 09 — PDF report generation
+from backend.engines.report_generator import generate_report
+
+# Raichu — Tax engine registry
+from backend.engines.tax.tax_engine_registry import (
     get_tax_engine,
     has_dedicated_engine,
     list_supported_countries,
@@ -1143,47 +1154,68 @@ def report():
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Static HTML routes — serve frontend and docs from the same directory as app.py
+# Static file routes — serve everything from frontend/
+#
+#   /              → frontend/icm_frontend.html
+#   /docs          → frontend/icm_docs.html
+#   /css/<file>    → frontend/css/<file>      (icm.css, icm_docs.css)
+#   /js/<file>     → frontend/js/<file>       (main.js, docs.js, …)
+#   /static/<file> → frontend/static/<file>   (images, mp4, m4a)
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route("/", methods=["GET"])
-def frontend():
-    """Serve the ICM frontend at the root URL, with a diagnostic fallback when not present."""
-    html_path = ROOT / "icm_frontend.html"
+def serve_frontend():
+    """Serve the ICM simulator at the root URL, with a diagnostic fallback."""
+    html_path = FRONTEND / "icm_frontend.html"
     if html_path.exists():
-        return send_from_directory(str(ROOT), "icm_frontend.html")
+        return send_from_directory(str(FRONTEND), "icm_frontend.html")
     return (
         "<h2 style='font-family:monospace;padding:40px'>"
         "ICM server is running &#10003;<br><br>"
         "<span style='font-size:14px;color:#888'>"
-        "Place <code>icm_frontend.html</code> next to <code>app.py</code> and refresh.<br><br>"
+        "Place <code>icm_frontend.html</code> in <code>frontend/</code> and refresh.<br><br>"
         "Checks: <a href='/health'>/health</a> &nbsp; <a href='/parameters'>/parameters</a>"
         "</span></h2>"
     )
 
 
 @app.route("/docs")
-def docs():
+def serve_docs():
     """Serve the ICM documentation page at /docs."""
-    return send_from_directory(ROOT, "icm_docs.html")
+    return send_from_directory(str(FRONTEND), "icm_docs.html")
+
+
+@app.route("/css/<path:filename>")
+def serve_css(filename):
+    """Serve CSS files from frontend/css/."""
+    return send_from_directory(str(FRONTEND / "css"), filename)
+
+
+@app.route("/js/<path:filename>")
+def serve_js(filename):
+    """Serve JS modules from frontend/js/."""
+    return send_from_directory(str(FRONTEND / "js"), filename)
 
 
 @app.route("/static/<path:filename>")
-def static_files(filename):
+def serve_static(filename):
     """
-    Serve static assets (profile photos, etc.) from icm/static/.
+    Serve static assets (images, video, audio) from frontend/static/.
 
-    To add profile photos, create the static/ folder and drop in:
-      icm/static/nicolas.jpeg
-      icm/static/jan.jpeg
-
-    The About section in icm_docs.html will automatically display them.
+    Drop files here:
+      frontend/static/nicolas.jpeg
+      frontend/static/jan.jpeg
+      frontend/static/Intertemporal_Capital_Model.mp4
+      frontend/static/Pricing_mortgages_by_simulating_your_entire_life.m4a
     """
-    return send_from_directory(ROOT / "static", filename)
+    return send_from_directory(str(FRONTEND / "static"), filename)
 
 
 if __name__ == "__main__":
     print("[ICM] Starting server on http://localhost:5000")
-    print("[ICM] Frontend: http://localhost:5000")
-    print("[ICM] Docs:     http://localhost:5000/docs")
+    print(f"[ICM] Backend modules loaded from: {BACKEND}")
+    print(f"[ICM] Frontend assets served from: {FRONTEND}")
+    print("[ICM] Frontend:  http://localhost:5000")
+    print("[ICM] Docs:      http://localhost:5000/docs")
+    print("[ICM] Health:    http://localhost:5000/health")
     app.run(host="0.0.0.0", port=5000, debug=True)

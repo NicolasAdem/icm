@@ -1,0 +1,398 @@
+/**
+ * chart.js — Canvas chart rendering for the wealth trajectory and scenario charts.
+ *
+ * Exports two public drawing functions:
+ *   drawChart(data)          — animated dual-series lifetime wealth chart
+ *   drawScenarioChart(data)  — three-band scenario analysis chart
+ */
+
+import { state }   from './state.js';
+import { compact } from './format.js';
+
+/* ── Brand colour palette for canvas drawing ── */
+const C = {
+  gold:   '#c9a84c',
+  blue:   '#4a83b4',
+  orange: '#e8903a',
+  red:    '#b85050',
+  green:  '#5a9e72',
+  grid:   '#1d2229',
+  axis:   '#8a8580',
+  bg:     '#0c0e11',
+};
+
+/* ─────────────────────────────────────────────────────────────
+   MAIN WEALTH CHART
+───────────────────────────────────────────────────────────── */
+
+/**
+ * Return the y-value for a timeline point given the current view mode.
+ */
+function getVal(t) {
+  if (state.view === 'score')  return (t.score || 0) * 100000;
+  if (state.view === 'net')    return (t.assets || 0) + (t.liabilities || 0);
+  return t.assets || 0;
+}
+
+/**
+ * Start an animated draw of the main wealth chart.
+ * Cancels any previous animation first.
+ */
+export function drawChart(data) {
+  if (state.animReq) cancelAnimationFrame(state.animReq);
+  state.animPrg = 0;
+  (function anim() {
+    state.animPrg = Math.min(state.animPrg + 0.045, 1);
+    const ease = 1 - Math.pow(1 - state.animPrg, 3);
+    renderFrame(data, ease);
+    if (state.animPrg < 1) state.animReq = requestAnimationFrame(anim);
+  })();
+}
+
+/**
+ * Render a single animation frame.
+ */
+function renderFrame(data, progress) {
+  const canvas = document.getElementById('chart');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const CW  = canvas.parentElement.clientWidth - 56;
+  const CH  = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--chart-h')) || 300;
+  canvas.width  = CW * dpr;
+  canvas.height = CH * dpr;
+  canvas.style.width  = CW + 'px';
+  canvas.style.height = CH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const tl = data.timeline || [];
+  if (tl.length < 2) return;
+
+  const P = { t: 18, r: 14, b: 36, l: 72 };
+  const W = CW - P.l - P.r;
+  const H = CH - P.t - P.b;
+
+  /* ── In "Net Worth" view use wealthBefore/wealthAfter for dual-series ── */
+  let before, after, usingSeparateSeries = false;
+  if (state.view === 'net' && data.wealthBefore && data.wealthBefore.length) {
+    before = (data.wealthBefore || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
+    after  = (data.wealthAfter  || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
+    usingSeparateSeries = true;
+  } else {
+    before = tl.filter(t => (t.label || '').startsWith('Before') || (t.label || '').startsWith('Acquired'));
+    after  = tl.filter(t => (t.label || '').startsWith('After'));
+  }
+
+  const allPts  = [...before, ...after];
+  const allVals = usingSeparateSeries ? allPts.map(t => t.assets) : allPts.map(getVal);
+  const minV    = Math.min(0, ...allVals);
+  const maxV    = (Math.max(...allVals) * 1.12) || 1;
+
+  const bLen = before.length;
+  const aLen = after.length;
+  const xOfB = i => P.l + (i / Math.max(1, bLen - 1)) * W;
+  const xOfA = i => P.l + (i / Math.max(1, aLen - 1)) * W;
+  const xOf  = i => P.l + (i / (tl.length - 1)) * W;
+  const yOf  = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
+
+  /* ── Grid lines + y-axis labels ── */
+  ctx.font = '10px JetBrains Mono';
+  for (let gi = 0; gi <= 4; gi++) {
+    const yy = P.t + (gi / 4) * H;
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth   = 1;
+    ctx.beginPath(); ctx.moveTo(P.l, yy); ctx.lineTo(P.l + W, yy); ctx.stroke();
+    const val = maxV - gi * ((maxV - minV) / 4);
+    ctx.fillStyle  = C.axis;
+    ctx.textAlign  = 'right';
+    ctx.fillText('€' + compact(val), P.l - 6, yy + 4);
+  }
+
+  /* ── Zero line (when chart goes negative) ── */
+  if (minV < 0) {
+    const y0 = yOf(0);
+    ctx.strokeStyle = '#2a3040'; ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(P.l, y0); ctx.lineTo(P.l + W, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* ── Series drawing helpers ── */
+  function drawSeriesWealth(pts, color, xFn) {
+    if (pts.length < 2) return;
+    const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
+    const getX = (_, i) => xFn(i);
+    const getY = pt => yOf(pt.assets);
+
+    const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
+    grad.addColorStop(0, color + '22');
+    grad.addColorStop(1, color + '04');
+    ctx.beginPath();
+    ctx.moveTo(getX(null, 0), yOf(0));
+    for (let i = 0; i <= maxI; i++) ctx.lineTo(getX(null, i), getY(pts[i]));
+    ctx.lineTo(getX(null, maxI), yOf(0));
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+    for (let i = 0; i <= maxI; i++) {
+      if (i === 0) ctx.moveTo(getX(null, 0), getY(pts[0]));
+      else         ctx.lineTo(getX(null, i), getY(pts[i]));
+    }
+    ctx.stroke();
+
+    for (let i = 0; i <= maxI; i++) {
+      ctx.beginPath(); ctx.arc(getX(null, i), getY(pts[i]), 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+  }
+
+  function drawSeriesTimeline(pts, color) {
+    if (pts.length < 2) return;
+    const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
+    const getX = pt => xOf(tl.indexOf(pt));
+    const getY = pt => yOf(getVal(pt));
+
+    const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
+    grad.addColorStop(0, color + '22');
+    grad.addColorStop(1, color + '04');
+    ctx.beginPath();
+    ctx.moveTo(getX(pts[0]), yOf(0));
+    for (let i = 0; i <= maxI; i++) ctx.lineTo(getX(pts[i]), getY(pts[i]));
+    ctx.lineTo(getX(pts[maxI]), yOf(0));
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+    for (let i = 0; i <= maxI; i++) {
+      if (i === 0) ctx.moveTo(getX(pts[0]), getY(pts[0]));
+      else         ctx.lineTo(getX(pts[i]), getY(pts[i]));
+    }
+    ctx.stroke();
+
+    for (let i = 0; i <= maxI; i++) {
+      ctx.beginPath(); ctx.arc(getX(pts[i]), getY(pts[i]), 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+  }
+
+  /* ── Draw series ── */
+  if (usingSeparateSeries) {
+    drawSeriesWealth(before, C.blue,   xOfB);
+    if (after.length) drawSeriesWealth(after, C.orange, xOfA);
+
+    ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(before.length / 8));
+    before.forEach((t, i) => {
+      if (i % step === 0) {
+        const lbl = (t.label || '')
+          .replace(/^Before/, '')
+          .replace('AtAge', '').replace('AtEventRetirement', 'Ret').replace('AtEvent', '')
+          .replace(/AtMonthsFromNow(\d+)/, '$1m')
+          .trim();
+        ctx.fillText(lbl || i, xOfB(i), P.t + H + 20);
+      }
+    });
+  } else {
+    drawSeriesTimeline(before, C.gold);
+    if (after.length) drawSeriesTimeline(after, C.blue);
+
+    ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(tl.length / 9));
+    tl.forEach((t, i) => {
+      if (i % step === 0) {
+        const lbl = (t.label || '')
+          .replace(/^(Before|After|Acquired)/, '')
+          .replace('AtAge', '').replace('AtEvent', '').replace('AtMonthsFromNow', '+')
+          .trim();
+        ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
+      }
+    });
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCENARIO CHART
+───────────────────────────────────────────────────────────── */
+
+/**
+ * Draw the three-band scenario chart onto #scenarioChart.
+ *
+ * Visual layers (back → front):
+ *   1. Shaded band between optimistic and pessimistic (uncertainty range)
+ *   2. Optimistic line (gold, dashed)
+ *   3. Pessimistic line (red, dashed)
+ *   4. Base line (blue, solid, thicker) with gradient fill
+ */
+export function drawScenarioChart(data) {
+  const canvas = document.getElementById('scenarioChart');
+  if (!canvas) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const CW  = canvas.offsetWidth || 640;
+  const CH  = 300;
+  canvas.width  = CW * dpr;
+  canvas.height = CH * dpr;
+  canvas.style.height = CH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, CW, CH);
+
+  const P = { t: 18, r: 14, b: 36, l: 72 };
+  const W = CW - P.l - P.r;
+  const H = CH - P.t - P.b;
+
+  const view   = state.scenView;
+  const arrKey = view === 'after' ? 'wealthAfter' : 'wealthBefore';
+  const prefix = view === 'after' ? 'After' : 'Before';
+
+  const optArr  = (data.optimistic  || {})[arrKey] || [];
+  const baseArr = (data.base        || {})[arrKey] || [];
+  const pessArr = (data.pessimistic || {})[arrKey] || [];
+
+  if (baseArr.length < 2) return;
+
+  const baseKeys = baseArr.map(e => (e.label || '').replace(new RegExp('^' + prefix), ''));
+  const lookupNet = (arr, keyArr) => keyArr.map(k => {
+    const e = arr.find(x => (x.label || '').replace(new RegExp('^' + prefix), '') === k);
+    return e ? (e.net || 0) : null;
+  });
+
+  const fill = arr => {
+    let last = 0;
+    return arr.map((v, i) => { if (v !== null) { last = v; return v; } return (i === 0 ? 0 : last); });
+  };
+  const bVals = fill(lookupNet(baseArr, baseKeys));
+  const oVals = fill(lookupNet(optArr,  baseKeys));
+  const pVals = fill(lookupNet(pessArr, baseKeys));
+
+  const n      = baseKeys.length;
+  const allV   = [...bVals, ...oVals, ...pVals];
+  const minV   = Math.min(0, ...allV);
+  const maxV   = (Math.max(...allV) * 1.12) || 1;
+
+  const xOf = i => P.l + (i / Math.max(1, n - 1)) * W;
+  const yOf = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
+
+  /* ── Grid & axis ── */
+  ctx.font = '10px JetBrains Mono';
+  for (let gi = 0; gi <= 4; gi++) {
+    const yy = P.t + (gi / 4) * H;
+    ctx.strokeStyle = 'rgba(37,43,52,0.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(P.l, yy); ctx.lineTo(P.l + W, yy); ctx.stroke();
+    const val = maxV - gi * ((maxV - minV) / 4);
+    ctx.fillStyle = '#6a7078'; ctx.textAlign = 'right';
+    ctx.fillText('€' + compact(val), P.l - 6, yy + 4);
+  }
+
+  if (minV < 0) {
+    const y0 = yOf(0);
+    ctx.strokeStyle = '#2a3040'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(P.l, y0); ctx.lineTo(P.l + W, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* ── 1. Uncertainty band ── */
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(oVals[i]));
+  for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(pVals[i]));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(201,168,76,0.08)';
+  ctx.fill();
+
+  /* ── 2. Optimistic line (dashed, gold) ── */
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(201,168,76,0.45)';
+  ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(oVals[0]));
+    else ctx.lineTo(xOf(i), yOf(oVals[i]));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  /* ── 3. Pessimistic line (dashed, red) ── */
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(184,80,80,0.55)';
+  ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(pVals[0]));
+    else ctx.lineTo(xOf(i), yOf(pVals[i]));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  /* ── 4. Base line (solid, blue, thick) ── */
+  const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
+  grad.addColorStop(0, 'rgba(74,131,180,0.15)');
+  grad.addColorStop(1, 'rgba(74,131,180,0.02)');
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(0));
+  for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(bVals[i]));
+  ctx.lineTo(xOf(n - 1), yOf(0));
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(74,131,180,0.9)';
+  ctx.lineWidth = 2; ctx.setLineDash([]);
+  for (let i = 0; i < n; i++) {
+    if (i === 0) ctx.moveTo(xOf(0), yOf(bVals[0]));
+    else ctx.lineTo(xOf(i), yOf(bVals[i]));
+  }
+  ctx.stroke();
+
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath(); ctx.arc(xOf(i), yOf(bVals[i]), 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(74,131,180,0.9)'; ctx.fill();
+  }
+
+  /* ── X-axis labels ── */
+  ctx.fillStyle = '#6a7078'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(n / 8));
+  baseKeys.forEach((k, i) => {
+    if (i % step === 0) {
+      const lbl = k
+        .replace('AtAge', '').replace('AtEventRetirement', 'Ret')
+        .replace('AtEventDeath', 'Death').replace('AtEvent', '')
+        .replace(/AtMonthsFromNow(\d+)/, '$1m').trim();
+      ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CHART TOOLTIP
+───────────────────────────────────────────────────────────── */
+
+import { fmtEuro, fmtScore } from './format.js';
+
+/**
+ * Wire up the chart canvas mousemove/mouseleave tooltip handlers.
+ * Must be called after the DOM is ready.
+ */
+export function initChartTooltip() {
+  const canvas = document.getElementById('chart');
+  if (!canvas) return;
+
+  canvas.addEventListener('mousemove', e => {
+    if (!state.result?.timeline) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const P_L  = 72, P_R = 14;
+    const W    = rect.width - P_L - P_R;
+    const mx   = e.clientX - rect.left - P_L;
+    const tt   = document.getElementById('tt');
+    if (mx < 0 || mx > W) { tt.style.display = 'none'; return; }
+    const tl  = state.result.timeline;
+    const idx = Math.min(Math.round((mx / W) * (tl.length - 1)), tl.length - 1);
+    const pt  = tl[idx];
+    const net = (pt.assets || 0) + (pt.liabilities || 0);
+    document.getElementById('ttHead').textContent   = pt.label || '';
+    document.getElementById('ttAssets').textContent = fmtEuro(pt.assets);
+    document.getElementById('ttLiab').textContent   = fmtEuro(pt.liabilities);
+    document.getElementById('ttNet').textContent    = fmtEuro(net);
+    document.getElementById('ttScore').textContent  = fmtScore(pt.score);
+    tt.style.display = 'block';
+    tt.style.left    = (e.clientX + 14) + 'px';
+    tt.style.top     = (e.clientY - 50) + 'px';
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    document.getElementById('tt').style.display = 'none';
+  });
+}

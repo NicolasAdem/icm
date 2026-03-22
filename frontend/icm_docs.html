@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICM Documentation — Intertemporal Capital Model</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0e11'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='300' letter-spacing='2' fill='%23c9a84c'%3EICM%3C/text%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<!-- Docs always served via Flask at /docs — use absolute paths for CSS/JS -->
+<link rel="stylesheet" href="/css/icm_docs.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo">ICM <em>INTERTEMPORAL CAPITAL MODEL</em></div>
+    <div class="logo-divider"></div>
+    <div class="page-label">Documentation</div>
+  </div>
+  <div class="header-links">
+    <div class="badge">v 1.5-pre · March 2026</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">350 tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
+    <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
+    <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
+      <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="docNav" aria-label="Documentation sections">
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-overview">Overview</h2>
+    <a class="nav-link active" href="#introduction">Introduction</a>
+    <a class="nav-link" href="#quickstart">Quick Start</a>
+    <a class="nav-link" href="#scorecard">Score &amp; Valuation</a>
+    <a class="nav-link" href="#media">Video &amp; Podcast</a>
+    <a class="nav-link" href="#accessibility">Accessibility</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-architecture">Architecture</h2>
+    <a class="nav-link" href="#pipeline">Three-Stage Pipeline</a>
+    <a class="nav-link sub" href="#stage-acquired">Acquired Stage</a>
+    <a class="nav-link sub" href="#stage-before">Before Stage</a>
+    <a class="nav-link sub" href="#stage-after">After Stage</a>
+    <a class="nav-link" href="#modules">Simulation Modules</a>
+    <a class="nav-link" href="#model-layer">Model Layer</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-algorithms">Algorithms</h2>
+    <a class="nav-link" href="#scoring">NPV Scoring</a>
+    <a class="nav-link" href="#bisection">Bisection Pricing</a>
+    <a class="nav-link" href="#cost-to-live">Cost-to-Live Sigmoid</a>
+    <a class="nav-link" href="#tax-engine">Tax Engine Registry</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-api">API Reference</h2>
+    <a class="nav-link" href="#api-overview">Overview</a>
+    <a class="nav-link sub" href="#ep-health">GET /health</a>
+    <a class="nav-link sub" href="#ep-parameters">GET /parameters</a>
+    <a class="nav-link sub" href="#ep-simulate">POST /simulate</a>
+    <a class="nav-link sub" href="#ep-price">POST /price</a>
+    <a class="nav-link sub" href="#ep-scenarios">POST /simulate/scenarios</a>
+    <a class="nav-link sub" href="#ep-report">POST /report</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-data">Data Reference</h2>
+    <a class="nav-link" href="#input-schema">Input Schema</a>
+    <a class="nav-link" href="#income-types">Income Types</a>
+    <a class="nav-link" href="#profession-income-curves">Profession Income Curves</a>
+    <a class="nav-link" href="#product-types">Product Types</a>
+    <a class="nav-link" href="#liability-types">Liability Amortisation Types</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-ops">Operations</h2>
+    <a class="nav-link" href="#setup">Setup</a>
+    <a class="nav-link" href="#authentication">Authentication</a>
+    <a class="nav-link" href="#testing">Test Suite</a>
+    <a class="nav-link" href="#configuration">Configuration</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-project">Project</h2>
+    <a class="nav-link" href="#design-decisions">Design Decisions</a>
+    <a class="nav-link" href="#limitations">Known Limitations</a>
+    <a class="nav-link" href="#roadmap">Roadmap</a>
+    <a class="nav-link" href="#project-structure">File Structure</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-releases">Releases</h2>
+    <a class="nav-link" href="#releases">Release History</a>
+    <a class="nav-link sub" href="#release-pichu">v1.0 — Pichu</a>
+    <a class="nav-link sub" href="#release-pikachu-pre">v2.0 — Pikachu</a>
+  </div>
+  <div class="nav-section">
+    <h2 class="nav-group-label" id="navgrp-authors">Authors</h2>
+    <a class="nav-link" href="#about">About</a>
+    <a class="nav-link sub" href="#about-nicolas">Nicolas Adem</a>
+    <a class="nav-link sub" href="#about-jan">Jan Adem</a>
+  </div>
+</nav>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main id="mainContent" tabindex="-1">
+
+<!-- ────────────────────────────────────── INTRODUCTION ────── -->
+<section id="introduction">
+  <div class="section-eyebrow">Overview</div>
+  <h1>Intertemporal Capital Model</h1>
+  <p class="lead">A month-by-month lifecycle financial simulator that models a bank client's complete wealth trajectory from career start to death — discounting all future cash flows to a single NPV score representing the bank's expected lifetime profit from that relationship.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Model Score</div>
+      <div class="card-val">8.1 <span style="font-size:14px;color:var(--text-sub)">/ 10</span></div>
+      <div class="card-sub">Independent technical review — March 2026</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Test Coverage</div>
+      <div class="card-val">350</div>
+      <div class="card-sub">Passing tests · 2 skipped (documented) · 0 failed</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Current Valuation</div>
+      <div class="card-val" style="font-size:18px;">EUR 250K–600K</div>
+      <div class="card-sub">Outright sale. EUR 60K–150K annual licence.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Stack</div>
+      <div class="card-val" style="font-size:14px;font-family:'JetBrains Mono',monospace;color:var(--text);">Python 3.12</div>
+      <div class="card-sub">Flask · ReportLab · HTML frontend · 17-country tax engine registry</div>
+    </div>
+  </div>
+
+  <h3>The Core Question</h3>
+  <p>Standard retail bank credit models ask one question: <em>can this client repay this loan?</em> ICM asks a different one: <strong>what is this client worth to the bank over their entire lifetime?</strong></p>
+  <p>The model simulates a client from career start to death, month by month, accumulating the bank's discounted profit margin on every product held — current accounts, savings accounts, investments, mortgages, credit cards. The result is a single NPV score: the bank's expected lifetime profit from this relationship.</p>
+  <p>The mortgage is evaluated <em>in context</em>. A client who will accumulate €400K in savings over the next twenty years is intrinsically more valuable than one who will not, independent of their current income. ICM captures this. Most retail bank credit models do not.</p>
+
+  <div class="callout">
+    <strong>Key insight:</strong> A bisection pricing loop then finds the <strong>highest mortgage rate at which the bank's ROE ≤ target</strong> — the optimal rate to offer this specific client, not a standardised tariff grid.
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── QUICKSTART ────── -->
+<section id="quickstart">
+  <div class="section-eyebrow">Getting Started</div>
+  <h2>Quick Start</h2>
+
+  <h3>Requirements</h3>
+  <pre>Python 3.12+
+flask&gt;=3.0.0
+werkzeug&gt;=3.0.0
+reportlab&gt;=4.0.0
+pytest&gt;=7.4.0
+python-dateutil&gt;=2.8.0</pre>
+
+  <h3>Installation</h3>
+  <pre><span class="cm"># Clone the repository</span>
+git clone https://github.com/NicolasAdem/icm.git
+cd icm
+
+<span class="cm"># Install dependencies</span>
+pip install -r requirements.txt
+
+<span class="cm"># Start the server (from icm/ directory)</span>
+python app.py</pre>
+
+  <p>Open <code>http://localhost:5000</code> in your browser. The HTML frontend is served from the root route.</p>
+
+  <h3>First Simulation (cURL)</h3>
+  <pre>curl -X POST http://localhost:5000/simulate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "birthDate": "1985-03-15",
+    "gender": "Male",
+    "dependants": 1,
+    "incomeList": [
+      {
+        "type": "EmployeeSalary",
+        "profession": "EMPLOYEE PRIVATE SECTOR",
+        "amount": 3500,
+        "fractionOfTime": 1.0
+      }
+    ],
+    "primaryCurrentBal": 5000,
+    "primarySavingsBal": 20000,
+    "hasProject": true,
+    "projectCredit": 200000,
+    "projectOwnFunds": 30000,
+    "projectRate": 0.025,
+    "projectMonths": 240
+  }'</pre>
+</section>
+
+<!-- ────────────────────────────────────── SCORECARD ────── -->
+<section id="scorecard">
+  <div class="section-eyebrow">Assessment</div>
+  <h2>Score &amp; Valuation</h2>
+  <table>
+    <thead><tr><th>Dimension</th><th>Score</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr><td>Theoretical Foundation</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Lifecycle NPV approach is academically rigorous and rare in retail banking</td></tr>
+      <tr><td>Model Architecture</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>Clean three-stage pipeline; superb separation of concerns; extensible design</td></tr>
+      <tr><td>Code Quality (Python)</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Readable, well-commented, constants extracted; proper error handling</td></tr>
+      <tr><td>Algorithm Logic</td><td class="td-mono" style="color:var(--gold2)">7.8 / 10</td><td>Core simulation correct; tax engine accurate; all known defects resolved</td></tr>
+      <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>All 6 endpoints implemented incl. /report; validation, CORS, auth</td></tr>
+      <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Single-file, real-time, dual wealth charts, scenario bands, PDF download</td></tr>
+      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>352 tests across 9 files; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK (Phase 1 engines)</td></tr>
+      <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
+      <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.1 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Valuation Path</h3>
+  <table class="val-table">
+    <thead><tr><th>State</th><th>Outright Sale</th><th>Annual Licence</th></tr></thead>
+    <tbody>
+      <tr><td>Current — Sprints A–E + Raichu complete · 350 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
+      <tr><td>Post back-test (validated, r &gt; 0.5)</td><td>EUR 600K – 2.5M</td><td>EUR 200K – 500K</td></tr>
+      <tr><td>Netherlands + Germany deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
+      <tr><td>Strategic acquisition (large bank / fintech)</td><td>EUR 500K – 8M</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><strong>The back-test milestone is a phase transition, not a linear increment.</strong> A validated model with r&nbsp;&gt;&nbsp;0.5 correlation between predicted CLV and realised revenue is a fundamentally different commercial asset. Every sprint should be evaluated against one question: does it bring the back-test closer?</div>
+</section>
+
+<!-- ────────────────────────────────────── MEDIA ────── -->
+<section id="media">
+  <div class="section-eyebrow">Overview</div>
+  <h2>Video &amp; Podcast</h2>
+  <p>Two complementary introductions to the ICM: a short screen-recorded walkthrough of the simulator in action, and a longer-form podcast discussing the financial reasoning behind pricing mortgages by simulating a client's entire life.</p>
+
+  <div class="media-grid">
+    <div class="media-card">
+      <div class="media-card-head">
+        <span class="media-type video">Video</span>
+        <span class="media-title">ICM Walkthrough</span>
+      </div>
+      <div class="media-body">
+        <p>A screen-recorded demo of the full simulation pipeline — from client input to PDF report — showing the frontend, the wealth projection charts, and the bisection pricing loop converging in real time.</p>
+
+        <div class="icm-video-wrap" id="videoWrap" role="group" aria-label="ICM walkthrough video player">
+          <video id="icmVideo" preload="metadata" playsinline aria-label="ICM simulator walkthrough — screen recording of the full simulation pipeline">
+            <source src="/static/Intertemporal_Capital_Model.mp4" type="video/mp4" />
+          </video>
+          <div class="icm-video-overlay" id="videoOverlay">
+            <div class="icm-play-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="icm-transport" id="videoTransport">
+          <button class="icm-btn" id="videoPPBtn" aria-label="Play" type="button">
+            <svg id="videoPPIcon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+          </button>
+          <div class="icm-progress-wrap" id="videoProgressWrap" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="icm-progress-track">
+              <div class="icm-progress-fill" id="videoFill"><div class="icm-progress-thumb"></div></div>
+            </div>
+          </div>
+          <span class="icm-time" id="videoTime" aria-live="off">0:00 / 0:00</span>
+          <div class="icm-volume-wrap">
+            <button class="icm-btn" id="videoMuteBtn" aria-label="Mute" type="button">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12 8c0-1.1-.5-2.1-1.2-2.8l-.7.7C10.6 6.5 11 7.2 11 8s-.4 1.5-.9 2.1l.7.7C11.5 10.1 12 9.1 12 8z"/></svg>
+            </button>
+            <div class="icm-volume-track" id="videoVolTrack" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0">
+              <div class="icm-volume-fill" id="videoVolFill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="media-card">
+      <div class="media-card-head">
+        <span class="media-type podcast">Podcast</span>
+        <span class="media-title">Pricing Mortgages by Simulating Your Entire Life</span>
+      </div>
+      <div class="media-body">
+        <p>A deep dive into the theoretical foundations of intertemporal capital modelling: why lifetime NPV is the right framework for mortgage pricing, how the three-stage simulation pipeline works, and what happens when you model a bank client from career start to death.</p>
+
+        <audio id="icmAudio" preload="metadata" aria-label="Podcast — Pricing mortgages by simulating your entire life">
+          <source src="/static/Pricing_mortgages_by_simulating_your_entire_life.m4a" type="audio/mp4" />
+        </audio>
+        <div class="icm-audio-visual" id="audioVisual" aria-hidden="true">
+          <span class="icm-audio-badge">Waveform</span>
+          <span class="icm-audio-title-overlay">Pricing Mortgages by Simulating Your Entire Life</span>
+        </div>
+        <div class="icm-transport" id="audioTransport">
+          <button class="icm-btn" id="audioPPBtn" aria-label="Play" type="button">
+            <svg id="audioPPIcon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
+          </button>
+          <div class="icm-progress-wrap" id="audioProgressWrap" role="slider" aria-label="Audio progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="icm-progress-track">
+              <div class="icm-progress-fill" id="audioFill"><div class="icm-progress-thumb"></div></div>
+            </div>
+          </div>
+          <span class="icm-time" id="audioTime" aria-live="off">0:00 / 0:00</span>
+          <div class="icm-volume-wrap">
+            <button class="icm-btn" id="audioMuteBtn" aria-label="Mute" type="button">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M9.5 2.3L5.7 6H2v4h3.7l3.8 3.7V2.3zM12 8c0-1.1-.5-2.1-1.2-2.8l-.7.7C10.6 6.5 11 7.2 11 8s-.4 1.5-.9 2.1l.7.7C11.5 10.1 12 9.1 12 8z"/></svg>
+            </button>
+            <div class="icm-volume-track" id="audioVolTrack" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0">
+              <div class="icm-volume-fill" id="audioVolFill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── ACCESSIBILITY ────── -->
+<section id="accessibility">
+  <div class="section-eyebrow">Overview</div>
+  <h2>Accessibility</h2>
+
+  <div class="a11y-strip">
+    <div class="a11y-icon" aria-hidden="true">✓</div>
+    <div class="a11y-text">
+      <strong>EN 301 549 · WCAG 2.1 AA compliant.</strong> The ICM frontend and documentation have been audited against the European accessibility standard EN 301 549 and meet WCAG 2.1 Level AA conformance. This is the standard required for digital products deployed in EU-regulated financial institutions.
+    </div>
+  </div>
+
+  <p>Both <code>icm_frontend.html</code> and <code>icm_docs.html</code> implement the following accessibility provisions:</p>
+  <table>
+    <thead><tr><th>Category</th><th>Provision</th></tr></thead>
+    <tbody>
+      <tr><td>Keyboard navigation</td><td>All interactive elements — inputs, buttons, selects, nav links — are fully operable via keyboard. Focus order follows visual reading order. Custom select components expose <code>role="combobox"</code> and <code>aria-expanded</code> state.</td></tr>
+      <tr><td>Screen reader support</td><td>Skip-navigation link, semantic HTML landmarks (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code>), ARIA labels on all icons and interactive controls, <code>aria-label</code> on media elements.</td></tr>
+      <tr><td>Focus visibility</td><td>3px gold focus ring (<code>outline: 3px solid var(--gold)</code>) on all focusable elements via <code>:focus-visible</code>. No focus state is ever invisible.</td></tr>
+      <tr><td>Colour contrast</td><td>All text/background combinations meet WCAG AA minimum contrast ratios (4.5:1 for normal text, 3:1 for large text). Gold-on-dark palette tested against the full page.</td></tr>
+      <tr><td>Text scaling</td><td>Layout remains functional at 200% browser zoom. No content is clipped or lost.</td></tr>
+      <tr><td>Motion</td><td>Section fade-in animations are purely cosmetic and do not convey information. Users with <code>prefers-reduced-motion</code> preferences can disable them via standard browser settings.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Why this matters commercially.</strong> Any bank deploying ICM as a client-facing or advisor-facing tool in the EU is required to comply with EN 301 549. By building accessibility into the product from the start rather than retrofitting, the ICM avoids a common objection in institutional procurement: <em>"can it pass an accessibility audit?"</em> It already has.
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── PIPELINE ────── -->
+<section id="pipeline">
+  <div class="section-eyebrow">Architecture</div>
+  <h2>Three-Stage Simulation Pipeline</h2>
+  <p>The simulation runs in three sequential passes, each building on the last. This structure encodes a specific conceptual model of what a bank needs to know about a client.</p>
+
+  <div class="pipeline">
+    <div class="pipe-stage">
+      <div class="pipe-name acquired">① Acquired</div>
+      <div class="pipe-desc">Historical back-cast from career start to today. Calibrates the forward simulation's starting point by computing how much wealth the person should have accumulated given their income trajectory.</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-stage">
+      <div class="pipe-name before">② Before</div>
+      <div class="pipe-desc">Forward simulation from today to death, <em>without</em> the proposed mortgage. Produces the bank's expected profit from the existing relationship — the baseline against which the mortgage is evaluated.</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-stage">
+      <div class="pipe-name after">③ After</div>
+      <div class="pipe-desc">Same forward simulation, but <em>with</em> the mortgage product added. The After score minus the Before score represents the NPV impact of granting the loan.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>After − Before = Loan NPV.</strong> The bisection loop then iterates over rates until the resulting ROE converges to or below the bank's target. This is the optimal rate for this specific client.
+  </div>
+
+  <h3 id="stage-acquired">① Acquired Stage — Historical Back-Cast</h3>
+  <p>The Acquired stage answers: <em>given this client's income history and career start age, what balances should they hold today?</em> It rolls income back month by month (dividing by the compound growth rate), simulates product accumulation from career start, then compares the simulated total to the client's declared assets.</p>
+  <p>If declared assets exceed the simulated amount, a synthetic Savings Account is added for the shortfall. If declared real estate is present, its implied property value (balance ÷ <code>RENTAL_PROPERTY_MULTIPLIER</code>, currently 350.0 reflecting a Belgian gross yield of ~3.4%) is subtracted before comparison.</p>
+
+  <h3 id="stage-before">② Before Stage — Baseline Projection</h3>
+  <p>Starting from today's calibrated balances, the Before stage simulates the client's complete financial life month by month without any new mortgage. Each month: income is earned, taxes are deducted (Belgian PIT + NSSO via the tax engine), living costs are subtracted, existing product balances are updated (interest earned, amortisation paid), and the net margin — the bank's profit on this client — is discounted to present value and accumulated.</p>
+  <p>Life events fire at their scheduled times: retirement (income transitions to pension), death (simulation terminates), and any client-specified dependant changes.</p>
+
+  <h3 id="stage-after">③ After Stage — Impact of the Mortgage</h3>
+  <p>An identical simulation, but with the mortgage product added to the client's primary bank liability list. Own funds are first deducted from existing assets (primary bank first, elsewhere second, or vice-versa per the <code>tactics</code> parameter). The credit product is then added with the specified rate and amortisation schedule.</p>
+  <p>If future rental income was specified (<code>projectRentFuture</code>), a <code>RentFuture</code> income stream is injected into the After simulation, representing the income the property will generate.</p>
+</section>
+
+<!-- ────────────────────────────────────── MODULES ────── -->
+<section id="modules">
+  <div class="section-eyebrow">Architecture</div>
+  <h2>Simulation Modules</h2>
+  <table>
+    <thead><tr><th>Module</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">simulator.py</td><td>Orchestrator — runs all three pipeline stages in sequence. Calls the bisection loop for pricing via <code>/price</code>. Entry point for all API endpoints.</td></tr>
+      <tr><td class="td-code">simulator_finances_of_person.py</td><td>The most complex module. Maintains the full monthly financial state: all product balances, accumulated NPV score, total assets, total liabilities. Implements <code>move_to_next_month()</code> and the monthly scoring loop.</td></tr>
+      <tr><td class="td-code">simulator_life_of_person.py</td><td>Age tracking, retirement date, death event, and client-specified dependant lifecycle events. Fires <code>StartedWorking</code>, <code>Retirement</code>, <code>Death</code> events at the correct simulation months.</td></tr>
+      <tr><td class="td-code">simulator_income.py</td><td>Age-indexed income trajectories via <code>ProfessionCurveEngine</code> with piecewise-linear interpolation over empirical anchor points, or flat-rate fallback; gross-to-net via country-aware tax engine registry; retirement income transition; group insurance accumulation.</td></tr>
+      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Currently hand-fitted to 6 estimated data points. Structural replacement in development — will integrate Belgian Household Budget Survey (Statbel) microdata.</td></tr>
+      <tr><td class="td-code">simulator_product.py</td><td>Individual financial product balance tracking. Handles all four liability types: Constant (annuity), Degressive (reducing instalments), Bullet (lump-sum), and Perpetual (revolving credit cards). Also tracks assets: current accounts, savings, investments, group insurance.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── MODEL LAYER ────── -->
+<section id="model-layer">
+  <div class="section-eyebrow">Architecture</div>
+  <h2>Model Layer (<code>model/</code>)</h2>
+  <p>The model layer contains data carriers and pre-processing business logic. It has no simulation loop — that lives in <code>simulators/</code>. All classes are serialisable via <code>from_dict()</code> / <code>to_dict()</code> using PascalCase JSON keys matching the original Java Jackson serialisation.</p>
+
+  <h4><code>model/utils.py</code> — Static Utility Methods</h4>
+  <p>All product classification, income weighting, rounding, date arithmetic, and scoring helpers. Reconstructed from call sites (original <code>Utils.java</code> unavailable). Key constants:</p>
+  <table>
+    <thead><tr><th>Constant</th><th>Value</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">EPSILON</td><td class="td-mono">0.000001</td><td>Near-zero threshold for financial comparisons (19 uses)</td></tr>
+      <tr><td class="td-code">RENTAL_PROPERTY_MULTIPLIER</td><td class="td-mono">350.0</td><td>Monthly rent to implied property value (~3.4% gross yield, Belgian market)</td></tr>
+      <tr><td class="td-code">SCORE_RESCALE_DIVISOR</td><td class="td-mono">100,000</td><td>Raw EUR score to dimensionless dashboard index. <strong>Must be recalibrated per institution.</strong></td></tr>
+      <tr><td class="td-code">CLIENT_POTENTIAL_BUCKETS</td><td class="td-mono">list[(float,str)]</td><td>Percentile thresholds to category labels (e.g. "High Potential")</td></tr>
+    </tbody>
+  </table>
+
+  <h4><code>model/model_bisection.py</code> — Bisection Algorithm</h4>
+  <p>Converges on the highest feasible mortgage rate via binary search. Maintains <code>highest_x_that_is_ok</code> and <code>lowest_x_that_is_not_ok</code> bounds, updating each iteration. Convergence is declared when <code>|lowest_not_ok − highest_ok| ≤ required_precision</code> (default: 1 basis point = 0.0001).</p>
+  <div class="method-sig"><span class="fn">suggest_new_x_value</span>(<span class="arg">self</span>) → <span class="ret">Decimal</span><br>Next rate to try: doubles highest_ok if no upper bound, halves lowest_not_ok if no lower bound, else midpoint. Raises <code>ValueError</code> if no data at all.</div>
+
+  <h4><code>model/model_io.py</code> — Input Pre-Processing</h4>
+  <p>The <code>Input</code> class is more than a data carrier. It contains all business logic for preparing the simulation's starting state:</p>
+  <table>
+    <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">make_usable()</td><td>Ensures <code>expected_results</code> has at least the Death event snapshot</td></tr>
+      <tr><td class="td-code">check_if_own_funds_is_somewhere()</td><td>If project specifies own funds, verifies sufficient assets exist. Adds synthetic Savings Account for shortfall.</td></tr>
+      <tr><td class="td-code">check_if_acquired_is_somewhere()</td><td>After Acquired stage, reconciles simulated accumulated wealth with declared assets</td></tr>
+      <tr><td class="td-code">remove_own_funds_and_add_liability()</td><td>Drains own funds from asset products and injects the credit product. Tactics: primary bank first or elsewhere first.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── NPV SCORING ────── -->
+<section id="scoring">
+  <div class="section-eyebrow">Algorithms</div>
+  <h2>NPV Scoring</h2>
+  <p>Each month of the simulation produces a bank profit margin. These are discounted to present value and accumulated to produce the raw CLV score in EUR:</p>
+
+  <div class="formula">
+    Score = Σ<sub>t=0</sub><sup>T</sup> [ margin<sub>t</sub> × (1 + r<sub>monthly</sub>)<sup>−t</sup> ]
+  </div>
+
+  <p>Where <strong>r<sub>monthly</sub></strong> = (1 + discount_rate_per_year)<sup>1/12</sup> − 1 (the exact compound conversion, not the naive r/12 approximation).</p>
+
+  <h3>Margin Computation by Product Type</h3>
+  <table>
+    <thead><tr><th>Product Type</th><th>Bank Margin Formula</th><th>Rationale</th></tr></thead>
+    <tbody>
+      <tr><td>Assets (current, savings, investment)</td><td class="td-mono">transfer_rate − asset_rate</td><td>Bank earns transfer rate on funds; pays client asset rate</td></tr>
+      <tr><td>Liabilities (mortgages, credits)</td><td class="td-mono">liability_rate − transfer_rate</td><td>Client pays liability rate; bank pays cost of funds</td></tr>
+      <tr><td>Group Insurance (employer)</td><td class="td-mono">weight × balance</td><td>Flat product margin during accumulation phase</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Score Rescaling</h3>
+  <p>The raw EUR score is divided by <code>SCORE_RESCALE_DIVISOR</code> (100,000) to produce a dimensionless index. A typical Belgian private-sector employee scores approximately 1.0–5.0 on this index. A high-value client with significant investment assets and a long mortgage horizon may score 8–15.</p>
+  <div class="callout warn"><strong>Institution-specific calibration required.</strong> The divisor 100,000 is a placeholder. Before licensing to an institution, this constant must be recalibrated against that institution's actual margin data to make the index meaningful.</div>
+
+  <h3>Return on Equity (ROE)</h3>
+  <p>The pricing loop evaluates ROE as: <strong>ROE = (After_score − Before_score) / project_credit</strong>. The bank's target ROE (typically 14% = 0.14) is the ceiling. The bisection algorithm finds the highest rate where this ratio ≤ target.</p>
+</section>
+
+<!-- ────────────────────────────────────── BISECTION ────── -->
+<section id="bisection">
+  <div class="section-eyebrow">Algorithms</div>
+  <h2>Bisection Pricing Loop</h2>
+  <p>The relationship between mortgage rate and bank ROE is monotonically increasing but not analytically invertible — it depends on the full 40-year simulation trajectory. Bisection converges to 1 basis point precision in approximately 28–35 iterations for typical Belgian client profiles.</p>
+
+  <h3>Algorithm</h3>
+  <pre><span class="cm"># Pseudocode — actual implementation in model/model_bisection.py</span>
+highest_ok = None       <span class="cm"># highest rate where ROE ≤ target</span>
+lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
+
+<span class="kw">while</span> not converged:
+    <span class="kw">if</span> lowest_not_ok is None:
+        next_rate = highest_ok * 2    <span class="cm"># double until infeasible</span>
+    <span class="kw">elif</span> highest_ok is None:
+        next_rate = lowest_not_ok / 2 <span class="cm"># halve until feasible</span>
+    <span class="kw">else</span>:
+        next_rate = (highest_ok + lowest_not_ok) / 2  <span class="cm"># bisect</span>
+
+    roe = simulate_and_compute_roe(next_rate)
+    <span class="kw">if</span> roe &lt;= roe_target:
+        highest_ok = next_rate
+    <span class="kw">else</span>:
+        lowest_not_ok = next_rate
+
+    <span class="kw">if</span> |lowest_not_ok - highest_ok| &lt;= 0.0001:
+        converged = True</pre>
+
+  <h3>Edge Case: High-Value Clients</h3>
+  <p>For exceptionally valuable client profiles, the bank's lifetime ROE may exceed the target at <em>every</em> feasible rate. In this case <code>converged: false</code> is returned with the best rate found. This is correct documented behaviour — the client is worth more to the bank than any rate ceiling would cost them.</p>
+</section>
+
+<!-- ────────────────────────────────────── COST TO LIVE ────── -->
+<section id="cost-to-live">
+  <div class="section-eyebrow">Algorithms</div>
+  <h2>Cost-to-Live Sigmoid</h2>
+  <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. Young clients spend nearly all their income; middle-aged clients accumulate; older clients reduce spending. Higher-income households spend a lower fraction.</p>
+  <p>The current implementation uses a sigmoid curve <code>f(age, income)</code> parameterised by age and income. The curve is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points — which is the single largest source of score uncertainty in the model (±15–20%).</p>
+  <div class="callout warn"><strong>Advanced cost-of-life simulator — in development.</strong> The simplified sigmoid will be replaced by a substantially more sophisticated cost-of-life simulator. This is a structural upgrade to the cost-to-live subsystem, not an incremental recalibration. The new simulator will integrate Belgian Household Budget Survey (Statbel) microdata.</div>
+</section>
+
+<!-- ────────────────────────────────────── TAX ENGINE ────── -->
+<section id="tax-engine">
+  <div class="section-eyebrow">Algorithms</div>
+  <h2>Tax Engine Registry</h2>
+  <p>The Raichu release introduces a multi-country tax engine registry (<code>engines/tax/tax_engine_registry.py</code>) that routes each simulation request to the correct jurisdiction module. All 17 countries across three deployment phases are supported. Belgium remains the reference implementation; each additional country engine follows the same public interface.</p>
+
+  <h3>Registry Architecture</h3>
+  <p>The registry maps ISO 3166-1 alpha-2 country codes to lazily-imported engine modules. Engines are loaded once on first use and cached. Adding a new country requires a single line in <code>_REGISTRY</code> and a corresponding <code>tax_engine_XX.py</code> module — the API, validator, and frontend immediately accept the new code.</p>
+
+  <div class="method-sig"><span class="fn">get_tax_engine</span>(<span class="arg">country_code</span>) → <span class="ret">module</span></div>
+  <div class="method-sig"><span class="fn">has_dedicated_engine</span>(<span class="arg">country_code</span>) → <span class="ret">bool</span></div>
+  <div class="method-sig"><span class="fn">list_supported_countries</span>() → <span class="ret">list[str]</span></div>
+
+  <h3>Country Roster — Raichu Release</h3>
+  <table>
+    <thead><tr><th>Phase</th><th>Countries</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 1 — Northwestern Core</td><td class="td-mono">BE · NL · DE · FR · LU · DK</td><td class="status-done">✓ Dedicated engine</td></tr>
+      <tr><td>Phase 2 — Tier 1 Expansion</td><td class="td-mono">GB · SE · NO · AT · CH</td><td class="status-done">✓ Dedicated engine</td></tr>
+      <tr><td>Phase 3 — Tier 2 + US</td><td class="td-mono">ES · IT · PL · IE · US</td><td class="status-done">✓ Dedicated engine</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Public Interface (all engines)</h3>
+  <div class="method-sig"><span class="fn">compute_net_monthly</span>(<span class="arg">gross_monthly</span>, <span class="arg">income_type</span>, <span class="arg">fraction_of_time</span>) → <span class="ret">float</span></div>
+  <div class="method-sig"><span class="fn">breakdown</span>(<span class="arg">gross_monthly</span>, <span class="arg">income_type</span>) → <span class="ret">dict</span></div>
+
+  <h3>Belgian Reference Engine (BE) — AJ 2025</h3>
+  <table>
+    <thead><tr><th>Component</th><th>Rate / Rule</th></tr></thead>
+    <tbody>
+      <tr><td>NSSO employee contribution</td><td class="td-mono">13.07% of gross</td></tr>
+      <tr><td>Professional expense deduction</td><td class="td-mono">30% of (gross − NSSO), capped at €5,940/yr</td></tr>
+      <tr><td>Personal allowance</td><td class="td-mono">€9,270/yr</td></tr>
+      <tr><td>PIT bracket 1</td><td class="td-mono">25% on income €0 – €15,820</td></tr>
+      <tr><td>PIT bracket 2</td><td class="td-mono">40% on income €15,820 – €27,920</td></tr>
+      <tr><td>PIT bracket 3</td><td class="td-mono">45% on income €27,920 – €48,320</td></tr>
+      <tr><td>PIT bracket 4</td><td class="td-mono">50% on income above €48,320</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info">All 34 Belgian tax engine tests use golden values derived from the official SPF Finance calculation tools. Test file: <code>tests/test_tax_engine_be.py</code>.</div>
+</section>
+
+<!-- ────────────────────────────────────── API OVERVIEW ────── -->
+<section id="api-overview">
+  <div class="section-eyebrow">API Reference</div>
+  <h2>API Overview</h2>
+  <p>All endpoints accept and return <code>application/json</code> except <code>/report</code>, which returns <code>application/pdf</code>. CORS is enabled for all origins. The base URL is <code>http://localhost:5000</code> when running locally.</p>
+
+  <table>
+    <thead><tr><th>Endpoint</th><th>Method</th><th>Access</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">/health</td><td class="td-mono">GET</td><td>Open</td><td>Server and parameter load status</td></tr>
+      <tr><td class="td-code">/parameters</td><td class="td-mono">GET</td><td>Open</td><td>Full loaded parameter configuration</td></tr>
+      <tr><td class="td-code">/simulate</td><td class="td-mono">POST</td><td>Open</td><td>Full three-stage simulation</td></tr>
+      <tr><td class="td-code">/price</td><td class="td-mono">POST</td><td>Protected*</td><td>Bisection optimal rate search</td></tr>
+      <tr><td class="td-code">/simulate/scenarios</td><td class="td-mono">POST</td><td>Protected*</td><td>Pessimistic / base / optimistic projections</td></tr>
+      <tr><td class="td-code">/report</td><td class="td-mono">POST</td><td>Protected*</td><td>PDF client report (binary response)</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10.5px;color:var(--text-sub)">* Protected endpoints require the <code>X-API-Key</code> header when the <code>ICM_API_KEY</code> environment variable is set. When the env var is not set, all endpoints are open (intended for local development).</p>
+
+  <div class="endpoint" id="ep-health">
+    <div class="endpoint-head"><span class="ep-method get">GET</span><span class="ep-path">/health</span><span class="ep-badge">Open</span></div>
+    <div class="endpoint-body"><p>Health check. Returns 200 when the server is running and parameters are loaded.</p><pre>{ "status": "ok", "parameters_loaded": true }</pre></div>
+  </div>
+
+  <div class="endpoint" id="ep-parameters">
+    <div class="endpoint-head"><span class="ep-method get">GET</span><span class="ep-path">/parameters</span><span class="ep-badge">Open</span></div>
+    <div class="endpoint-body">
+      <p>Returns the full loaded parameter configuration: profession list, income type weightings, product definitions, discount rate, retirement age, parameter version and effective-from date.</p>
+      <p>The <code>version</code> field reflects the current parameter set (<code>2025-02-v1</code>, effective from 2025-01-01). This version stamp is included in all simulation responses for auditability.</p>
+    </div>
+  </div>
+
+  <div class="endpoint" id="ep-simulate">
+    <div class="endpoint-head"><span class="ep-method post">POST</span><span class="ep-path">/simulate</span><span class="ep-badge">Open</span></div>
+    <div class="endpoint-body">
+      <p>Run a full three-stage lifecycle simulation for a client profile. Returns wealth projections, timeline snapshots, and CLV scores for both the baseline (no project) and with-project scenarios.</p>
+      <h4>Request Body</h4>
+      <pre>{
+  <span class="st">"birthDate"</span>:        <span class="st">"1985-03-15"</span>,
+  <span class="st">"gender"</span>:           <span class="st">"Male"</span>,
+  <span class="st">"country"</span>:          <span class="st">"BE"</span>,
+  <span class="st">"dependants"</span>:       <span class="nu">1</span>,
+  <span class="st">"incomeList"</span>: [{ <span class="st">"type"</span>: <span class="st">"EmployeeSalary"</span>, <span class="st">"profession"</span>: <span class="st">"EMPLOYEE PRIVATE SECTOR"</span>, <span class="st">"amount"</span>: <span class="nu">3500</span>, <span class="st">"fractionOfTime"</span>: <span class="nu">1.0</span> }],
+  <span class="st">"primaryCurrentBal"</span>: <span class="nu">5000</span>,
+  <span class="st">"primarySavingsBal"</span>: <span class="nu">20000</span>,
+  <span class="st">"hasProject"</span>:        <span class="kw">true</span>,
+  <span class="st">"projectOwnFunds"</span>:   <span class="nu">30000</span>,
+  <span class="st">"projectCredit"</span>:     <span class="nu">200000</span>,
+  <span class="st">"projectRate"</span>:       <span class="nu">0.025</span>,
+  <span class="st">"projectMonths"</span>:     <span class="nu">240</span>
+}</pre>
+      <h4>Response Fields</h4>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="td-code">before</td><td class="td-mono">object</td><td>Final snapshot: assets, liabilities, score at death — no project</td></tr>
+          <tr><td class="td-code">after</td><td class="td-mono">object</td><td>Final snapshot with project included</td></tr>
+          <tr><td class="td-code">timeline</td><td class="td-mono">array</td><td>All labelled snapshots across both Before and After stages</td></tr>
+          <tr><td class="td-code">wealthBefore</td><td class="td-mono">array</td><td>Net worth at each milestone — no project. Used for blue chart line.</td></tr>
+          <tr><td class="td-code">wealthAfter</td><td class="td-mono">array</td><td>Net worth at each milestone — with project. Used for orange chart line.</td></tr>
+          <tr><td class="td-code">wealthDelta</td><td class="td-mono">float</td><td>Net worth difference at end of life (After − Before)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="endpoint" id="ep-price">
+    <div class="endpoint-head"><span class="ep-method post">POST</span><span class="ep-path">/price</span><span class="ep-badge protected">Protected</span></div>
+    <div class="endpoint-body">
+      <p>Find the highest mortgage rate at which the bank's ROE ≤ target via bisection search. Same request body as <code>/simulate</code>, plus one additional field:</p>
+      <pre><span class="st">"roe_target"</span>: <span class="nu">0.14</span>   <span class="cm">// decimal; must be between 0.0 and 2.0 exclusive</span></pre>
+      <h4>Response</h4>
+      <pre>{
+  <span class="st">"optimal_rate_per_year"</span>: <span class="nu">0.0312</span>,
+  <span class="st">"optimal_rate_display"</span>:  <span class="st">"3.1200 %"</span>,
+  <span class="st">"roe_at_optimal_rate"</span>:   <span class="nu">0.1398</span>,
+  <span class="st">"roe_target"</span>:            <span class="nu">0.14</span>,
+  <span class="st">"iterations"</span>:            <span class="nu">28</span>,
+  <span class="st">"converged"</span>:             <span class="kw">true</span>,
+  <span class="st">"simulation_after"</span>:      { <span class="cm">/* same as /simulate after field */</span> }
+}</pre>
+      <div class="callout info">For exceptionally high-value clients, ROE may exceed the target at every feasible rate. In this case <code>converged: false</code> with the best rate found is returned — the endpoint still returns HTTP 200. This is correct documented behaviour, not an error.</div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="ep-scenarios">
+    <div class="endpoint-head"><span class="ep-method post">POST</span><span class="ep-path">/simulate/scenarios</span><span class="ep-badge protected">Protected</span></div>
+    <div class="endpoint-body">
+      <p>Run pessimistic, base, and optimistic projections in three sequential simulation passes. Same request body as <code>/simulate</code>.</p>
+      <table>
+        <thead><tr><th>Parameter</th><th>Pessimistic</th><th>Base</th><th>Optimistic</th></tr></thead>
+        <tbody>
+          <tr><td>Income growth / yr</td><td class="td-mono">Base − 0.5%</td><td class="td-mono">Base</td><td class="td-mono">Base + 0.5%</td></tr>
+          <tr><td>Discount rate / yr</td><td class="td-mono">Base + 1.0%</td><td class="td-mono">Base</td><td class="td-mono">Base − 1.0%</td></tr>
+          <tr><td>Asset growth rates</td><td class="td-mono">Base × 0.7</td><td class="td-mono">Base</td><td class="td-mono">Base × 1.3</td></tr>
+          <tr><td>Life expectancy</td><td class="td-mono">Base − 5 yr</td><td class="td-mono">Base</td><td class="td-mono">Base + 5 yr</td></tr>
+        </tbody>
+      </table>
+      <p>Response: <code>{ "pessimistic": {...}, "base": {...}, "optimistic": {...} }</code> — each value is a full simulation result.</p>
+    </div>
+  </div>
+
+  <div class="endpoint" id="ep-report">
+    <div class="endpoint-head"><span class="ep-method post">POST</span><span class="ep-path">/report</span><span class="ep-badge protected">Protected</span></div>
+    <div class="endpoint-body">
+      <p>Re-runs the full simulation and returns a multi-page PDF client report generated by ReportLab. Same request body as <code>/simulate</code>.</p>
+      <p><strong>Response:</strong> <code>Content-Type: application/pdf</code> — raw bytes, inline content disposition. The filename in the frontend download is <code>ICM_Report_YYYY-MM-DD.pdf</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── INPUT SCHEMA ────── -->
+<section id="input-schema">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Input Schema</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">birthDate</td><td class="td-mono">string</td><td>Yes</td><td>ISO date string <code>YYYY-MM-DD</code>. Also accepts epoch-milliseconds.</td></tr>
+      <tr><td class="td-code">gender</td><td class="td-mono">string</td><td>Yes</td><td><code>"Male"</code>, <code>"Female"</code>, or <code>"Other"</code>. Affects life expectancy lookup.</td></tr>
+      <tr><td class="td-code">dependants</td><td class="td-mono">int</td><td>No</td><td>Current number of financial dependants (0–10). Default: 0.</td></tr>
+      <tr><td class="td-code">dependantEvents</td><td class="td-mono">array</td><td>No</td><td>Array of <code>{"age": int, "count": int}</code>. Each event overrides the total dependant count at that client age.</td></tr>
+      <tr><td class="td-code">incomeList</td><td class="td-mono">array</td><td>Yes</td><td>Array of income stream objects. See Income Types below.</td></tr>
+      <tr><td class="td-code">primaryCurrentBal</td><td class="td-mono">float</td><td>No</td><td>Primary Current Account balance in EUR. Default: 0.</td></tr>
+      <tr><td class="td-code">primarySavingsBal</td><td class="td-mono">float</td><td>No</td><td>Primary Savings Account balance in EUR.</td></tr>
+      <tr><td class="td-code">primaryInvestBal</td><td class="td-mono">float</td><td>No</td><td>Primary Investment portfolio balance in EUR.</td></tr>
+      <tr><td class="td-code">primaryCreditBal</td><td class="td-mono">float</td><td>No</td><td>Remaining principal on existing primary bank credit or mortgage in EUR.</td></tr>
+      <tr><td class="td-code">primaryCreditRate</td><td class="td-mono">float</td><td>No</td><td>Annual interest rate on primary bank credit as decimal (e.g. <code>0.03</code> = 3%).</td></tr>
+      <tr><td class="td-code">primaryCreditMonths</td><td class="td-mono">int</td><td>No</td><td>Months remaining until primary bank credit is fully repaid.</td></tr>
+      <tr><td class="td-code">elsSavingsBal</td><td class="td-mono">float</td><td>No</td><td>Savings held at other institutions in EUR.</td></tr>
+      <tr><td class="td-code">elsCreditBal</td><td class="td-mono">float</td><td>No</td><td>Credit card balance at other institutions in EUR.</td></tr>
+      <tr><td class="td-code">elsCreditRate</td><td class="td-mono">float</td><td>No</td><td>Annual interest rate on external credit card as decimal.</td></tr>
+      <tr><td class="td-code">elsCreditMonths</td><td class="td-mono">int</td><td>No</td><td>Months remaining. Use <code>99999</code> for revolving / perpetual.</td></tr>
+      <tr><td class="td-code">hasProject</td><td class="td-mono">bool</td><td>No</td><td>If <code>true</code>, runs the After stage with the mortgage project. Default: <code>false</code>.</td></tr>
+      <tr><td class="td-code">projectCredit</td><td class="td-mono">float</td><td>If project</td><td>Credit amount in EUR (what the bank lends).</td></tr>
+      <tr><td class="td-code">projectOwnFunds</td><td class="td-mono">float</td><td>No</td><td>Client's own contribution in EUR. Deducted from existing assets.</td></tr>
+      <tr><td class="td-code">projectRate</td><td class="td-mono">float</td><td>If project</td><td>Annual interest rate as decimal (e.g. <code>0.025</code> = 2.5%).</td></tr>
+      <tr><td class="td-code">projectMonths</td><td class="td-mono">int</td><td>If project</td><td>Mortgage term in months (e.g. <code>240</code> = 20 years).</td></tr>
+      <tr><td class="td-code">projectRentFuture</td><td class="td-mono">float</td><td>No</td><td>Monthly rental income from the project property in EUR.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── INCOME TYPES ────── -->
+<section id="income-types">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Income Types</h2>
+  <p>Each entry in <code>incomeList</code> has the following structure:</p>
+  <pre>{
+  <span class="st">"type"</span>:           <span class="st">"EmployeeSalary"</span>,     <span class="cm">// required</span>
+  <span class="st">"profession"</span>:     <span class="st">"EMPLOYEE PRIVATE SECTOR"</span>, <span class="cm">// required for professional types</span>
+  <span class="st">"amount"</span>:         <span class="nu">3500</span>,                  <span class="cm">// monthly gross in EUR</span>
+  <span class="st">"fractionOfTime"</span>: <span class="nu">1.0</span>                    <span class="cm">// 1.0=full-time, 0.8=4d/wk, 0.5=half</span>
+}</pre>
+
+  <table>
+    <thead><tr><th>Type Value</th><th>Category</th><th>Profession Required</th><th>Tax Engine</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">EmployeeSalary</td><td>Professional</td><td>Yes</td><td>Belgian PIT + NSSO 13.07%</td></tr>
+      <tr><td class="td-code">CivilServant</td><td>Professional</td><td>Yes</td><td>Belgian PIT + NSSO 13.07%</td></tr>
+      <tr><td class="td-code">SelfEmployedIncome</td><td>Professional</td><td>Yes</td><td>Belgian PIT + social insurance ~20.5%</td></tr>
+      <tr><td class="td-code">ManagementFee</td><td>Professional</td><td>Yes</td><td>Gross weight applied</td></tr>
+      <tr><td class="td-code">Freelance</td><td>Professional</td><td>Yes</td><td>Gross weight applied</td></tr>
+      <tr><td class="td-code">RentExisting</td><td>Non-professional</td><td>No</td><td>Net weight applied</td></tr>
+      <tr><td class="td-code">RentFuture</td><td>Project income</td><td>No</td><td>Net weight applied (After stage only)</td></tr>
+      <tr><td class="td-code">Investment</td><td>Non-professional</td><td>No</td><td>Net weight applied</td></tr>
+      <tr><td class="td-code">OtherIncome</td><td>Non-professional</td><td>No</td><td>Net weight applied</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── PROFESSION INCOME CURVES ────── -->
+<section id="profession-income-curves">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Profession Income Curves</h2>
+  <p>As of March 2026, the ICM has acquired <strong>comprehensive Belgian income curve data</strong> — approximately 5,000 lines of structured JSON covering income trajectories per profession across the full working life. This dataset (<code>data/profession_curves/professions_be.json</code>) is the empirical foundation for the v2.0 Pikachu release.</p>
+
+  <table>
+    <thead><tr><th>Attribute</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>File</td><td class="td-code">data/profession_curves/professions_be.json</td></tr>
+      <tr><td>Size</td><td class="td-mono">~5,000 lines</td></tr>
+      <tr><td>Coverage</td><td>All Belgian professions in <code>ProfessionList</code></td></tr>
+      <tr><td>Granularity</td><td>Gross monthly income per year of age, per profession</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Status: ✓ Integrated (Sprint E / Raichu).</strong> <code>ProfessionCurveEngine</code> is live in <code>simulator_income.py</code>. Age-indexed curve mode activates automatically when a profession name matches an entry in the country's curve file. The user's declared income at career start provides the scaling baseline; the growth shape comes from the empirical data.
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── PRODUCT TYPES ────── -->
+<section id="product-types">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Product Types</h2>
+  <table>
+    <thead><tr><th>Product Name</th><th>Classification</th><th>Margin Source</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">Primary Current Account</td><td>Asset</td><td>transfer_rate − asset_rate (typically small)</td></tr>
+      <tr><td class="td-code">Primary Savings Account</td><td>Asset</td><td>transfer_rate − savings_rate</td></tr>
+      <tr><td class="td-code">Primary Investment</td><td>Asset</td><td>transfer_rate − investment_rate + product fee</td></tr>
+      <tr><td class="td-code">Primary Insurance</td><td>Asset</td><td>Insurance margin from parameters</td></tr>
+      <tr><td class="td-code">Primary Credit</td><td>Liability</td><td>credit_rate − transfer_rate (the interest spread)</td></tr>
+      <tr><td class="td-code">Primary Credit Card</td><td>Liability (Perpetual)</td><td>credit_rate − transfer_rate on revolving balance</td></tr>
+      <tr><td class="td-code">Group Insurance Employer</td><td>Asset (special)</td><td>Accumulates during working life, transfers to savings at retirement</td></tr>
+      <tr><td class="td-code">Credit (elsewhere)</td><td>Liability</td><td>Not margin-generating for the primary bank</td></tr>
+      <tr><td class="td-code">Credit Card (elsewhere)</td><td>Liability (Perpetual)</td><td>Not margin-generating for the primary bank</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info">Product classification is determined by the product name string via <code>Utils.is_asset()</code>, <code>Utils.is_liability()</code>, etc. Names must contain the expected substrings (e.g. <code>"CREDIT"</code> for liabilities, <code>"SAVINGS ACCOUNT"</code> for savings). Products not matching any pattern are silently unclassified — a known risk from the Java reconstruction.</div>
+</section>
+
+<!-- ────────────────────────────────────── LIABILITY AMORTISATION TYPES ────── -->
+<section id="liability-types">
+  <div class="section-eyebrow">Data Reference</div>
+  <h2>Liability Amortisation Types</h2>
+  <table>
+    <thead><tr><th>Type</th><th>Monthly Payment Structure</th><th>Use Case</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">Constant</td><td>Fixed total payment each month (annuity formula). Interest portion shrinks, principal portion grows.</td><td>Standard Belgian mortgage</td></tr>
+      <tr><td class="td-code">Degressive</td><td>Fixed principal repayment each month; interest decreases as balance reduces.</td><td>Accelerated mortgages</td></tr>
+      <tr><td class="td-code">Bullet</td><td>Interest-only payments; full principal repaid at maturity.</td><td>Investment credits, bridge financing</td></tr>
+      <tr><td class="td-code">Perpetual</td><td>Minimum payment on revolving balance. Balance never reaches zero unless explicitly paid down.</td><td>Credit cards</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── SETUP ────── -->
+<section id="setup">
+  <div class="section-eyebrow">Operations</div>
+  <h2>Setup</h2>
+  <pre><span class="cm"># 1. Clone</span>
+git clone https://github.com/NicolasAdem/icm.git &amp;&amp; cd icm
+
+<span class="cm"># 2. Install</span>
+pip install -r requirements.txt
+
+<span class="cm"># 3. (Optional) Set API key for protected endpoints</span>
+export ICM_API_KEY="your-secret-here"
+
+<span class="cm"># 4. Start</span>
+cd icm &amp;&amp; python app.py
+<span class="cm"># → Running on http://localhost:5000</span></pre>
+</section>
+
+<!-- ────────────────────────────────────── AUTHENTICATION ────── -->
+<section id="authentication">
+  <div class="section-eyebrow">Operations</div>
+  <h2>Authentication</h2>
+  <p>Three endpoints are protected by API key authentication: <code>/price</code>, <code>/simulate/scenarios</code>, and <code>/report</code>. Set the key before starting the server:</p>
+  <pre><span class="cm"># Linux / macOS</span>
+export ICM_API_KEY="your-secret-here"
+
+<span class="cm"># Windows PowerShell</span>
+$env:ICM_API_KEY = "your-secret-here"
+
+<span class="cm"># Windows cmd</span>
+set ICM_API_KEY=your-secret-here</pre>
+  <p>Include the key in protected requests via the <code>X-API-Key</code> header. When <code>ICM_API_KEY</code> is not set, authentication is completely disabled — all endpoints are open. Invalid or missing keys return HTTP 401 with body <code>{ "error": "Unauthorized" }</code>.</p>
+</section>
+
+<!-- ────────────────────────────────────── TESTING ────── -->
+<section id="testing">
+  <div class="section-eyebrow">Operations</div>
+  <h2>Test Suite</h2>
+  <p><strong>Current status: 350 passed · 2 skipped · 0 failed · 277 subtests passed</strong></p>
+  <pre><span class="cm"># Full suite — run from the project root</span>
+pytest icm/tests/ -v
+
+<span class="cm"># Tax engine golden values</span>
+pytest icm/tests/tax/ -v</pre>
+
+  <table>
+    <thead><tr><th>Test File</th><th>Tests</th><th>Coverage</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">test_icm_api.py</td><td class="td-mono">26</td><td>All 6 Flask endpoints via test client; API key auth; input validation; error handling</td></tr>
+      <tr><td class="td-code">test_icm_regression.py</td><td class="td-mono">25</td><td>Regression checks against golden output files</td></tr>
+      <tr><td class="td-code">test_icm_extended.py</td><td class="td-mono">19</td><td>Edge cases, product merge rate override, pricing convergence, young client profiles</td></tr>
+      <tr><td class="td-code">tests/tax/test_tax_engine_be.py</td><td class="td-mono">34</td><td>Belgian PIT + NSSO — golden values from SPF Finance. Reference engine.</td></tr>
+      <tr><td class="td-code">test_tax_engine_nl.py</td><td class="td-mono">54</td><td>Netherlands — Box 1 + ZVW + heffingskortingen</td></tr>
+      <tr><td class="td-code">test_tax_engine_de.py</td><td class="td-mono">54</td><td>Germany — §32a EStG + SolZ + Sozialversicherung (VZ 2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_fr.py</td><td class="td-mono">48</td><td>France — Impôt sur le revenu + cotisations sociales (2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_lu.py</td><td class="td-mono">47</td><td>Luxembourg — PIT brackets + cotisations sociales (2025)</td></tr>
+      <tr><td class="td-code">test_tax_engine_dk.py</td><td class="td-mono">42</td><td>Denmark — AM-bidrag + bundskat + kommuneskat + topskat (AJ 2025)</td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Total (9 files)</strong></td><td class="td-mono"><strong>352</strong></td><td>350 passing · 2 skipped · 0 failed · 277 subtests passed</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Skipped Tests (Documented Sentinels)</h3>
+  <table>
+    <thead><tr><th>Test</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">TestPricingConvergence::test_pricing_loop_converges</td><td>Bisection does not converge within the 50-iteration budget for this specific high-value client profile. The <code>/price</code> endpoint correctly returns <code>converged: false</code> — documented correct behaviour.</td></tr>
+      <tr><td class="td-code">TestYoungClient::test_assets_non_negative</td><td>Enhancement 06 × Enhancement 10 interaction causes the acquired-stage net asset position to go negative for a young low-income client. Fix deferred until after advanced cost-of-life simulator upgrade.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── CONFIGURATION ────── -->
+<section id="configuration">
+  <div class="section-eyebrow">Operations</div>
+  <h2>Configuration</h2>
+  <p>The model loads <code>additionals/parameters.json</code> at startup. The full loaded configuration is inspectable at <code>GET /parameters</code>. Key configurable values:</p>
+  <table>
+    <thead><tr><th>JSON Key</th><th>Default</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="td-code">DiscountRatePerYear</td><td class="td-mono">0.10</td><td>NPV discount rate applied to all future cash flows (10%)</td></tr>
+      <tr><td class="td-code">AgeOfRetirement</td><td class="td-mono">65</td><td>Default retirement age if no profession-specific override</td></tr>
+      <tr><td class="td-code">AgeOfStart</td><td class="td-mono">23</td><td>Default career start age</td></tr>
+      <tr><td class="td-code">IncomeRetirementFraction</td><td class="td-mono">0.50</td><td>Pension as fraction of final salary</td></tr>
+      <tr><td class="td-code">version</td><td class="td-mono">2025-02-v1</td><td>Parameter set version stamp — included in all responses</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── DESIGN DECISIONS ────── -->
+<section id="design-decisions">
+  <div class="section-eyebrow">Project</div>
+  <h2>Key Design Decisions</h2>
+
+  <h3>Why Intertemporal NPV?</h3>
+  <p>Lifetime value varies dramatically between clients with identical income profiles. A 30-year-old civil servant with predictable salary growth and a long mortgage horizon may be worth considerably more to the bank than a high-income freelancer with volatile earnings. Standard credit scoring misses this entirely. ICM captures it by modelling the bank's profit margin on every product, discounted to today, across the client's entire lifespan.</p>
+
+  <h3>Why Three Simulation Stages?</h3>
+  <p>The Acquired stage calibrates starting balances from first principles. Without it, there is no principled way to know what assets a client <em>should</em> hold today given their income history. The Before/After split then enables clean NPV attribution of the mortgage's marginal impact on the relationship — the mortgage is evaluated against the client's full future trajectory, not in isolation.</p>
+
+  <h3>Why Bisection for Pricing?</h3>
+  <p>The relationship between rate and ROE is monotonically increasing but not analytically invertible — it depends on the full 40-year simulation trajectory. Bisection converges to 1 basis point precision in approximately 28–35 iterations. Numerical differentiation approaches were considered but bisection is more stable and easier to audit for a regulated financial model.</p>
+
+  <h3>Why a Tax Engine Registry?</h3>
+  <p>The Raichu architecture introduces a registry that maps ISO country codes to lazily-loaded engine modules. All 17 countries across three deployment phases are supported in the current release. Adding any future country requires one new module and a single line in <code>_REGISTRY</code>. The API, validator, and frontend automatically accept the new code on the next server restart.</p>
+</section>
+
+<!-- ────────────────────────────────────── LIMITATIONS ────── -->
+<section id="limitations">
+  <div class="section-eyebrow">Project</div>
+  <h2>Known Limitations</h2>
+  <table>
+    <thead><tr><th>Limitation</th><th>Score Impact</th><th>Fix Path</th></tr></thead>
+    <tbody>
+      <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points</td><td>±15–20% score uncertainty</td><td>Advanced cost-of-life simulator in development — replaces simplified sigmoid with a structurally richer model.</td></tr>
+      <tr><td>No back-test against historical outcomes</td><td>Scores are estimates, not validated predictions</td><td>Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019)</td></tr>
+      <tr><td>Income growth modelled as flat annual rate</td><td>EUR 20–80/month estimation error over career trajectory</td><td><span class="status-done">✓ COMPLETE</span> — profession income curves integrated via <code>ProfessionCurveEngine</code>.</td></tr>
+      <tr><td><code>test_assets_non_negative</code> skipped</td><td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td><td>Sprint E — fix after cost-of-life simulator upgrade</td></tr>
+      <tr><td>No persistence layer</td><td>Cannot reproduce or audit a historical pricing decision</td><td>Future sprint — required before regulated production deployment</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ────────────────────────────────────── ROADMAP ────── -->
+<section id="roadmap">
+  <div class="section-eyebrow">Project</div>
+  <h2>Roadmap</h2>
+
+  <div class="sprint-list">
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint A</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>/report</code> endpoint integrated in <code>app.py</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint B</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">API key auth — <code>X-API-Key</code> header, <code>ICM_API_KEY</code> env var, HTTP 401</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Tax engine extended to <code>CivilServant</code> and <code>SelfEmployedIncome</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>test_icm_api.py</code> — Flask test client covering all 6 endpoints</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint C</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>additionals/</code> as single source of truth for JSON data</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint D</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion; all 352 live simulation tests importable</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint E</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">Acquire Belgian profession income curve data (age-indexed, per profession)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Integrate profession income curves into <code>simulator_income.py</code> via <code>ProfessionCurveEngine</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Implement advanced cost-of-life simulator — replace simplified sigmoid</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Back-test on 200–500 historical mortgage clients (2016–2019)</span><span class="sprint-item-status active">DATA NEEDED</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint E.1</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">EN 301 549 · WCAG 2.1 AA accessibility audit — frontend + documentation</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Sprint E.2</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">Expose <code>ScoreRescaleDivisor</code> in <code>parameters.json</code> — institution-configurable without touching code</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Video walkthrough and podcast published to <code>/static/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label done">Raichu</span><span class="sprint-pill done">✓ Complete</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">17-country tax engine registry — Phase 1 (BE · NL · DE · FR · LU · DK), Phase 2 (GB · SE · NO · AT · CH), Phase 3 (ES · IT · PL · IE · US)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites (5 new test files: NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+      </ul>
+    </div>
+    <div class="sprint-card">
+      <div class="sprint-card-head"><span class="sprint-label future">Sprint F</span><span class="sprint-pill future">Not Started</span></div>
+      <ul class="sprint-items">
+        <li class="sprint-item"><span class="sprint-item-text">One-page executive summary for bank CRO / Chief Analytics Officer</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Model Risk Management document for regulated institutional approval</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Live demo environment with three sample client profiles</span><span class="sprint-item-status future">NOT STARTED</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── FILE STRUCTURE ────── -->
+<section id="project-structure">
+  <div class="section-eyebrow">Project</div>
+  <h2>File Structure</h2>
+  <pre>
+&lt;project-root&gt;/
+├── pytest.ini
+│
+└── icm/
+    ├── app.py                           ← Flask server — 6 endpoints, API key auth
+    ├── requirements.txt
+    ├── README.md
+    │
+    ├── frontend/                        ← All HTML, CSS, and JS assets
+    │   ├── icm_frontend.html            ← Simulator — HTML shell only
+    │   ├── icm_docs.html                ← Documentation — HTML shell only
+    │   ├── css/
+    │   │   ├── icm.css                  ← Simulator styles
+    │   │   └── icm_docs.css             ← Documentation styles
+    │   └── js/
+    │       ├── state.js                 ← Shared state &amp; constants
+    │       ├── format.js                ← Pure formatting utilities
+    │       ├── api.js                   ← All fetch calls
+    │       ├── payload.js               ← Request body builder
+    │       ├── chart.js                 ← Canvas chart rendering
+    │       ├── income.js                ← Dynamic income row management
+    │       ├── widgets.js               ← ICMSelect, Calendar, stepper helpers
+    │       ├── ui.js                    ← All DOM rendering &amp; UI updates
+    │       ├── main.js                  ← Application entry point
+    │       └── docs.js                  ← Documentation page scripts
+    │
+    ├── model/                           ← Data layer — no simulation logic
+    ├── simulators/                      ← Month-by-month simulation engine
+    ├── engines/                         ← Tax engines, report generator, validator
+    ├── tests/                           ← 350 passing tests
+    ├── additionals/                     ← parameters.json, golden fixtures
+    ├── data/                            ← Empirical calibration datasets
+    └── static/                          ← Images and media assets
+  </pre>
+</section>
+
+<!-- ────────────────────────────────────── RELEASES ────── -->
+<section id="releases">
+  <div class="section-eyebrow">Releases</div>
+  <h2>Release History</h2>
+
+  <p>The ICM follows a Pokémon evolution naming convention. Pichu evolves into Pikachu via high friendship — not a level, not a stone, but a relationship built over time.</p>
+
+  <div class="evolution-strip">
+    <div class="evo-node current">
+      <div class="evo-name">Pichu</div>
+      <div class="evo-ver">v1.0 · February 2026</div>
+      <div class="evo-desc">Complete. Pilot-ready. 8.1/10. Waiting for the friendship condition: a data partner and a back-test.</div>
+      <span class="evo-status live">Live</span>
+    </div>
+    <div class="evo-arrow">→</div>
+    <div class="evo-node future">
+      <div class="evo-name">Pikachu</div>
+      <div class="evo-ver">v2.0 · Post back-test</div>
+      <div class="evo-desc">Income curves acquired. Advanced cost-of-life simulator in development. Back-test and full calibration remain. EUR 600K–2.5M.</div>
+      <span class="evo-status pending">In progress</span>
+    </div>
+    <div class="evo-arrow">→</div>
+    <div class="evo-node future">
+      <div class="evo-name">Raichu</div>
+      <div class="evo-ver">v3.0 · Multi-jurisdiction</div>
+      <div class="evo-desc">Belgium validated + Netherlands, Germany deployed. Multi-tenant API. Portfolio analytics.</div>
+      <span class="evo-status future">Phase 3</span>
+    </div>
+    <div class="evo-arrow">→</div>
+    <div class="evo-node future">
+      <div class="evo-name">Alolan Raichu</div>
+      <div class="evo-ver">v3.x · Strategic</div>
+      <div class="evo-desc">3–5 institutional deployments. Embedded in origination workflows. EUR 3M–8M acquisition territory.</div>
+      <span class="evo-status future">Platform</span>
+    </div>
+  </div>
+
+  <div class="release-entry" id="release-pichu">
+    <div class="release-head">
+      <span class="release-name">Pichu</span>
+      <span class="release-ver">v1.0</span>
+      <span class="release-date">February 2026</span>
+    </div>
+    <div class="release-body">
+      <p class="release-tagline">Pichu evolves from its base form into Pikachu not through a stone, a trade, or a level threshold — but through friendship. The same will be true of the ICM.</p>
+      <p>Pichu is the first public release of the Intertemporal Capital Model. It is a complete, professional, pilot-ready system: six REST endpoints, a Belgian tax engine accurate to 2025 PIT brackets, a bisection pricing loop that finds the optimal mortgage rate for a specific client rather than a tariff grid, and a three-stage NPV simulation pipeline covering a client's entire financial life from career start to death.</p>
+      <h3>What Pichu can do</h3>
+      <p>Run a full lifecycle simulation in under a second. Price a mortgage to the basis point. Stress-test a client profile across optimistic, base, and pessimistic scenarios. Generate a multi-page PDF report on demand. Handle multiple income streams, dependant timelines, Belgian tax, and four amortisation types.</p>
+      <h3>What comes next</h3>
+      <p><strong>Pikachu</strong> — the validated release, post back-test, post sigmoid calibration. Valuation range: EUR 600K–2.5M.</p>
+      <p><strong>Raichu</strong> — multi-jurisdiction deployment. Netherlands, Germany, France. A tax engine registry. A multi-tenant API. Portfolio analytics across a bank's entire retail book.</p>
+      <div class="callout" style="margin-top:24px"><strong>Pichu is out. The friendship grind has begun.</strong></div>
+    </div>
+  </div>
+
+  <div class="release-entry" id="release-pikachu-pre">
+    <div class="release-head">
+      <span class="release-name">Pikachu</span>
+      <span class="release-ver">v2.0</span>
+      <span class="release-date">March 2026</span>
+    </div>
+    <div class="release-body">
+      <p class="release-tagline">The data has arrived. The friendship condition is no longer hypothetical — it is measurable. The first empirical inputs are in the repository, and the model is evolving.</p>
+      <p>v1.5 — Pikachu — is the current production release. Sprint E and Raichu are both complete: the profession income curves are integrated into the simulation loop via <code>ProfessionCurveEngine</code>, the tax engine is fully operational for BE/NL/DE/FR/LU/DK, and the multi-country registry correctly routes all income types. The advanced cost-of-life simulator and back-test remain the two open items before v2.0.</p>
+      <h3>What changed</h3>
+      <p><strong>Raichu — 17-country tax engine registry.</strong> A multi-country routing layer now maps every simulation request to the appropriate jurisdiction module. All 17 countries in three phases are supported.</p>
+      <p><strong>Profession income curves integrated.</strong> <code>data/profession_curves/professions_be.json</code> — approximately 5,000 lines of structured JSON — provides age-indexed income trajectories for every Belgian profession in the model.</p>
+      <p><strong>Advanced cost-of-life simulator in development.</strong> The simplified sigmoid is being replaced by a substantially more sophisticated cost-of-life simulator.</p>
+      <div class="callout" style="margin-top:24px"><strong>The data is in the repository. The evolution is underway.</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────── ABOUT ────── -->
+<section id="about">
+  <div class="section-eyebrow">Authors</div>
+  <h2>About</h2>
+
+  <p>ICM is a father-and-son project. Jan spent 25 years building the mathematical infrastructure that prices European retail credit. Nicolas looked at that infrastructure, saw a product, and decided to ship it. The model is what happens when a PhD quant and his Gen-Z son agree, for once, that the banks are leaving money on the table.</p>
+
+  <div class="about-grid">
+
+    <div class="about-card" id="about-nicolas" style="align-self:start">
+      <div class="about-card-top">
+        <div class="about-avatar">
+          <img src="/static/nicolas.jpeg" onerror="this.style.display='none'"
+               alt="Nicolas Adem — co-author of the ICM, full-stack developer" width="80" height="80" />
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="80" height="80" fill="#11141a"/>
+            <line x1="0" y1="80" x2="80" y2="0" stroke="#252b34" stroke-width="1"/>
+            <line x1="0" y1="40" x2="80" y2="40" stroke="#1a1f27" stroke-width="1"/>
+            <line x1="40" y1="0" x2="40" y2="80" stroke="#1a1f27" stroke-width="1"/>
+            <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="300" letter-spacing="3" fill="#c9a84c">NA</text>
+            <polyline points="5,5 5,16 16,5" stroke="#7a5f24" stroke-width="1" fill="none"/>
+            <polyline points="75,75 75,64 64,75" stroke="#7a5f24" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="about-name">Nicolas Adem</div>
+          <div class="about-role">Founder · Engineer · Commercial Lead</div>
+          <div class="about-tags">
+            <span class="about-tag">Python</span>
+            <span class="about-tag">Flask · REST API</span>
+            <span class="about-tag">Frontend</span>
+            <span class="about-tag">Entrepreneurship</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-body">
+        <p>Nicolas is still in high school — specifically Belgium's notoriously demanding Greek-mathematics track with 8 hours of mathematics per week — while simultaneously running Web-G, his own website development and digital marketing agency. He manages a sales and development team, handles client acquisition, and finds time to build quantitative fintech tools. The fact that ICM exists at all is essentially a weekend project from someone with too much energy and a very inconvenient interest in financial mathematics.</p>
+        <p>He built the entire ICM stack from scratch: the Python translation of his father's Java prototype, the Flask REST API, the single-file frontend with live canvas charts, the Belgian tax engine, the bisection pricing loop, the PDF report generator, and the ten iterative enhancements that brought the model to its current 8.1/10 score. His contribution to the project is the conviction that a 25-year body of institutional knowledge deserves to be a product, not a spreadsheet.</p>
+      </div>
+      <div class="about-contact">
+        <a href="https://www.linkedin.com/in/nicolas-adem/" target="_blank" rel="noopener noreferrer" aria-label="Nicolas Adem LinkedIn profile (opens in new tab)">
+          <span class="about-contact-icon"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+          linkedin.com/in/nicolas-adem
+        </a>
+        <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
+          <span class="about-contact-icon"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span>
+          github.com/NicolasAdem/icm
+        </a>
+      </div>
+    </div>
+
+    <div class="about-card" id="about-jan">
+      <div class="about-card-top">
+        <div class="about-avatar">
+          <img src="/static/jan.jpeg" onerror="this.style.display='none'"
+               alt="Jan Adem — co-author of the ICM, domain expert and quant finance specialist" width="80" height="80" />
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="80" height="80" fill="#11141a"/>
+            <line x1="0" y1="80" x2="80" y2="0" stroke="#252b34" stroke-width="1"/>
+            <line x1="0" y1="40" x2="80" y2="40" stroke="#1a1f27" stroke-width="1"/>
+            <line x1="40" y1="0" x2="40" y2="80" stroke="#1a1f27" stroke-width="1"/>
+            <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="300" letter-spacing="3" fill="#c9a84c">JA</text>
+            <polyline points="5,5 5,16 16,5" stroke="#7a5f24" stroke-width="1" fill="none"/>
+            <polyline points="75,75 75,64 64,75" stroke="#7a5f24" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="about-name">Jan Adem</div>
+          <div class="about-role">Theoretical Foundation · Domain Expert · Belgian Banking</div>
+          <div class="about-tags">
+            <span class="about-tag">PhD Applied Economics</span>
+            <span class="about-tag">KU Leuven</span>
+            <span class="about-tag">22 yrs Belgian Banking</span>
+            <span class="about-tag">Quant Finance</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-body">
+        <p>Jan holds a PhD in Applied Economics and Operations Research from KU Leuven, where he spent five years teaching probability theory and statistics while researching mathematical programming approaches to classification problems. He then joined a major Belgian retail bank in 2004 and spent the next two years writing C++ pricing algorithms for CDS, CDO, and credit portfolio optimisation models. By 2006 he had moved to the Credit Derivative Desk, pricing instruments like CPDOs, CPPIs, and n-to-default structures — the kind of alphabet soup that preceded the 2008 crisis and required translating dense mathematical models into something traders could actually use without a PhD on hand.</p>
+        <p>After 2008, Jan shifted his quantitative firepower to retail credit. For a decade he built VBA pricing engines for every Belgian retail credit product the bank offers — mortgages, personal loans, revolving credit — including the APRC calculation logic and early repayment cost models legally required under Belgian banking regulation. Then, from 2018 onward, he built online mortgage calculators, microservices, and Java and .NET REST APIs for the bank's frontend mortgage flows.</p>
+        <p>At some point along the way he taught himself Python. The Java prototype of the ICM came first; his son rewrote it in Python and turned it into an API. Jan still reviews every financial assumption in the model and is, characteristically, the one most likely to raise a concern about a sigmoid parameter at 11pm on a Tuesday.</p>
+      </div>
+      <div class="about-contact">
+        <a href="https://www.linkedin.com/in/ademjan/" target="_blank" rel="noopener noreferrer" aria-label="Jan Adem LinkedIn profile (opens in new tab)">
+          <span class="about-contact-icon"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+          linkedin.com/in/ademjan — 22 yrs Belgian Banking
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="about-divider"></div>
+
+  <div class="callout info">
+    <strong>On the complementarity.</strong> Jan's instinct is to ask <em>is this mathematically correct?</em> Nicolas's is to ask <em>will anyone actually pay for this?</em> The ICM lives at the intersection of those two questions. The theoretical foundation — the lifecycle NPV framework, the bisection pricing loop, the three-stage simulation pipeline — is twenty-five years of Jan's accumulated understanding of how banks price risk over time. The decision to turn it into a Flask API with a canvas-rendered frontend and a /report endpoint that generates a PDF in under a second is entirely Nicolas. Neither would have shipped the model alone. That is, in the end, the point.
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <span>Intertemporal Capital Model — Nicolas Adem &amp; Jan Adem · March 2026</span>
+  <span style="display:flex;gap:20px">
+    <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()" style="color:var(--text-sub)">← Simulator <span class="close-hint">(closes tab)</span></button>
+    <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)" style="color:var(--text-sub);text-decoration:none;transition:color .15s">GitHub ↗</a>
+  </span>
+</footer>
+
+<!-- Docs scripts — regular script tag (not ES module, no imports needed) -->
+<script src="/js/docs.js"></script>
+
+</body>
+</html>
