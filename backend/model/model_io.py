@@ -358,6 +358,11 @@ class OutputResults:
         self.total_balance_of_products_with_negative_balance: Optional[float] = None
         self.total_balance_of_products_with_positive_balance: Optional[float] = None
         self.score: Optional[float] = None
+        # Bank profit accumulator (SumOfPotentialProfit) — always the raw
+        # finances.score value regardless of use_net_balance.  Used by
+        # Simulator.get_return_on_equity() to compute ROE correctly.
+        # Distinct from self.score, which holds net worth for display purposes.
+        self.potential_score: Optional[float] = None
 
     def set_from(
         self,
@@ -438,6 +443,14 @@ class OutputResults:
                     # apply_discounting_to_all() can amplify it back to net worth.
                     # Only correct for the Acquired final result.
                     self.score = simulator_finances.score
+
+                # Always capture the raw SumOfPotentialProfit accumulator
+                # separately, regardless of use_net_balance.
+                # self.score above serves display/net-worth purposes; this
+                # field is the actual NPV of the bank's profit from the
+                # relationship and is what Simulator.get_return_on_equity()
+                # must use to compute ROE correctly.
+                self.potential_score = simulator_finances.score
 
     def calculate_score_rescaled(self) -> Optional[float]:
         """

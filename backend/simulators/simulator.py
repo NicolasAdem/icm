@@ -30,11 +30,8 @@ class Simulator:
         finances = SimulatorFinancesOfPerson()
         finances.initialize_acquired(input_data, parameters)
 
-        self._debug_print(-1, life, finances)
-
         # step 2: month 0 (no income update on first tick)
         finances.move_to_next_month(0, "Potential", life, False, parameters)
-        self._debug_print(0, life, finances)
 
         # step 3: simulate forward until we reach today's age
         index_of_month = 0
@@ -43,7 +40,6 @@ class Simulator:
             if life.has_reached_age_of_today():
                 break
             finances.move_to_next_month(index_of_month, "Potential", life, True, parameters)
-            self._debug_print(index_of_month, life, finances)
 
         output_results_acquired.set_from("Acquired", finances, use_net_balance=False)
         output_results_acquired.apply_discounting_to_all(
@@ -75,11 +71,8 @@ class Simulator:
         finances = SimulatorFinancesOfPerson()
         finances.initialize(input_data, parameters, output_results_acquired)
 
-        self._debug_print(-1, life, finances)
-
         # step 2: month 0
         finances.move_to_next_month(0, "SumOfPotentialProfit", life, False, parameters)
-        self._debug_print(0, life, finances)
 
         # step 3: simulate until death
         for index_of_month in range(1, 1201):
@@ -87,7 +80,6 @@ class Simulator:
             if life.has_died():
                 break
             finances.move_to_next_month(index_of_month, "SumOfPotentialProfit", life, True, parameters)
-            self._debug_print(index_of_month, life, finances)
 
             help_label = HelpLabel(label)
             if self._add_the_results_to_output(input_data, life, index_of_month, help_label):
@@ -134,12 +126,32 @@ class Simulator:
     # Return-on-equity (used for price iteration)
     # ------------------------------------------------------------------ #
 
-    def get_return_on_equity(self, input_data, parameters, output_results) -> float:
+    def get_return_on_equity(
+        self,
+        input_data,
+        parameters,
+        output_results,
+        before_potential_score: float = 0.0,
+    ) -> float:
         """
-        Return-on-equity = (score - operational_expenses) / equity - 1
+        Return-on-equity = (incremental_bank_profit - operational_expenses) / equity - 1
         Equity is assumed to be 15 % of the credit amount.
+
+        incremental_bank_profit = After.potential_score - Before.potential_score
+
+        Using only After.potential_score (total relationship profit) produces
+        ROE values that are dominated by non-mortgage product margins and are
+        therefore insensitive to the mortgage rate — bisection never converges.
+        Subtracting the Before baseline isolates the mortgage's own contribution,
+        making ROE monotonically increasing with rate and allowing the bisection
+        to converge correctly.
+
+        before_potential_score must be computed once before the bisection loop
+        (it does not depend on the mortgage rate) and passed in on every call.
+        Defaults to 0.0 for backward compatibility with non-pricing callers.
         """
-        r = output_results.score - self._get_operational_expenses(input_data, parameters)
+        incremental = (output_results.potential_score or 0.0) - before_potential_score
+        r = incremental - self._get_operational_expenses(input_data, parameters)
         e = Utils.to_euro_amount(input_data.project.amount_credit * 0.15)
         if abs(e) > 0.00000001:
             return r / e - 1.0
@@ -147,28 +159,3 @@ class Simulator:
 
     def _get_operational_expenses(self, input_data, parameters) -> float:
         return Utils.to_euro_amount(input_data.project.amount_credit * 0.001)
-
-    # ------------------------------------------------------------------ #
-    # Debug helper (mirrors the Java System.out.println DEBUG lines)
-    # ------------------------------------------------------------------ #
-
-    def _debug_print(self, index: int, life: SimulatorLifeOfPerson, finances: SimulatorFinancesOfPerson) -> None:
-        print(
-            f"DEBUG: {index};"
-            f"{life.age_in_years};"
-            f"{life.has_died()};"
-            f"{life.has_retired()};"
-            f"{finances.calculate_income_professional()};"
-            f"{finances.calculate_income_other()};"
-            f"{finances.cost_to_live.amount};"
-            f"{finances.income_that_was_put_in_current};"
-            f"{finances.income_that_was_put_in_savings};"
-            f"{finances.income_that_was_put_in_investment};"
-            f"{finances.calculate_total_balance_of_current_accounts()};"
-            f"{finances.calculate_total_balance_of_savings_accounts()};"
-            f"{finances.calculate_total_balance_of_investments()};"
-            f"{finances.calculate_total_balance_of_assets()};"
-            f"{finances.calculate_total_balance_of_liabilities()};"
-            f"{finances.calculate_total_balance_of_group_insurances_employer()};"
-            f"{finances.score}"
-        )
