@@ -19,7 +19,7 @@
     <div class="page-label">Documentation</div>
   </div>
   <div class="header-links">
-    <div class="badge">v 1.5-pre · March 2026</div>
+  <div class="badge">v 1.6 · Raichu · March 2026</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">350 tests passing</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
@@ -116,7 +116,7 @@
   <div class="card-grid">
     <div class="card">
       <div class="card-label">Model Score</div>
-      <div class="card-val">8.1 <span style="font-size:14px;color:var(--text-sub)">/ 10</span></div>
+      <div class="card-val">8.2 <span style="font-size:14px;color:var(--text-sub)">/ 10</span></div>
       <div class="card-sub">Independent technical review — March 2026</div>
     </div>
     <div class="card">
@@ -213,7 +213,7 @@ python app.py</pre>
       <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>352 tests across 9 files; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK</td></tr>
       <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
-      <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.1 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.2 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
     </tbody>
   </table>
 
@@ -223,7 +223,7 @@ python app.py</pre>
     <tbody>
       <tr><td>Current — Sprints A–E + Raichu complete · 350 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
       <tr><td>Post back-test (validated, r &gt; 0.5)</td><td>EUR 600K – 2.5M</td><td>EUR 200K – 500K</td></tr>
-      <tr><td>Netherlands + Germany deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
+      <tr><td>Phase 2/3 countries deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
       <tr><td>Strategic acquisition (large bank / fintech)</td><td>EUR 500K – 8M</td><td>—</td></tr>
     </tbody>
   </table>
@@ -540,7 +540,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
       <tr><td>PIT bracket 4</td><td class="td-mono">50% on income above €48,320</td></tr>
     </tbody>
   </table>
-  <div class="callout info">All 34 Belgian tax engine tests use golden values derived from the official SPF Finance calculation tools. Test file: <code>backend/tests/tax/test_tax_engine_be.py</code>.</div>
+  <div class="callout info">All 34 Belgian tax engine tests use golden values derived from the official SPF Finance calculation tools. Test file: <code>tests/tax/test_tax_engine_be.py</code>.</div>
 </section>
 
 <!-- ────────────────────────────────────── API OVERVIEW ────── -->
@@ -814,23 +814,24 @@ set ICM_API_KEY=your-secret-here</pre>
   <div class="section-eyebrow">Operations</div>
   <h2>Test Suite</h2>
   <p><strong>Current status: 350 passed · 2 skipped · 0 failed · 277 subtests passed</strong></p>
-  <pre><span class="cm"># Full suite — run from the repository root</span>
-pytest icm/backend/tests/ -v
+  <pre><span class="cm"># Full suite — run from inside icm/ (where pytest.ini lives)</span>
+cd icm
+pytest tests/ -v
 
 <span class="cm"># Core simulation and API tests</span>
-pytest icm/backend/tests/test_icm_api.py        -v  <span class="cm"># 26 API integration tests</span>
-pytest icm/backend/tests/test_icm_regression.py -v  <span class="cm"># 25 golden file regression tests</span>
-pytest icm/backend/tests/test_icm_extended.py   -v  <span class="cm"># 19 edge cases + 2 skipped</span>
+pytest tests/test_icm_api.py        -v  <span class="cm"># 26 API integration tests</span>
+pytest tests/test_icm_regression.py -v  <span class="cm"># 25 golden file regression tests</span>
+pytest tests/test_icm_extended.py   -v  <span class="cm"># 19 edge cases + 2 skipped</span>
 
 <span class="cm"># Tax engine golden values</span>
-pytest icm/backend/tests/tax/ -v  <span class="cm"># All 6 country engines (263 tests)</span>
-pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference — 34 tests</span></pre>
+pytest tests/tax/ -v  <span class="cm"># All 6 country engines (263 tests)</span>
+pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference — 34 tests</span></pre>
 
   <table>
     <thead><tr><th>Test File</th><th>Tests</th><th>Coverage</th></tr></thead>
     <tbody>
       <tr><td class="td-code">test_icm_api.py</td><td class="td-mono">26</td><td>All 6 Flask endpoints via test client; API key auth; input validation; error handling</td></tr>
-      <tr><td class="td-code">test_icm_regression.py</td><td class="td-mono">25</td><td>Regression checks against golden output files (<code>additionals/output1.json</code>, <code>output2.json</code>)</td></tr>
+      <tr><td class="td-code">test_icm_regression.py</td><td class="td-mono">25</td><td>Regression checks against golden output files (<code>fixtures/output1.json</code>, <code>output2.json</code>)</td></tr>
       <tr><td class="td-code">test_icm_extended.py</td><td class="td-mono">19</td><td>Edge cases, product merge rate override, pricing convergence, young client profiles</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_be.py</td><td class="td-mono">34</td><td>Belgian PIT + NSSO — golden values from SPF Finance. Reference engine.</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_nl.py</td><td class="td-mono">54</td><td>Netherlands — Box 1 + ZVW + heffingskortingen</td></tr>
@@ -856,7 +857,7 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
 <section id="configuration">
   <div class="section-eyebrow">Operations</div>
   <h2>Configuration</h2>
-  <p>The model loads <code>additionals/parameters.json</code> at startup (path resolved relative to <code>app.py</code>). The full loaded configuration is inspectable at <code>GET /parameters</code>.</p>
+  <p>The model loads <code>config/parameters.json</code> at startup (path resolved relative to <code>app.py</code>). The full loaded configuration is inspectable at <code>GET /parameters</code>.</p>
   <table>
     <thead><tr><th>JSON Key</th><th>Default</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -901,10 +902,12 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
   <table>
     <thead><tr><th>Limitation</th><th>Score Impact</th><th>Fix Path</th></tr></thead>
     <tbody>
-      <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points</td><td>±15–20% score uncertainty</td><td>Advanced cost-of-life simulator in development — replaces simplified sigmoid with a structurally richer model integrating Statbel HBS data.</td></tr>
-      <tr><td>No back-test against historical outcomes</td><td>Scores are estimates, not validated predictions</td><td>Sprint E — requires data partner with 200–500 Belgian mortgage originations (2016–2019)</td></tr>
-      <tr><td>Income growth modelled as flat annual rate</td><td>EUR 20–80/month estimation error over career trajectory</td><td><span class="status-done">✓ COMPLETE</span> — profession income curves integrated via <code>ProfessionCurveEngine</code> in <code>backend/simulators/simulator_income.py</code>.</td></tr>
-      <tr><td><code>test_assets_non_negative</code> skipped</td><td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td><td>Sprint E — fix after cost-of-life simulator upgrade</td></tr>
+      <tr><td><strong>No back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. <strong>This is the single most important remaining step. Everything else is secondary to this milestone.</strong></td></tr>
+      <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team</td><td>±15–20% score uncertainty</td><td>Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration.</td></tr>
+      <tr><td>Profession curves missing for NL, DE, FR, LU, DK</td><td>All non-Belgian clients fall back to a flat income growth rate instead of age-indexed trajectories</td><td>EU Labour Force Survey (LFS) data covers all Phase 1 countries — curves can be generated the same way as the 54 Belgian profession curves and dropped into <code>backend/data/profession_curves/professions_XX.json</code>.</td></tr>
+      <tr><td><code>test_assets_non_negative</code> skipped</td><td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td><td>Fix after cost-of-life simulator upgrade</td></tr>
+      <tr><td><code>test_pricing_loop_converges</code> skipped</td><td>High-value client profiles do not converge in 50 bisection iterations</td><td>Documented correct behaviour — <code>/price</code> returns <code>converged: false</code> with best rate found. Iteration budget tunable per institution.</td></tr>
+      <tr><td>Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US)</td><td>Results for non-Phase-1 countries use Belgian engine as proxy</td><td>Adding a country requires one new file (<code>tax_engine_XX.py</code>) and one line in <code>tax_engine_registry.py</code>. The framework is complete and ready — only the per-jurisdiction tax logic remains.</td></tr>
       <tr><td>No persistence layer</td><td>Cannot reproduce or audit a historical pricing decision</td><td>Future sprint — required before regulated production deployment</td></tr>
     </tbody>
   </table>
@@ -933,13 +936,13 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Sprint C</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text"><code>additionals/</code> as single source of truth for JSON data and golden fixtures</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>config/parameters.json</code> as single source of truth for model configuration · <code>fixtures/</code> holds all golden JSON reference data</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
       </ul>
     </div>
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Sprint D</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion so all 352 tests are importable from <code>backend/tests/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion so all 352 tests are importable from <code>tests/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
       </ul>
     </div>
     <div class="sprint-card">
@@ -960,7 +963,7 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Sprint E.2</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text">Expose <code>ScoreRescaleDivisor</code> in <code>additionals/parameters.json</code> — institution-configurable without touching code</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Expose <code>ScoreRescaleDivisor</code> in <code>config/parameters.json</code> — institution-configurable without touching code</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Video walkthrough and podcast published to <code>frontend/static/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
       </ul>
     </div>
@@ -968,8 +971,11 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
       <div class="sprint-card-head"><span class="sprint-label done">Raichu</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
         <li class="sprint-item"><span class="sprint-item-text">17-country tax engine registry in <code>backend/engines/tax/</code> — Phase 1 (BE · NL · DE · FR · LU · DK), Phase 2 (GB · SE · NO · AT · CH), Phase 3 (ES · IT · PL · IE · US)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
-        <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>backend/tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Frontend refactored from single-file monolith to modular ES modules — <code>frontend/js/</code> (10 modules), <code>frontend/css/</code> (2 stylesheets), HTML shells contain structure only</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r &gt; 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">DATA NEEDED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><strong>Cost-of-living replacement.</strong> Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><strong>Profession curves for NL, DE, FR, LU, DK.</strong> Belgium has 54 age-indexed profession curves. Every other Phase 1 country currently falls back to a flat growth rate. EU Labour Force Survey (LFS) data covers all five countries — curves can be generated the same way as the Belgian ones and dropped into <code>backend/data/profession_curves/professions_XX.json</code>.</span><span class="sprint-item-status active">NOT STARTED</span></li>
       </ul>
     </div>
     <div class="sprint-card">
@@ -979,6 +985,7 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
         <li class="sprint-item"><span class="sprint-item-text">Model Risk Management document for regulated institutional approval</span><span class="sprint-item-status future">NOT STARTED</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Live demo environment with three sample client profiles</span><span class="sprint-item-status future">NOT STARTED</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Licensing structure and pricing model (perpetual, SaaS, OEM)</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Phase 2/3 tax engines: one new <code>tax_engine_XX.py</code> per country + one line in <code>tax_engine_registry.py</code>. The registry framework is complete — only the per-jurisdiction tax logic remains to be written.</span><span class="sprint-item-status future">NOT STARTED</span></li>
       </ul>
     </div>
   </div>
@@ -993,15 +1000,21 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
 └── icm/                                 ← application root (run app.py from here)
     │
     ├── app.py                           ← Flask server — 6 API endpoints, static routes
+    ├── pytest.ini                       ← testpaths = tests · pythonpath = . backend …
     ├── .env                             ← Local secrets (ICM_API_KEY, etc.) — not committed
     ├── .gitignore
     ├── README.md
     ├── requirements.txt
     │
-    ├── additionals/                     ← Runtime data loaded by app.py at startup
-    │   ├── parameters.json              ← Model config (version: 2025-02-v1)
-    │   ├── input1.json / output1.json   ← Golden reference fixtures for regression tests
-    │   └── input2.json / output2.json
+    ├── config/                          ← Runtime configuration loaded by app.py at startup
+    │   └── parameters.json             ← Model config (version: 2025-02-v1)
+    │                                      Includes ScoreRescaleDivisor (Sprint E.2)
+    │
+    ├── fixtures/                        ← Golden reference data for regression tests
+    │   ├── input1.json
+    │   ├── output1.json                 ← Known-good simulation output
+    │   ├── input2.json
+    │   └── output2.json
     │
     ├── backend/                         ← All Python — added to sys.path by app.py
     │   │
@@ -1036,35 +1049,35 @@ pytest icm/backend/tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgia
     │   │       ├── tax_engine_lu.py         ← Luxembourg
     │   │       └── tax_engine_dk.py         ← Denmark
     │   │
-    │   ├── data/                        ← Empirical calibration datasets
-    │   │   ├── profession_curves/
-    │   │   │   ├── professions_be.json  ← Belgian income curves (~5,000 lines)
-    │   │   │   ├── professions_de.json
-    │   │   │   ├── professions_dk.json
-    │   │   │   ├── professions_fr.json
-    │   │   │   ├── professions_lu.json
-    │   │   │   └── professions_nl.json
-    │   │   └── country_income_curves/   ← Source documentation per country
-    │   │       ├── Belgian_Profession_Income_Curves.md
-    │   │       ├── Denmark_Profession_Income_Curves.md
-    │   │       ├── French_Profession_Income_Curves.md
-    │   │       ├── German_Profession_Income_Curves.md
-    │   │       ├── Luxembourg_Profession_Income_Curves.md
-    │   │       └── Netherlands_Profession_Income_Curves.md
-    │   │
-    │   └── tests/                       ← 350 passing tests · 2 skipped · 0 failed
-    │       ├── conftest.py              ← sys.path insertion for test imports
-    │       ├── test_icm_api.py          ← 26 Flask integration tests
-    │       ├── test_icm_regression.py   ← 25 golden file regression tests
-    │       ├── test_icm_extended.py     ← 19 edge cases (2 skipped)
-    │       └── tax/
-    │           ├── __init__.py
-    │           ├── test_tax_engine_be.py  ← 34 Belgian golden values
-    │           ├── test_tax_engine_nl.py  ← 54 Dutch golden values
-    │           ├── test_tax_engine_de.py  ← 54 German golden values
-    │           ├── test_tax_engine_fr.py  ← 48 French golden values
-    │           ├── test_tax_engine_lu.py  ← 47 Luxembourg golden values
-    │           └── test_tax_engine_dk.py  ← 42 Danish golden values
+    │   └── data/                        ← Empirical calibration datasets
+    │       ├── profession_curves/
+    │       │   ├── professions_be.json  ← Belgian income curves (~5,000 lines)
+    │       │   ├── professions_de.json
+    │       │   ├── professions_dk.json
+    │       │   ├── professions_fr.json
+    │       │   ├── professions_lu.json
+    │       │   └── professions_nl.json
+    │       └── country_income_curves/   ← Source documentation per country
+    │           ├── Belgian_Profession_Income_Curves.md
+    │           ├── Denmark_Profession_Income_Curves.md
+    │           ├── French_Profession_Income_Curves.md
+    │           ├── German_Profession_Income_Curves.md
+    │           ├── Luxembourg_Profession_Income_Curves.md
+    │           └── Netherlands_Profession_Income_Curves.md
+    │
+    ├── tests/                           ← 350 passing tests · 2 skipped · 0 failed
+    │   ├── conftest.py                  ← sys.path insertion for backend/ imports
+    │   ├── test_icm_api.py              ← 26 Flask integration tests
+    │   ├── test_icm_regression.py       ← 25 golden file regression tests
+    │   ├── test_icm_extended.py         ← 19 edge cases (2 skipped)
+    │   └── tax/
+    │       ├── __init__.py
+    │       ├── test_tax_engine_be.py    ← 34 Belgian golden values
+    │       ├── test_tax_engine_nl.py    ← 54 Dutch golden values
+    │       ├── test_tax_engine_de.py    ← 54 German golden values
+    │       ├── test_tax_engine_fr.py    ← 48 French golden values
+    │       ├── test_tax_engine_lu.py    ← 47 Luxembourg golden values
+    │       └── test_tax_engine_dk.py    ← 42 Danish golden values
     │
     ├── frontend/                        ← All browser-facing assets (served by Flask)
     │   │
