@@ -152,7 +152,15 @@ class Simulator:
         """
         incremental = (output_results.potential_score or 0.0) - before_potential_score
         r = incremental - self._get_operational_expenses(input_data, parameters)
-        e = Utils.to_euro_amount(input_data.project.amount_credit * 0.15)
+        # Equity = MortgageEquityFraction × credit amount.
+        # Research-validated default: 1.7% for Belgian IRB banks (RWA density ~10%
+        # × total CET1 requirement ~16.6% incl. SyRB + CCyB = ~1.66% of notional).
+        # Source: ESRB Opinion Jun 2017, NBB macroprudential measures Apr 2024.
+        # SA banks should use 0.037. Configurable via MortgageEquityFraction in parameters.json.
+        equity_fraction = getattr(parameters, 'mortgage_equity_fraction', None)
+        if equity_fraction is None:
+            equity_fraction = 0.017
+        e = Utils.to_euro_amount(input_data.project.amount_credit * float(equity_fraction))
         if abs(e) > 0.00000001:
             return r / e - 1.0
         return 99999999.99

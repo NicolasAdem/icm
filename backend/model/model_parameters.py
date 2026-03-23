@@ -216,6 +216,11 @@ class Parameters:
         self.current_account_liability_rate_per_year: Optional[float] = None
         self.acquired_factor: Optional[float] = None
         self.observed_values: Optional[list] = None
+        # Research-validated equity fraction for ROE calculation.
+        # Default: 1.7% (Belgian IRB bank — ESRB/NBB 2024 macroprudential data).
+        # SA banks should use 0.037. Configurable via MortgageEquityFraction in parameters.json.
+        # Falls back to 0.017 in simulator.py if absent from parameters.
+        self.mortgage_equity_fraction: Optional[float] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Parameters":
@@ -240,6 +245,7 @@ class Parameters:
         obj.current_account_liability_rate_per_year = d.get("CurrentAccountLiabilityRatePerYear")
         obj.acquired_factor = d.get("AcquiredFactor")
         obj.observed_values = d.get("ObservedValuesList")
+        obj.mortgage_equity_fraction = d.get("MortgageEquityFraction")
         return obj
 
     def to_dict(self) -> dict:
@@ -264,6 +270,7 @@ class Parameters:
             "CurrentAccountLiabilityRatePerYear": self.current_account_liability_rate_per_year,
             "AcquiredFactor": self.acquired_factor,
             "ObservedValuesList": self.observed_values,
+            "MortgageEquityFraction": self.mortgage_equity_fraction,
         }
 
     # ------------------------------------------------------------------ #
@@ -306,10 +313,18 @@ class Parameters:
         return None
 
     def search_age_using_age_in_years(self, age_in_years: int) -> Optional[ParametersAge]:
+        # Exact match first (covers be.json which has every year 0-105)
         for a in self.age_list:
             if a.age_in_years == age_in_years:
                 return a
-        return None
+        # Nearest lower entry (covers sparse tables like nl.json with 5-year intervals)
+        # Without this, a Dutch client aged 32 would return None and crash the simulation.
+        best = None
+        for a in self.age_list:
+            if a.age_in_years is not None and a.age_in_years <= age_in_years:
+                if best is None or (best.age_in_years is not None and a.age_in_years > best.age_in_years):
+                    best = a
+        return best
 
     def search_profile(self, age_in_years: int, total_income: float) -> Optional[ParametersProfile]:
         """

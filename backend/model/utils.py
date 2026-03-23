@@ -291,11 +291,17 @@ class Utils:
         """
         Load and return the Parameters object from a JSON file.
 
+        If a matching country file exists alongside the parameters file
+        (at {config_dir}/countries/be.json, defaulting to BE), it is
+        automatically merged on top of the base parameters before parsing.
+        This ensures that any caller — including the test suite — picks up
+        the full three-layer parameter set (scaffold + country data) without
+        needing to know about the config/countries/ directory.
+
         Parameters
         ----------
         parameters_path : str
-            Path to the parameters JSON file.  Defaults to 'parameters.json'
-            in the current working directory.
+            Path to the parameters JSON file.
 
         Returns
         -------
@@ -310,11 +316,13 @@ class Utils:
             If the file cannot be parsed as valid JSON.
         """
         import json
+        from pathlib import Path
         from .model_parameters import Parameters
 
+        path = Path(parameters_path)
         try:
-            with open(parameters_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            with open(path, "r", encoding="utf-8") as f:
+                base = json.load(f)
         except FileNotFoundError:
             raise FileNotFoundError(
                 f"Parameters file not found at '{parameters_path}'.  "
@@ -323,7 +331,24 @@ class Utils:
         except json.JSONDecodeError as e:
             raise ValueError(f"Invalid JSON in parameters file '{parameters_path}': {e}")
 
-        return Parameters.from_dict(data)
+        # Auto-merge the Belgian country file if it exists next to parameters.json.
+        # Falls back cleanly to the base parameters if the file is absent — no crash,
+        # no change in behaviour for callers that don't have the country files yet.
+        country_path = path.parent / "countries" / "be.json"
+        if country_path.exists():
+            try:
+                with open(country_path, "r", encoding="utf-8") as f:
+                    country_raw = json.load(f)
+                # Strip documentation-only keys before merging
+                country_clean = {
+                    k: v for k, v in country_raw.items()
+                    if not k.startswith("_") and k != "README"
+                }
+                base = {**base, **country_clean}
+            except Exception:
+                pass  # Country file unreadable — silently use base only
+
+        return Parameters.from_dict(base)
 
     @staticmethod
     def get_client_potential_label(

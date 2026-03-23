@@ -42,7 +42,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
-from flask import Flask, request, jsonify,Response, send_from_directory
+from flask import Flask, request, jsonify, Response, send_from_directory, g
 
 # ── Directory layout ─────────────────────────────────────────────────────────
 # ROOT        = icm/                      (this file lives here)
@@ -52,6 +52,7 @@ from flask import Flask, request, jsonify,Response, send_from_directory
 ROOT     = Path(__file__).parent
 BACKEND  = ROOT / "backend"
 FRONTEND = ROOT / "frontend"
+INSTITUTIONS_DIR = ROOT / "config" / "institutions"
 
 # Add backend/ to sys.path so that `from model import ...`, `from simulators...`
 # and `from engines...` all resolve correctly regardless of working directory.
@@ -87,32 +88,73 @@ log = logging.getLogger("icm")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Load parameters once at startup
+# Three-layer parameter system
+#
+#   1. config/parameters.json           — universal scaffold (institution-agnostic)
+#   2. config/countries/{cc}.json       — country-specific data (per request)
+#   3. config/institutions/{id}.json    — institution overrides (per API key)
+#
+# Merge order: default → country → institution (later overrides earlier).
+# Every layer is optional — missing files fall back gracefully.
 # ══════════════════════════════════════════════════════════════════════════════
 
+_DEFAULT_RAW: dict = {}
+_COUNTRY_RAW: dict[str, dict] = {}   # "BE" → raw be.json dict, "NL" → raw nl.json, …
+
+
 def _find_and_load_parameters() -> Parameters:
+    """Load the universal scaffold and all country files. Returns the Belgian default."""
+    global _DEFAULT_RAW, _COUNTRY_RAW
+
+    # ── 1. Universal scaffold ─────────────────────────────────────────────
     candidates = [
         ROOT / "config" / "parameters.json",
         ROOT / "additionals" / "parameters.json",
         ROOT / "parameters.json",
     ]
+    default_path = None
     for path in candidates:
         if path.exists():
-            with open(path, "r", encoding="utf-8") as fh:
-                raw = json.load(fh)
-            obj = Parameters.from_dict(raw)
-            # Sprint E.2 — propagate ScoreRescaleDivisor from parameters.json
-            # into Utils so all downstream callers pick up the institution-
-            # configured value rather than the hardcoded default.
-            Utils.load_from_parameters(raw)
-            log.info(
-                "Parameters loaded from %s  (ScoreRescaleDivisor=%.0f)",
-                path, Utils.SCORE_RESCALE_DIVISOR,
-            )
-            return obj
-    raise FileNotFoundError(
-        f"parameters.json not found. Tried: {[str(c) for c in candidates]}"
+            default_path = path
+            break
+    if default_path is None:
+        raise FileNotFoundError(
+            f"parameters.json not found. Tried: {[str(c) for c in candidates]}"
+        )
+    with open(default_path, "r", encoding="utf-8") as fh:
+        _DEFAULT_RAW = json.load(fh)
+
+    # ── 2. Country files ──────────────────────────────────────────────────
+    countries_dir = ROOT / "config" / "countries"
+    if countries_dir.exists():
+        for country_file in sorted(countries_dir.glob("*.json")):
+            cc = country_file.stem.upper()
+            try:
+                with open(country_file, "r", encoding="utf-8") as fh:
+                    raw = json.load(fh)
+                # Strip documentation-only keys (start with _ or named README)
+                _COUNTRY_RAW[cc] = {
+                    k: v for k, v in raw.items()
+                    if not k.startswith("_") and k != "README"
+                }
+                log.info("Country file loaded: %s (%s)", cc, country_file.name)
+            except Exception as exc:
+                log.error("Failed to load country file %s: %s", country_file, exc)
+    else:
+        log.warning(
+            "config/countries/ not found — all requests use parameters.json only. "
+            "Create config/countries/be.json to enable country-specific parameters."
+        )
+
+    # ── Build the Belgian default (BE is the universal fallback) ──────────
+    merged_be = {**_DEFAULT_RAW, **_COUNTRY_RAW.get("BE", {})}
+    obj = Parameters.from_dict(merged_be)
+    Utils.load_from_parameters(merged_be)
+    log.info(
+        "Parameters loaded from %s  (ScoreRescaleDivisor=%.0f, countries: %s)",
+        default_path, Utils.SCORE_RESCALE_DIVISOR, list(_COUNTRY_RAW.keys()),
     )
+    return obj
 
 
 try:
@@ -123,11 +165,228 @@ except FileNotFoundError as _e:
     PARAMETERS = None  # type: ignore[assignment]
     _PARAMS_OK = False
 
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Multi-institution registry — Option B
+#
+# Layout:
+#   config/institutions/{institution_id}.json   ← parameter overrides per bank
+#
+# API key convention:
+#   Environment variable ICM_KEY_{INSTITUTION_ID_UPPER} holds each bank's key.
+#   Example: institution file "belfius.json"  →  env var ICM_KEY_BELFIUS
+#
+# Backward compatibility:
+#   If no institution files exist and ICM_API_KEY is set, the server operates
+#   in legacy single-key mode using the default PARAMETERS for all requests.
+#
+# Empty / minimal institution file:
+#   An institution file may be empty ({}) or omit any subset of keys — missing
+#   keys fall back to the corresponding value in the default parameters.json.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Maps api_key_value → institution_id, built at startup.
+_API_KEY_REGISTRY: dict[str, str] = {}
+
+# Cached merged Parameters per institution (Belgian default — for backward compat).
+_INST_PARAMETERS: dict[str, Parameters] = {}
+
+# Raw institution override dicts — used by _get_parameters_for_request to re-merge
+# with the per-request country layer.
+_INST_RAW: dict[str, dict] = {}
+
+# Legacy single-key (backward compat — used when no institution files exist).
+_LEGACY_API_KEY: str | None = os.environ.get("ICM_API_KEY")
+
+
+def _merge_institution_raw(default_raw: dict, institution_raw: dict) -> dict:
+    """
+    Merge an institution override dict on top of the default parameters dict.
+
+    Rules:
+    - Scalar keys (DiscountRatePerYear, ScoreRescaleDivisor, etc.) in the
+      institution file overwrite the default value.
+    - List keys (ProfessionList, ProductAtPrimaryList, etc.) from the
+      institution file replace the entire default list when present.
+    - Keys absent from the institution file are inherited from the default.
+    - An empty institution file ({}) is treated as "use all defaults".
+    """
+    if not institution_raw:
+        return default_raw
+    merged = dict(default_raw)
+    merged.update(institution_raw)
+    return merged
+
+
+def _load_institution_parameters(institution_id: str) -> Parameters:
+    """
+    Load config/institutions/{institution_id}.json, merge it over the default
+    parameters, and return a fully populated Parameters object.
+
+    Falls back to default PARAMETERS if:
+    - The institution file does not exist.
+    - The file is empty or contains only {}.
+    - The file cannot be parsed.
+    """
+    inst_path = INSTITUTIONS_DIR / f"{institution_id}.json"
+    if not inst_path.exists():
+        log.warning(
+            "Institution file not found for '%s' — using default parameters.",
+            institution_id,
+        )
+        return PARAMETERS
+
+    try:
+        with open(inst_path, "r", encoding="utf-8") as fh:
+            content = fh.read().strip()
+
+        # Empty file check — treat as "use defaults entirely".
+        if not content or content in ("{}", "{ }"):
+            log.info(
+                "Institution file for '%s' is empty — using default parameters.",
+                institution_id,
+            )
+            return PARAMETERS
+
+        institution_raw = json.loads(content)
+
+        # Strip documentation-only _note keys before merging.
+        institution_clean = {
+            k: v for k, v in institution_raw.items()
+            if not k.endswith("_note") and k != "README"
+        }
+
+        if not institution_clean:
+            log.info(
+                "Institution file for '%s' contains only notes — using default parameters.",
+                institution_id,
+            )
+            return PARAMETERS
+
+        # Merge: institution values override defaults, absent keys inherit defaults.
+        try:
+            default_raw = json.loads(json.dumps(PARAMETERS.to_dict()))
+        except Exception:
+            default_raw = {}
+
+        merged_raw = _merge_institution_raw(default_raw, institution_clean)
+        merged_params = Parameters.from_dict(merged_raw)
+
+        log.info(
+            "Institution '%s' parameters loaded and merged with defaults.",
+            institution_id,
+        )
+        return merged_params
+
+    except (json.JSONDecodeError, Exception) as exc:
+        log.error(
+            "Failed to load institution file for '%s': %s — using default parameters.",
+            institution_id, exc,
+        )
+        return PARAMETERS
+
+
+def _build_institution_registry() -> None:
+    """
+    Scan config/institutions/ at startup. For each {institution_id}.json found,
+    look for env var ICM_KEY_{INSTITUTION_ID_UPPER}. If found, register the
+    key → institution_id mapping and cache both the raw override dict and
+    a Belgian-default merged Parameters object.
+    """
+    if not INSTITUTIONS_DIR.exists():
+        log.info("No config/institutions/ directory found — running in single-key mode.")
+        return
+
+    registered = 0
+    for inst_file in sorted(INSTITUTIONS_DIR.glob("*.json")):
+        institution_id = inst_file.stem.lower()
+        if institution_id == "registry":
+            continue
+        env_var = f"ICM_KEY_{institution_id.upper()}"
+        api_key = os.environ.get(env_var)
+        if not api_key:
+            log.info(
+                "Institution '%s' found but env var %s is not set — skipping.",
+                institution_id, env_var,
+            )
+            continue
+
+        # Load and store the raw overrides
+        inst_params = _load_institution_parameters(institution_id)
+        _API_KEY_REGISTRY[api_key] = institution_id
+        _INST_PARAMETERS[institution_id] = inst_params
+
+        # Also store the raw dict for per-request country merging
+        inst_path = INSTITUTIONS_DIR / f"{institution_id}.json"
+        try:
+            with open(inst_path, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            _INST_RAW[institution_id] = {
+                k: v for k, v in raw.items()
+                if not k.startswith("_") and k != "README"
+            }
+        except Exception:
+            _INST_RAW[institution_id] = {}
+
+        registered += 1
+        log.info("Institution '%s' registered (env var: %s).", institution_id, env_var)
+
+    if registered == 0:
+        log.info(
+            "Institution files found in config/institutions/ but no ICM_KEY_* env vars "
+            "are set. Running in single-key mode."
+        )
+    else:
+        log.info("%d institution(s) registered.", registered)
+
+
+# Run at startup.
+_build_institution_registry()
+
+
+def _get_parameters_for_request() -> Parameters:
+    """
+    Return the merged Parameters for the current request.
+
+    Merge order: default scaffold → country file → institution overrides.
+
+    Country is read from the request JSON body (field: "country", default "BE").
+    Institution is identified by the API key stored in flask.g by check_api_key().
+
+    Falls back gracefully: unknown country → Belgian data, unknown institution → no overrides.
+    Always returns a valid Parameters object.
+    """
+    # Parse country from request body — Flask caches get_json() so this is free.
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+        country_code = str(data.get("country", "BE")).upper().strip()
+    except Exception:
+        country_code = "BE"
+
+    institution_id = getattr(g, "institution_id", None)
+
+    # Merge: default + country (fallback to BE if country not found) + institution
+    country_raw = _COUNTRY_RAW.get(country_code, _COUNTRY_RAW.get("BE", {}))
+    merged = {**_DEFAULT_RAW, **country_raw}
+
+    if institution_id and institution_id in _INST_PARAMETERS:
+        # Re-merge using the institution's raw overrides on top of country-merged base
+        inst_raw = _INST_RAW.get(institution_id, {})
+        inst_clean = {
+            k: v for k, v in inst_raw.items()
+            if not k.endswith("_note") and k != "README"
+        }
+        merged.update(inst_clean)
+
+    params = Parameters.from_dict(merged)
+    Utils.load_from_parameters(merged)
+    return params
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Flask app & CORS
 # ══════════════════════════════════════════════════════════════════════════════
 
-_API_KEY: str | None = os.environ.get("ICM_API_KEY")
 _PROTECTED_PREFIXES: frozenset[str] = frozenset({
     "/price",
     "/simulate/scenarios",
@@ -158,29 +417,51 @@ def after_request(response: Response) -> Response:
 @app.before_request
 def check_api_key():
     """
-    Enforce X-API-Key authentication on the three protected endpoints.
+    Authenticate requests and bind the institution identity to the request context.
 
-    No-ops when:
-      • ICM_API_KEY environment variable is not set (auth disabled — development mode)
-      • The request method is OPTIONS (CORS preflight — must never be blocked)
-      • The request path does not match a protected endpoint
+    Multi-institution mode (Option B — production):
+      Each bank has its own API key stored in ICM_KEY_{INSTITUTION_ID_UPPER}.
+      The key is looked up in _API_KEY_REGISTRY; the matched institution_id is
+      stored in flask.g so _get_parameters_for_request() can retrieve the
+      correct parameter set for this request.
 
-    Returns HTTP 401 when:
-      • ICM_API_KEY is set AND
-      • The path is /price, /simulate/scenarios, or /report AND
-      • The X-API-Key request header is absent or does not match ICM_API_KEY
+    Legacy single-key mode (backward compatible — development / pilot):
+      If _API_KEY_REGISTRY is empty and ICM_API_KEY is set, the old single-key
+      check applies and all requests use the default PARAMETERS.
+
+    Dev mode (no keys configured at all):
+      Auth is disabled — all requests pass through using default PARAMETERS.
     """
-    if not _API_KEY:
-        return None                              # Auth disabled — open access
     if request.method == "OPTIONS":
-        return None                              # CORS preflight — never block
+        return None  # CORS preflight — never block
+
     path = request.path
-    if not any(path == p or path.startswith(p + "/") for p in _PROTECTED_PREFIXES):
-        return None                              # Unprotected endpoint — pass through
+    is_protected = any(
+        path == p or path.startswith(p + "/") for p in _PROTECTED_PREFIXES
+    )
+    if not is_protected:
+        return None  # Unprotected endpoint — pass through
+
     provided_key = request.headers.get("X-API-Key", "")
-    if provided_key != _API_KEY:
-        log.warning("Unauthorized request to %s — key missing or incorrect.", path)
-        return jsonify({"error": "Unauthorized — X-API-Key header required."}), 401
+
+    # ── Multi-institution mode ────────────────────────────────────────────
+    if _API_KEY_REGISTRY:
+        institution_id = _API_KEY_REGISTRY.get(provided_key)
+        if not institution_id:
+            log.warning("Unauthorized request to %s — key not in registry.", path)
+            return jsonify({"error": "Unauthorized — invalid or missing X-API-Key."}), 401
+        g.institution_id = institution_id
+        log.info("Request authenticated as institution '%s'.", institution_id)
+        return None
+
+    # ── Legacy single-key mode ────────────────────────────────────────────
+    if _LEGACY_API_KEY:
+        if provided_key != _LEGACY_API_KEY:
+            log.warning("Unauthorized request to %s — key missing or incorrect.", path)
+            return jsonify({"error": "Unauthorized — X-API-Key header required."}), 401
+        return None
+
+    # ── Dev mode — no keys configured ────────────────────────────────────
     return None
 
 
@@ -202,38 +483,42 @@ def get_parameters():
     if not _PARAMS_OK:
         return jsonify({"error": "parameters.json not loaded"}), 500
 
+    params = _get_parameters_for_request()
+    institution_id = getattr(g, "institution_id", None)
+
     professions = [
         {"name": p.name, "code": p.code, "incomeAtStart": p.income_at_start}
-        for p in PARAMETERS.profession_list
+        for p in params.profession_list
         if p.name and p.income_at_start is not None
     ]
     income_types = [
         {"name": i.name, "weight": i.weight, "typeOfEuro": i.type_of_euro}
-        for i in PARAMETERS.income_list
+        for i in params.income_list
         if i.name
     ]
     products_at_primary = [
         {"name": p.name, "rate": p.rate_per_year, "growth": p.growth_per_year,
          "type": p.type, "group": p.group}
-        for p in PARAMETERS.product_at_primary_list
+        for p in params.product_at_primary_list
         if p.name
     ]
     products_elsewhere = [
         {"name": p.name, "rate": p.rate_per_year, "growth": p.growth_per_year,
          "type": p.type, "group": p.group}
-        for p in PARAMETERS.product_elsewhere_list
+        for p in params.product_elsewhere_list
         if p.name
     ]
     return jsonify({
+        "institution":         institution_id or "default",
         "professions":         professions,
         "incomeTypes":         income_types,
-        "productsAtPrimary":    products_at_primary,
+        "productsAtPrimary":   products_at_primary,
         "productsElsewhere":   products_elsewhere,
-        "ageOfRetirement":     PARAMETERS.age_of_retirement,
-        "ageOfStart":          PARAMETERS.age_of_start,
-        "discountRatePerYear": PARAMETERS.discount_rate_per_year,
-        "scoreRescaleDivisor": Utils.SCORE_RESCALE_DIVISOR,   # Sprint E.2
-        "supportedCountries":  list_supported_countries(),    # Raichu
+        "ageOfRetirement":     params.age_of_retirement,
+        "ageOfStart":          params.age_of_start,
+        "discountRatePerYear": params.discount_rate_per_year,
+        "scoreRescaleDivisor": Utils.SCORE_RESCALE_DIVISOR,
+        "supportedCountries":  list_supported_countries(),
     })
 
 
@@ -348,7 +633,8 @@ def _parse_income_list(data: dict) -> list:
     profession    = data.get("profession", "EMPLOYEE PRIVATE SECTOR")
 
     if income_amount is None and _PARAMS_OK:
-        prof_params = PARAMETERS.search_profession_using_name(profession)
+        _req_params = _get_parameters_for_request()
+        prof_params = _req_params.search_profession_using_name(profession)
         income_amount = prof_params.income_at_start if prof_params else 2500.0
 
     if income_amount is not None and float(income_amount) > 0:
@@ -531,11 +817,13 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
     """
     Run the three-step ICM simulation and return a rich result dict.
 
-    parameters: override the global PARAMETERS (used by scenario analysis).
-                Defaults to the globally loaded PARAMETERS when None.
+    parameters: explicit override (used by scenario analysis).
+                When None, uses the institution-specific parameters for the
+                current request (via _get_parameters_for_request), which falls
+                back to the global default PARAMETERS in single-key / dev mode.
     """
     assert _PARAMS_OK and PARAMETERS is not None
-    params = parameters if parameters is not None else PARAMETERS
+    params = parameters if parameters is not None else _get_parameters_for_request()
 
     input_obj.make_usable()
     input_preprocessed = input_obj.deep_copy()
@@ -673,16 +961,16 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
 def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
     """
     Find the highest mortgage rate where ROE <= roe_target via bisection.
-
-    This exposes the logic from main_price.py as a reusable function.
-    Uses the existing BiSection and PairXY classes from the model layer.
+    Uses the institution-specific parameters for the current request.
     """
     assert _PARAMS_OK and PARAMETERS is not None
+
+    # Resolve institution parameters once for this entire pricing run.
+    params = _get_parameters_for_request()
 
     REQUIRED_PRECISION = Decimal("0.0001")
     MAX_ITERATIONS     = 50
 
-    # Pre-processing (mirrors main_price.py exactly)
     input_obj.make_usable()
     input_preprocessed = input_obj.deep_copy()
 
@@ -692,10 +980,10 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
 
     input_preprocessed.check_if_own_funds_is_somewhere_and_if_not_add_it()
     input_preprocessed.check_if_future_income_there_and_if_so_move_to_project()
-    simulator.get_acquired(input_preprocessed, PARAMETERS, results_acq, output_acq)
+    simulator.get_acquired(input_preprocessed, params, results_acq, output_acq)
     input_preprocessed.check_if_acquired_is_somewhere_and_if_not_add_it(
         results_acq.total_balance_of_assets or 0.0,
-        PARAMETERS,
+        params,
     )
 
     def _make_after_input(inp_pre):
@@ -706,14 +994,26 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
         return inp_a
 
     input_after    = _make_after_input(input_preprocessed)
+
+    # Run the Before simulation once — it does not depend on the mortgage rate
+    # and does not need to be repeated across bisection iterations.
+    # Its potential_score is the bank's baseline profit without the mortgage.
+    # Subtracting it from each After iteration's potential_score isolates the
+    # incremental contribution of granting the loan, making ROE rate-sensitive
+    # so the bisection converges correctly.
+    _results_before_pricing = OutputResults()
+    simulator.get_client_potential_score(
+        input_preprocessed.deep_copy(), params, results_acq,
+        _results_before_pricing, Output(), "Before",
+    )
+    before_potential = _results_before_pricing.potential_score or 0.0
+
     bi_section     = BiSection()
     iterations     = 0
     converged      = False
     last_results   = OutputResults()
 
-    # Track results keyed by rate so we can recover the feasible-rate snapshot
-    # even if the final bisection iteration lands on an infeasible rate.
-    feasible_results: dict = {}   # rate_str -> OutputResults
+    feasible_results: dict = {}
 
     for iteration in range(1, MAX_ITERATIONS + 1):
         iterations      = iteration
@@ -721,12 +1021,12 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
         results_after_i = OutputResults()
 
         simulator.get_client_potential_score(
-            input_after, PARAMETERS, results_acq,
+            input_after, params, results_acq,
             results_after_i, output_iter, "After",
         )
 
         current_rate = input_after.project.rate_per_year
-        roe  = simulator.get_return_on_equity(input_after, PARAMETERS, results_after_i)
+        roe  = simulator.get_return_on_equity(input_after, params, results_after_i, before_potential)
         pair = PairXY(
             x=Decimal(str(current_rate)),
             y=(roe <= roe_target),
@@ -776,14 +1076,13 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
         input_optimal = _make_after_input(input_preprocessed)
         last_results  = OutputResults()
         simulator.get_client_potential_score(
-            input_optimal, PARAMETERS, results_acq,
+            input_optimal, params, results_acq,
             last_results, Output(), "After",
         )
-        # Point input_after at the optimal rate so ROE calculation below is correct
         input_after = input_optimal
 
     # ── Final ROE at the confirmed optimal rate ───────────────────────────
-    final_roe = simulator.get_return_on_equity(input_after, PARAMETERS, last_results)
+    final_roe = simulator.get_return_on_equity(input_after, params, last_results, before_potential)
 
     assets = last_results.total_balance_of_assets or 0.0
     liabs  = last_results.total_balance_of_liabilities or 0.0
@@ -899,11 +1198,11 @@ def _run_scenarios(input_obj: Input) -> dict:
     """
     assert _PARAMS_OK and PARAMETERS is not None
 
+    base_params = _get_parameters_for_request()
     results = {}
     for scenario in ("pessimistic", "base", "optimistic"):
         log.info("Running scenario: %s", scenario)
-        params_s = _apply_scenario_overrides(PARAMETERS, scenario)
-        # Each scenario run must start from a fresh copy of the input.
+        params_s = _apply_scenario_overrides(base_params, scenario)
         result_s = _run_simulation(input_obj.deep_copy(), parameters=params_s)
         results[scenario] = result_s
         log.info("Scenario '%s' complete.", scenario)
@@ -921,7 +1220,14 @@ def _run_scenarios(input_obj: Input) -> dict:
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok", "parameters_loaded": _PARAMS_OK})
+    return jsonify({
+        "status":               "ok",
+        "parameters_loaded":    _PARAMS_OK,
+        "institutions_registered": list(_INST_PARAMETERS.keys()) or None,
+        "mode": "multi-institution" if _API_KEY_REGISTRY else (
+            "single-key" if _LEGACY_API_KEY else "open"
+        ),
+    })
 
 
 @app.route("/simulate", methods=["POST"])

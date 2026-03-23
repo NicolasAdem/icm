@@ -1,0 +1,142 @@
+{
+  "_readme": "ICM Institution Configuration File. Copy this file to config/institutions/{your_institution_id}.json and set only the fields you want to override. Every field you omit is automatically inherited from the ICM default parameters.json. See CONFIGURATION_GUIDE.md for full documentation on every field.",
+
+  "_section_financial_model": "── SECTION 1: Financial model parameters ──────────────────────────────────────",
+  "_section_financial_model_note": "These are the fields most institutions will need to customise. They directly drive ROE calculations, optimal pricing, and CLV scores.",
+
+  "DiscountRatePerYear": 0.06,
+  "_DiscountRatePerYear_note": "Your institution's internal hurdle rate / cost of capital, expressed as a decimal. This is the rate at which all future bank profits are discounted to present value. A higher rate compresses CLV scores and raises the optimal mortgage rate. Typical Belgian retail bank range: 0.05–0.10. ICM default: 0.10 (conservative). Most institutions will want to set this to their actual WACC or internal ROE target. Required before go-live.",
+
+  "ScoreRescaleDivisor": 100000.0,
+  "_ScoreRescaleDivisor_note": "Divides the raw EUR net-present-value score into a dimensionless index (displayed on the dashboard as e.g. '3.42'). The default of 100,000 is calibrated to produce scores of 1.0–5.0 for a typical Belgian private-sector employee. To recalibrate: run the model on a representative sample of your own client base, find the median client's raw score, then set this divisor so that client scores approximately 1.0. A higher divisor compresses the scale; a lower divisor expands it. Must be recalibrated per institution before licensing.",
+
+  "CurrentAccountLiabilityRatePerYear": 0.05,
+  "_CurrentAccountLiabilityRatePerYear_note": "The annual interest rate the bank charges when a client's current account goes into overdraft. Used for the PERPETUAL liability calculation on the Primary Current Account. Set to your institution's published overdraft rate. Typical Belgian range: 0.08–0.14. ICM default: 0.05.",
+
+  "AcquiredFactor": 0.75,
+  "_AcquiredFactor_note": "A conservative multiplier (0.0–1.0) applied to the acquired simulation's projected asset total. It accounts for the fact that clients don't always accumulate the full theoretical amount (career interruptions, lifestyle spending, etc.). 0.75 means the model expects clients to have accumulated 75% of the theoretical maximum by today. Lower values are more conservative and increase the likelihood of the model adding a synthetic savings account to bring the client to baseline. Do not set above 1.0.",
+
+  "_section_product_rates": "── SECTION 2: Product rates and fees ──────────────────────────────────────────",
+  "_section_product_rates_note": "Override specific product rates and fees to match your institution's actual pricing. You only need to include the products you want to change — omit any product whose rate you are happy with from the default. IMPORTANT: if you include ProductAtPrimaryList or ProductElsewhereList, you must include ALL products in the list (not just the ones you are changing), because a list in your institution file replaces the entire default list.",
+
+  "ProductAtPrimaryList": [
+    {
+      "Name": "Primary Current Account",
+      "Type": "CURRENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.005,
+      "_RatePerYear_note": "Interest rate paid to client on current account balance. Belgian regulated minimum: 0.11% (2025). Typical bank rate: 0.05%–0.50%.",
+      "TransferRatePerYear": 0.02,
+      "_TransferRatePerYear_note": "Your internal funds transfer price (FTP) for this product. This is the rate at which your treasury charges / credits the retail division. The bank's margin on this product = TransferRate - ClientRate. Set to your institution's actual FTP curve for the relevant maturity. Typical Belgian FTP range: 0.015–0.035.",
+      "FeePerYear": 30.0,
+      "_FeePerYear_note": "Annual account maintenance fee in EUR. Set to your published fee schedule."
+    },
+    {
+      "Name": "Primary Savings Account",
+      "Type": "SAVINGS",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.015,
+      "_GrowthPerYear_note": "Annual rate at which the average savings balance grows over the simulation horizon. Reflects observed client savings behaviour, not an interest rate. ICM default: 1.5%/yr.",
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.01,
+      "_RatePerYear_note": "Interest rate paid to client on savings balance. Belgian regulated savings account minimum: 0.11% base + 0.25% loyalty premium (2025). Typical bank rate: 0.50%–1.25%.",
+      "TransferRatePerYear": 0.02,
+      "FeePerYear": 120.0
+    },
+    {
+      "Name": "Primary Investment",
+      "Type": "INVESTMENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.035,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.02,
+      "_RatePerYear_note": "Expected annual client return on investment portfolio. Used to calculate the bank's margin. Typical Belgian retail investment return assumption: 2%–4%.",
+      "TransferRatePerYear": 0.02,
+      "FeePerYear": 500.0,
+      "_FeePerYear_note": "Annual investment management / custody fee in EUR. Set to your actual fee schedule. This is a direct revenue line for the bank."
+    },
+    {
+      "Name": "Primary Credit Card",
+      "Type": "CARD",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.045,
+      "_RatePerYear_note": "Annual interest rate charged to client on credit card revolving balance. Typical Belgian range: 9%–14%. ICM default: 4.5% (conservative).",
+      "TransferRatePerYear": 0.02,
+      "FeePerYear": 30.0
+    },
+    {
+      "Name": "Primary Credit",
+      "Type": "LIABILITY",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.03,
+      "_RatePerYear_note": "Default rate for existing primary credits (not the mortgage being priced — the bisection optimises that separately). Set to your average existing loan book rate.",
+      "TransferRatePerYear": 0.02,
+      "FeePerYear": 0.0
+    },
+    {
+      "Name": "Primary Insurance",
+      "Type": "INSURANCE",
+      "SubType": null,
+      "Group": "INSURANCE",
+      "Weight": 0.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.02,
+      "TransferRatePerYear": 0.02,
+      "FeePerYear": 50.0
+    }
+  ],
+
+  "_section_simulation": "── SECTION 3: Simulation lifecycle parameters ─────────────────────────────────",
+  "_section_simulation_note": "These control the simulation timeline. Most institutions will leave these at the defaults unless they have a specific policy reason to change them.",
+
+  "AgeOfStart": 25,
+  "_AgeOfStart_note": "The age at which the model assumes a client started their career, used for the historical back-cast (Acquired stage). Default: 25. Adjust if your client base has a significantly different typical career start age.",
+
+  "AgeOfRetirement": 65,
+  "_AgeOfRetirement_note": "The default retirement age used when no profession-specific retirement age is defined. Belgian statutory pension age: 65 (rising to 67 by 2030 under current legislation).",
+
+  "DiscountRatePerYear": 0.06,
+
+  "IncomeRetirementFraction": 0.2,
+  "_IncomeRetirementFraction_note": "Fraction of final salary used as pension income when no profession-specific retirement income is defined AND the profession's IncomeWhenRetired floor does not apply. 0.2 = 20% of final salary. Note: in practice, the per-profession IncomeWhenRetired floor (defined in ProfessionList) usually overrides this fraction for typical Belgian salaries. Belgian statutory pension replacement rate is approximately 50–75% of career average for employees. This value is intentionally conservative as a fallback.",
+
+  "IncomeRetirementGrowthPerYear": 0.01,
+  "_IncomeRetirementGrowthPerYear_note": "Annual growth rate applied to pension income post-retirement. Approximates Belgian pension indexation. Default: 1%/yr.",
+
+  "CostToLiveInMonthMinimum": 1050.0,
+  "_CostToLiveInMonthMinimum_note": "Minimum monthly living expenses for a single adult, in EUR. Used as the floor in the cost-to-live sigmoid. Based on Belgian Statbel HBS data. Only change this if you have a specific client segment (e.g. Luxembourg-based clients) with a systematically different cost floor.",
+
+  "CostToLiveInMonthMinimumPerDependantPerson": 120.0,
+  "_CostToLiveInMonthMinimumPerDependantPerson_note": "Additional monthly minimum cost per financial dependant, in EUR. Added to the base minimum per dependant in the client profile.",
+
+  "CostToLiveInMonthMinimumGrowthPerYear": 0.01,
+  "_CostToLiveInMonthMinimumGrowthPerYear_note": "Annual growth rate applied to the cost-of-living minimum. Approximates Belgian CPI. Default: 1%/yr.",
+
+  "_section_observed_values": "── SECTION 4: Score distribution (ObservedValuesList) ─────────────────────────",
+  "_section_observed_values_note": "This list is used to compute each client's percentile rank within your portfolio. The default list is calibrated to the ICM development dataset. For meaningful percentile scores, replace this with a list of raw ICM scores from your own client base after the back-test. Each entry is a raw (pre-rescale) score from one client simulation. The list does not need to be sorted. A minimum of 100 values is recommended for stable percentile computation.",
+
+  "_ObservedValuesList_instruction": "Replace the list below with your institution's own observed score distribution after completing the back-test. Until then, the default values from parameters.json will be inherited automatically — you do not need to include this field at all if you have not yet completed your back-test."
+}
