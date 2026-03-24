@@ -68,21 +68,13 @@ nl.json — so the researcher can see the placeholder structure and understand w
 What's ahead — in priority order
 1. Back-test (the only milestone that matters commercially)
 Everything else is secondary. A Belgian bank or broker with 200–500 mortgage originations from 2016–2019. Run the model, compute Pearson r. Everything in the roadmap is gated on this.
-2. Regenerate golden fixtures with your father's sign-off
-The fixtures now reflect the corrected parameters. Jan should look at the new Acquired values specifically — the reduction from ~€301K to ~€185K in total assets reflects the higher living cost floor. He should confirm this is more realistic for the input1.json client profile before you use these fixtures as the regression baseline going forward.
-3. Per-country research for NL, DE, FR, LU, DK
-The country files are placeholders. The research prompt is ready. One session per country or one combined session — actuarial tables, living cost floors, pension baselines. This is what makes the multi-country support genuine rather than cosmetic.
-4. Jan's sign-off on the equity fraction
-1.7% for IRB banks is research-backed, but Jan should confirm it's the right number for the target client segment before it goes into any commercial conversation with a bank.
-5. Sprint F
+2. Sprint F
 Executive summary, Model Risk Management document, live demo environment, licensing structure. These are post-backtest and post-validation items.
 
 The sequence
 1. Jan reviews input1.json and input2.json
 He should confirm these two fixture clients are realistic Belgian mortgage profiles — plausible income, savings, mortgage size, age. If the fixture clients are unrealistic edge cases, the regression tests are testing the wrong thing. This is a five-minute review, not a deep dive.
-2. Per-country research (NL, DE, FR, LU, DK)
-Run the research prompt. Update the five country files. This can happen in parallel with everything else — it doesn't block the back-test since the back-test uses Belgian clients.
-3. Back-test
+2. Back-test
 Find the data partner. Run the model on historical Belgian originations. Compute Pearson r. This is the commercial milestone.
-4. Post-backtest: documentation and outreach
+3. Post-backtest: documentation and outreach
 Once you have a validated r > 0.5, the product is fundamentally different to sell. That's when the executive summary, the Model Risk Management document, and the outreach strategy all make sense to build properly.
