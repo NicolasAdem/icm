@@ -216,6 +216,9 @@ class Parameters:
         self.current_account_liability_rate_per_year: Optional[float] = None
         self.acquired_factor: Optional[float] = None
         self.observed_values: Optional[list] = None
+        self.score_rescale_divisor: Optional[float] = None
+        self.version: Optional[str] = None
+        self.effective_from: Optional[str] = None
         # Research-validated equity fraction for ROE calculation.
         # Default: 1.7% (Belgian IRB bank — ESRB/NBB 2024 macroprudential data).
         # SA banks should use 0.037. Configurable via MortgageEquityFraction in parameters.json.
@@ -245,6 +248,9 @@ class Parameters:
         obj.current_account_liability_rate_per_year = d.get("CurrentAccountLiabilityRatePerYear")
         obj.acquired_factor = d.get("AcquiredFactor")
         obj.observed_values = d.get("ObservedValuesList")
+        obj.score_rescale_divisor = d.get("ScoreRescaleDivisor")
+        obj.version = d.get("version")
+        obj.effective_from = d.get("effective_from")
         obj.mortgage_equity_fraction = d.get("MortgageEquityFraction")
         return obj
 
@@ -270,6 +276,9 @@ class Parameters:
             "CurrentAccountLiabilityRatePerYear": self.current_account_liability_rate_per_year,
             "AcquiredFactor": self.acquired_factor,
             "ObservedValuesList": self.observed_values,
+            "ScoreRescaleDivisor": self.score_rescale_divisor,
+            "version": self.version,
+            "effective_from": self.effective_from,
             "MortgageEquityFraction": self.mortgage_equity_fraction,
         }
 

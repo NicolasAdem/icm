@@ -358,6 +358,7 @@ class OutputResults:
         self.total_balance_of_products_with_negative_balance: Optional[float] = None
         self.total_balance_of_products_with_positive_balance: Optional[float] = None
         self.score: Optional[float] = None
+        self.audit_info: dict = {}
         # Bank profit accumulator (SumOfPotentialProfit) — always the raw
         # finances.score value regardless of use_net_balance.  Used by
         # Simulator.get_return_on_equity() to compute ROE correctly.
@@ -451,8 +452,10 @@ class OutputResults:
                 # relationship and is what Simulator.get_return_on_equity()
                 # must use to compute ROE correctly.
                 self.potential_score = simulator_finances.score
+                if hasattr(simulator_finances, "get_audit_info"):
+                    self.audit_info = simulator_finances.get_audit_info()
 
-    def calculate_score_rescaled(self) -> Optional[float]:
+    def calculate_score_rescaled(self, divisor: Optional[float] = None) -> Optional[float]:
         """
         Rescale the raw score to a human-readable index by dividing by
         Utils.SCORE_RESCALE_DIVISOR (default 100,000).
@@ -467,7 +470,10 @@ class OutputResults:
         target population's net-worth distribution.
         """
         if self.score is not None:
-            return self.score / Utils.SCORE_RESCALE_DIVISOR
+            score_divisor = divisor if divisor is not None else Utils.SCORE_RESCALE_DIVISOR
+            if abs(score_divisor) < Utils.EPSILON:
+                return None
+            return self.score / score_divisor
         return None
 
     def apply_discounting_to_all(

@@ -65,6 +65,7 @@ class SimulatorFinancesOfPerson:
         self.group_insurance_employer_total: float = 0.0
         self.liabilities: float = 0.0
         self.score: float = 0.0
+        self.tax_engine_fallbacks: List[dict] = []
         # Fixed for all periods
         self.current_account_liability_rate_per_year: float = 0.0
         self.discount_rate_per_month: float = 0.0
@@ -317,7 +318,19 @@ class SimulatorFinancesOfPerson:
                         amount, income_type, fraction
                     )
                     amount_weighted = Utils.to_euro_amount(amount_weighted)
-                except (ValueError, Exception):
+                except Exception as exc:
+                    self.tax_engine_fallbacks.append({
+                        "country": country_code,
+                        "income_type": income_type,
+                        "error_type": type(exc).__name__,
+                        "error_message": str(exc),
+                    })
+                    # Tax-engine failure should be visible in logs so model reviewers
+                    # can distinguish validated tax treatment from a fallback path.
+                    print(
+                        f"[SimulatorFinancesOfPerson] WARNING: tax engine fallback for "
+                        f"{country_code}/{income_type}: {type(exc).__name__}: {exc}"
+                    )
                     # Unknown income type for this engine or registry error →
                     # fall through to weight-based conversion below.
                     amount_weighted = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
@@ -696,7 +709,7 @@ class SimulatorFinancesOfPerson:
                 if -product.balance > (reduction - reduction_done) - 0.000001:
                     reduction_for_one_product = reduction - reduction_done
                 else:
-                    reduction_for_one_product = product.balance  # negative number
+                    reduction_for_one_product = -product.balance
                 reduction_done += reduction_for_one_product
                 product.balance = Utils.to_euro_amount(product.balance + reduction_for_one_product)
 
@@ -796,3 +809,9 @@ class SimulatorFinancesOfPerson:
 
     def does_product_exist(self, name: str) -> bool:
         return any((p.name or "").upper() == name.upper() for p in self.product_list)
+
+    def get_audit_info(self) -> dict:
+        return {
+            "taxEngineFallbackCount": len(self.tax_engine_fallbacks),
+            "taxEngineFallbacks": list(self.tax_engine_fallbacks),
+        }

@@ -195,6 +195,14 @@ class TestSimulate(unittest.TestCase):
         body = json.loads(res.data)
         self.assertIn("errors", body, "400 response must contain an 'errors' key")
 
+    def test_simulate_model_meta_present(self):
+        """Simulation output should include audit-ready model metadata."""
+        meta = self.data.get("modelMeta", {})
+        self.assertIn("countryRequested", meta)
+        self.assertIn("scoreRescaleDivisor", meta)
+        self.assertIn("hasDedicatedTaxEngine", meta)
+        self.assertIsInstance(meta.get("warnings", []), list)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # /price  (protected endpoint)
@@ -252,6 +260,14 @@ class TestPrice(unittest.TestCase):
         c   = _client()
         res = _post(c, "/price", {**_VALID_BODY, "roe_target": 99.0}, headers=_AUTH_HEADERS)
         self.assertEqual(res.status_code, 400)
+
+    def test_price_metadata_present(self):
+        """Pricing should return diagnostic metadata for auditability."""
+        meta = self.data.get("pricingMeta", {})
+        self.assertIn("outcome", meta)
+        self.assertIn("requiredPrecision", meta)
+        self.assertIn("feasibleRateFound", meta)
+        self.assertIn("incrementalRoeDefinition", meta)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # /simulate/scenarios  (protected endpoint)
@@ -461,6 +477,28 @@ class TestValidation(unittest.TestCase):
             "File path from Python traceback leaked into HTTP response")
 
 
+@unittest.skipUnless(_APP_AVAILABLE and _PARAMS_LOADED,
+                     "app.py or parameters.json not available")
+class TestAuditMetadata(unittest.TestCase):
+
+    def test_parameters_exposes_version_and_divisor(self):
+        res = _client().get("/parameters")
+        self.assertEqual(res.status_code, 200)
+        body = json.loads(res.data)
+        self.assertIn("version", body)
+        self.assertIn("effectiveFrom", body)
+        self.assertIn("scoreRescaleDivisor", body)
+
+    def test_score_divisor_is_request_local_helper(self):
+        """Request-local divisor resolution must not depend on mutable global state."""
+        params_a = _app_module.Parameters.from_dict({"ScoreRescaleDivisor": 111111.0})  # type: ignore[attr-defined]
+        params_b = _app_module.Parameters.from_dict({"ScoreRescaleDivisor": 222222.0})  # type: ignore[attr-defined]
+        divisor_a = _app_module._get_score_rescale_divisor(params_a)  # type: ignore[attr-defined]
+        divisor_b = _app_module._get_score_rescale_divisor(params_b)  # type: ignore[attr-defined]
+        self.assertEqual(divisor_a, 111111.0)
+        self.assertEqual(divisor_b, 222222.0)
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Entry point
 # ─────────────────────────────────────────────────────────────────────────────
@@ -479,6 +517,7 @@ if __name__ == "__main__":
         TestReport,
         TestAuth,
         TestValidation,
+        TestAuditMetadata,
     ):
         suite.addTests(loader.loadTestsFromTestCase(cls))
 

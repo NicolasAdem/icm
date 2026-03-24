@@ -533,6 +533,53 @@ class TestProductMergeRateOverride(unittest.TestCase):
 # Test 7 — Pricing Convergence  (Enhancement 02 dependency)
 # ─────────────────────────────────────────────────────────────────────────────
 
+class TestPerpetualLiabilityReduction(unittest.TestCase):
+    """
+    Regression test for the perpetual-liability repayment helper.
+
+    A reduction larger than the remaining liability should pay the balance down
+    to zero, never make the liability more negative.
+    """
+
+    @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
+    def test_perpetual_liability_reduction_caps_at_zero(self):
+        assert SimulatorFinancesOfPerson is not None
+        assert SimulatorProduct is not None
+        assert Utils is not None
+
+        finances = SimulatorFinancesOfPerson()
+        card = SimulatorProduct()
+        card.initialize_liability(
+            "Credit Card",
+            -100.0,
+            0.0,
+            0.0,
+            0,
+            "Perpetual",
+            Utils.year_to_month(0.05),
+            99999,
+        )
+        finances.product_list = [card]
+
+        finances._remove_balance_of_perpetuals(250.0)
+        self.assertAlmostEqual(card.balance, 0.0, delta=0.01)
+
+
+class TestCountryAwareParameterLoading(unittest.TestCase):
+    """Low-level parameter loading should honor the requested country code."""
+
+    @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
+    def test_retrieve_parameters_honors_country_code(self):
+        assert Utils is not None
+        params_be = Utils().retrieve_parameters(str(_PARAMS_PATH), country_code="BE")
+        params_nl = Utils().retrieve_parameters(str(_PARAMS_PATH), country_code="NL")
+        self.assertNotEqual(
+            params_be.cost_to_live_in_month_minimum,
+            params_nl.cost_to_live_in_month_minimum,
+            "Country-aware parameter loading should not always resolve to Belgian values",
+        )
+
+
 class TestPricingConvergence(unittest.TestCase):
     """
     Tests the bisection pricing loop end-to-end.
@@ -663,6 +710,8 @@ if __name__ == '__main__':
         TestZeroIncomeClient,
         TestCreditCardOnlyLiability,
         TestProductMergeRateOverride,
+        TestPerpetualLiabilityReduction,
+        TestCountryAwareParameterLoading,
         TestPricingConvergence,
     ]:
         suite.addTests(loader.loadTestsFromTestCase(cls))

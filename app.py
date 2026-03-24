@@ -378,9 +378,52 @@ def _get_parameters_for_request() -> Parameters:
         }
         merged.update(inst_clean)
 
-    params = Parameters.from_dict(merged)
-    Utils.load_from_parameters(merged)
-    return params
+    return Parameters.from_dict(merged)
+
+
+def _get_score_rescale_divisor(parameters: Parameters) -> float:
+    """Resolve the score scaling divisor without mutating global request-shared state."""
+    divisor = getattr(parameters, "score_rescale_divisor", None)
+    if divisor is None:
+        return Utils.SCORE_RESCALE_DIVISOR
+    try:
+        divisor_f = float(divisor)
+    except (TypeError, ValueError):
+        return Utils.SCORE_RESCALE_DIVISOR
+    return divisor_f if abs(divisor_f) > Utils.EPSILON else Utils.SCORE_RESCALE_DIVISOR
+
+
+def _build_model_meta(
+    parameters: Parameters,
+    country_code: str,
+    *,
+    warnings: "list[str] | None" = None,
+    scenario: "str | None" = None,
+) -> dict:
+    requested_country = str(country_code or "BE").upper().strip()
+    resolved_country = requested_country if requested_country in _COUNTRY_RAW else "BE"
+    dedicated_engine = has_dedicated_engine(requested_country)
+    model_warnings = list(warnings or [])
+    if not dedicated_engine:
+        model_warnings.append(
+            f"No dedicated tax engine for {requested_country}; Belgian proxy logic may be used."
+        )
+    if requested_country not in _COUNTRY_RAW:
+        model_warnings.append(
+            f"No dedicated country configuration for {requested_country}; BE country layer used."
+        )
+
+    return {
+        "countryRequested": requested_country,
+        "countryResolved": resolved_country,
+        "institution": getattr(g, "institution_id", None) or "default",
+        "parameterVersion": getattr(parameters, "version", None),
+        "parameterEffectiveFrom": getattr(parameters, "effective_from", None),
+        "scoreRescaleDivisor": _get_score_rescale_divisor(parameters),
+        "hasDedicatedTaxEngine": dedicated_engine,
+        "warnings": model_warnings,
+        "scenario": scenario,
+    }
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -517,7 +560,9 @@ def get_parameters():
         "ageOfRetirement":     params.age_of_retirement,
         "ageOfStart":          params.age_of_start,
         "discountRatePerYear": params.discount_rate_per_year,
-        "scoreRescaleDivisor": Utils.SCORE_RESCALE_DIVISOR,
+        "scoreRescaleDivisor": _get_score_rescale_divisor(params),
+        "version":             params.version,
+        "effectiveFrom":       params.effective_from,
         "supportedCountries":  list_supported_countries(),
     })
 
@@ -813,7 +858,12 @@ def _build_input(data: dict) -> Input:
 # and the per-institution calibration note.
 
 
-def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None) -> dict:
+def _run_simulation(
+    input_obj: Input,
+    parameters: "Optional[Parameters]" = None,
+    *,
+    scenario: "str | None" = None,
+) -> dict:
     """
     Run the three-step ICM simulation and return a rich result dict.
 
@@ -824,6 +874,8 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
     """
     assert _PARAMS_OK and PARAMETERS is not None
     params = parameters if parameters is not None else _get_parameters_for_request()
+    score_divisor = _get_score_rescale_divisor(params)
+    audit_fallbacks = []
 
     input_obj.make_usable()
     input_preprocessed = input_obj.deep_copy()
@@ -858,6 +910,20 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
         input_after, params, output_results_acq,
         output_results_after, output, "After",
     )
+    audit_fallbacks.extend((output_results_before.audit_info or {}).get("taxEngineFallbacks", []))
+    audit_fallbacks.extend((output_results_after.audit_info or {}).get("taxEngineFallbacks", []))
+    model_warnings = []
+    if audit_fallbacks:
+        model_warnings.append(
+            f"{len(audit_fallbacks)} tax-engine fallback(s) occurred; affected incomes used weight-based approximation."
+        )
+    model_meta = _build_model_meta(
+        params,
+        getattr(input_obj, "country", "BE"),
+        warnings=model_warnings,
+        scenario=scenario,
+    )
+    model_meta["taxEngineFallbacks"] = audit_fallbacks
 
     # ── Build timeline ────────────────────────────────────────────────────
     timeline = []
@@ -874,7 +940,7 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
                 "savings":     r.total_balance_of_savings_accounts or 0.0,
                 "investments": r.total_balance_of_investments or 0.0,
                 "groupIns":    r.total_balance_of_group_insurances_employer or 0.0,
-                "score":       (r.score or 0.0) / Utils.SCORE_RESCALE_DIVISOR,  # Sprint E.2
+                "score":       (r.score or 0.0) / score_divisor,
             })
 
     def _fmt(r: OutputResults) -> Optional[dict]:
@@ -883,7 +949,7 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
         assets = r.total_balance_of_assets or 0.0
         liabs  = r.total_balance_of_liabilities or 0.0
         return {
-            "score":       round(r.calculate_score_rescaled() or 0.0, 4),
+            "score":       round(r.calculate_score_rescaled(score_divisor) or 0.0, 4),
             "assets":      assets,
             "liabilities": liabs,
             "net":         round(assets + liabs, 2),
@@ -951,6 +1017,7 @@ def _run_simulation(input_obj: Input, parameters: "Optional[Parameters]" = None)
         "wealthBefore": wealth_before,
         "wealthAfter":  wealth_after,
         "wealthDelta":  wealth_delta,
+        "modelMeta":    model_meta,
     }
 
 
@@ -967,6 +1034,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
 
     # Resolve institution parameters once for this entire pricing run.
     params = _get_parameters_for_request()
+    score_divisor = _get_score_rescale_divisor(params)
 
     REQUIRED_PRECISION = Decimal("0.0001")
     MAX_ITERATIONS     = 50
@@ -1012,6 +1080,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
     iterations     = 0
     converged      = False
     last_results   = OutputResults()
+    lowest_not_ok_rate: float | None = None
 
     feasible_results: dict = {}
 
@@ -1037,6 +1106,10 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
         # snapshot even when the final iteration overshoots into infeasible territory.
         if roe <= roe_target:
             feasible_results[str(current_rate)] = results_after_i
+        else:
+            lowest_not_ok_rate = (
+                current_rate if lowest_not_ok_rate is None else min(lowest_not_ok_rate, current_rate)
+            )
 
         if bi_section.has_converged_sufficiently(REQUIRED_PRECISION):
             converged = True
@@ -1090,6 +1163,13 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
     # Ensure optimal_rate is always a plain float (input_after.project.rate_per_year
     # is Optional[float], so the ternary above could theoretically yield None).
     optimal_rate_f: float = float(optimal_rate) if optimal_rate is not None else 0.0
+    pricing_outcome = (
+        "converged"
+        if converged
+        else "no_feasible_rate_found"
+        if best_rate_decimal is None
+        else "max_iterations_reached"
+    )
 
     return {
         "optimal_rate_per_year": round(optimal_rate_f, 6),
@@ -1098,9 +1178,32 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
         "roe_target":            roe_target,
         "iterations":            iterations,
         "converged":             converged,
+        "pricingMeta": {
+            "outcome": pricing_outcome,
+            "highestFeasibleRate": float(best_rate_decimal) if best_rate_decimal is not None else None,
+            "lowestInfeasibleRate": lowest_not_ok_rate,
+            "requiredPrecision": float(REQUIRED_PRECISION),
+            "maxIterations": MAX_ITERATIONS,
+            "feasibleRateFound": best_rate_decimal is not None,
+            "incrementalRoeDefinition": "After potential_score - Before potential_score",
+        },
+        "modelMeta": {
+            **_build_model_meta(
+                params,
+                getattr(input_obj, "country", "BE"),
+                warnings=(
+                    [
+                        f"{len((last_results.audit_info or {}).get('taxEngineFallbacks', []))} tax-engine fallback(s) occurred during pricing simulation."
+                    ]
+                    if (last_results.audit_info or {}).get("taxEngineFallbacks")
+                    else None
+                ),
+            ),
+            "taxEngineFallbacks": (last_results.audit_info or {}).get("taxEngineFallbacks", []),
+        },
         # Full After snapshot at the optimal rate — same shape as /simulate's 'after' field
         "simulation_after": {
-            "score":       round((last_results.calculate_score_rescaled() or 0.0), 4),
+            "score":       round((last_results.calculate_score_rescaled(score_divisor) or 0.0), 4),
             "assets":      assets,
             "liabilities": liabs,
             "net":         round(assets + liabs, 2),
@@ -1203,7 +1306,7 @@ def _run_scenarios(input_obj: Input) -> dict:
     for scenario in ("pessimistic", "base", "optimistic"):
         log.info("Running scenario: %s", scenario)
         params_s = _apply_scenario_overrides(base_params, scenario)
-        result_s = _run_simulation(input_obj.deep_copy(), parameters=params_s)
+        result_s = _run_simulation(input_obj.deep_copy(), parameters=params_s, scenario=scenario)
         results[scenario] = result_s
         log.info("Scenario '%s' complete.", scenario)
 
@@ -1519,10 +1622,12 @@ def serve_static(filename):
 
 
 if __name__ == "__main__":
+    debug_enabled = os.environ.get("ICM_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}
     print("[ICM] Starting server on http://localhost:5000")
     print(f"[ICM] Backend modules loaded from: {BACKEND}")
     print(f"[ICM] Frontend assets served from: {FRONTEND}")
     print("[ICM] Frontend:  http://localhost:5000")
     print("[ICM] Docs:      http://localhost:5000/docs")
     print("[ICM] Health:    http://localhost:5000/health")
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    print(f"[ICM] Debug mode: {'on' if debug_enabled else 'off'} (set ICM_DEBUG=1 to enable)")
+    app.run(host="0.0.0.0", port=5000, debug=debug_enabled)
