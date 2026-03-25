@@ -8,7 +8,7 @@
 **Score:** 8.2 / 10 — independent technical review, March 2026  
 **Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
 **Status:** Pilot-ready · Sprints A–E + Raichu complete · Back-test pending (data partner required)  
-**Tests:** 352 passing · 2 skipped (documented known issues) · 0 failed
+**Tests:** 355 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
 
@@ -302,125 +302,220 @@ Run pessimistic, base, and optimistic projections in three sequential passes.
 
 ```
 <repository-root>/
-└── icm/                                 ← application root (app.py lives here)
+└───icm
+    │   .env
+    │   .gitignore
+    │   app.py
+    │   current-state.txt
+    │   pytest.ini
+    │   README.md
+    │   requirements.txt
+    │   
+    ├───.pytest_cache
+    │   │   .gitignore
+    │   │   CACHEDIR.TAG
+    │   │   README.md
+    │   │   
+    │   └───v
+    │       └───cache
+    │               lastfailed
+    │               nodeids
+    │               stepwise
     │
-    ├── app.py                           ← Flask server — 5 API endpoints + static routes
-    │                                      Adds backend/ to sys.path at startup.
-    │                                      Serves frontend/ via /css/, /js/, /static/ routes.
-    ├── pytest.ini                        ← testpaths = tests
-    ├── requirements.txt
-    ├── README.md
-    ├── .env                             ← Local secrets (ICM_API_KEY / ICM_KEY_*) — not committed
-    │
-    ├── config/                          ← Runtime configuration loaded by app.py
-    │   ├── parameters.json             ← Universal scaffold
-    │   ├── countries/                  ← Per-country parameter layers (be, nl, de, ...)
-    │   ├── institutions/               ← Per-institution overrides selected by API key
-    │   └── parameters-configurable.json← Institution template
-    │
-    ├── fixtures/                        ← Golden reference data for regression tests
-    │   ├── input1.json
-    │   ├── output1.json                 ← Known-good simulation output
-    │   ├── input2.json
-    │   └── output2.json
-    │
-    ├── backend/                         ← All Python — added to sys.path by app.py
+    ├───backend
+    │   ├───data
+    │   │   │   convert_professions_prompt.txt
+    │   │   │   convert_profession_income_be.py
+    │   │   │   deep_research_prompt.txt
+    │   │   │   ICM_DataPartner_OutreachStrategy.pdf
+    │   │   │
+    │   │   ├───country_income_curves
+    │   │   │       Belgian_Profession_Income_Curves.md
+    │   │   │       Denmark_Profession_Income_Curves.md
+    │   │   │       French_Profession_Income_Curves.md
+    │   │   │       German_Profession_Income_Curves.md
+    │   │   │       Luxembourg_Profession_Income_Curves.md
+    │   │   │       Netherlands_Profession_Income_Curves.md
+    │   │   │
+    │   │   └───profession_curves
+    │   │           professions_be.json
+    │   │           professions_de.json
+    │   │           professions_dk.json
+    │   │           professions_fr.json
+    │   │           professions_lu.json
+    │   │           professions_nl.json
     │   │
-    │   ├── model/                       ← Data layer — no simulation logic
-    │   │   ├── __init__.py
-    │   │   ├── utils.py                 ← Constants, classification, scoring helpers;
-    │   │   │                               ScoreRescaleDivisor; load_from_parameters()
-    │   │   ├── model_simple.py          ← InputPersonalia, InputIncome, InputProduct
-    │   │   ├── model_parameters.py      ← Profession, Product, Age, Profile config models
-    │   │   ├── model_io.py              ← Input (pre-processing), OutputResults, Output
-    │   │   └── model_bisection.py       ← Bisection algorithm for optimal rate search
+    │   ├───engines
+    │   │   │   input_validator.py
+    │   │   │   profession_curve_engine.py
+    │   │   │   profession_curve_registry.py
+    │   │   │
+    │   │   ├───tax
+    │   │   │   │   tax_engine_be.py
+    │   │   │   │   tax_engine_de.py
+    │   │   │   │   tax_engine_dk.py
+    │   │   │   │   tax_engine_fr.py
+    │   │   │   │   tax_engine_lu.py
+    │   │   │   │   tax_engine_nl.py
+    │   │   │   │   tax_engine_registry.py
+    │   │   │   │   __init__.py
+    │   │   │   │
+    │   │   │   └───__pycache__
+    │   │   │           tax_engine_be.cpython-312.pyc
+    │   │   │           tax_engine_de.cpython-312.pyc
+    │   │   │           tax_engine_dk.cpython-312.pyc
+    │   │   │           tax_engine_fr.cpython-312.pyc
+    │   │   │           tax_engine_lu.cpython-312.pyc
+    │   │   │           tax_engine_nl.cpython-312.pyc
+    │   │   │           tax_engine_registry.cpython-312.pyc
+    │   │   │           __init__.cpython-312.pyc
+    │   │   │
+    │   │   └───__pycache__
+    │   │           input_validator.cpython-312.pyc
+    │   │           profession_curve_engine.cpython-312.pyc
+    │   │           profession_curve_registry.cpython-312.pyc
+    │   │           report_generator.cpython-312.pyc
+    │   │           tax_engine_be.cpython-312.pyc
+    │   │           tax_engine_nl.cpython-312.pyc
+    │   │           tax_engine_registry.cpython-312.pyc
+    │   │           __init__.cpython-312.pyc
     │   │
-    │   ├── simulators/                  ← Month-by-month simulation engine
-    │   │   ├── simulator.py             ← Orchestrator — runs all three pipeline stages
-    │   │   ├── simulator_finances_of_person.py  ← Monthly state, NPV scoring loop
-    │   │   ├── simulator_life_of_person.py      ← Age, retirement, death, dependants
-    │   │   ├── simulator_income.py      ← Age-indexed curves + tax engine integration
-    │   │   ├── simulator_cost_to_live.py ← Living expenses sigmoid
-    │   │   └── simulator_product.py     ← Amortisation — 4 liability types
+    │   ├───model
+    │   │   │   model_bisection.py
+    │   │   │   model_io.py
+    │   │   │   model_parameters.py
+    │   │   │   model_simple.py
+    │   │   │   utils.py
+    │   │   │   __init__.py
+    │   │   │
+    │   │   └───__pycache__
+    │   │           model_bisection.cpython-312.pyc
+    │   │           model_io.cpython-312.pyc
+    │   │           model_parameters.cpython-312.pyc
+    │   │           model_simple.cpython-312.pyc
+    │   │           utils.cpython-312.pyc
+    │   │           __init__.cpython-312.pyc
     │   │
-    │   ├── engines/                     ← Pluggable, independently testable engine layer
-    │   │   ├── profession_curve_engine.py
-    │   │   ├── profession_curve_registry.py
-    │   │   ├── input_validator.py       ← Request validation — no tracebacks to callers
-    │   │   └── tax/
-    │   │       ├── __init__.py
-    │   │       ├── tax_engine_registry.py   ← Multi-country lazy-load registry
-    │   │       ├── tax_engine_be.py         ← Belgium    AJ 2025 (reference implementation)
-    │   │       ├── tax_engine_nl.py         ← Netherlands Box 1 2025
-    │   │       ├── tax_engine_de.py         ← Germany    VZ 2025
-    │   │       ├── tax_engine_fr.py         ← France     2025
-    │   │       ├── tax_engine_lu.py         ← Luxembourg 2025
-    │   │       └── tax_engine_dk.py         ← Denmark    AJ 2025
+    │   └───simulators
+    │       │   simulator.py
+    │       │   simulator_cost_to_live.py
+    │       │   simulator_finances_of_person.py
+    │       │   simulator_income.py
+    │       │   simulator_life_of_person.py
+    │       │   simulator_product.py
+    │       │
+    │       └───__pycache__
+    │               simulator.cpython-312.pyc
+    │               simulator_cost_to_live.cpython-312.pyc
+    │               simulator_finances_of_person.cpython-312.pyc
+    │               simulator_income.cpython-312.pyc
+    │               simulator_life_of_person.cpython-312.pyc
+    │               simulator_product.cpython-312.pyc
+    │
+    ├───config
+    │   │   parameters-configurable.json
+    │   │   parameters.json
     │   │
-    │   └── data/                        ← Empirical calibration datasets
-    │       ├── profession_curves/
-    │       │   ├── professions_be.json  ← Belgian age-indexed income curves (~5,000 lines)
-    │       │   ├── professions_de.json
-    │       │   ├── professions_dk.json
-    │       │   ├── professions_fr.json
-    │       │   ├── professions_lu.json
-    │       │   └── professions_nl.json
-    │       └── country_income_curves/   ← Source documentation per country
-    │           ├── Belgian_Profession_Income_Curves.md
-    │           ├── Denmark_Profession_Income_Curves.md
-    │           ├── French_Profession_Income_Curves.md
-    │           ├── German_Profession_Income_Curves.md
-    │           ├── Luxembourg_Profession_Income_Curves.md
-    │           └── Netherlands_Profession_Income_Curves.md
+    │   ├───countries
+    │   │       be.json
+    │   │       de.json
+    │   │       dk.json
+    │   │       fr.json
+    │   │       lu.json
+    │   │       nl.json
+    │   │
+    │   └───institutions
+    │           belfius.json
+    │           ing.json
+    │           kbc.json
     │
-    ├── frontend/                        ← All browser-facing assets (served by Flask)
-    │   ├── icm_frontend.html            ← Simulator — HTML shell, no inline CSS/JS
-    │   ├── icm_docs.html                ← Documentation — HTML shell
-    │   ├── css/
-    │   │   ├── icm.css                  ← Simulator styles  (served at /css/icm.css)
-    │   │   └── icm_docs.css             ← Documentation styles
-    │   ├── js/                          ← Native ES modules (served at /js/<file>)
-    │   │   ├── state.js                 ← Shared mutable state + all constants
-    │   │   ├── format.js                ← Pure formatting utilities
-    │   │   ├── api.js                   ← All fetch calls
-    │   │   ├── payload.js               ← Request body builder
-    │   │   ├── chart.js                 ← Canvas chart rendering
-    │   │   ├── income.js                ← Dynamic income row management
-    │   │   ├── widgets.js               ← ICMSelect, Calendar, stepper helpers
-    │   │   ├── ui.js                    ← All DOM rendering
-    │   │   ├── main.js                  ← Simulator entry point (type="module")
-    │   │   └── docs.js                  ← Documentation page scripts
-    │   └── static/                      ← Media assets (served at /static/<file>)
-    │       ├── nicolas.jpeg
-    │       ├── jan.jpeg
-    │       ├── Intertemporal_Capital_Model.mp4
-    │       └── Pricing_mortgages_by_simulating_your_entire_life.m4a
+    ├───docs
+    │   │   CONFIGURATION_GUIDE.md
+    │   │   ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
+    │   │   ICM_Branding_Guidelines.md
+    │   │   ICM_Parameter_Validation_2024-2025.md
+    │   │   README.md
+    │   │
+    │   └───archive
+    │           ICM_Accessibility_Audit.pdf
+    │           ICM_description.md
+    │           ICM_Enhancement_Specification.pdf
+    │           ICM_Full_Technical_Reference.pdf
+    │           ICM_Project_Status_Roadmap.pdf
+    │           ICM_Raichu_Prompts.md
+    │           ICM_Technical_Commercial_Assessment.md
+    │           ICM_Technical_Commercial_Assessment.pdf
+    │           README.md
+    │           regenerate_golden.py
     │
-    ├── tests/                           ← 352 passing · 2 skipped · 0 failed
-    │   ├── conftest.py                  ← sys.path insertion for backend/ imports
-    │   ├── test_icm_api.py              ← API integration tests for health, simulation, pricing, scenarios, auth, validation
-    │   ├── test_icm_regression.py       ← 25 tests — golden file regression
-    │   ├── test_icm_extended.py         ← 19 tests — edge cases, pricing, product merge
-    │   │                                   (2 skipped — documented known issues)
-    │   └── tax/
-    │       ├── __init__.py
-    │       ├── test_tax_engine_be.py    ← 34 tests — Belgian golden values (SPF Finance)
-    │       ├── test_tax_engine_nl.py    ← 54 tests
-    │       ├── test_tax_engine_de.py    ← 54 tests
-    │       ├── test_tax_engine_fr.py    ← 48 tests
-    │       ├── test_tax_engine_lu.py    ← 47 tests
-    │       └── test_tax_engine_dk.py    ← 42 tests
+    ├───fixtures
+    │       input1.json
+    │       input2.json
+    │       output1.json
+    │       output2.json
     │
-    └── docs/                            ← Technical and commercial documentation
-        ├── README.md
-        ├── ICM_Branding_Guidelines.md
-        ├── ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
-        ├── ICM_Parameter_Validation_2024-2025.md
-        └── archive/
-            ├── ICM_Accessibility_Audit.pdf
-            ├── ICM_Full_Technical_Reference.pdf
-            ├── ICM_Project_Status_Roadmap.pdf
-            └── ICM_Enhancement_Specification.pdf
+    ├───frontend
+    │   │   icm_docs.html
+    │   │   icm_frontend.html
+    │   │
+    │   ├───css
+    │   │       icm.css
+    │   │       icm_docs.css
+    │   │
+    │   ├───js
+    │   │       api.js
+    │   │       chart.js
+    │   │       docs.js
+    │   │       format.js
+    │   │       income.js
+    │   │       main.js
+    │   │       payload.js
+    │   │       state.js
+    │   │       ui.js
+    │   │       widgets.js
+    │   │
+    │   └───static
+    │           Intertemporal_Capital_Model.mp4
+    │           jan.jpeg
+    │           nicolas.jpeg
+    │           Pricing_mortgages_by_simulating_your_entire_life.m4a
+    │
+    ├───tests
+    │   │   conftest.py
+    │   │   test_icm_api.py
+    │   │   test_icm_extended.py
+    │   │   test_icm_regression.py
+    │   │
+    │   ├───tax
+    │   │   │   test_tax_engine_be.py
+    │   │   │   test_tax_engine_de.py
+    │   │   │   test_tax_engine_dk.py
+    │   │   │   test_tax_engine_fr.py
+    │   │   │   test_tax_engine_lu.py
+    │   │   │   test_tax_engine_nl.py
+    │   │   │   __init__.py
+    │   │   │
+    │   │   └───__pycache__
+    │   │           test_tax_engine_be.cpython-312-pytest-7.4.4.pyc
+    │   │           test_tax_engine_de.cpython-312-pytest-7.4.4.pyc
+    │   │           test_tax_engine_dk.cpython-312-pytest-7.4.4.pyc
+    │   │           test_tax_engine_fr.cpython-312-pytest-7.4.4.pyc
+    │   │           test_tax_engine_lu.cpython-312-pytest-7.4.4.pyc
+    │   │           test_tax_engine_nl.cpython-312-pytest-7.4.4.pyc
+    │   │           __init__.cpython-312.pyc
+    │   │
+    │   └───__pycache__
+    │           conftest.cpython-312-pytest-7.4.4.pyc
+    │           test_icm_api.cpython-312-pytest-7.4.4.pyc
+    │           test_icm_extended.cpython-312-pytest-7.4.4.pyc
+    │           test_icm_regression.cpython-312-pytest-7.4.4.pyc
+    │           test_icm_regression.cpython-312.pyc
+    │           test_tax_engine_be.cpython-312-pytest-7.4.4.pyc
+    │           test_tax_engine_nl.cpython-312-pytest-7.4.4.pyc
+    │
+    └───__pycache__
+            app.cpython-312.pyc
+            simulator.cpython-312.pyc
 ```
 
 ---
@@ -450,9 +545,9 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 352 passed · 2 skipped · 0 failed**
+**Current status: 355 passed · 2 skipped · 0 failed**
 
-The 352 passing tests cover the five API endpoints via the Flask test client, API key
+The 355 passing tests cover the five API endpoints via the Flask test client, API key
 authentication, input validation, all six Phase 1 country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
@@ -552,7 +647,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 **Sprint D — ✓ COMPLETE**
 - `conftest.py` added to `tests/` — inserts `backend/` onto `sys.path`
 - All live simulation tests that import `model/` and `simulators/` directly now pass
-- Result: 352 passing · 2 skipped (documented) · 0 failed
+- Result: 355 passing · 2 skipped (documented) · 0 failed
 
 **Sprint E — ✓ COMPLETE**
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
@@ -587,7 +682,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E + Raichu complete · 352 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu complete · 355 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |

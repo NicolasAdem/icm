@@ -69,6 +69,8 @@ import unittest
 from pathlib import Path
 from typing import Any, Optional
 
+from icm.backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
+
 # ── Locate fixtures relative to this file ─────────────────────────────────────
 _HERE        = Path(__file__).resolve().parent
 _ICM         = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists())
@@ -735,7 +737,7 @@ class TestMonthlyAgePrecision(unittest.TestCase):
 
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def test_has_died_uses_month_threshold(self):
-        from simulator_life_of_person import SimulatorLifeOfPerson  # noqa: PLC0415
+        from backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
 
         life = SimulatorLifeOfPerson()
         life.age_in_months = 599
