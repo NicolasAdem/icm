@@ -113,7 +113,6 @@ async function runSim() {
     renderAll(data);
     setStatus('live');
     document.getElementById('scenarioBtn').disabled = false;
-    document.getElementById('reportBtn').disabled   = false;
   } catch (e) {
     showErr(
       e.message.includes('fetch') || e.message.includes('connect')
@@ -199,47 +198,6 @@ async function runScenarios() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   PDF REPORT DOWNLOAD
-───────────────────────────────────────────────────────────── */
-
-async function downloadReport() {
-  const btn = document.getElementById('reportBtn');
-  if (btn.disabled) return;
-
-  if (!state.result) {
-    showErr('Run the simulation first before downloading the report.');
-    return;
-  }
-
-  btn.disabled    = true;
-  btn.classList.add('running');
-  btn.textContent = '⏳  GENERATING REPORT…';
-
-  try {
-    const blob  = await api.report(payload());
-    const url   = URL.createObjectURL(blob);
-    const a     = document.createElement('a');
-    const today = new Date().toISOString().slice(0, 10);
-    a.href      = url;
-    a.download  = `ICM_Report_${today}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showErr('');
-  } catch (e) {
-    const msg = (e.message || '').includes('fetch') || (e.message || '').includes('connect')
-      ? 'Cannot reach server on port 5000. Run: python app.py'
-      : (e.message || 'Report generation failed');
-    showErr(msg);
-  } finally {
-    btn.disabled    = false;
-    btn.classList.remove('running');
-    btn.textContent = '⬇  DOWNLOAD PDF REPORT';
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────
    PROJECT TOGGLE
 ───────────────────────────────────────────────────────────── */
 
@@ -276,7 +234,6 @@ function bindAutoRun() {
   document.getElementById('runBtn').addEventListener('click', runSim);
   document.getElementById('priceBtn').addEventListener('click', runPrice);
   document.getElementById('scenarioBtn').addEventListener('click', runScenarios);
-  document.getElementById('reportBtn').addEventListener('click', downloadReport);
 }
 
 /* ─────────────────────────────────────────────────────────────

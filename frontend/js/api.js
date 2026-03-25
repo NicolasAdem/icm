@@ -56,25 +56,6 @@ export async function scenarios(p) {
 }
 
 /**
- * POST /report — download a PDF report as a Blob.
- * @param {Object} p  Payload from payload.js
- * @returns {Blob}    PDF bytes
- */
-export async function report(p) {
-  const res = await fetch(`${API}/report`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
-    body:    JSON.stringify(p),
-  });
-  if (!res.ok) {
-    let errMsg = `Server error ${res.status}`;
-    try { const d = await res.json(); errMsg = d.error || errMsg; } catch (_) {}
-    throw new Error(errMsg);
-  }
-  return res.blob();
-}
-
-/**
  * GET /parameters — load server-side profession and income-type lists.
  * @returns {Object}  Parameters object (or null on failure)
  */

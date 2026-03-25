@@ -1,7 +1,7 @@
 # ICM Branding Guidelines
 
 **Version:** 1.0 — March 2026
-**Scope:** All ICM-branded surfaces — web interfaces, PDF reports, email correspondence, printed documents, slide decks, logo design, and external communications.
+**Scope:** All ICM-branded surfaces — web interfaces, email correspondence, printed documents, slide decks, logo design, and external communications.
 **Source of truth:** Derived from `icm/icm_docs.html` and `icm/icm_frontend.html`.
 
 > This file is the single reference for anyone building, redesigning, or producing anything under the ICM brand. Use it before opening a design tool, writing a report template, composing a formal email, or creating a new web page. If something is not described here, default to the closest documented pattern rather than inventing a new one.
@@ -512,12 +512,12 @@ For PDFs, printed reports, and slide decks, the following translations apply. Th
 
 ### 12.2 Print Typography
 
-Cormorant Garamond and JetBrains Mono are both available as Google Fonts and can be embedded in PDF generation (ReportLab, Playwright, WeasyPrint). If embedding is not possible:
+Cormorant Garamond and JetBrains Mono are both available as Google Fonts and can be embedded in exported or printed documents when needed (for example via Playwright or WeasyPrint). If embedding is not possible:
 
 - Cormorant Garamond fallback: Georgia
 - JetBrains Mono fallback: Courier New
 
-**Important for ReportLab:** Never use Unicode subscript/superscript characters (`₀¹²`). Use `<sub>` and `<super>` XML tags inside `Paragraph` objects instead. The built-in fonts do not include these glyphs and will render as solid black boxes.
+**Important for document export pipelines:** Never assume Unicode subscript/superscript characters (`₀¹²`) will render correctly. Validate exported output and prefer explicit markup where the renderer supports it.
 
 ### 12.3 Print Layout
 
@@ -566,7 +566,7 @@ The ICM brand voice is consistent across the documentation, release notes, and a
 
 **Direct.** State what the thing does before explaining why it matters. "ICM is a month-by-month lifecycle financial simulator" — not "ICM is a revolutionary approach to..."
 
-**Precise.** Use exact numbers. "356 tests passing, 2 documented skips, 0 failures" — not "over a hundred tests". "EUR 250K–600K" — not "significant value".
+**Precise.** Use exact numbers. "352 tests passing, 2 documented skips, 0 failures" — not "over a hundred tests". "EUR 250K–600K" — not "significant value".
 
 **Understated.** The work speaks for itself. Do not claim rarity without immediately providing the evidence for it. Do not use marketing superlatives.
 

@@ -6,9 +6,9 @@
 
 **Version:** v1.6 · Raichu release · March 2026  
 **Score:** 8.2 / 10 — independent technical review, March 2026  
-**Stack:** Python 3.12 · Flask REST API · ReportLab PDF · Modular ES module frontend  
+**Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
 **Status:** Pilot-ready · Sprints A–E + Raichu complete · Back-test pending (data partner required)  
-**Tests:** 356 passing · 2 skipped (documented known issues) · 0 failed
+**Tests:** 352 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
 
@@ -89,7 +89,6 @@ All Python modules live under `backend/`. `app.py` adds `backend/` to `sys.path`
 | `engines/tax/tax_engine_lu.py` | Luxembourg 2025 PIT + social contributions |
 | `engines/tax/tax_engine_dk.py` | Danish AJ 2025 AM-bidrag + bundskat/kommuneskat + topskat |
 | `engines/tax/tax_engine_registry.py` | Multi-country registry — routes ISO country codes to engines; BE proxy fallback for Phase 2/3 |
-| `engines/report_generator.py` | Multi-page ReportLab PDF generation |
 | `engines/input_validator.py` | Request validation — no traceback is ever returned to callers |
 
 ### Scoring
@@ -116,7 +115,6 @@ default: 100,000) and loaded at server startup via `Utils.load_from_parameters()
 Python 3.12+
 flask>=3.0.0
 werkzeug>=3.0.0
-reportlab>=4.0.0
 pytest>=7.4.0
 python-dateutil>=2.8.0
 ```
@@ -140,8 +138,7 @@ frontend requires Flask and cannot be opened directly as a local file.
 
 ### Authentication
 
-Three endpoints are protected by API key authentication: `/price`, `/simulate/scenarios`,
-and `/report`.
+Two endpoints are protected by API key authentication: `/price` and `/simulate/scenarios`.
 
 The server supports two auth modes:
 
@@ -180,11 +177,10 @@ at the `/parameters` endpoint.
 
 ## API Reference
 
-All endpoints accept and return `application/json` except `/report`, which returns
-`application/pdf`. CORS is enabled for all origins.
+All endpoints accept and return `application/json`. CORS is enabled for all origins.
 
 **Protected** (require `X-API-Key` header when a matching institution key or legacy `ICM_API_KEY` is configured):
-`/price`, `/simulate/scenarios`, `/report`
+`/price`, `/simulate/scenarios`
 
 **Open** (always accessible): `/health`, `/parameters`, `/simulate`, `/`
 
@@ -302,22 +298,13 @@ Run pessimistic, base, and optimistic projections in three sequential passes.
 
 ---
 
-### `POST /report`  *(protected)*
-
-Re-runs the full simulation and returns a multi-page PDF client report.
-
-**Request body:** Same as `/simulate`.  
-**Response:** `Content-Type: application/pdf` — raw bytes, inline disposition.
-
----
-
 ## Project Structure
 
 ```
 <repository-root>/
 └── icm/                                 ← application root (app.py lives here)
     │
-    ├── app.py                           ← Flask server — 6 API endpoints + static routes
+    ├── app.py                           ← Flask server — 5 API endpoints + static routes
     │                                      Adds backend/ to sys.path at startup.
     │                                      Serves frontend/ via /css/, /js/, /static/ routes.
     ├── pytest.ini                        ← testpaths = tests
@@ -359,7 +346,6 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │   ├── engines/                     ← Pluggable, independently testable engine layer
     │   │   ├── profession_curve_engine.py
     │   │   ├── profession_curve_registry.py
-    │   │   ├── report_generator.py      ← ReportLab multi-page PDF
     │   │   ├── input_validator.py       ← Request validation — no tracebacks to callers
     │   │   └── tax/
     │   │       ├── __init__.py
@@ -410,9 +396,9 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │       ├── Intertemporal_Capital_Model.mp4
     │       └── Pricing_mortgages_by_simulating_your_entire_life.m4a
     │
-    ├── tests/                           ← 356 passing · 2 skipped · 0 failed
+    ├── tests/                           ← 352 passing · 2 skipped · 0 failed
     │   ├── conftest.py                  ← sys.path insertion for backend/ imports
-    │   ├── test_icm_api.py              ← 26 tests — Flask test client, all 6 endpoints
+    │   ├── test_icm_api.py              ← API integration tests for health, simulation, pricing, scenarios, auth, validation
     │   ├── test_icm_regression.py       ← 25 tests — golden file regression
     │   ├── test_icm_extended.py         ← 19 tests — edge cases, pricing, product merge
     │   │                                   (2 skipped — documented known issues)
@@ -464,9 +450,9 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 356 passed · 2 skipped · 0 failed**
+**Current status: 352 passed · 2 skipped · 0 failed**
 
-The 356 passing tests cover the six API endpoints via the Flask test client, API key
+The 352 passing tests cover the five API endpoints via the Flask test client, API key
 authentication, input validation, all six Phase 1 country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
@@ -550,13 +536,12 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 ## Roadmap
 
 **Sprint A — ✓ COMPLETE**
-- `/report` endpoint integrated into `app.py`
 - `SCORE_RESCALE_DIVISOR` documented with institution calibration note
 
 **Sprint B — ✓ COMPLETE**
 - B1: API key authentication — `X-API-Key` header, `ICM_API_KEY` env var, HTTP 401
 - B2: Tax engine extended to `CivilServant` and `SelfEmployedIncome`
-- B3: `test_icm_api.py` — Flask test client covering all 6 endpoints, auth, and validation
+- B3: `test_icm_api.py` — Flask test client covering pricing, scenarios, auth, and validation
 - B4: Parameter versioning added to `config/parameters.json`
 
 **Sprint C — ✓ COMPLETE**
@@ -567,7 +552,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 **Sprint D — ✓ COMPLETE**
 - `conftest.py` added to `tests/` — inserts `backend/` onto `sys.path`
 - All live simulation tests that import `model/` and `simulators/` directly now pass
-- Result: 356 passing · 2 skipped (documented) · 0 failed
+- Result: 352 passing · 2 skipped (documented) · 0 failed
 
 **Sprint E — ✓ COMPLETE**
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
@@ -602,7 +587,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E + Raichu complete · 356 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu complete · 352 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |

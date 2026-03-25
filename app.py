@@ -18,9 +18,7 @@ Enhancements applied in this version:
        no Python traceback ever returned to HTTP callers.
   08 — Scenario analysis: POST /simulate/scenarios runs optimistic / base /
        pessimistic projections in three sequential simulation passes.
-  09 — PDF report: POST /report re-runs the simulation and returns a
-       multi-page ReportLab PDF via report_generator.generate_report().
-  10 — Product merge fix: is_client_provided flag ensures client-specified
+  09 — Product merge fix: is_client_provided flag ensures client-specified
        product rates are never silently overridden by dummy defaults.
 
 Run:
@@ -68,9 +66,6 @@ from backend.simulators.simulator import Simulator
 
 # Enhancement 07 — Input validation
 from backend.engines.input_validator import validate_simulate_request, validate_price_request
-
-# Enhancement 09 — PDF report generation
-from backend.engines.report_generator import generate_report
 
 # Raichu — Tax engine registry
 from backend.engines.tax.tax_engine_registry import (
@@ -433,7 +428,6 @@ def _build_model_meta(
 _PROTECTED_PREFIXES: frozenset[str] = frozenset({
     "/price",
     "/simulate/scenarios",
-    "/report",
 })
 
 app = Flask(__name__, static_folder=None)
@@ -443,8 +437,8 @@ def _add_cors(response: Response) -> Response:
     response.headers["Access-Control-Allow-Origin"]  = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     # X-API-Key must be listed here — without it the browser's CORS preflight
-    # (OPTIONS) succeeds but the browser then blocks the real POST for /report,
-    # /simulate/scenarios, and /price because X-API-Key is a non-simple header
+    # (OPTIONS) succeeds but the browser then blocks the real POST for
+    # /simulate/scenarios and /price because X-API-Key is a non-simple header
     # that was not advertised as allowed.  This was the root cause of the
     # "Cannot reach server on port 5000" and "Scenario analysis failed: Failed
     # to fetch" errors seen when using the frontend against a running server.
@@ -511,7 +505,6 @@ def check_api_key():
 @app.route("/simulate",           methods=["OPTIONS"])
 @app.route("/price",              methods=["OPTIONS"])
 @app.route("/simulate/scenarios", methods=["OPTIONS"])
-@app.route("/report",             methods=["OPTIONS"])
 @app.route("/parameters",         methods=["OPTIONS"])
 def preflight() -> Response:
     return jsonify({}), 200  # type: ignore[return-value]
@@ -1483,84 +1476,6 @@ def price():
             )
         }), 500
 
-
-
-# ══ ENHANCEMENT 09: PDF Report endpoint ──────────────────────────────────────
-
-
-@app.route("/report", methods=["POST"])
-def report():
-    """
-    POST /report
-
-    Generate a multi-page PDF report from a simulation result.
-
-    Request body: same JSON as /simulate.  The endpoint re-runs the full
-    simulation (identical to /simulate) and passes the result to
-    report_generator.generate_report() to produce a professional ReportLab PDF.
-
-    Response:
-      Content-Type: application/pdf
-      Body: raw PDF bytes (suitable for direct download or display)
-
-    Error response: JSON {error: "..."} with an appropriate HTTP status code.
-
-    Note: authentication should be added to this endpoint (along with /price and
-    /simulate/scenarios) before production deployment — see Sprint B1 in the
-    project roadmap.
-    """
-    if not _PARAMS_OK:
-        return jsonify({"error": "parameters.json not loaded — check server startup logs"}), 500
-
-    data = request.get_json(force=True, silent=True) or {}
-
-    # Reuse the standard simulation validation — same input shape as /simulate.
-    errors = validate_simulate_request(data)
-    if errors:
-        log.warning("Validation failed for /report (%d error(s)): %s", len(errors), errors)
-        return jsonify({"errors": errors}), 400
-
-    try:
-        input_obj    = _build_input(data)
-        sim_result   = _run_simulation(input_obj)
-
-        # generate_report() accepts the Input object (for personalia) and the
-        # simulation result dict (for scores and timeline).  It returns raw PDF
-        # bytes produced by ReportLab.
-        # generate_report(simulation_result: dict, input_obj: Input)
-        # The dict is the primary argument (scores, timeline, wealth projections).
-        # The Input object is passed second so the report can access personalia
-        # (gender, date of birth) without re-parsing from the dict.
-        # Argument order confirmed from Pylance: simulation_result: dict must be first.
-        pdf_bytes = generate_report(sim_result, input_obj)
-
-        log.info("/report: PDF generated successfully (%d bytes).", len(pdf_bytes))
-        return Response(
-            pdf_bytes,
-            status=200,
-            mimetype="application/pdf",
-            headers={
-                "Content-Disposition": "inline; filename=\"icm_report.pdf\"",
-                "Content-Length":      str(len(pdf_bytes)),
-            },
-        )
-
-    except ValueError as exc:
-        log.warning("/report ValueError: %s", exc)
-        return jsonify({"error": str(exc)}), 400
-    except TypeError as exc:
-        log.error("/report TypeError:\n%s", traceback.format_exc())
-        return jsonify({
-            "error": "A field has an unexpected type. Please check your request body."
-        }), 400
-    except Exception as exc:
-        log.error("/report unhandled exception:\n%s", traceback.format_exc())
-        return jsonify({
-            "error": (
-                f"Report generation failed: {type(exc).__name__}. "
-                "Please check the server logs for details."
-            )
-        }), 500
 
 
 # ══════════════════════════════════════════════════════════════════════════════

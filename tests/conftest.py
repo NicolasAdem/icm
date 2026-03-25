@@ -15,7 +15,6 @@ Paths added (all absolute, each inserted only once):
                                               simulator_cost_to_live,
                                               simulator_product
   <project_root>/icm/engines/  → resolves  tax_engine_be,
-                                              report_generator,
                                               input_validator
 """
 
