@@ -692,6 +692,59 @@ class TestPricingConvergence(unittest.TestCase):
             f"Optimal rate {best_rate_value:.4f} is unrealistically high (> 8%)")
 
 
+class TestReturnOnEquityFormula(unittest.TestCase):
+    """Low-level regression tests for the mortgage pricing ROE helper."""
+
+    def test_return_on_equity_uses_incremental_profit_without_minus_one_offset(self):
+        assert Simulator is not None
+
+        class _Project:
+            amount_credit = 100000.0
+
+        class _Input:
+            project = _Project()
+
+        class _Parameters:
+            mortgage_equity_fraction = 0.02
+
+        class _OutputResults:
+            potential_score = 18000.0
+
+        sim = Simulator()
+        roe = sim.get_return_on_equity(
+            _Input(),
+            _Parameters(),
+            _OutputResults(),
+            before_potential_score=10000.0,
+        )
+        expected = (8000.0 - 100.0) / 2000.0
+        self.assertAlmostEqual(roe, expected, places=8)
+
+
+class TestMonthlyAgePrecision(unittest.TestCase):
+    """Targeted checks for the month-precise life-state helpers."""
+
+    @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
+    def test_decimal_age_preserves_month_resolution(self):
+        assert Utils is not None
+        self.assertAlmostEqual(
+            Utils.map_age_in_months_to_decimal_years(599),
+            599.0 / 12.0,
+            places=8,
+        )
+
+    @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
+    def test_has_died_uses_month_threshold(self):
+        from simulator_life_of_person import SimulatorLifeOfPerson  # noqa: PLC0415
+
+        life = SimulatorLifeOfPerson()
+        life.age_in_months = 599
+        life.age_of_death_in_months = 600
+        self.assertFalse(life.has_died())
+        life.age_in_months = 600
+        self.assertTrue(life.has_died())
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Runner
 # ─────────────────────────────────────────────────────────────────────────────
@@ -713,6 +766,8 @@ if __name__ == '__main__':
         TestPerpetualLiabilityReduction,
         TestCountryAwareParameterLoading,
         TestPricingConvergence,
+        TestReturnOnEquityFormula,
+        TestMonthlyAgePrecision,
     ]:
         suite.addTests(loader.loadTestsFromTestCase(cls))
 

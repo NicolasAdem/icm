@@ -100,7 +100,11 @@ class SimulatorCostToLive:
         basic living expenses, parameterised by age and income level.
         Fitted curve from mycurvefit.com.
         """
-        age_in_years = simulator_life_of_person.age_in_years
+        age_in_years = getattr(
+            simulator_life_of_person,
+            "age_in_years_decimal",
+            simulator_life_of_person.age_in_years,
+        )
         d = 0.00005231186 + (0.0002439659 - 0.00005231186) / (
             1.0 + (age_in_years / 38.29575) ** 7.300792
         )

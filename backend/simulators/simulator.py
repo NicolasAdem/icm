@@ -134,7 +134,7 @@ class Simulator:
         before_potential_score: float = 0.0,
     ) -> float:
         """
-        Return-on-equity = (incremental_bank_profit - operational_expenses) / equity - 1
+        Return-on-equity = (incremental_bank_profit - operational_expenses) / equity
         Equity is assumed to be 15 % of the credit amount.
 
         incremental_bank_profit = After.potential_score - Before.potential_score
@@ -162,7 +162,7 @@ class Simulator:
             equity_fraction = 0.017
         e = Utils.to_euro_amount(input_data.project.amount_credit * float(equity_fraction))
         if abs(e) > 0.00000001:
-            return r / e - 1.0
+            return r / e
         return 99999999.99
 
     def _get_operational_expenses(self, input_data, parameters) -> float:

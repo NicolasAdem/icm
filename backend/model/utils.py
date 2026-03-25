@@ -142,6 +142,11 @@ class Utils:
         """Integer division: 23 months → 1 year, 24 months → 2 years, etc."""
         return age_in_months // 12
 
+    @staticmethod
+    def map_age_in_months_to_decimal_years(age_in_months: int) -> float:
+        """Preserve month resolution for age-driven curves and life events."""
+        return float(age_in_months) / 12.0
+
     # ------------------------------------------------------------------ #
     # Income helpers
     # ------------------------------------------------------------------ #

@@ -372,7 +372,7 @@ python app.py</pre>
   </div>
 
   <h3 id="stage-acquired">① Acquired Stage — Historical Back-Cast</h3>
-  <p>The Acquired stage answers: <em>given this client's income history and career start age, what balances should they hold today?</em> It rolls income back month by month, simulates product accumulation from career start, then compares the simulated total to the client's declared assets.</p>
+  <p>The Acquired stage answers: <em>given this client's income history and career start age, what balances should they hold today?</em> It rolls income back month by month, simulates product accumulation from career start, then compares the simulated total to the client's declared assets. For historical consistency, this stage currently uses the legacy weight-based net-income approximation rather than replaying today's tax law backward.</p>
   <p>If declared assets exceed the simulated amount, a synthetic Savings Account is added for the shortfall. If declared real estate is present, its implied property value (balance ÷ <code>RENTAL_PROPERTY_MULTIPLIER</code>, currently 350.0 reflecting a Belgian gross yield of ~3.4%) is subtracted before comparison.</p>
 
   <h3 id="stage-before">② Before Stage — Baseline Projection</h3>
@@ -458,7 +458,7 @@ python app.py</pre>
   <div class="callout warn"><strong>Institution-specific calibration required.</strong> The divisor 100,000 is a placeholder. Before licensing to an institution, this constant must be recalibrated against that institution's actual margin data.</div>
 
   <h3>Return on Equity (ROE)</h3>
-  <p>The pricing loop evaluates ROE as: <strong>ROE = (After_score − Before_score) / project_credit</strong>. The bank's target ROE (typically 14% = 0.14) is the ceiling. The bisection algorithm finds the highest rate where this ratio ≤ target.</p>
+  <p>The pricing loop evaluates ROE as: <strong>ROE = (incremental bank profit - operational expenses) / mortgage equity</strong>, where incremental bank profit is <code>After.potential_score - Before.potential_score</code>. The bank's target ROE (typically 14% = 0.14) is the ceiling. The bisection algorithm finds the highest rate where this ratio &lt;= target.</p>
 </section>
 
 <!-- ────────────────────────────────────── BISECTION ────── -->
@@ -497,8 +497,8 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
 <section id="cost-to-live">
   <div class="section-eyebrow">Algorithms</div>
   <h2>Cost-to-Live Sigmoid</h2>
-  <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. The current implementation uses a sigmoid curve <code>f(age, income)</code> that is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points — the single largest source of score uncertainty in the model (±15–20%).</p>
-  <div class="callout warn"><strong>Advanced cost-of-life simulator — in development.</strong> The simplified sigmoid will be replaced by a structurally richer model integrating Belgian Household Budget Survey (Statbel) microdata. This is not an incremental recalibration — it is a structural upgrade to the cost-to-live subsystem and a core component of the v2.0 Pikachu release.</div>
+
+  <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. The current implementation uses a sigmoid curve <code>f(age, income)</code> that is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points - the single largest source of score uncertainty in the model (+/-15-20%). Age is now fed into that curve at month resolution, but the empirical calibration itself remains the main open model-risk item.</p>
 </section>
 
 <!-- ────────────────────────────────────── TAX ENGINE ────── -->
@@ -1298,3 +1298,4 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
 
 </body>
 </html>
+

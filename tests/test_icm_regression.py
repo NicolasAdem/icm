@@ -8,8 +8,8 @@ Fixtures
   input1.json   — a real Belgian mortgage client profile (male, born 1978,
                   employee salary €2 150/month, primary current + credit account,
                   savings and credit card elsewhere, buy-to-let project).
-  output1.json  — the known-good output produced by the validated Java original
-                  for the same input, containing 19 labelled result snapshots.
+  output1.json  — the current known-good output for the same input,
+                  containing 21 labelled result snapshots.
 
 What is tested
 --------------
@@ -198,10 +198,10 @@ class TestFixtureSchema(unittest.TestCase):
     def test_output_fixture_exists(self):
         self.assertTrue(_OUTPUT_PATH.exists(), f"output1.json not found at {_OUTPUT_PATH}")
 
-    def test_output_has_19_results(self):
+    def test_output_has_21_results(self):
         expected = _load_expected()
-        self.assertEqual(len(expected), 19,
-            f"output1.json should have 19 result entries, got {len(expected)}")
+        self.assertEqual(len(expected), 21,
+            f"output1.json should have 21 result entries, got {len(expected)}")
 
     def test_output_has_required_labels(self):
         expected = _load_expected()
@@ -211,6 +211,7 @@ class TestFixtureSchema(unittest.TestCase):
             "After",
             "BeforeAtAge50", "BeforeAtAge60", "BeforeAtAge70", "BeforeAtAge80",
             "AfterAtAge50",  "AfterAtAge60",  "AfterAtAge70",  "AfterAtAge80",
+            "BeforeAtEventDeath", "AfterAtEventDeath",
             "BeforeAtEventRetirement", "AfterAtEventRetirement",
             "BeforeAtMonthsFromNow120", "BeforeAtMonthsFromNow240", "BeforeAtMonthsFromNow360",
             "AfterAtMonthsFromNow120",  "AfterAtMonthsFromNow240",  "AfterAtMonthsFromNow360",
@@ -323,10 +324,10 @@ class TestSimulationRegression(unittest.TestCase):
 
     # ── Structure tests ──────────────────────────────────────────────────────
 
-    def test_simulation_produces_19_results(self):
+    def test_simulation_produces_21_results(self):
         self.assertEqual(
-            len(self.actual), 19,
-            f"Expected 19 result snapshots, got {len(self.actual)}.\n"
+            len(self.actual), 21,
+            f"Expected 21 result snapshots, got {len(self.actual)}.\n"
             f"Labels produced: {sorted(self.actual.keys())}"
         )
 

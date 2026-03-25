@@ -21,9 +21,12 @@ class SimulatorLifeOfPerson:
         self.age_of_start: int = 0
         self.age_of_retirement: int = 0
         self.age_of_death: int = 0
+        self.age_of_retirement_in_months: int = 0
+        self.age_of_death_in_months: int = 0
         # Changes each period
         self.age_in_months: int = 0
         self.age_in_years: int = 0
+        self.age_in_years_decimal: float = 0.0
         self.number_of_dependants: int = 0
         # Enhancement 04: client-specified dependant event list.
         # Each entry is {"age": int, "count": int}, sorted ascending by age.
@@ -46,10 +49,16 @@ class SimulatorLifeOfPerson:
             self.date_of_birth, Utils.get_date_of_today()
         )
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
+        self.age_in_years_decimal = Utils.map_age_in_months_to_decimal_years(self.age_in_months)
         self.age_of_start = parameters.age_of_start
         self.age_of_retirement = parameters.age_of_retirement
-        self.age_of_death = self._get_expected_age_of_death(
-            self.age_in_years, self.gender, parameters
+        self.age_of_retirement_in_months = self.age_of_retirement * 12
+        self.age_of_death_in_months = self._get_expected_age_of_death_in_months(
+            self.age_in_months, self.age_in_years, self.gender, parameters
+        )
+        self.age_of_death = max(
+            self.age_in_years,
+            Utils.map_age_in_months_to_age_in_years(self.age_of_death_in_months),
         )
         self.number_of_dependants = Utils.to_usable_integer(
             input_data.personalia.number_of_dependants, 0
@@ -73,6 +82,7 @@ class SimulatorLifeOfPerson:
         self.initialize(input_data, parameters)
         self.age_in_months = self.age_of_start * 12
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
+        self.age_in_years_decimal = Utils.map_age_in_months_to_decimal_years(self.age_in_months)
 
     # ------------------------------------------------------------------ #
     # Monthly step
@@ -81,6 +91,7 @@ class SimulatorLifeOfPerson:
     def move_to_next_month(self) -> None:
         self.age_in_months += 1
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
+        self.age_in_years_decimal = Utils.map_age_in_months_to_decimal_years(self.age_in_months)
 
         # Enhancement 04: client-specified dependant timeline.
         # For every event whose age matches the current simulation age, update
@@ -105,7 +116,7 @@ class SimulatorLifeOfPerson:
     # ------------------------------------------------------------------ #
 
     def has_retired(self) -> bool:
-        return self.age_in_years >= self.age_of_retirement
+        return self.age_in_months >= self.age_of_retirement_in_months
 
     def has_retired_for_how_many_years(self) -> int:
         """0 means the person retired this year."""
@@ -116,7 +127,7 @@ class SimulatorLifeOfPerson:
         return self.age_in_months - self.age_of_retirement * 12
 
     def has_died(self) -> bool:
-        return self.age_in_years >= self.age_of_death
+        return self.age_in_months >= self.age_of_death_in_months
 
     def has_died_for_how_many_years(self) -> int:
         return self.age_in_years - self.age_of_death
@@ -158,10 +169,12 @@ class SimulatorLifeOfPerson:
     # Private helpers
     # ------------------------------------------------------------------ #
 
-    def _get_expected_age_of_death(self, age: int, gender: str, parameters) -> int:
-        if age < 0:
-            age = 0
-        parameters_age = parameters.search_age_using_age_in_years(age)
+    def _get_expected_age_of_death_in_months(
+        self, age_in_months: int, age_in_years: int, gender: str, parameters
+    ) -> int:
+        if age_in_years < 0:
+            age_in_years = 0
+        parameters_age = parameters.search_age_using_age_in_years(age_in_years)
         gender_upper = (gender or "").upper()
         if gender_upper == "MALE":
             life_expectancy = parameters_age.life_expectancy_male
@@ -170,4 +183,5 @@ class SimulatorLifeOfPerson:
         else:
             life_expectancy = parameters_age.life_expectancy
         life_expectancy = max(life_expectancy, 0.000001)
-        return age + int(life_expectancy)  # only full years
+        remaining_months = max(1, int(round(float(life_expectancy) * 12.0)))
+        return age_in_months + remaining_months

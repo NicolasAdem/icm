@@ -270,7 +270,7 @@ export function addIncomeRow(opts = {}, onChangeCb = () => {}) {
     </div>
     <div class="income-amt-frac">
       <div>
-        <label class="sub-label" for="income-amt-${id}">Monthly (€)</label>
+        <label class="sub-label" for="income-amt-${id}" data-tip="Professional income curves scale from the declared career-start income.&#10;Enter today's amount only for non-curve or non-professional income streams.">Monthly at career start</label>
         <div class="num-wrap">
           <input type="number" class="income-amount-inp" id="income-amt-${id}"
                  value="${defaultAmount}" min="0" step="50" />
@@ -354,3 +354,4 @@ export function addIncomeRow(opts = {}, onChangeCb = () => {}) {
   _renumberIncomeRows();
   return row;
 }
+

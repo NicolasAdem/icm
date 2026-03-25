@@ -229,16 +229,22 @@ class SimulatorIncome:
         """
         Extract the person's current age (decimal years) from situation_person.
 
-        Tries the attribute name age_in_years first (SimulatorLifeOfPerson
-        convention).  Emits a one-time warning and returns None if unavailable,
-        which triggers a flat-growth fallback for that month only.
+        Tries the month-precise age attribute first, then falls back to
+        age_in_years (SimulatorLifeOfPerson convention).  Emits a one-time
+        warning and returns None if unavailable, which triggers a flat-growth
+        fallback for that month only.
         """
+        try:
+            return float(situation_person.age_in_years_decimal)
+        except AttributeError:
+            pass
         try:
             return float(situation_person.age_in_years)
         except AttributeError:
             if not self._curve_mode_warning_issued:
                 print(
-                    f"[SimulatorIncome] WARNING: situation_person has no 'age_in_years' "
+                    f"[SimulatorIncome] WARNING: situation_person has no "
+                    f"'age_in_years_decimal' or 'age_in_years' "
                     f"attribute.  Curve mode for '{self._profession_name}' falling back "
                     f"to flat growth rate for this tick.  Add age_in_years to "
                     f"SimulatorLifeOfPerson to resolve."
