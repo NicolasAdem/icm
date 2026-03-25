@@ -566,7 +566,7 @@ The ICM brand voice is consistent across the documentation, release notes, and a
 
 **Direct.** State what the thing does before explaining why it matters. "ICM is a month-by-month lifecycle financial simulator" — not "ICM is a revolutionary approach to..."
 
-**Precise.** Use exact numbers. "105 tests passing, 2 documented skips, 0 failures" — not "over a hundred tests". "EUR 250K–600K" — not "significant value".
+**Precise.** Use exact numbers. "356 tests passing, 2 documented skips, 0 failures" — not "over a hundred tests". "EUR 250K–600K" — not "significant value".
 
 **Understated.** The work speaks for itself. Do not claim rarity without immediately providing the evidence for it. Do not use marketing superlatives.
 

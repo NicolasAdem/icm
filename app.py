@@ -1094,7 +1094,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
             results_after_i, output_iter, "After",
         )
 
-        current_rate = input_after.project.rate_per_year
+        current_rate = float(input_after.project.rate_per_year or 0.0)
         roe  = simulator.get_return_on_equity(input_after, params, results_after_i, before_potential)
         pair = PairXY(
             x=Decimal(str(current_rate)),

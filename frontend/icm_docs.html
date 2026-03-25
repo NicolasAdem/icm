@@ -20,7 +20,7 @@
   </div>
   <div class="header-links">
   <div class="badge">v 1.6 · Raichu · March 2026</div>
-    <div class="badge" style="color:var(--green);border-color:var(--green)">350 tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">356 tests passing</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
@@ -121,7 +121,7 @@
     </div>
     <div class="card">
       <div class="card-label">Test Coverage</div>
-      <div class="card-val">350</div>
+      <div class="card-val">356</div>
       <div class="card-sub">Passing tests · 2 skipped (documented) · 0 failed</div>
     </div>
     <div class="card">
@@ -132,7 +132,7 @@
     <div class="card">
       <div class="card-label">Stack</div>
       <div class="card-val" style="font-size:14px;font-family:'JetBrains Mono',monospace;color:var(--text);">Python 3.12</div>
-      <div class="card-sub">Flask · ReportLab · Modular ES module frontend · 17-country tax engine registry</div>
+      <div class="card-sub">Flask · ReportLab · Modular ES module frontend · 16-country API roster / 6 dedicated engines</div>
     </div>
   </div>
 
@@ -210,7 +210,7 @@ python app.py</pre>
       <tr><td>Algorithm Logic</td><td class="td-mono" style="color:var(--gold2)">7.8 / 10</td><td>Core simulation correct; tax engine accurate; all known defects resolved</td></tr>
       <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>All 6 endpoints implemented incl. /report; validation, CORS, auth</td></tr>
       <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Modular ES modules, real-time charts, scenario bands, PDF download</td></tr>
-      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>352 tests across 9 files; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK</td></tr>
+      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.8 / 10</td><td>356 passing tests, 2 documented skips; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK</td></tr>
       <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
       <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.2 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
@@ -221,7 +221,7 @@ python app.py</pre>
   <table class="val-table">
     <thead><tr><th>State</th><th>Outright Sale</th><th>Annual Licence</th></tr></thead>
     <tbody>
-      <tr><td>Current — Sprints A–E + Raichu complete · 350 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
+      <tr><td>Current — Sprints A–E + Raichu complete · 356 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
       <tr><td>Post back-test (validated, r &gt; 0.5)</td><td>EUR 600K – 2.5M</td><td>EUR 200K – 500K</td></tr>
       <tr><td>Phase 2/3 countries deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
       <tr><td>Strategic acquisition (large bank / fintech)</td><td>EUR 500K – 8M</td><td>—</td></tr>
@@ -507,7 +507,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
 <section id="tax-engine">
   <div class="section-eyebrow">Algorithms</div>
   <h2>Tax Engine Registry</h2>
-  <p>The Raichu release introduces a multi-country tax engine registry (<code>backend/engines/tax/tax_engine_registry.py</code>) that routes each simulation request to the correct jurisdiction module. All 17 countries across three deployment phases are supported. Belgium remains the reference implementation.</p>
+  <p>The current registry in <code>backend/engines/tax/tax_engine_registry.py</code> accepts 16 country codes. Six countries have dedicated tax engines and country curve packs (BE, NL, DE, FR, LU, DK); the remaining ten proxy countries currently fall back to Belgian reference logic.</p>
 
   <div class="method-sig"><span class="fn">get_tax_engine</span>(<span class="arg">country_code</span>) → <span class="ret">module</span></div>
   <div class="method-sig"><span class="fn">has_dedicated_engine</span>(<span class="arg">country_code</span>) → <span class="ret">bool</span></div>
@@ -560,7 +560,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
       <tr><td class="td-code">/report</td><td class="td-mono">POST</td><td>Protected*</td><td>PDF client report (binary response)</td></tr>
     </tbody>
   </table>
-  <p style="font-size:10.5px;color:var(--text-sub)">* Protected endpoints require the <code>X-API-Key</code> header when the <code>ICM_API_KEY</code> environment variable is set. When the env var is not set, all endpoints are open (intended for local development).</p>
+  <p style="font-size:10.5px;color:var(--text-sub)">* Protected endpoints require the <code>X-API-Key</code> header when either a legacy <code>ICM_API_KEY</code> is configured or a matching institution key is registered. With no keys configured, the server runs in open local-development mode.</p>
 
   <div class="endpoint" id="ep-health">
     <div class="endpoint-head"><span class="ep-method get">GET</span><span class="ep-path">/health</span><span class="ep-badge">Open</span></div>
@@ -806,14 +806,14 @@ $env:ICM_API_KEY = "your-secret-here"
 
 <span class="cm"># Windows cmd</span>
 set ICM_API_KEY=your-secret-here</pre>
-  <p>Include the key in protected requests via the <code>X-API-Key</code> header. When <code>ICM_API_KEY</code> is not set, authentication is completely disabled — all endpoints are open. Invalid or missing keys return HTTP 401.</p>
+  <p>Include the key in protected requests via the <code>X-API-Key</code> header. The server supports both legacy single-key mode (<code>ICM_API_KEY</code>) and multi-institution mode (<code>ICM_KEY_*</code> plus files in <code>config/institutions/</code>). When no keys are configured, authentication is disabled for local development. Invalid or missing keys return HTTP 401.</p>
 </section>
 
 <!-- ────────────────────────────────────── TESTING ────── -->
 <section id="testing">
   <div class="section-eyebrow">Operations</div>
   <h2>Test Suite</h2>
-  <p><strong>Current status: 350 passed · 2 skipped · 0 failed · 277 subtests passed</strong></p>
+  <p><strong>Current status: 356 passed · 2 skipped · 0 failed</strong></p>
   <pre><span class="cm"># Full suite — run from inside icm/ (where pytest.ini lives)</span>
 cd icm
 pytest tests/ -v
@@ -839,7 +839,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       <tr><td class="td-code">tax/test_tax_engine_fr.py</td><td class="td-mono">48</td><td>France — Impôt sur le revenu + cotisations sociales (2025)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_lu.py</td><td class="td-mono">47</td><td>Luxembourg — PIT brackets + cotisations sociales (2025)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_dk.py</td><td class="td-mono">42</td><td>Denmark — AM-bidrag + bundskat + kommuneskat + topskat (AJ 2025)</td></tr>
-      <tr style="border-top:1px solid var(--border)"><td><strong>Total (9 files)</strong></td><td class="td-mono"><strong>352</strong></td><td>350 passing · 2 skipped · 0 failed · 277 subtests passed</td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Suite status</strong></td><td class="td-mono"><strong>358</strong></td><td>356 passing · 2 skipped · 0 failed</td></tr>
     </tbody>
   </table>
 
@@ -857,7 +857,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
 <section id="configuration">
   <div class="section-eyebrow">Operations</div>
   <h2>Configuration</h2>
-  <p>The model loads <code>config/parameters.json</code> at startup (path resolved relative to <code>app.py</code>). The full loaded configuration is inspectable at <code>GET /parameters</code>.</p>
+  <p>The runtime configuration is merged from three layers: <code>config/parameters.json</code> (default scaffold), <code>config/countries/{cc}.json</code> (country layer), and <code>config/institutions/{id}.json</code> (institution overrides selected by API key). The effective loaded view is inspectable at <code>GET /parameters</code>.</p>
   <table>
     <thead><tr><th>JSON Key</th><th>Default</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -886,7 +886,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
   <p>The relationship between rate and ROE is monotonically increasing but not analytically invertible — it depends on the full 40-year simulation trajectory. Bisection converges to 1 basis point precision in approximately 28–35 iterations. Numerical differentiation approaches were considered but bisection is more stable and easier to audit for a regulated financial model.</p>
 
   <h3>Why a Tax Engine Registry?</h3>
-  <p>The Raichu architecture introduces a registry that maps ISO country codes to lazily-loaded engine modules in <code>backend/engines/tax/</code>. All 17 countries across three deployment phases are supported in the current release. Adding any future country requires one new module and a single line in <code>_REGISTRY</code> — the API, validator, and frontend automatically accept the new code on the next server restart.</p>
+  <p>The current configuration stack is three-layered: <code>config/parameters.json</code> provides the scaffold, <code>config/countries/{cc}.json</code> provides country data, and <code>config/institutions/{id}.json</code> adds institution-specific overrides. The tax engine registry lazily loads dedicated engines where available and falls back to Belgian proxy logic for the remaining accepted countries.</p>
 
   <h3>Why a Modular Frontend Architecture?</h3>
   <p>The frontend is split into focused ES modules — <code>state.js</code>, <code>api.js</code>, <code>payload.js</code>, <code>chart.js</code>, <code>income.js</code>, <code>widgets.js</code>, <code>ui.js</code>, <code>main.js</code> — rather than a single HTML file. Each module has one responsibility, communicates through a shared state object, and is independently navigable. The HTML shells (<code>icm_frontend.html</code>, <code>icm_docs.html</code>) contain only structure; all CSS lives in <code>frontend/css/</code> and all JS in <code>frontend/js/</code>. There is no bundler, no build step, and no Node.js — the browser loads ES modules natively via <code>type="module"</code>. Flask serves them at <code>/css/</code>, <code>/js/</code>, and <code>/static/</code>.</p>
@@ -904,7 +904,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <tbody>
       <tr><td><strong>No back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. <strong>This is the single most important remaining step. Everything else is secondary to this milestone.</strong></td></tr>
       <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team</td><td>±15–20% score uncertainty</td><td>Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration.</td></tr>
-      <tr><td>Profession curves missing for NL, DE, FR, LU, DK</td><td>All non-Belgian clients fall back to a flat income growth rate instead of age-indexed trajectories</td><td>EU Labour Force Survey (LFS) data covers all Phase 1 countries — curves can be generated the same way as the 54 Belgian profession curves and dropped into <code>backend/data/profession_curves/professions_XX.json</code>.</td></tr>
+      <tr><td>Proxy countries outside the six dedicated country packs (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) still use Belgian reference data</td><td>Only BE, NL, DE, FR, LU, and DK currently have dedicated tax engines and profession curve packs</td><td>Add dedicated country files, profession curves, and tax engines per market; the request plumbing and registry are already in place.</td></tr>
       <tr><td><code>test_assets_non_negative</code> skipped</td><td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td><td>Fix after cost-of-life simulator upgrade</td></tr>
       <tr><td><code>test_pricing_loop_converges</code> skipped</td><td>High-value client profiles do not converge in 50 bisection iterations</td><td>Documented correct behaviour — <code>/price</code> returns <code>converged: false</code> with best rate found. Iteration budget tunable per institution.</td></tr>
       <tr><td>Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US)</td><td>Results for non-Phase-1 countries use Belgian engine as proxy</td><td>Adding a country requires one new file (<code>tax_engine_XX.py</code>) and one line in <code>tax_engine_registry.py</code>. The framework is complete and ready — only the per-jurisdiction tax logic remains.</td></tr>
@@ -942,7 +942,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Sprint D</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion so all 352 tests are importable from <code>tests/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><code>conftest.py</code> — <code>sys.path</code> insertion so the full pytest suite is importable from <code>tests/</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
       </ul>
     </div>
     <div class="sprint-card">
@@ -970,7 +970,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Raichu</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text">17-country tax engine registry in <code>backend/engines/tax/</code> — Phase 1 (BE · NL · DE · FR · LU · DK), Phase 2 (GB · SE · NO · AT · CH), Phase 3 (ES · IT · PL · IE · US)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">16-country API roster in <code>backend/engines/tax/</code> — dedicated engines for BE · NL · DE · FR · LU · DK, Belgian proxy fallback for GB · SE · NO · AT · CH · ES · IT · PL · IE · US</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Frontend refactored from single-file monolith to modular ES modules — <code>frontend/js/</code> (10 modules), <code>frontend/css/</code> (2 stylesheets), HTML shells contain structure only</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r &gt; 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">DATA NEEDED</span></li>
@@ -1001,7 +1001,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │
     ├── app.py                           ← Flask server — 6 API endpoints, static routes
     ├── pytest.ini                       ← testpaths = tests · pythonpath = . backend …
-    ├── .env                             ← Local secrets (ICM_API_KEY, etc.) — not committed
+    ├── .env                             ← Local secrets (ICM_API_KEY / ICM_KEY_*) — not committed
     ├── .gitignore
     ├── README.md
     ├── requirements.txt
@@ -1065,7 +1065,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │           ├── Luxembourg_Profession_Income_Curves.md
     │           └── Netherlands_Profession_Income_Curves.md
     │
-    ├── tests/                           ← 350 passing tests · 2 skipped · 0 failed
+    ├── tests/                           ← 356 passing tests · 2 skipped · 0 failed
     │   ├── conftest.py                  ← sys.path insertion for backend/ imports
     │   ├── test_icm_api.py              ← 26 Flask integration tests
     │   ├── test_icm_regression.py       ← 25 golden file regression tests
@@ -1109,8 +1109,9 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │
     └── docs/                            ← Project documentation (Markdown + PDFs, not served)
         ├── ICM_Branding_Guidelines.md
-        ├── ICM_Raichu_Prompts.md
-        ├── ICM_Technical_Commercial_Assessment.md
+        ├── README.md
+        ├── ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
+        ├── ICM_Parameter_Validation_2024-2025.md
         └── archive/
             ├── ICM_Accessibility_Audit.pdf
             ├── ICM_Enhancement_Specification.pdf
@@ -1185,7 +1186,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       <p class="release-tagline">The data has arrived. The friendship condition is no longer hypothetical — it is measurable. The first empirical inputs are in the repository, and the model is evolving.</p>
       <p>Sprint E and Raichu are both complete: profession income curves are integrated into the simulation loop via <code>ProfessionCurveEngine</code> in <code>backend/simulators/simulator_income.py</code>, the tax engine is fully operational for BE/NL/DE/FR/LU/DK, the multi-country registry correctly routes all income types, and the frontend has been refactored from a 3,600-line single-file monolith into a clean modular architecture across <code>backend/</code> and <code>frontend/</code>. The advanced cost-of-life simulator and back-test remain the two open items before v2.0.</p>
       <h3>What changed</h3>
-      <p><strong>Raichu — 17-country tax engine registry.</strong> All 17 countries in three phases are supported. Belgium remains the reference implementation; all other engines conform to the same two-function interface.</p>
+      <p><strong>Raichu — multi-country runtime now live.</strong> The API currently accepts 16 country codes, with dedicated engines and curve packs for BE, NL, DE, FR, LU, and DK. The remaining accepted countries still use Belgian proxy logic until their own market packs are added.</p>
       <p><strong>Profession income curves integrated.</strong> <code>backend/data/profession_curves/professions_be.json</code> — approximately 5,000 lines — provides age-indexed income trajectories for every Belgian profession. Per-country files added for NL, DE, FR, LU, DK.</p>
       <p><strong>Modular frontend architecture.</strong> The simulator HTML, CSS, and JavaScript have been split into maintainable focused modules. The HTML shells contain only structure. All logic is in ES modules under <code>frontend/js/</code>, served via Flask at <code>/js/&lt;file&gt;</code>. No bundler, no build step, no Node.js.</p>
       <p><strong>Backend/frontend directory split.</strong> All Python now lives under <code>backend/</code>; all browser assets under <code>frontend/</code>. <code>app.py</code> adds <code>backend/</code> to <code>sys.path</code> at startup and registers explicit routes for every <code>frontend/</code> subdirectory.</p>

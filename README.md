@@ -8,7 +8,7 @@
 **Score:** 8.2 / 10 — independent technical review, March 2026  
 **Stack:** Python 3.12 · Flask REST API · ReportLab PDF · Modular ES module frontend  
 **Status:** Pilot-ready · Sprints A–E + Raichu complete · Back-test pending (data partner required)  
-**Tests:** 350 passing · 2 skipped (documented known issues) · 0 failed
+**Tests:** 356 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
 
@@ -141,7 +141,14 @@ frontend requires Flask and cannot be opened directly as a local file.
 ### Authentication
 
 Three endpoints are protected by API key authentication: `/price`, `/simulate/scenarios`,
-and `/report`. Set the key before starting the server:
+and `/report`.
+
+The server supports two auth modes:
+
+- **Legacy single-key mode** via `ICM_API_KEY`
+- **Multi-institution mode** via `config/institutions/{institution_id}.json` plus `ICM_KEY_{INSTITUTION_ID_UPPER}`
+
+For local development, the simplest setup is still the legacy single key:
 
 ```bash
 # Windows PowerShell
@@ -154,16 +161,20 @@ set ICM_API_KEY=your-secret-here
 export ICM_API_KEY=your-secret-here
 ```
 
-When `ICM_API_KEY` is not set, authentication is completely disabled — all endpoints are open.
-This is intentional for local development. Include the key in requests via the `X-API-Key` header.
-The open endpoints `/health`, `/parameters`, and `/simulate` are never gated.
+If no institution keys and no legacy key are configured, the server runs in open development
+mode and all endpoints are accessible. Include keys in requests via the `X-API-Key` header.
+The current mode is visible at `/health`.
 
 ### Configuration
 
-The model loads `config/parameters.json` at startup. This file drives all behaviour: profession
-lists, income growth rates, life expectancy tables, product rate defaults, cost-to-live minimums,
-and the institution-configurable `ScoreRescaleDivisor`. The current parameter version is
-`2025-02-v1`, effective from 2025-01-01. The loaded values are inspectable at the `/parameters` endpoint.
+The model now uses a three-layer parameter system:
+
+1. `config/parameters.json` — universal scaffold
+2. `config/countries/{cc}.json` — country layer merged per request
+3. `config/institutions/{id}.json` — institution overrides selected by API key
+
+The merge order is `default -> country -> institution`. The loaded effective values are inspectable
+at the `/parameters` endpoint.
 
 ---
 
@@ -172,7 +183,7 @@ and the institution-configurable `ScoreRescaleDivisor`. The current parameter ve
 All endpoints accept and return `application/json` except `/report`, which returns
 `application/pdf`. CORS is enabled for all origins.
 
-**Protected** (require `X-API-Key` header when `ICM_API_KEY` env var is set):
+**Protected** (require `X-API-Key` header when a matching institution key or legacy `ICM_API_KEY` is configured):
 `/price`, `/simulate/scenarios`, `/report`
 
 **Open** (always accessible): `/health`, `/parameters`, `/simulate`, `/`
@@ -184,15 +195,21 @@ All endpoints accept and return `application/json` except `/report`, which retur
 Health check. Returns 200 when the server is running and parameters are loaded.
 
 ```json
-{ "status": "ok", "parameters_loaded": true }
+{
+  "status": "ok",
+  "parameters_loaded": true,
+  "institutions_registered": ["belfius", "ing"],
+  "mode": "multi-institution"
+}
 ```
 
 ---
 
 ### `GET /parameters`
 
-Returns the full loaded parameter configuration: professions, income types, product definitions,
-discount rate, retirement age, parameter version, effective-from date, and `scoreRescaleDivisor`.
+Returns the effective parameter view for the current request context, including the resolved
+`institution`, professions, income types, product definitions, retirement ages, discount rate,
+parameter version, effective-from date, `scoreRescaleDivisor`, and `supportedCountries`.
 
 ---
 
@@ -306,11 +323,13 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     ├── pytest.ini                        ← testpaths = tests
     ├── requirements.txt
     ├── README.md
-    ├── .env                             ← Local secrets (ICM_API_KEY) — not committed
+    ├── .env                             ← Local secrets (ICM_API_KEY / ICM_KEY_*) — not committed
     │
     ├── config/                          ← Runtime configuration loaded by app.py
-    │   └── parameters.json             ← Model config (version: 2025-02-v1)
-    │                                      Includes ScoreRescaleDivisor (Sprint E.2)
+    │   ├── parameters.json             ← Universal scaffold
+    │   ├── countries/                  ← Per-country parameter layers (be, nl, de, ...)
+    │   ├── institutions/               ← Per-institution overrides selected by API key
+    │   └── parameters-configurable.json← Institution template
     │
     ├── fixtures/                        ← Golden reference data for regression tests
     │   ├── input1.json
@@ -391,7 +410,7 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │       ├── Intertemporal_Capital_Model.mp4
     │       └── Pricing_mortgages_by_simulating_your_entire_life.m4a
     │
-    ├── tests/                           ← 350 passing · 2 skipped · 0 failed
+    ├── tests/                           ← 356 passing · 2 skipped · 0 failed
     │   ├── conftest.py                  ← sys.path insertion for backend/ imports
     │   ├── test_icm_api.py              ← 26 tests — Flask test client, all 6 endpoints
     │   ├── test_icm_regression.py       ← 25 tests — golden file regression
@@ -407,9 +426,10 @@ Re-runs the full simulation and returns a multi-page PDF client report.
     │       └── test_tax_engine_dk.py    ← 42 tests
     │
     └── docs/                            ← Technical and commercial documentation
-        ├── ICM_Technical_Commercial_Assessment.pdf
-        ├── ICM_Technical_Commercial_Assessment.md
+        ├── README.md
         ├── ICM_Branding_Guidelines.md
+        ├── ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
+        ├── ICM_Parameter_Validation_2024-2025.md
         └── archive/
             ├── ICM_Accessibility_Audit.pdf
             ├── ICM_Full_Technical_Reference.pdf
@@ -444,9 +464,9 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 350 passed · 2 skipped · 0 failed · 277 subtests passed**
+**Current status: 356 passed · 2 skipped · 0 failed**
 
-The 350 passing tests cover the six API endpoints via the Flask test client, API key
+The 356 passing tests cover the six API endpoints via the Flask test client, API key
 authentication, input validation, all six Phase 1 country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
@@ -519,7 +539,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 |------------|-------------|----------|
 | **No back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. **This is the single most important remaining step. Everything else is secondary to this milestone.** |
 | Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team | ±15–20% score uncertainty | Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration. |
-| Profession curves missing for NL, DE, FR, LU, DK | All non-Belgian clients fall back to a flat income growth rate instead of age-indexed trajectories | EU Labour Force Survey (LFS) data covers all Phase 1 countries — curves can be generated the same way as the 54 Belgian profession curves and dropped into `backend/data/profession_curves/professions_XX.json`. |
+| Proxy countries outside the six dedicated country packs (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) still use Belgian reference data | Tax and profession-curve behavior is only fully country-specific for BE, NL, DE, FR, LU, and DK | Add dedicated country JSON, profession curves, and tax engines per market; the registry and request plumbing are already in place. |
 | `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget tunable per institution |
 | Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) | Results for non-Phase-1 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
@@ -547,7 +567,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 **Sprint D — ✓ COMPLETE**
 - `conftest.py` added to `tests/` — inserts `backend/` onto `sys.path`
 - All live simulation tests that import `model/` and `simulators/` directly now pass
-- Result: 350 passing · 2 skipped (documented) · 0 failed
+- Result: 356 passing · 2 skipped (documented) · 0 failed
 
 **Sprint E — ✓ COMPLETE**
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
@@ -569,7 +589,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - ✓ `pytest.ini`, `config/`, `fixtures/`, `tests/` repositioned to match professional layout
 - ⏳ **Back-test — highest priority remaining item.** Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r > 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.
 - ⏳ **Cost-of-living replacement.** Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.
-- ⏳ **Profession curves for NL, DE, FR, LU, DK.** Belgium has 54 age-indexed profession curves. Every other Phase 1 country currently falls back to a flat growth rate. EU Labour Force Survey (LFS) data covers all five countries — curves can be generated the same way as the Belgian ones and dropped into `backend/data/profession_curves/professions_XX.json`.
+- ✓ **Profession curves for NL, DE, FR, LU, DK.** Country curve files are now present under `backend/data/profession_curves/`. The remaining gap is extending the same depth of country-specific data to the proxy markets outside the six dedicated packs.
 
 **Sprint F — Not started**
 - One-page executive summary for bank CRO / Chief Analytics Officer
@@ -582,7 +602,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E + Raichu complete · 350 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu complete · 356 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |
@@ -593,13 +613,17 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | Document | Location | Purpose |
 |----------|----------|---------|
-| `ICM_Technical_Commercial_Assessment.pdf` | `docs/` | Full 8.2/10 technical and commercial assessment. Primary reference for investors and banks. |
-| `ICM_Technical_Commercial_Assessment.md` | `docs/` | Markdown version of the above. |
+| `README.md` | `docs/` | Index of current repository documentation and archive contents. |
 | `ICM_Branding_Guidelines.md` | `docs/` | Design system reference. Colours, typography, components, voice and tone. |
+| `CONFIGURATION_GUIDE.md` | `docs/` | Three-layer configuration, institution onboarding, and API key modes. |
+| `ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md` | `docs/` | Research pack for cross-country pension, cost-of-living, and life-table calibration. |
+| `ICM_Parameter_Validation_2024-2025.md` | `docs/` | Source-backed validation notes for key Belgian model parameters. |
 | `ICM_Accessibility_Audit.pdf` | `docs/archive/` | EN 301 549 · WCAG 2.1 AA audit record. |
 | `ICM_Full_Technical_Reference.pdf` | `docs/archive/` | Pre-enhancement class reference. Superseded by `icm_docs.html`. |
 | `ICM_Project_Status_Roadmap.pdf` | `docs/archive/` | Sprint plan from enhancement phase. Superseded by `icm_docs.html` roadmap. |
 | `ICM_Enhancement_Specification.pdf` | `docs/archive/` | Enhancements 01–10 specification. Fulfilled and closed. |
+| `ICM_Technical_Commercial_Assessment.md` | `docs/archive/` | Historical assessment snapshot kept for reference. |
+| `ICM_Raichu_Prompts.md` | `docs/archive/` | Time-bound release planning prompts kept for reference. |
 
 Full interactive documentation is at `http://localhost:5000/docs` when the server is running.
 It covers the complete architecture, all API endpoints, algorithm details, the release history,
