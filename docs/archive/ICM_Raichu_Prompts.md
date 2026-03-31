@@ -91,17 +91,25 @@ Schema requirements (must match exactly):
   data_source, confidence, notes, group_insurance_employer_fraction
 - income_curve must contain anchor_points: 8-11 age/gross_monthly pairs covering 
   the full career span
-- fitted_curve must specify the archetype formula, parameters, and r_squared
+- fitted_curve must specify the archetype formula, parameters, and fit quality metadata
+- For step_function careers, use the exact breakpoint table as the primary representation.
+  In that case, include `r_squared: 1.0` and `piecewise_r_squared: 1.0`, and keep any
+  smooth approximation score separately as `logarithmic_r_squared`
 - All incomes in EUR gross monthly (before income tax, after employer social security)
 - employment_type must be one of: EMPLOYEESALARY, CIVILSERVANT, SELFEMPLOYEDINCOME
 
-Curve archetypes to use (same as Belgium):
+Core curve archetypes to use:
 - logarithmic: for skill-based roles with natural ceiling (nurses, developers, tradespeople)
 - concave_growth: for white-collar continuous advancement (engineers, analysts)
 - gamma_lognormal: for self-employed reputation-building (doctors, lawyers, architects)
 - near_linear: for roles with steady barema-style progression (admin, retail)
 - hump_shaped: for physically demanding roles that peak early (construction, sport)
 - step_function: for civil servant barema systems with defined seniority steps
+
+Country-specific extensions are allowed where the source material clearly supports them
+and they are already used in production datasets (for example `s_curve`, `sigmoid`,
+`flat`, or `logarithmic_saturation`). If you use an extension, keep the same JSON shape
+and include a standard `r_squared` field whenever possible.
 
 Country-specific requirements for [COUNTRY]:
 1. Use [YEAR] data from: [list official sources — e.g. statistics bureau, sector surveys,

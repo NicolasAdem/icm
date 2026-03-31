@@ -737,7 +737,7 @@ class TestMonthlyAgePrecision(unittest.TestCase):
 
     @unittest.skipUnless(_STACK_AVAILABLE, "Simulation stack not available")
     def test_has_died_uses_month_threshold(self):
-        from backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
+        from icm.backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
 
         life = SimulatorLifeOfPerson()
         life.age_in_months = 599

@@ -6,9 +6,9 @@ Converted from SimulatorFinancesOfPerson.java
 import math
 from typing import List, Optional
 from model.utils import Utils
-from simulators.simulator_income import SimulatorIncome
-from simulators.simulator_product import SimulatorProduct
-from simulators.simulator_cost_to_live import SimulatorCostToLive
+from icm.backend.simulators.simulator_income import SimulatorIncome
+from icm.backend.simulators.simulator_product import SimulatorProduct
+from icm.backend.simulators.simulator_cost_to_live import SimulatorCostToLive
 
 # Enhancement 06 — Tax Engine (multi-country via registry)
 # The registry is imported at the top level so import errors surface early.

@@ -106,37 +106,60 @@
     "logarithmic": {
       "description": "Rapid early growth that progressively flattens as experience-based anciennitet increases deliver diminishing marginal returns. Most common pattern in Danish salary data (28 of 57 professions). Parameters: b = starting salary; a = (peak - base) / ln(career_years + 1).",
       "function": "a * ln(t+1) + b  [t = age - start_age]",
-      "parameters_schema": ["a", "b"],
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
       "typical_professions": "Nurse, electrician, software developer, engineer, journalist"
     },
     "s_curve": {
       "description": "Logistic sigmoid: slow start, rapid mid-career growth triggered by a distinct transition (certification, specialization, rank change), then plateau. L = peak - base (total salary range); x0 = midpoint year (steepest growth); k = steepness (higher k = sharper transition). Note: income(0) slightly above stated base due to sigmoid boundary: L/(1+exp(k*x0)).",
       "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-      "parameters_schema": ["base", "L", "k", "x0"],
+      "parameters_schema": [
+        "base",
+        "L",
+        "k",
+        "x0"
+      ],
       "typical_professions": "Doctor (GP), surgeon, lawyer, accountant, airline pilot"
     },
     "step_function": {
       "description": "Piecewise linear with discrete salary steps defined by formal overenskomst or lønramme scales. A smoothed logarithmic approximation is also provided for continuous simulation. Steps represent gross monthly income at specific career-year milestones.",
       "function": "Breakpoint table (overenskomst steps) + a*ln(t+1)+b logarithmic approximation",
-      "parameters_schema": ["steps[]{year, income}", "ceiling_age", "ceiling_income"],
+      "parameters_schema": [
+        "steps[]{year, income}",
+        "ceiling_age",
+        "ceiling_income"
+      ],
       "typical_professions": "Primary school teacher, high school teacher, university professor, police officer, judge, civil servant"
     },
     "near_linear": {
       "description": "Approximately constant DKK/month increase per year of service. Characteristic of low-skilled or ufaglært positions where overenskomst growth is flat and steady. slope = (peak - base) / career_years; intercept = base.",
       "function": "slope * t + intercept  [t = age - start_age]",
-      "parameters_schema": ["slope", "intercept"],
+      "parameters_schema": [
+        "slope",
+        "intercept"
+      ],
       "typical_professions": "Truck driver, retail salesperson, cashier, childcare worker, secretary, firefighter"
     },
     "gamma_lognormal": {
       "description": "Gamma-shaped hump curve: income builds during mid-career then declines as physical capacity or client base reduces. peaks at t = peak_year = alpha/beta. scale parameter is computed so income(peak_year) = peak_monthly_gross_dkk.",
       "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
-      "parameters_schema": ["base", "scale", "alpha", "beta", "peak_year"],
+      "parameters_schema": [
+        "base",
+        "scale",
+        "alpha",
+        "beta",
+        "peak_year"
+      ],
       "typical_professions": "Farmer, fisherman"
     },
     "flat": {
       "description": "Constant income throughout career — no salary progression. Used only for military soldier (konstabel), where HKKF union data explicitly documents near-zero progression: a 17-year veteran earns only ~1,000 DKK more than a recruit.",
       "function": "income  [constant]",
-      "parameters_schema": ["income"],
+      "parameters_schema": [
+        "income"
+      ],
       "typical_professions": "Soldier (Konstabel / Military)"
     }
   },
@@ -162,20 +185,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 30000.0},
-          {"age": 30, "gross_monthly": 35715.7},
-          {"age": 35, "gross_monthly": 37649.3},
-          {"age": 40, "gross_monthly": 38844.6},
-          {"age": 45, "gross_monthly": 39712.0},
-          {"age": 50, "gross_monthly": 40393.3},
-          {"age": 55, "gross_monthly": 40954.4},
-          {"age": 60, "gross_monthly": 41431.4},
-          {"age": 65, "gross_monthly": 41846.3},
-          {"age": 67, "gross_monthly": 41998.2}
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 35715.7
+          },
+          {
+            "age": 35,
+            "gross_monthly": 37649.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 38844.6
+          },
+          {
+            "age": 45,
+            "gross_monthly": 39712.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 40393.3
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40954.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41431.4
+          },
+          {
+            "age": 65,
+            "gross_monthly": 41846.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 41998.2
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3190.0, "b": 30000.0},
+          "parameters": {
+            "a": 3190.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -211,19 +267,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 28, "gross_monthly": 42863.3},
-          {"age": 33, "gross_monthly": 47721.7},
-          {"age": 38, "gross_monthly": 66000.0},
-          {"age": 43, "gross_monthly": 84278.3},
-          {"age": 48, "gross_monthly": 89136.7},
-          {"age": 53, "gross_monthly": 89881.3},
-          {"age": 58, "gross_monthly": 89983.9},
-          {"age": 63, "gross_monthly": 89997.8},
-          {"age": 67, "gross_monthly": 89999.6}
+          {
+            "age": 28,
+            "gross_monthly": 42863.3
+          },
+          {
+            "age": 33,
+            "gross_monthly": 47721.7
+          },
+          {
+            "age": 38,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 84278.3
+          },
+          {
+            "age": 48,
+            "gross_monthly": 89136.7
+          },
+          {
+            "age": 53,
+            "gross_monthly": 89881.3
+          },
+          {
+            "age": 58,
+            "gross_monthly": 89983.9
+          },
+          {
+            "age": 63,
+            "gross_monthly": 89997.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 89999.6
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 42000.0, "L": 48000.0, "k": 0.4, "x0": 10.0},
+          "parameters": {
+            "base": 42000.0,
+            "L": 48000.0,
+            "k": 0.4,
+            "x0": 10.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -259,19 +347,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 28, "gross_monthly": 45664.8},
-          {"age": 33, "gross_monthly": 48574.7},
-          {"age": 38, "gross_monthly": 59931.6},
-          {"age": 43, "gross_monthly": 78334.9},
-          {"age": 48, "gross_monthly": 87420.4},
-          {"age": 53, "gross_monthly": 89529.4},
-          {"age": 58, "gross_monthly": 89917.5},
-          {"age": 63, "gross_monthly": 89985.6},
-          {"age": 67, "gross_monthly": 89996.5}
+          {
+            "age": 28,
+            "gross_monthly": 45664.8
+          },
+          {
+            "age": 33,
+            "gross_monthly": 48574.7
+          },
+          {
+            "age": 38,
+            "gross_monthly": 59931.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 78334.9
+          },
+          {
+            "age": 48,
+            "gross_monthly": 87420.4
+          },
+          {
+            "age": 53,
+            "gross_monthly": 89529.4
+          },
+          {
+            "age": 58,
+            "gross_monthly": 89917.5
+          },
+          {
+            "age": 63,
+            "gross_monthly": 89985.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 89996.5
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 45000.0, "L": 45000.0, "k": 0.35, "x0": 12.0},
+          "parameters": {
+            "base": 45000.0,
+            "L": 45000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -307,19 +427,49 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 45000.0},
-          {"age": 32, "gross_monthly": 57060.3},
-          {"age": 37, "gross_monthly": 61140.2},
-          {"age": 42, "gross_monthly": 63662.3},
-          {"age": 47, "gross_monthly": 65492.7},
-          {"age": 52, "gross_monthly": 66930.2},
-          {"age": 57, "gross_monthly": 68114.2},
-          {"age": 62, "gross_monthly": 69120.7},
-          {"age": 67, "gross_monthly": 69996.1}
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 57060.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 61140.2
+          },
+          {
+            "age": 42,
+            "gross_monthly": 63662.3
+          },
+          {
+            "age": 47,
+            "gross_monthly": 65492.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 66930.2
+          },
+          {
+            "age": 57,
+            "gross_monthly": 68114.2
+          },
+          {
+            "age": 62,
+            "gross_monthly": 69120.7
+          },
+          {
+            "age": 67,
+            "gross_monthly": 69996.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 6731.0, "b": 45000.0},
+          "parameters": {
+            "a": 6731.0,
+            "b": 45000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -355,20 +505,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 30000.0},
-          {"age": 30, "gross_monthly": 34764.3},
-          {"age": 35, "gross_monthly": 36376.0},
-          {"age": 40, "gross_monthly": 37372.3},
-          {"age": 45, "gross_monthly": 38095.4},
-          {"age": 50, "gross_monthly": 38663.3},
-          {"age": 55, "gross_monthly": 39131.0},
-          {"age": 60, "gross_monthly": 39528.6},
-          {"age": 65, "gross_monthly": 39874.4},
-          {"age": 67, "gross_monthly": 40001.0}
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 34764.3
+          },
+          {
+            "age": 35,
+            "gross_monthly": 36376.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37372.3
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38095.4
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38663.3
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39131.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 39528.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 39874.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40001.0
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 2659.0, "b": 30000.0},
+          "parameters": {
+            "a": 2659.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -404,19 +587,49 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 38000.0},
-          {"age": 32, "gross_monthly": 51026.1},
-          {"age": 37, "gross_monthly": 55432.7},
-          {"age": 42, "gross_monthly": 58156.7},
-          {"age": 47, "gross_monthly": 60133.7},
-          {"age": 52, "gross_monthly": 61686.4},
-          {"age": 57, "gross_monthly": 62965.1},
-          {"age": 62, "gross_monthly": 64052.2},
-          {"age": 67, "gross_monthly": 64997.7}
+          {
+            "age": 27,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 51026.1
+          },
+          {
+            "age": 37,
+            "gross_monthly": 55432.7
+          },
+          {
+            "age": 42,
+            "gross_monthly": 58156.7
+          },
+          {
+            "age": 47,
+            "gross_monthly": 60133.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 61686.4
+          },
+          {
+            "age": 57,
+            "gross_monthly": 62965.1
+          },
+          {
+            "age": 62,
+            "gross_monthly": 64052.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 64997.7
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 7270.0, "b": 38000.0},
+          "parameters": {
+            "a": 7270.0,
+            "b": 38000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -452,19 +665,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 28, "gross_monthly": 35783.3},
-          {"age": 33, "gross_monthly": 39629.5},
-          {"age": 38, "gross_monthly": 48799.5},
-          {"age": 43, "gross_monthly": 53853.5},
-          {"age": 48, "gross_monthly": 54836.7},
-          {"age": 53, "gross_monthly": 54977.7},
-          {"age": 58, "gross_monthly": 54997.0},
-          {"age": 63, "gross_monthly": 54999.6},
-          {"age": 67, "gross_monthly": 54999.9}
+          {
+            "age": 28,
+            "gross_monthly": 35783.3
+          },
+          {
+            "age": 33,
+            "gross_monthly": 39629.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 48799.5
+          },
+          {
+            "age": 43,
+            "gross_monthly": 53853.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 54836.7
+          },
+          {
+            "age": 53,
+            "gross_monthly": 54977.7
+          },
+          {
+            "age": 58,
+            "gross_monthly": 54997.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 54999.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 54999.9
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 35000.0, "L": 20000.0, "k": 0.4, "x0": 8.0},
+          "parameters": {
+            "base": 35000.0,
+            "L": 20000.0,
+            "k": 0.4,
+            "x0": 8.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -500,30 +745,90 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 33000.0},
-          {"age": 29, "gross_monthly": 37000.0},
-          {"age": 33, "gross_monthly": 40000.0},
-          {"age": 37, "gross_monthly": 43000.0},
-          {"age": 45, "gross_monthly": 46000.0},
-          {"age": 50, "gross_monthly": 47000.0},
-          {"age": 55, "gross_monthly": 48000.0},
-          {"age": 67, "gross_monthly": 48000.0}
+          {
+            "age": 25,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 48000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 25, "gross_monthly": 33000.0},
-            {"age": 29, "gross_monthly": 37000.0},
-            {"age": 33, "gross_monthly": 40000.0},
-            {"age": 37, "gross_monthly": 43000.0},
-            {"age": 45, "gross_monthly": 46000.0},
-            {"age": 55, "gross_monthly": 48000.0}
+            {
+              "age": 25,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 48000.0
+            }
           ],
           "ceiling_age": 55,
           "ceiling_income": 48000.0,
-          "logarithmic_approximation": {"a": 4459.54, "b": 31615.73},
-          "logarithmic_r_squared": 0.9438,
-          "parameters": {"a": 4459.54, "b": 31615.73}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 49092.57,
+            "c": 16337.63,
+            "k": 0.079712
+          },
+          "logarithmic_r_squared": 0.9961,
+          "parameters": {
+            "y_max": 49092.57,
+            "c": 16337.63,
+            "k": 0.079712
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -557,30 +862,90 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 39000.0},
-          {"age": 30, "gross_monthly": 42000.0},
-          {"age": 31, "gross_monthly": 44000.0},
-          {"age": 34, "gross_monthly": 48000.0},
-          {"age": 42, "gross_monthly": 50000.0},
-          {"age": 47, "gross_monthly": 51000.0},
-          {"age": 52, "gross_monthly": 52000.0},
-          {"age": 67, "gross_monthly": 52000.0}
+          {
+            "age": 27,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 52000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 27, "gross_monthly": 39000.0},
-            {"age": 30, "gross_monthly": 42000.0},
-            {"age": 31, "gross_monthly": 44000.0},
-            {"age": 34, "gross_monthly": 48000.0},
-            {"age": 42, "gross_monthly": 50000.0},
-            {"age": 52, "gross_monthly": 52000.0}
+            {
+              "age": 27,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 51000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 52000.0
+            }
           ],
           "ceiling_age": 52,
           "ceiling_income": 52000.0,
-          "logarithmic_approximation": {"a": 4236.56, "b": 37991.57},
-          "logarithmic_r_squared": 0.9463,
-          "parameters": {"a": 4236.56, "b": 37991.57}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 52179.66,
+            "c": 13580.37,
+            "k": 0.132607
+          },
+          "logarithmic_r_squared": 0.9828,
+          "parameters": {
+            "y_max": 52179.66,
+            "c": 13580.37,
+            "k": 0.132607
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -614,27 +979,74 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 30, "gross_monthly": 43000.0},
-          {"age": 35, "gross_monthly": 50000.0},
-          {"age": 40, "gross_monthly": 62000.0},
-          {"age": 45, "gross_monthly": 75000.0},
-          {"age": 50, "gross_monthly": 85000.0},
-          {"age": 67, "gross_monthly": 85000.0}
+          {
+            "age": 30,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 85000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 30, "gross_monthly": 43000.0},
-            {"age": 35, "gross_monthly": 50000.0},
-            {"age": 40, "gross_monthly": 62000.0},
-            {"age": 45, "gross_monthly": 75000.0},
-            {"age": 50, "gross_monthly": 85000.0}
+            {
+              "age": 30,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 85000.0
+            }
           ],
           "ceiling_age": 50,
           "ceiling_income": 85000.0,
-          "logarithmic_approximation": {"a": 12659.58, "b": 37663.72},
-          "logarithmic_r_squared": 0.7879,
-          "parameters": {"a": 12659.58, "b": 37663.72}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 92863.36,
+            "c": 52895.85,
+            "k": 0.065564
+          },
+          "logarithmic_r_squared": 0.9388,
+          "parameters": {
+            "y_max": 92863.36,
+            "c": 52895.85,
+            "k": 0.065564
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -668,20 +1080,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 29000.0},
-          {"age": 30, "gross_monthly": 34240.9},
-          {"age": 35, "gross_monthly": 36013.8},
-          {"age": 40, "gross_monthly": 37109.8},
-          {"age": 45, "gross_monthly": 37905.2},
-          {"age": 50, "gross_monthly": 38529.9},
-          {"age": 55, "gross_monthly": 39044.4},
-          {"age": 60, "gross_monthly": 39481.8},
-          {"age": 65, "gross_monthly": 39862.2},
-          {"age": 67, "gross_monthly": 40001.5}
+          {
+            "age": 25,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 34240.9
+          },
+          {
+            "age": 35,
+            "gross_monthly": 36013.8
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37109.8
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37905.2
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38529.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39044.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 39481.8
+          },
+          {
+            "age": 65,
+            "gross_monthly": 39862.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40001.5
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 2925.0, "b": 29000.0},
+          "parameters": {
+            "a": 2925.0,
+            "b": 29000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -717,21 +1162,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 30000.0},
-          {"age": 26, "gross_monthly": 36980.7},
-          {"age": 31, "gross_monthly": 39342.2},
-          {"age": 36, "gross_monthly": 40802.0},
-          {"age": 41, "gross_monthly": 41861.5},
-          {"age": 46, "gross_monthly": 42693.5},
-          {"age": 51, "gross_monthly": 43378.8},
-          {"age": 56, "gross_monthly": 43961.4},
-          {"age": 61, "gross_monthly": 44468.1},
-          {"age": 66, "gross_monthly": 44916.4},
-          {"age": 67, "gross_monthly": 45000.2}
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 36980.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 39342.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40802.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41861.5
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42693.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43378.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43961.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44468.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44916.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45000.2
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3896.0, "b": 30000.0},
+          "parameters": {
+            "a": 3896.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -767,21 +1248,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 30000.0},
-          {"age": 26, "gross_monthly": 36980.7},
-          {"age": 31, "gross_monthly": 39342.2},
-          {"age": 36, "gross_monthly": 40802.0},
-          {"age": 41, "gross_monthly": 41861.5},
-          {"age": 46, "gross_monthly": 42693.5},
-          {"age": 51, "gross_monthly": 43378.8},
-          {"age": 56, "gross_monthly": 43961.4},
-          {"age": 61, "gross_monthly": 44468.1},
-          {"age": 66, "gross_monthly": 44916.4},
-          {"age": 67, "gross_monthly": 45000.2}
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 36980.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 39342.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40802.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41861.5
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42693.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43378.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43961.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44468.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44916.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45000.2
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3896.0, "b": 30000.0},
+          "parameters": {
+            "a": 3896.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -817,21 +1334,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 28000.0},
-          {"age": 26, "gross_monthly": 33584.9},
-          {"age": 31, "gross_monthly": 35474.2},
-          {"age": 36, "gross_monthly": 36642.2},
-          {"age": 41, "gross_monthly": 37489.8},
-          {"age": 46, "gross_monthly": 38155.5},
-          {"age": 51, "gross_monthly": 38703.7},
-          {"age": 56, "gross_monthly": 39169.8},
-          {"age": 61, "gross_monthly": 39575.2},
-          {"age": 66, "gross_monthly": 39933.9},
-          {"age": 67, "gross_monthly": 40000.9}
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33584.9
+          },
+          {
+            "age": 31,
+            "gross_monthly": 35474.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36642.2
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37489.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 38155.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 38703.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 39169.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 39575.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 39933.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40000.9
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3117.0, "b": 28000.0},
+          "parameters": {
+            "a": 3117.0,
+            "b": 28000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -867,21 +1420,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 28000.0},
-          {"age": 26, "gross_monthly": 33584.9},
-          {"age": 31, "gross_monthly": 35474.2},
-          {"age": 36, "gross_monthly": 36642.2},
-          {"age": 41, "gross_monthly": 37489.8},
-          {"age": 46, "gross_monthly": 38155.5},
-          {"age": 51, "gross_monthly": 38703.7},
-          {"age": 56, "gross_monthly": 39169.8},
-          {"age": 61, "gross_monthly": 39575.2},
-          {"age": 66, "gross_monthly": 39933.9},
-          {"age": 67, "gross_monthly": 40000.9}
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33584.9
+          },
+          {
+            "age": 31,
+            "gross_monthly": 35474.2
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36642.2
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37489.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 38155.5
+          },
+          {
+            "age": 51,
+            "gross_monthly": 38703.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 39169.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 39575.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 39933.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40000.9
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3117.0, "b": 28000.0},
+          "parameters": {
+            "a": 3117.0,
+            "b": 28000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -917,21 +1506,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 27000.0},
-          {"age": 25, "gross_monthly": 32090.4},
-          {"age": 30, "gross_monthly": 33812.4},
-          {"age": 35, "gross_monthly": 34876.9},
-          {"age": 40, "gross_monthly": 35649.5},
-          {"age": 45, "gross_monthly": 36256.3},
-          {"age": 50, "gross_monthly": 36756.0},
-          {"age": 55, "gross_monthly": 37180.8},
-          {"age": 60, "gross_monthly": 37550.3},
-          {"age": 65, "gross_monthly": 37877.2},
-          {"age": 67, "gross_monthly": 37998.1}
+          {
+            "age": 20,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 32090.4
+          },
+          {
+            "age": 30,
+            "gross_monthly": 33812.4
+          },
+          {
+            "age": 35,
+            "gross_monthly": 34876.9
+          },
+          {
+            "age": 40,
+            "gross_monthly": 35649.5
+          },
+          {
+            "age": 45,
+            "gross_monthly": 36256.3
+          },
+          {
+            "age": 50,
+            "gross_monthly": 36756.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 37180.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37550.3
+          },
+          {
+            "age": 65,
+            "gross_monthly": 37877.2
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37998.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 2841.0, "b": 27000.0},
+          "parameters": {
+            "a": 2841.0,
+            "b": 27000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -967,21 +1592,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 27000.0},
-          {"age": 26, "gross_monthly": 32119.1},
-          {"age": 31, "gross_monthly": 33850.8},
-          {"age": 36, "gross_monthly": 34921.3},
-          {"age": 41, "gross_monthly": 35698.2},
-          {"age": 46, "gross_monthly": 36308.4},
-          {"age": 51, "gross_monthly": 36810.9},
-          {"age": 56, "gross_monthly": 37238.1},
-          {"age": 61, "gross_monthly": 37609.7},
-          {"age": 66, "gross_monthly": 37938.4},
-          {"age": 67, "gross_monthly": 37999.9}
+          {
+            "age": 21,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 32119.1
+          },
+          {
+            "age": 31,
+            "gross_monthly": 33850.8
+          },
+          {
+            "age": 36,
+            "gross_monthly": 34921.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 35698.2
+          },
+          {
+            "age": 46,
+            "gross_monthly": 36308.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 36810.9
+          },
+          {
+            "age": 56,
+            "gross_monthly": 37238.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 37609.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 37938.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37999.9
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 2857.0, "b": 27000.0},
+          "parameters": {
+            "a": 2857.0,
+            "b": 27000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1017,20 +1678,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 38000.0},
-          {"age": 30, "gross_monthly": 53244.3},
-          {"age": 35, "gross_monthly": 58401.3},
-          {"age": 40, "gross_monthly": 61589.2},
-          {"age": 45, "gross_monthly": 63902.8},
-          {"age": 50, "gross_monthly": 65719.9},
-          {"age": 55, "gross_monthly": 67216.4},
-          {"age": 60, "gross_monthly": 68488.6},
-          {"age": 65, "gross_monthly": 69595.1},
-          {"age": 67, "gross_monthly": 70000.3}
+          {
+            "age": 25,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 53244.3
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58401.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 61589.2
+          },
+          {
+            "age": 45,
+            "gross_monthly": 63902.8
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65719.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 67216.4
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68488.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 69595.1
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70000.3
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 8508.0, "b": 38000.0},
+          "parameters": {
+            "a": 8508.0,
+            "b": 38000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1066,20 +1760,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 33000.0},
-          {"age": 28, "gross_monthly": 41003.8},
-          {"age": 33, "gross_monthly": 43711.4},
-          {"age": 38, "gross_monthly": 45385.2},
-          {"age": 43, "gross_monthly": 46599.9},
-          {"age": 48, "gross_monthly": 47553.9},
-          {"age": 53, "gross_monthly": 48339.6},
-          {"age": 58, "gross_monthly": 49007.6},
-          {"age": 63, "gross_monthly": 49588.5},
-          {"age": 67, "gross_monthly": 50004.4}
+          {
+            "age": 23,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 41003.8
+          },
+          {
+            "age": 33,
+            "gross_monthly": 43711.4
+          },
+          {
+            "age": 38,
+            "gross_monthly": 45385.2
+          },
+          {
+            "age": 43,
+            "gross_monthly": 46599.9
+          },
+          {
+            "age": 48,
+            "gross_monthly": 47553.9
+          },
+          {
+            "age": 53,
+            "gross_monthly": 48339.6
+          },
+          {
+            "age": 58,
+            "gross_monthly": 49007.6
+          },
+          {
+            "age": 63,
+            "gross_monthly": 49588.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 50004.4
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 4467.0, "b": 33000.0},
+          "parameters": {
+            "a": 4467.0,
+            "b": 33000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1115,20 +1842,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 42000.0},
-          {"age": 31, "gross_monthly": 57817.7},
-          {"age": 36, "gross_monthly": 63168.6},
-          {"age": 41, "gross_monthly": 66476.4},
-          {"age": 46, "gross_monthly": 68877.0},
-          {"age": 51, "gross_monthly": 70762.5},
-          {"age": 56, "gross_monthly": 72315.2},
-          {"age": 61, "gross_monthly": 73635.3},
-          {"age": 66, "gross_monthly": 74783.4},
-          {"age": 67, "gross_monthly": 74996.1}
+          {
+            "age": 26,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 57817.7
+          },
+          {
+            "age": 36,
+            "gross_monthly": 63168.6
+          },
+          {
+            "age": 41,
+            "gross_monthly": 66476.4
+          },
+          {
+            "age": 46,
+            "gross_monthly": 68877.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 70762.5
+          },
+          {
+            "age": 56,
+            "gross_monthly": 72315.2
+          },
+          {
+            "age": 61,
+            "gross_monthly": 73635.3
+          },
+          {
+            "age": 66,
+            "gross_monthly": 74783.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 74996.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 8828.0, "b": 42000.0},
+          "parameters": {
+            "a": 8828.0,
+            "b": 42000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1164,20 +1924,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 33000.0},
-          {"age": 30, "gross_monthly": 43481.8},
-          {"age": 35, "gross_monthly": 47027.7},
-          {"age": 40, "gross_monthly": 49219.6},
-          {"age": 45, "gross_monthly": 50810.5},
-          {"age": 50, "gross_monthly": 52059.9},
-          {"age": 55, "gross_monthly": 53088.8},
-          {"age": 60, "gross_monthly": 53963.6},
-          {"age": 65, "gross_monthly": 54724.4},
-          {"age": 67, "gross_monthly": 55003.0}
+          {
+            "age": 25,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 43481.8
+          },
+          {
+            "age": 35,
+            "gross_monthly": 47027.7
+          },
+          {
+            "age": 40,
+            "gross_monthly": 49219.6
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50810.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 52059.9
+          },
+          {
+            "age": 55,
+            "gross_monthly": 53088.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53963.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 54724.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 55003.0
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 5850.0, "b": 33000.0},
+          "parameters": {
+            "a": 5850.0,
+            "b": 33000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1213,20 +2006,55 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 36175.0},
-          {"age": 29, "gross_monthly": 41944.3},
-          {"age": 34, "gross_monthly": 55699.2},
-          {"age": 39, "gross_monthly": 63280.3},
-          {"age": 44, "gross_monthly": 64755.1},
-          {"age": 49, "gross_monthly": 64966.6},
-          {"age": 54, "gross_monthly": 64995.5},
-          {"age": 59, "gross_monthly": 64999.4},
-          {"age": 64, "gross_monthly": 64999.9},
-          {"age": 67, "gross_monthly": 65000.0}
+          {
+            "age": 24,
+            "gross_monthly": 36175.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 41944.3
+          },
+          {
+            "age": 34,
+            "gross_monthly": 55699.2
+          },
+          {
+            "age": 39,
+            "gross_monthly": 63280.3
+          },
+          {
+            "age": 44,
+            "gross_monthly": 64755.1
+          },
+          {
+            "age": 49,
+            "gross_monthly": 64966.6
+          },
+          {
+            "age": 54,
+            "gross_monthly": 64995.5
+          },
+          {
+            "age": 59,
+            "gross_monthly": 64999.4
+          },
+          {
+            "age": 64,
+            "gross_monthly": 64999.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 65000.0
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 35000.0, "L": 30000.0, "k": 0.4, "x0": 8.0},
+          "parameters": {
+            "base": 35000.0,
+            "L": 30000.0,
+            "k": 0.4,
+            "x0": 8.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -1262,20 +2090,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 38000.0},
-          {"age": 31, "gross_monthly": 50945.5},
-          {"age": 36, "gross_monthly": 55324.8},
-          {"age": 41, "gross_monthly": 58032.0},
-          {"age": 46, "gross_monthly": 59996.7},
-          {"age": 51, "gross_monthly": 61539.7},
-          {"age": 56, "gross_monthly": 62810.6},
-          {"age": 61, "gross_monthly": 63890.9},
-          {"age": 66, "gross_monthly": 64830.6},
-          {"age": 67, "gross_monthly": 65004.7}
+          {
+            "age": 26,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 50945.5
+          },
+          {
+            "age": 36,
+            "gross_monthly": 55324.8
+          },
+          {
+            "age": 41,
+            "gross_monthly": 58032.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 59996.7
+          },
+          {
+            "age": 51,
+            "gross_monthly": 61539.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 62810.6
+          },
+          {
+            "age": 61,
+            "gross_monthly": 63890.9
+          },
+          {
+            "age": 66,
+            "gross_monthly": 64830.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 65004.7
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 7225.0, "b": 38000.0},
+          "parameters": {
+            "a": 7225.0,
+            "b": 38000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1311,21 +2172,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 28000.0},
-          {"age": 26, "gross_monthly": 35912.4},
-          {"age": 31, "gross_monthly": 38589.1},
-          {"age": 36, "gross_monthly": 40243.8},
-          {"age": 41, "gross_monthly": 41444.6},
-          {"age": 46, "gross_monthly": 42387.8},
-          {"age": 51, "gross_monthly": 43164.5},
-          {"age": 56, "gross_monthly": 43824.8},
-          {"age": 61, "gross_monthly": 44399.1},
-          {"age": 66, "gross_monthly": 44907.3},
-          {"age": 67, "gross_monthly": 45002.3}
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 35912.4
+          },
+          {
+            "age": 31,
+            "gross_monthly": 38589.1
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40243.8
+          },
+          {
+            "age": 41,
+            "gross_monthly": 41444.6
+          },
+          {
+            "age": 46,
+            "gross_monthly": 42387.8
+          },
+          {
+            "age": 51,
+            "gross_monthly": 43164.5
+          },
+          {
+            "age": 56,
+            "gross_monthly": 43824.8
+          },
+          {
+            "age": 61,
+            "gross_monthly": 44399.1
+          },
+          {
+            "age": 66,
+            "gross_monthly": 44907.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 45002.3
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 4416.0, "b": 28000.0},
+          "parameters": {
+            "a": 4416.0,
+            "b": 28000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1361,19 +2258,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 38472.8},
-          {"age": 32, "gross_monthly": 40542.0},
-          {"age": 37, "gross_monthly": 48618.0},
-          {"age": 42, "gross_monthly": 61704.8},
-          {"age": 47, "gross_monthly": 68165.6},
-          {"age": 52, "gross_monthly": 69665.4},
-          {"age": 57, "gross_monthly": 69941.3},
-          {"age": 62, "gross_monthly": 69989.8},
-          {"age": 67, "gross_monthly": 69998.2}
+          {
+            "age": 27,
+            "gross_monthly": 38472.8
+          },
+          {
+            "age": 32,
+            "gross_monthly": 40542.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 48618.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 61704.8
+          },
+          {
+            "age": 47,
+            "gross_monthly": 68165.6
+          },
+          {
+            "age": 52,
+            "gross_monthly": 69665.4
+          },
+          {
+            "age": 57,
+            "gross_monthly": 69941.3
+          },
+          {
+            "age": 62,
+            "gross_monthly": 69989.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 69998.2
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 38000.0, "L": 32000.0, "k": 0.35, "x0": 12.0},
+          "parameters": {
+            "base": 38000.0,
+            "L": 32000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -1409,20 +2338,55 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 32967.3},
-          {"age": 31, "gross_monthly": 36885.6},
-          {"age": 36, "gross_monthly": 48500.0},
-          {"age": 41, "gross_monthly": 60114.4},
-          {"age": 46, "gross_monthly": 64032.7},
-          {"age": 51, "gross_monthly": 64827.7},
-          {"age": 56, "gross_monthly": 64969.9},
-          {"age": 61, "gross_monthly": 64994.8},
-          {"age": 66, "gross_monthly": 64999.1},
-          {"age": 67, "gross_monthly": 64999.4}
+          {
+            "age": 26,
+            "gross_monthly": 32967.3
+          },
+          {
+            "age": 31,
+            "gross_monthly": 36885.6
+          },
+          {
+            "age": 36,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 60114.4
+          },
+          {
+            "age": 46,
+            "gross_monthly": 64032.7
+          },
+          {
+            "age": 51,
+            "gross_monthly": 64827.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 64969.9
+          },
+          {
+            "age": 61,
+            "gross_monthly": 64994.8
+          },
+          {
+            "age": 66,
+            "gross_monthly": 64999.1
+          },
+          {
+            "age": 67,
+            "gross_monthly": 64999.4
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 32000.0, "L": 33000.0, "k": 0.35, "x0": 10.0},
+          "parameters": {
+            "base": 32000.0,
+            "L": 33000.0,
+            "k": 0.35,
+            "x0": 10.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -1458,19 +2422,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 37773.4},
-          {"age": 32, "gross_monthly": 44844.3},
-          {"age": 37, "gross_monthly": 68435.5},
-          {"age": 42, "gross_monthly": 78739.6},
-          {"age": 47, "gross_monthly": 79893.7},
-          {"age": 52, "gross_monthly": 79991.3},
-          {"age": 57, "gross_monthly": 79999.3},
-          {"age": 62, "gross_monthly": 79999.9},
-          {"age": 67, "gross_monthly": 80000.0}
+          {
+            "age": 27,
+            "gross_monthly": 37773.4
+          },
+          {
+            "age": 32,
+            "gross_monthly": 44844.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 68435.5
+          },
+          {
+            "age": 42,
+            "gross_monthly": 78739.6
+          },
+          {
+            "age": 47,
+            "gross_monthly": 79893.7
+          },
+          {
+            "age": 52,
+            "gross_monthly": 79991.3
+          },
+          {
+            "age": 57,
+            "gross_monthly": 79999.3
+          },
+          {
+            "age": 62,
+            "gross_monthly": 79999.9
+          },
+          {
+            "age": 67,
+            "gross_monthly": 80000.0
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 37000.0, "L": 43000.0, "k": 0.5, "x0": 8.0},
+          "parameters": {
+            "base": 37000.0,
+            "L": 43000.0,
+            "k": 0.5,
+            "x0": 8.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -1506,26 +2502,74 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 42, "gross_monthly": 70000.0},
-          {"age": 47, "gross_monthly": 78000.0},
-          {"age": 52, "gross_monthly": 85000.0},
-          {"age": 57, "gross_monthly": 90000.0},
-          {"age": 62, "gross_monthly": 95000.0},
-          {"age": 70, "gross_monthly": 95000.0}
+          {
+            "age": 42,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 95000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 42, "gross_monthly": 70000.0},
-            {"age": 47, "gross_monthly": 78000.0},
-            {"age": 52, "gross_monthly": 85000.0},
-            {"age": 62, "gross_monthly": 95000.0}
+            {
+              "age": 42,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 95000.0
+            }
           ],
           "ceiling_age": 62,
           "ceiling_income": 95000.0,
-          "logarithmic_approximation": {"a": 7696.22, "b": 68081.05},
-          "logarithmic_r_squared": 0.9018,
-          "parameters": {"a": 7696.22, "b": 68081.05}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 100227.66,
+            "c": 30712.59,
+            "k": 0.072778
+          },
+          "logarithmic_r_squared": 0.9871,
+          "parameters": {
+            "y_max": 100227.66,
+            "c": 30712.59,
+            "k": 0.072778
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -1559,29 +2603,82 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 36000.0},
-          {"age": 30, "gross_monthly": 40000.0},
-          {"age": 33, "gross_monthly": 44000.0},
-          {"age": 37, "gross_monthly": 50000.0},
-          {"age": 42, "gross_monthly": 55000.0},
-          {"age": 47, "gross_monthly": 60000.0},
-          {"age": 67, "gross_monthly": 60000.0}
+          {
+            "age": 27,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 60000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 27, "gross_monthly": 36000.0},
-            {"age": 30, "gross_monthly": 40000.0},
-            {"age": 33, "gross_monthly": 44000.0},
-            {"age": 37, "gross_monthly": 50000.0},
-            {"age": 42, "gross_monthly": 55000.0},
-            {"age": 47, "gross_monthly": 60000.0}
+            {
+              "age": 27,
+              "gross_monthly": 36000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 60000.0
+            }
           ],
           "ceiling_age": 47,
           "ceiling_income": 60000.0,
-          "logarithmic_approximation": {"a": 7693.9, "b": 32692.82},
-          "logarithmic_r_squared": 0.8737,
-          "parameters": {"a": 7693.9, "b": 32692.82}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 62453.57,
+            "c": 27751.39,
+            "k": 0.083816
+          },
+          "logarithmic_r_squared": 0.9723,
+          "parameters": {
+            "y_max": 62453.57,
+            "c": 27751.39,
+            "k": 0.083816
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -1615,21 +2712,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 25500.0},
-          {"age": 25, "gross_monthly": 26510.5},
-          {"age": 30, "gross_monthly": 27521.0},
-          {"age": 35, "gross_monthly": 28531.5},
-          {"age": 40, "gross_monthly": 29542.0},
-          {"age": 45, "gross_monthly": 30552.5},
-          {"age": 50, "gross_monthly": 31563.0},
-          {"age": 55, "gross_monthly": 32573.5},
-          {"age": 60, "gross_monthly": 33584.0},
-          {"age": 65, "gross_monthly": 34594.5},
-          {"age": 67, "gross_monthly": 34998.7}
+          {
+            "age": 20,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 26510.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 27521.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28531.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 29542.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30552.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 31563.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 32573.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 33584.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 34594.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34998.7
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 202.1, "intercept": 25500.0},
+          "parameters": {
+            "slope": 202.1,
+            "intercept": 25500.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -1665,21 +2798,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 18, "gross_monthly": 22000.0},
-          {"age": 23, "gross_monthly": 22612.0},
-          {"age": 28, "gross_monthly": 23224.0},
-          {"age": 33, "gross_monthly": 23836.0},
-          {"age": 38, "gross_monthly": 24448.0},
-          {"age": 43, "gross_monthly": 25060.0},
-          {"age": 48, "gross_monthly": 25672.0},
-          {"age": 53, "gross_monthly": 26284.0},
-          {"age": 58, "gross_monthly": 26896.0},
-          {"age": 63, "gross_monthly": 27508.0},
-          {"age": 67, "gross_monthly": 27997.6}
+          {
+            "age": 18,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 22612.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 23224.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 23836.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 24448.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 25060.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 25672.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 26284.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 26896.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 27508.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 27997.6
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 122.4, "intercept": 22000.0},
+          "parameters": {
+            "slope": 122.4,
+            "intercept": 22000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -1715,21 +2884,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 18, "gross_monthly": 22000.0},
-          {"age": 23, "gross_monthly": 22408.0},
-          {"age": 28, "gross_monthly": 22816.0},
-          {"age": 33, "gross_monthly": 23224.0},
-          {"age": 38, "gross_monthly": 23632.0},
-          {"age": 43, "gross_monthly": 24040.0},
-          {"age": 48, "gross_monthly": 24448.0},
-          {"age": 53, "gross_monthly": 24856.0},
-          {"age": 58, "gross_monthly": 25264.0},
-          {"age": 63, "gross_monthly": 25672.0},
-          {"age": 67, "gross_monthly": 25998.4}
+          {
+            "age": 18,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 22408.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 22816.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 23224.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 23632.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 24040.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 24448.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 24856.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 25264.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 25672.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 25998.4
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 81.6, "intercept": 22000.0},
+          "parameters": {
+            "slope": 81.6,
+            "intercept": 22000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -1765,21 +2970,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 18, "gross_monthly": 23000.0},
-          {"age": 23, "gross_monthly": 23714.5},
-          {"age": 28, "gross_monthly": 24429.0},
-          {"age": 33, "gross_monthly": 25143.5},
-          {"age": 38, "gross_monthly": 25858.0},
-          {"age": 43, "gross_monthly": 26572.5},
-          {"age": 48, "gross_monthly": 27287.0},
-          {"age": 53, "gross_monthly": 28001.5},
-          {"age": 58, "gross_monthly": 28716.0},
-          {"age": 63, "gross_monthly": 29430.5},
-          {"age": 67, "gross_monthly": 30002.1}
+          {
+            "age": 18,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 23714.5
+          },
+          {
+            "age": 28,
+            "gross_monthly": 24429.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 25143.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25858.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 26572.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 27287.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 28001.5
+          },
+          {
+            "age": 58,
+            "gross_monthly": 28716.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 29430.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 30002.1
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 142.9, "intercept": 23000.0},
+          "parameters": {
+            "slope": 142.9,
+            "intercept": 23000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -1815,20 +3056,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 22, "gross_monthly": 26000.0},
-          {"age": 27, "gross_monthly": 33486.0},
-          {"age": 32, "gross_monthly": 36018.4},
-          {"age": 37, "gross_monthly": 37583.9},
-          {"age": 42, "gross_monthly": 38720.0},
-          {"age": 47, "gross_monthly": 39612.3},
-          {"age": 52, "gross_monthly": 40347.2},
-          {"age": 57, "gross_monthly": 40971.9},
-          {"age": 62, "gross_monthly": 41515.3},
-          {"age": 67, "gross_monthly": 41996.1}
+          {
+            "age": 22,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 33486.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 36018.4
+          },
+          {
+            "age": 37,
+            "gross_monthly": 37583.9
+          },
+          {
+            "age": 42,
+            "gross_monthly": 38720.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 39612.3
+          },
+          {
+            "age": 52,
+            "gross_monthly": 40347.2
+          },
+          {
+            "age": 57,
+            "gross_monthly": 40971.9
+          },
+          {
+            "age": 62,
+            "gross_monthly": 41515.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 41996.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 4178.0, "b": 26000.0},
+          "parameters": {
+            "a": 4178.0,
+            "b": 26000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1864,21 +3138,57 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 24000.0},
-          {"age": 26, "gross_monthly": 29119.1},
-          {"age": 31, "gross_monthly": 30850.8},
-          {"age": 36, "gross_monthly": 31921.3},
-          {"age": 41, "gross_monthly": 32698.2},
-          {"age": 46, "gross_monthly": 33308.4},
-          {"age": 51, "gross_monthly": 33810.9},
-          {"age": 56, "gross_monthly": 34238.1},
-          {"age": 61, "gross_monthly": 34609.7},
-          {"age": 66, "gross_monthly": 34938.4},
-          {"age": 67, "gross_monthly": 34999.9}
+          {
+            "age": 21,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 29119.1
+          },
+          {
+            "age": 31,
+            "gross_monthly": 30850.8
+          },
+          {
+            "age": 36,
+            "gross_monthly": 31921.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 32698.2
+          },
+          {
+            "age": 46,
+            "gross_monthly": 33308.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 33810.9
+          },
+          {
+            "age": 56,
+            "gross_monthly": 34238.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 34609.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 34938.4
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34999.9
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 2857.0, "b": 24000.0},
+          "parameters": {
+            "a": 2857.0,
+            "b": 24000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1914,20 +3224,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 30000.0},
-          {"age": 30, "gross_monthly": 37143.7},
-          {"age": 35, "gross_monthly": 39560.4},
-          {"age": 40, "gross_monthly": 41054.3},
-          {"age": 45, "gross_monthly": 42138.5},
-          {"age": 50, "gross_monthly": 42990.0},
-          {"age": 55, "gross_monthly": 43691.3},
-          {"age": 60, "gross_monthly": 44287.5},
-          {"age": 65, "gross_monthly": 44806.0},
-          {"age": 67, "gross_monthly": 44995.9}
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 37143.7
+          },
+          {
+            "age": 35,
+            "gross_monthly": 39560.4
+          },
+          {
+            "age": 40,
+            "gross_monthly": 41054.3
+          },
+          {
+            "age": 45,
+            "gross_monthly": 42138.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 42990.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 43691.3
+          },
+          {
+            "age": 60,
+            "gross_monthly": 44287.5
+          },
+          {
+            "age": 65,
+            "gross_monthly": 44806.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 44995.9
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 3987.0, "b": 30000.0},
+          "parameters": {
+            "a": 3987.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -1963,21 +3306,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 21000.0},
-          {"age": 25, "gross_monthly": 21425.5},
-          {"age": 30, "gross_monthly": 21851.0},
-          {"age": 35, "gross_monthly": 22276.5},
-          {"age": 40, "gross_monthly": 22702.0},
-          {"age": 45, "gross_monthly": 23127.5},
-          {"age": 50, "gross_monthly": 23553.0},
-          {"age": 55, "gross_monthly": 23978.5},
-          {"age": 60, "gross_monthly": 24404.0},
-          {"age": 65, "gross_monthly": 24829.5},
-          {"age": 67, "gross_monthly": 24999.7}
+          {
+            "age": 20,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 21425.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 21851.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22276.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22702.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 23127.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23553.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23978.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24404.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 24829.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 24999.7
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 85.1, "intercept": 21000.0},
+          "parameters": {
+            "slope": 85.1,
+            "intercept": 21000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2013,21 +3392,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 25000.0},
-          {"age": 25, "gross_monthly": 25744.5},
-          {"age": 30, "gross_monthly": 26489.0},
-          {"age": 35, "gross_monthly": 27233.5},
-          {"age": 40, "gross_monthly": 27978.0},
-          {"age": 45, "gross_monthly": 28722.5},
-          {"age": 50, "gross_monthly": 29467.0},
-          {"age": 55, "gross_monthly": 30211.5},
-          {"age": 60, "gross_monthly": 30956.0},
-          {"age": 65, "gross_monthly": 31700.5},
-          {"age": 67, "gross_monthly": 31998.3}
+          {
+            "age": 20,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 25744.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 26489.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 27233.5
+          },
+          {
+            "age": 40,
+            "gross_monthly": 27978.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28722.5
+          },
+          {
+            "age": 50,
+            "gross_monthly": 29467.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 30211.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 30956.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 31700.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 31998.3
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 148.9, "intercept": 25000.0},
+          "parameters": {
+            "slope": 148.9,
+            "intercept": 25000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2063,21 +3478,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 28000.0},
-          {"age": 26, "gross_monthly": 28761.0},
-          {"age": 31, "gross_monthly": 29522.0},
-          {"age": 36, "gross_monthly": 30283.0},
-          {"age": 41, "gross_monthly": 31044.0},
-          {"age": 46, "gross_monthly": 31805.0},
-          {"age": 51, "gross_monthly": 32566.0},
-          {"age": 56, "gross_monthly": 33327.0},
-          {"age": 61, "gross_monthly": 34088.0},
-          {"age": 66, "gross_monthly": 34849.0},
-          {"age": 67, "gross_monthly": 35001.2}
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 28761.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 29522.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 30283.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 31044.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 31805.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 32566.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 33327.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 34088.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 34849.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 35001.2
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 152.2, "intercept": 28000.0},
+          "parameters": {
+            "slope": 152.2,
+            "intercept": 28000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2113,21 +3564,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 28500.0},
-          {"age": 26, "gross_monthly": 29098.0},
-          {"age": 31, "gross_monthly": 29696.0},
-          {"age": 36, "gross_monthly": 30294.0},
-          {"age": 41, "gross_monthly": 30892.0},
-          {"age": 46, "gross_monthly": 31490.0},
-          {"age": 51, "gross_monthly": 32088.0},
-          {"age": 56, "gross_monthly": 32686.0},
-          {"age": 61, "gross_monthly": 33284.0},
-          {"age": 66, "gross_monthly": 33882.0},
-          {"age": 67, "gross_monthly": 34001.6}
+          {
+            "age": 21,
+            "gross_monthly": 28500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 29098.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 29696.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 30294.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 30892.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 31490.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 32088.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 32686.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 33284.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 33882.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 34001.6
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 119.6, "intercept": 28500.0},
+          "parameters": {
+            "slope": 119.6,
+            "intercept": 28500.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2163,20 +3650,55 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 36108.1},
-          {"age": 29, "gross_monthly": 40957.9},
-          {"age": 34, "gross_monthly": 59885.9},
-          {"age": 39, "gross_monthly": 90558.1},
-          {"age": 44, "gross_monthly": 105700.7},
-          {"age": 49, "gross_monthly": 109215.7},
-          {"age": 54, "gross_monthly": 109862.5},
-          {"age": 59, "gross_monthly": 109976.1},
-          {"age": 64, "gross_monthly": 109995.8},
-          {"age": 65, "gross_monthly": 109997.1}
+          {
+            "age": 24,
+            "gross_monthly": 36108.1
+          },
+          {
+            "age": 29,
+            "gross_monthly": 40957.9
+          },
+          {
+            "age": 34,
+            "gross_monthly": 59885.9
+          },
+          {
+            "age": 39,
+            "gross_monthly": 90558.1
+          },
+          {
+            "age": 44,
+            "gross_monthly": 105700.7
+          },
+          {
+            "age": 49,
+            "gross_monthly": 109215.7
+          },
+          {
+            "age": 54,
+            "gross_monthly": 109862.5
+          },
+          {
+            "age": 59,
+            "gross_monthly": 109976.1
+          },
+          {
+            "age": 64,
+            "gross_monthly": 109995.8
+          },
+          {
+            "age": 65,
+            "gross_monthly": 109997.1
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 35000.0, "L": 75000.0, "k": 0.35, "x0": 12.0},
+          "parameters": {
+            "base": 35000.0,
+            "L": 75000.0,
+            "k": 0.35,
+            "x0": 12.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -2212,19 +3734,51 @@
       "income_curve": {
         "archetype": "s_curve",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 33260.4},
-          {"age": 30, "gross_monthly": 38366.0},
-          {"age": 35, "gross_monthly": 53500.0},
-          {"age": 40, "gross_monthly": 68634.0},
-          {"age": 45, "gross_monthly": 73739.6},
-          {"age": 50, "gross_monthly": 74775.5},
-          {"age": 55, "gross_monthly": 74960.8},
-          {"age": 60, "gross_monthly": 74993.2},
-          {"age": 65, "gross_monthly": 74998.8}
+          {
+            "age": 25,
+            "gross_monthly": 33260.4
+          },
+          {
+            "age": 30,
+            "gross_monthly": 38366.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68634.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 73739.6
+          },
+          {
+            "age": 50,
+            "gross_monthly": 74775.5
+          },
+          {
+            "age": 55,
+            "gross_monthly": 74960.8
+          },
+          {
+            "age": 60,
+            "gross_monthly": 74993.2
+          },
+          {
+            "age": 65,
+            "gross_monthly": 74998.8
+          }
         ],
         "fitted_curve": {
           "function": "base + L / (1 + exp(-k*(t-x0)))  [t = age - start_age]",
-          "parameters": {"base": 32000.0, "L": 43000.0, "k": 0.35, "x0": 10.0},
+          "parameters": {
+            "base": 32000.0,
+            "L": 43000.0,
+            "k": 0.35,
+            "x0": 10.0
+          },
           "r_squared": 1.0,
           "note": "Logistic sigmoid. income(0) slightly above stated base by L/(1+exp(k*x0)). k controls steepness; x0 is the midpoint career year. R²=1.0 by construction."
         },
@@ -2260,20 +3814,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 34000.0},
-          {"age": 31, "gross_monthly": 42629.1},
-          {"age": 36, "gross_monthly": 45548.3},
-          {"age": 41, "gross_monthly": 47352.8},
-          {"age": 46, "gross_monthly": 48662.4},
-          {"age": 51, "gross_monthly": 49691.0},
-          {"age": 56, "gross_monthly": 50538.1},
-          {"age": 61, "gross_monthly": 51258.2},
-          {"age": 66, "gross_monthly": 51884.6},
-          {"age": 67, "gross_monthly": 52000.6}
+          {
+            "age": 26,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 42629.1
+          },
+          {
+            "age": 36,
+            "gross_monthly": 45548.3
+          },
+          {
+            "age": 41,
+            "gross_monthly": 47352.8
+          },
+          {
+            "age": 46,
+            "gross_monthly": 48662.4
+          },
+          {
+            "age": 51,
+            "gross_monthly": 49691.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 50538.1
+          },
+          {
+            "age": 61,
+            "gross_monthly": 51258.2
+          },
+          {
+            "age": 66,
+            "gross_monthly": 51884.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 52000.6
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 4816.0, "b": 34000.0},
+          "parameters": {
+            "a": 4816.0,
+            "b": 34000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2309,20 +3896,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 30000.0},
-          {"age": 28, "gross_monthly": 38473.2},
-          {"age": 33, "gross_monthly": 41339.6},
-          {"age": 38, "gross_monthly": 43111.6},
-          {"age": 43, "gross_monthly": 44397.5},
-          {"age": 48, "gross_monthly": 45407.5},
-          {"age": 53, "gross_monthly": 46239.3},
-          {"age": 58, "gross_monthly": 46946.5},
-          {"age": 63, "gross_monthly": 47561.5},
-          {"age": 67, "gross_monthly": 48001.7}
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 38473.2
+          },
+          {
+            "age": 33,
+            "gross_monthly": 41339.6
+          },
+          {
+            "age": 38,
+            "gross_monthly": 43111.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 44397.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 45407.5
+          },
+          {
+            "age": 53,
+            "gross_monthly": 46239.3
+          },
+          {
+            "age": 58,
+            "gross_monthly": 46946.5
+          },
+          {
+            "age": 63,
+            "gross_monthly": 47561.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 48001.7
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 4729.0, "b": 30000.0},
+          "parameters": {
+            "a": 4729.0,
+            "b": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2358,19 +3978,49 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 35000.0},
-          {"age": 32, "gross_monthly": 46986.9},
-          {"age": 37, "gross_monthly": 51041.9},
-          {"age": 42, "gross_monthly": 53548.6},
-          {"age": 47, "gross_monthly": 55367.9},
-          {"age": 52, "gross_monthly": 56796.7},
-          {"age": 57, "gross_monthly": 57973.4},
-          {"age": 62, "gross_monthly": 58973.7},
-          {"age": 67, "gross_monthly": 59843.8}
+          {
+            "age": 27,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 46986.9
+          },
+          {
+            "age": 37,
+            "gross_monthly": 51041.9
+          },
+          {
+            "age": 42,
+            "gross_monthly": 53548.6
+          },
+          {
+            "age": 47,
+            "gross_monthly": 55367.9
+          },
+          {
+            "age": 52,
+            "gross_monthly": 56796.7
+          },
+          {
+            "age": 57,
+            "gross_monthly": 57973.4
+          },
+          {
+            "age": 62,
+            "gross_monthly": 58973.7
+          },
+          {
+            "age": 67,
+            "gross_monthly": 59843.8
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 6690.0, "b": 35000.0},
+          "parameters": {
+            "a": 6690.0,
+            "b": 35000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2406,20 +4056,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 46000.0},
-          {"age": 31, "gross_monthly": 57508.5},
-          {"age": 36, "gross_monthly": 61401.7},
-          {"age": 41, "gross_monthly": 63808.3},
-          {"age": 46, "gross_monthly": 65555.0},
-          {"age": 51, "gross_monthly": 66926.8},
-          {"age": 56, "gross_monthly": 68056.5},
-          {"age": 61, "gross_monthly": 69016.9},
-          {"age": 66, "gross_monthly": 69852.3},
-          {"age": 67, "gross_monthly": 70007.1}
+          {
+            "age": 26,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 57508.5
+          },
+          {
+            "age": 36,
+            "gross_monthly": 61401.7
+          },
+          {
+            "age": 41,
+            "gross_monthly": 63808.3
+          },
+          {
+            "age": 46,
+            "gross_monthly": 65555.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 66926.8
+          },
+          {
+            "age": 56,
+            "gross_monthly": 68056.5
+          },
+          {
+            "age": 61,
+            "gross_monthly": 69016.9
+          },
+          {
+            "age": 66,
+            "gross_monthly": 69852.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70007.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 6423.0, "b": 46000.0},
+          "parameters": {
+            "a": 6423.0,
+            "b": 46000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2455,20 +4138,53 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 45000.0},
-          {"age": 31, "gross_monthly": 56986.9},
-          {"age": 36, "gross_monthly": 61041.9},
-          {"age": 41, "gross_monthly": 63548.6},
-          {"age": 46, "gross_monthly": 65367.9},
-          {"age": 51, "gross_monthly": 66796.7},
-          {"age": 56, "gross_monthly": 67973.4},
-          {"age": 61, "gross_monthly": 68973.7},
-          {"age": 66, "gross_monthly": 69843.8},
-          {"age": 67, "gross_monthly": 70005.0}
+          {
+            "age": 26,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 56986.9
+          },
+          {
+            "age": 36,
+            "gross_monthly": 61041.9
+          },
+          {
+            "age": 41,
+            "gross_monthly": 63548.6
+          },
+          {
+            "age": 46,
+            "gross_monthly": 65367.9
+          },
+          {
+            "age": 51,
+            "gross_monthly": 66796.7
+          },
+          {
+            "age": 56,
+            "gross_monthly": 67973.4
+          },
+          {
+            "age": 61,
+            "gross_monthly": 68973.7
+          },
+          {
+            "age": 66,
+            "gross_monthly": 69843.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 70005.0
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 6690.0, "b": 45000.0},
+          "parameters": {
+            "a": 6690.0,
+            "b": 45000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2504,19 +4220,49 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 27, "gross_monthly": 45000.0},
-          {"age": 32, "gross_monthly": 56028.3},
-          {"age": 37, "gross_monthly": 59759.0},
-          {"age": 42, "gross_monthly": 62065.3},
-          {"age": 47, "gross_monthly": 63739.0},
-          {"age": 52, "gross_monthly": 65053.6},
-          {"age": 57, "gross_monthly": 66136.2},
-          {"age": 62, "gross_monthly": 67056.6},
-          {"age": 67, "gross_monthly": 67857.0}
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 56028.3
+          },
+          {
+            "age": 37,
+            "gross_monthly": 59759.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 62065.3
+          },
+          {
+            "age": 47,
+            "gross_monthly": 63739.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 65053.6
+          },
+          {
+            "age": 57,
+            "gross_monthly": 66136.2
+          },
+          {
+            "age": 62,
+            "gross_monthly": 67056.6
+          },
+          {
+            "age": 67,
+            "gross_monthly": 67857.0
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 6155.0, "b": 45000.0},
+          "parameters": {
+            "a": 6155.0,
+            "b": 45000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2552,21 +4298,60 @@
       "income_curve": {
         "archetype": "gamma_lognormal",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 25000.0},
-          {"age": 26, "gross_monthly": 27648.7},
-          {"age": 31, "gross_monthly": 33020.0},
-          {"age": 36, "gross_monthly": 36829.5},
-          {"age": 41, "gross_monthly": 37998.1},
-          {"age": 46, "gross_monthly": 37154.1},
-          {"age": 51, "gross_monthly": 35262.2},
-          {"age": 56, "gross_monthly": 33075.6},
-          {"age": 61, "gross_monthly": 31035.6},
-          {"age": 66, "gross_monthly": 29336.8},
-          {"age": 67, "gross_monthly": 29043.4}
+          {
+            "age": 21,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 27648.7
+          },
+          {
+            "age": 31,
+            "gross_monthly": 33020.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 36829.5
+          },
+          {
+            "age": 41,
+            "gross_monthly": 37998.1
+          },
+          {
+            "age": 46,
+            "gross_monthly": 37154.1
+          },
+          {
+            "age": 51,
+            "gross_monthly": 35262.2
+          },
+          {
+            "age": 56,
+            "gross_monthly": 33075.6
+          },
+          {
+            "age": 61,
+            "gross_monthly": 31035.6
+          },
+          {
+            "age": 66,
+            "gross_monthly": 29336.8
+          },
+          {
+            "age": 67,
+            "gross_monthly": 29043.4
+          }
         ],
         "fitted_curve": {
           "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
-          "parameters": {"base": 25000.0, "scale": 88.52, "alpha": 2.5, "beta": 0.125, "peak_year": 20},
+          "parameters": {
+            "base": 25000.0,
+            "scale": 88.52,
+            "alpha": 2.5,
+            "beta": 0.125,
+            "peak_year": 20
+          },
           "r_squared": 1.0,
           "note": "Gamma-shaped hump curve. Peaks at t=peak_year (=alpha/beta). scale computed so income(peak_year)=peak_income. R²=1.0 by construction."
         },
@@ -2602,21 +4387,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 18, "gross_monthly": 25000.0},
-          {"age": 23, "gross_monthly": 25510.0},
-          {"age": 28, "gross_monthly": 26020.0},
-          {"age": 33, "gross_monthly": 26530.0},
-          {"age": 38, "gross_monthly": 27040.0},
-          {"age": 43, "gross_monthly": 27550.0},
-          {"age": 48, "gross_monthly": 28060.0},
-          {"age": 53, "gross_monthly": 28570.0},
-          {"age": 58, "gross_monthly": 29080.0},
-          {"age": 63, "gross_monthly": 29590.0},
-          {"age": 67, "gross_monthly": 29998.0}
+          {
+            "age": 18,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 25510.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 26020.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 26530.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 27040.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 27550.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 28060.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 28570.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 29080.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 29590.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 29998.0
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 102.0, "intercept": 25000.0},
+          "parameters": {
+            "slope": 102.0,
+            "intercept": 25000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2652,21 +4473,57 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 18, "gross_monthly": 24000.0},
-          {"age": 23, "gross_monthly": 24408.0},
-          {"age": 28, "gross_monthly": 24816.0},
-          {"age": 33, "gross_monthly": 25224.0},
-          {"age": 38, "gross_monthly": 25632.0},
-          {"age": 43, "gross_monthly": 26040.0},
-          {"age": 48, "gross_monthly": 26448.0},
-          {"age": 53, "gross_monthly": 26856.0},
-          {"age": 58, "gross_monthly": 27264.0},
-          {"age": 63, "gross_monthly": 27672.0},
-          {"age": 67, "gross_monthly": 27998.4}
+          {
+            "age": 18,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 24408.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 24816.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 25224.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25632.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 26040.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26448.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 26856.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 27264.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 27672.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 27998.4
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 81.6, "intercept": 24000.0},
+          "parameters": {
+            "slope": 81.6,
+            "intercept": 24000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2702,20 +4559,56 @@
       "income_curve": {
         "archetype": "gamma_lognormal",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 25000.0},
-          {"age": 25, "gross_monthly": 30481.6},
-          {"age": 30, "gross_monthly": 36259.4},
-          {"age": 35, "gross_monthly": 38008.8},
-          {"age": 40, "gross_monthly": 36875.7},
-          {"age": 45, "gross_monthly": 34528.4},
-          {"age": 50, "gross_monthly": 32045.7},
-          {"age": 55, "gross_monthly": 29924.5},
-          {"age": 60, "gross_monthly": 28302.9},
-          {"age": 65, "gross_monthly": 27146.5}
+          {
+            "age": 20,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 30481.6
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36259.4
+          },
+          {
+            "age": 35,
+            "gross_monthly": 38008.8
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36875.7
+          },
+          {
+            "age": 45,
+            "gross_monthly": 34528.4
+          },
+          {
+            "age": 50,
+            "gross_monthly": 32045.7
+          },
+          {
+            "age": 55,
+            "gross_monthly": 29924.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28302.9
+          },
+          {
+            "age": 65,
+            "gross_monthly": 27146.5
+          }
         ],
         "fitted_curve": {
           "function": "base + scale * t^alpha * exp(-beta*t)  [t = age - start_age]",
-          "parameters": {"base": 25000.0, "scale": 427.0, "alpha": 2.0, "beta": 0.1333, "peak_year": 15},
+          "parameters": {
+            "base": 25000.0,
+            "scale": 427.0,
+            "alpha": 2.0,
+            "beta": 0.1333,
+            "peak_year": 15
+          },
           "r_squared": 1.0,
           "note": "Gamma-shaped hump curve. Peaks at t=peak_year (=alpha/beta). scale computed so income(peak_year)=peak_income. R²=1.0 by construction."
         },
@@ -2751,30 +4644,90 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 30000.0},
-          {"age": 26, "gross_monthly": 33000.0},
-          {"age": 30, "gross_monthly": 36000.0},
-          {"age": 35, "gross_monthly": 40000.0},
-          {"age": 43, "gross_monthly": 45000.0},
-          {"age": 48, "gross_monthly": 47500.0},
-          {"age": 53, "gross_monthly": 50000.0},
-          {"age": 67, "gross_monthly": 50000.0}
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 50000.0
+          }
         ],
         "fitted_curve": {
-          "function": "piecewise_linear (overenskomst breakpoints) + logarithmic_approximation",
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 30000.0},
-            {"age": 26, "gross_monthly": 33000.0},
-            {"age": 30, "gross_monthly": 36000.0},
-            {"age": 35, "gross_monthly": 40000.0},
-            {"age": 43, "gross_monthly": 45000.0},
-            {"age": 53, "gross_monthly": 50000.0}
+            {
+              "age": 23,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 36000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 47500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 50000.0
+            }
           ],
           "ceiling_age": 53,
           "ceiling_income": 50000.0,
-          "logarithmic_approximation": {"a": 5642.9, "b": 27235.31},
-          "logarithmic_r_squared": 0.8752,
-          "parameters": {"a": 5642.9, "b": 27235.31}
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 53635.51,
+            "c": 24150.24,
+            "k": 0.051564
+          },
+          "logarithmic_r_squared": 0.988,
+          "parameters": {
+            "y_max": 53635.51,
+            "c": 24150.24,
+            "k": 0.051564
+          }
         },
         "currency": "DKK",
         "reference_year": 2025,
@@ -2808,19 +4761,49 @@
       "income_curve": {
         "archetype": "near_linear",
         "anchor_points": [
-          {"age": 28, "gross_monthly": 30000.0},
-          {"age": 33, "gross_monthly": 31025.5},
-          {"age": 38, "gross_monthly": 32051.0},
-          {"age": 43, "gross_monthly": 33076.5},
-          {"age": 48, "gross_monthly": 34102.0},
-          {"age": 53, "gross_monthly": 35127.5},
-          {"age": 58, "gross_monthly": 36153.0},
-          {"age": 63, "gross_monthly": 37178.5},
-          {"age": 67, "gross_monthly": 37998.9}
+          {
+            "age": 28,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 31025.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 32051.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 33076.5
+          },
+          {
+            "age": 48,
+            "gross_monthly": 34102.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 35127.5
+          },
+          {
+            "age": 58,
+            "gross_monthly": 36153.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 37178.5
+          },
+          {
+            "age": 67,
+            "gross_monthly": 37998.9
+          }
         ],
         "fitted_curve": {
           "function": "slope * t + intercept  [t = age - start_age]",
-          "parameters": {"slope": 205.1, "intercept": 30000.0},
+          "parameters": {
+            "slope": 205.1,
+            "intercept": 30000.0
+          },
           "r_squared": 1.0,
           "note": "Linear growth. slope=(peak-base)/career_years; intercept=base. R²=1.0 by construction."
         },
@@ -2855,10 +4838,21 @@
       "total_growth_percent": 0.0,
       "income_curve": {
         "archetype": "flat",
-        "anchor_points": [{"age": 20, "gross_monthly": 26000.0}, {"age": 35, "gross_monthly": 26000.0}],
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 26000.0
+          }
+        ],
         "fitted_curve": {
           "function": "income  [constant throughout career]",
-          "parameters": {"income": 26000.0},
+          "parameters": {
+            "income": 26000.0
+          },
           "r_squared": 1.0,
           "note": "Flat curve: no salary progression. Documented by HKKF union data. R²=1.0 by construction."
         },
@@ -2894,18 +4888,45 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 33, "gross_monthly": 45000.0},
-          {"age": 38, "gross_monthly": 60000.6},
-          {"age": 43, "gross_monthly": 65075.2},
-          {"age": 48, "gross_monthly": 68212.1},
-          {"age": 53, "gross_monthly": 70488.7},
-          {"age": 58, "gross_monthly": 72276.8},
-          {"age": 63, "gross_monthly": 73749.3},
-          {"age": 67, "gross_monthly": 74765.4}
+          {
+            "age": 33,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 60000.6
+          },
+          {
+            "age": 43,
+            "gross_monthly": 65075.2
+          },
+          {
+            "age": 48,
+            "gross_monthly": 68212.1
+          },
+          {
+            "age": 53,
+            "gross_monthly": 70488.7
+          },
+          {
+            "age": 58,
+            "gross_monthly": 72276.8
+          },
+          {
+            "age": 63,
+            "gross_monthly": 73749.3
+          },
+          {
+            "age": 67,
+            "gross_monthly": 74765.4
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 8372.0, "b": 45000.0},
+          "parameters": {
+            "a": 8372.0,
+            "b": 45000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },
@@ -2941,16 +4962,37 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 45, "gross_monthly": 100000.0},
-          {"age": 50, "gross_monthly": 145716.7},
-          {"age": 55, "gross_monthly": 161182.3},
-          {"age": 60, "gross_monthly": 170742.6},
-          {"age": 65, "gross_monthly": 177681.0},
-          {"age": 67, "gross_monthly": 180002.1}
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 145716.7
+          },
+          {
+            "age": 55,
+            "gross_monthly": 161182.3
+          },
+          {
+            "age": 60,
+            "gross_monthly": 170742.6
+          },
+          {
+            "age": 65,
+            "gross_monthly": 177681.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 180002.1
+          }
         ],
         "fitted_curve": {
           "function": "a * ln(t+1) + b  [t = age - start_age]",
-          "parameters": {"a": 25515.0, "b": 100000.0},
+          "parameters": {
+            "a": 25515.0,
+            "b": 100000.0
+          },
           "r_squared": 1.0,
           "note": "Analytical formula from DST/overenskomst data. Parameters computed as a=(peak-base)/ln(career_years+1), b=base. R²=1.0 by construction."
         },

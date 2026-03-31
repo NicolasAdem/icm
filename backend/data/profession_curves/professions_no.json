@@ -88,37 +88,63 @@
     "logarithmic": {
       "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based trades with natural ceiling.",
       "function": "y_max - c * exp(-k * (age - start_age))",
-      "parameters_schema": ["y_max", "c", "k"],
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
       "typical_professions": "Electrician, plumber, factory worker, truck driver"
     },
     "concave_growth": {
       "description": "Power-law growth: sustained but decelerating. Common for private-sector professionals with continuous advancement.",
       "function": "a + b * (age - start_age)^c",
-      "parameters_schema": ["a", "b", "c"],
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
       "typical_professions": "Civil engineer, software developer, financial analyst, lawyer, petroleum engineer"
     },
     "gamma_lognormal": {
       "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-52, gradual decline. Common for self-employed and commission-based roles.",
       "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
-      "parameters_schema": ["amplitude", "shape", "scale", "baseline"],
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
       "typical_professions": "Independent consultant, real estate agent"
     },
     "hump_shaped": {
       "description": "Beta-like: rises then declines within career span due to physical demands, catch variability, or market forces.",
       "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
-      "parameters_schema": ["amplitude", "alpha", "beta", "baseline", "span"],
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
       "typical_professions": "Bricklayer, fisherman, farmer"
     },
     "step_function": {
       "description": "Piecewise linear with discrete ansiennitetsstige (seniority ladder) steps. Characteristic of KS/state-regulated public sector roles. Hard ceiling typically at 16 years seniority.",
       "function": "Breakpoint table + logarithmic continuous approximation",
-      "parameters_schema": ["breakpoints[]", "ceiling_age", "ceiling_income"],
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
       "typical_professions": "Nurse, teacher, police officer, municipal clerk, bus driver"
     },
     "near_linear": {
       "description": "Simple linear growth: ~constant NOK/month increase per year of service. Flattest trajectory, typical for hospitality and retail.",
       "function": "a + b * (age - start_age)",
-      "parameters_schema": ["a", "b"],
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
       "typical_professions": "Retail salesperson, hairdresser, waiter, warehouse worker, hotel receptionist"
     }
   },
@@ -144,40 +170,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 43000.0},
-          {"age": 26, "gross_monthly": 44000.0},
-          {"age": 28, "gross_monthly": 45500.0},
-          {"age": 30, "gross_monthly": 47000.0},
-          {"age": 34, "gross_monthly": 49500.0},
-          {"age": 38, "gross_monthly": 51000.0},
-          {"age": 40, "gross_monthly": 52500.0},
-          {"age": 45, "gross_monthly": 54000.0},
-          {"age": 50, "gross_monthly": 55000.0},
-          {"age": 55, "gross_monthly": 55500.0},
-          {"age": 60, "gross_monthly": 56000.0},
-          {"age": 65, "gross_monthly": 56500.0}
+          {
+            "age": 24,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 52500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 55500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 56500.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 24, "gross_monthly": 43000.0},
-            {"age": 26, "gross_monthly": 44000.0},
-            {"age": 28, "gross_monthly": 45500.0},
-            {"age": 30, "gross_monthly": 47000.0},
-            {"age": 34, "gross_monthly": 49500.0},
-            {"age": 38, "gross_monthly": 51000.0},
-            {"age": 40, "gross_monthly": 52500.0},
-            {"age": 45, "gross_monthly": 54000.0},
-            {"age": 50, "gross_monthly": 55000.0},
-            {"age": 55, "gross_monthly": 55500.0},
-            {"age": 60, "gross_monthly": 56000.0},
-            {"age": 65, "gross_monthly": 56500.0}
+            {
+              "age": 24,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 45500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 49500.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 51000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 52500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 54000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 55500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 56000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 56500.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 56500.0,
-          "logarithmic_approximation": {"y_max": 57917.46, "c": 15428.07, "k": 0.060844},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 57917.47,
+            "c": 15428.08,
+            "k": 0.060844
+          },
           "logarithmic_r_squared": 0.9961,
-          "parameters": {"y_max": 57917.46, "c": 15428.07, "k": 0.060844}
+          "parameters": {
+            "y_max": 57917.47,
+            "c": 15428.08,
+            "k": 0.060844
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -211,21 +319,58 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 29, "gross_monthly": 46000.0},
-          {"age": 31, "gross_monthly": 60000.0},
-          {"age": 33, "gross_monthly": 75000.0},
-          {"age": 35, "gross_monthly": 95000.0},
-          {"age": 38, "gross_monthly": 110000.0},
-          {"age": 42, "gross_monthly": 125000.0},
-          {"age": 47, "gross_monthly": 135000.0},
-          {"age": 52, "gross_monthly": 140000.0},
-          {"age": 57, "gross_monthly": 138000.0},
-          {"age": 62, "gross_monthly": 132000.0},
-          {"age": 67, "gross_monthly": 125000.0}
+          {
+            "age": 29,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 138000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 132000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 125000.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 136659.8, "c": 96270.43, "k": 0.14083},
+          "parameters": {
+            "y_max": 136659.8,
+            "c": 96270.43,
+            "k": 0.14083
+          },
           "r_squared": 0.9692
         },
         "currency": "NOK",
@@ -260,21 +405,58 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 28, "gross_monthly": 46000.0},
-          {"age": 30, "gross_monthly": 58000.0},
-          {"age": 33, "gross_monthly": 68000.0},
-          {"age": 36, "gross_monthly": 82000.0},
-          {"age": 39, "gross_monthly": 92000.0},
-          {"age": 42, "gross_monthly": 100000.0},
-          {"age": 46, "gross_monthly": 108000.0},
-          {"age": 50, "gross_monthly": 112000.0},
-          {"age": 55, "gross_monthly": 115000.0},
-          {"age": 60, "gross_monthly": 117000.0},
-          {"age": 65, "gross_monthly": 118000.0}
+          {
+            "age": 28,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 112000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 117000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 118000.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 123035.05, "c": 78148.73, "k": 0.08386},
+          "parameters": {
+            "y_max": 123035.05,
+            "c": 78148.73,
+            "k": 0.08386
+          },
           "r_squared": 0.9957
         },
         "currency": "NOK",
@@ -309,40 +491,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 36500.0},
-          {"age": 22, "gross_monthly": 37500.0},
-          {"age": 24, "gross_monthly": 38500.0},
-          {"age": 26, "gross_monthly": 39500.0},
-          {"age": 28, "gross_monthly": 41500.0},
-          {"age": 30, "gross_monthly": 43000.0},
-          {"age": 35, "gross_monthly": 45000.0},
-          {"age": 40, "gross_monthly": 47000.0},
-          {"age": 45, "gross_monthly": 48000.0},
-          {"age": 50, "gross_monthly": 48500.0},
-          {"age": 55, "gross_monthly": 49000.0},
-          {"age": 60, "gross_monthly": 49500.0}
+          {
+            "age": 20,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 49500.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 20, "gross_monthly": 36500.0},
-            {"age": 22, "gross_monthly": 37500.0},
-            {"age": 24, "gross_monthly": 38500.0},
-            {"age": 26, "gross_monthly": 39500.0},
-            {"age": 28, "gross_monthly": 41500.0},
-            {"age": 30, "gross_monthly": 43000.0},
-            {"age": 35, "gross_monthly": 45000.0},
-            {"age": 40, "gross_monthly": 47000.0},
-            {"age": 45, "gross_monthly": 48000.0},
-            {"age": 50, "gross_monthly": 48500.0},
-            {"age": 55, "gross_monthly": 49000.0},
-            {"age": 60, "gross_monthly": 49500.0}
+            {
+              "age": 20,
+              "gross_monthly": 36500.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 37500.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 38500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 39500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 41500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 48500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 49000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 49500.0
+            }
           ],
           "ceiling_age": 60,
           "ceiling_income": 49500.0,
-          "logarithmic_approximation": {"y_max": 51195.41, "c": 15382.13, "k": 0.058861},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 51195.41,
+            "c": 15382.13,
+            "k": 0.058861
+          },
           "logarithmic_r_squared": 0.9913,
-          "parameters": {"y_max": 51195.41, "c": 15382.13, "k": 0.058861}
+          "parameters": {
+            "y_max": 51195.41,
+            "c": 15382.13,
+            "k": 0.058861
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -376,40 +640,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 42500.0},
-          {"age": 26, "gross_monthly": 43500.0},
-          {"age": 28, "gross_monthly": 44500.0},
-          {"age": 30, "gross_monthly": 46000.0},
-          {"age": 34, "gross_monthly": 48500.0},
-          {"age": 38, "gross_monthly": 50000.0},
-          {"age": 40, "gross_monthly": 51000.0},
-          {"age": 45, "gross_monthly": 52500.0},
-          {"age": 50, "gross_monthly": 53500.0},
-          {"age": 55, "gross_monthly": 54000.0},
-          {"age": 60, "gross_monthly": 54500.0},
-          {"age": 65, "gross_monthly": 55000.0}
+          {
+            "age": 24,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 52500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 54500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 55000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 24, "gross_monthly": 42500.0},
-            {"age": 26, "gross_monthly": 43500.0},
-            {"age": 28, "gross_monthly": 44500.0},
-            {"age": 30, "gross_monthly": 46000.0},
-            {"age": 34, "gross_monthly": 48500.0},
-            {"age": 38, "gross_monthly": 50000.0},
-            {"age": 40, "gross_monthly": 51000.0},
-            {"age": 45, "gross_monthly": 52500.0},
-            {"age": 50, "gross_monthly": 53500.0},
-            {"age": 55, "gross_monthly": 54000.0},
-            {"age": 60, "gross_monthly": 54500.0},
-            {"age": 65, "gross_monthly": 55000.0}
+            {
+              "age": 24,
+              "gross_monthly": 42500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 43500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 44500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 48500.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 51000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 52500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 53500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 54000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 54500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 55000.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 55000.0,
-          "logarithmic_approximation": {"y_max": 56415.5, "c": 14410.01, "k": 0.058638},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 56415.5,
+            "c": 14410.01,
+            "k": 0.058638
+          },
           "logarithmic_r_squared": 0.9962,
-          "parameters": {"y_max": 56415.5, "c": 14410.01, "k": 0.058638}
+          "parameters": {
+            "y_max": 56415.5,
+            "c": 14410.01,
+            "k": 0.058638
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -443,21 +789,58 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 48000.0},
-          {"age": 28, "gross_monthly": 52000.0},
-          {"age": 30, "gross_monthly": 58000.0},
-          {"age": 33, "gross_monthly": 68000.0},
-          {"age": 36, "gross_monthly": 78000.0},
-          {"age": 40, "gross_monthly": 90000.0},
-          {"age": 45, "gross_monthly": 100000.0},
-          {"age": 50, "gross_monthly": 108000.0},
-          {"age": 55, "gross_monthly": 110000.0},
-          {"age": 60, "gross_monthly": 108000.0},
-          {"age": 65, "gross_monthly": 105000.0}
+          {
+            "age": 26,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 105000.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 115693.82, "c": 72271.43, "k": 0.071043},
+          "parameters": {
+            "y_max": 115693.82,
+            "c": 72271.43,
+            "k": 0.071043
+          },
           "r_squared": 0.9755
         },
         "currency": "NOK",
@@ -492,38 +875,114 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 46000.0},
-          {"age": 27, "gross_monthly": 47500.0},
-          {"age": 30, "gross_monthly": 49500.0},
-          {"age": 33, "gross_monthly": 52000.0},
-          {"age": 36, "gross_monthly": 54500.0},
-          {"age": 40, "gross_monthly": 57000.0},
-          {"age": 45, "gross_monthly": 59000.0},
-          {"age": 50, "gross_monthly": 61000.0},
-          {"age": 55, "gross_monthly": 62000.0},
-          {"age": 60, "gross_monthly": 63000.0},
-          {"age": 65, "gross_monthly": 63500.0}
+          {
+            "age": 25,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 54500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 59000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 61000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 63500.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 25, "gross_monthly": 46000.0},
-            {"age": 27, "gross_monthly": 47500.0},
-            {"age": 30, "gross_monthly": 49500.0},
-            {"age": 33, "gross_monthly": 52000.0},
-            {"age": 36, "gross_monthly": 54500.0},
-            {"age": 40, "gross_monthly": 57000.0},
-            {"age": 45, "gross_monthly": 59000.0},
-            {"age": 50, "gross_monthly": 61000.0},
-            {"age": 55, "gross_monthly": 62000.0},
-            {"age": 60, "gross_monthly": 63000.0},
-            {"age": 65, "gross_monthly": 63500.0}
+            {
+              "age": 25,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 47500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 49500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 54500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 57000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 59000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 61000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 63500.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 63500.0,
-          "logarithmic_approximation": {"y_max": 66794.35, "c": 21293.43, "k": 0.049421},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 66794.35,
+            "c": 21293.43,
+            "k": 0.049421
+          },
           "logarithmic_r_squared": 0.9968,
-          "parameters": {"y_max": 66794.35, "c": 21293.43, "k": 0.049421}
+          "parameters": {
+            "y_max": 66794.35,
+            "c": 21293.43,
+            "k": 0.049421
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -557,40 +1016,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 49000.0},
-          {"age": 27, "gross_monthly": 50000.0},
-          {"age": 29, "gross_monthly": 51000.0},
-          {"age": 31, "gross_monthly": 52000.0},
-          {"age": 33, "gross_monthly": 53500.0},
-          {"age": 35, "gross_monthly": 55000.0},
-          {"age": 40, "gross_monthly": 57500.0},
-          {"age": 45, "gross_monthly": 60000.0},
-          {"age": 50, "gross_monthly": 62000.0},
-          {"age": 55, "gross_monthly": 63000.0},
-          {"age": 60, "gross_monthly": 64000.0},
-          {"age": 65, "gross_monthly": 64500.0}
+          {
+            "age": 25,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 57500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 64500.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 25, "gross_monthly": 49000.0},
-            {"age": 27, "gross_monthly": 50000.0},
-            {"age": 29, "gross_monthly": 51000.0},
-            {"age": 31, "gross_monthly": 52000.0},
-            {"age": 33, "gross_monthly": 53500.0},
-            {"age": 35, "gross_monthly": 55000.0},
-            {"age": 40, "gross_monthly": 57500.0},
-            {"age": 45, "gross_monthly": 60000.0},
-            {"age": 50, "gross_monthly": 62000.0},
-            {"age": 55, "gross_monthly": 63000.0},
-            {"age": 60, "gross_monthly": 64000.0},
-            {"age": 65, "gross_monthly": 64500.0}
+            {
+              "age": 25,
+              "gross_monthly": 49000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 51000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 53500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 57500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 64000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 64500.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 64500.0,
-          "logarithmic_approximation": {"y_max": 69955.36, "c": 21599.73, "k": 0.036901},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 69955.37,
+            "c": 21599.74,
+            "k": 0.036901
+          },
           "logarithmic_r_squared": 0.9947,
-          "parameters": {"y_max": 69955.36, "c": 21599.73, "k": 0.036901}
+          "parameters": {
+            "y_max": 69955.37,
+            "c": 21599.74,
+            "k": 0.036901
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -624,40 +1165,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 52000.0},
-          {"age": 28, "gross_monthly": 53000.0},
-          {"age": 30, "gross_monthly": 54000.0},
-          {"age": 32, "gross_monthly": 55000.0},
-          {"age": 34, "gross_monthly": 56500.0},
-          {"age": 36, "gross_monthly": 58000.0},
-          {"age": 40, "gross_monthly": 60000.0},
-          {"age": 42, "gross_monthly": 62500.0},
-          {"age": 46, "gross_monthly": 65000.0},
-          {"age": 50, "gross_monthly": 66000.0},
-          {"age": 55, "gross_monthly": 67000.0},
-          {"age": 60, "gross_monthly": 68000.0}
+          {
+            "age": 26,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 56500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 62500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 26, "gross_monthly": 52000.0},
-            {"age": 28, "gross_monthly": 53000.0},
-            {"age": 30, "gross_monthly": 54000.0},
-            {"age": 32, "gross_monthly": 55000.0},
-            {"age": 34, "gross_monthly": 56500.0},
-            {"age": 36, "gross_monthly": 58000.0},
-            {"age": 40, "gross_monthly": 60000.0},
-            {"age": 42, "gross_monthly": 62500.0},
-            {"age": 46, "gross_monthly": 65000.0},
-            {"age": 50, "gross_monthly": 66000.0},
-            {"age": 55, "gross_monthly": 67000.0},
-            {"age": 60, "gross_monthly": 68000.0}
+            {
+              "age": 26,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 54000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 56500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 62500.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 68000.0
+            }
           ],
           "ceiling_age": 60,
           "ceiling_income": 68000.0,
-          "logarithmic_approximation": {"y_max": 77822.16, "c": 26664.63, "k": 0.031679},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 77822.11,
+            "c": 26664.59,
+            "k": 0.031679
+          },
           "logarithmic_r_squared": 0.9843,
-          "parameters": {"y_max": 77822.16, "c": 26664.63, "k": 0.031679}
+          "parameters": {
+            "y_max": 77822.11,
+            "c": 26664.59,
+            "k": 0.031679
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -691,36 +1314,106 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 30, "gross_monthly": 52000.0},
-          {"age": 33, "gross_monthly": 55000.0},
-          {"age": 36, "gross_monthly": 60000.0},
-          {"age": 40, "gross_monthly": 65000.0},
-          {"age": 44, "gross_monthly": 70000.0},
-          {"age": 48, "gross_monthly": 76000.0},
-          {"age": 52, "gross_monthly": 80000.0},
-          {"age": 56, "gross_monthly": 82000.0},
-          {"age": 60, "gross_monthly": 83000.0},
-          {"age": 65, "gross_monthly": 84000.0}
+          {
+            "age": 30,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 83000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 84000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 30, "gross_monthly": 52000.0},
-            {"age": 33, "gross_monthly": 55000.0},
-            {"age": 36, "gross_monthly": 60000.0},
-            {"age": 40, "gross_monthly": 65000.0},
-            {"age": 44, "gross_monthly": 70000.0},
-            {"age": 48, "gross_monthly": 76000.0},
-            {"age": 52, "gross_monthly": 80000.0},
-            {"age": 56, "gross_monthly": 82000.0},
-            {"age": 60, "gross_monthly": 83000.0},
-            {"age": 65, "gross_monthly": 84000.0}
+            {
+              "age": 30,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 82000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 83000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 84000.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 84000.0,
-          "logarithmic_approximation": {"y_max": 95635.06, "c": 45148.16, "k": 0.043008},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 95635.01,
+            "c": 45148.11,
+            "k": 0.043009
+          },
           "logarithmic_r_squared": 0.9885,
-          "parameters": {"y_max": 95635.06, "c": 45148.16, "k": 0.043008}
+          "parameters": {
+            "y_max": 95635.01,
+            "c": 45148.11,
+            "k": 0.043009
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -754,38 +1447,114 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 42500.0},
-          {"age": 25, "gross_monthly": 44500.0},
-          {"age": 28, "gross_monthly": 47000.0},
-          {"age": 31, "gross_monthly": 52000.0},
-          {"age": 34, "gross_monthly": 56000.0},
-          {"age": 37, "gross_monthly": 60000.0},
-          {"age": 40, "gross_monthly": 64000.0},
-          {"age": 45, "gross_monthly": 68000.0},
-          {"age": 50, "gross_monthly": 72000.0},
-          {"age": 55, "gross_monthly": 76000.0},
-          {"age": 58, "gross_monthly": 78000.0}
+          {
+            "age": 23,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 78000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 42500.0},
-            {"age": 25, "gross_monthly": 44500.0},
-            {"age": 28, "gross_monthly": 47000.0},
-            {"age": 31, "gross_monthly": 52000.0},
-            {"age": 34, "gross_monthly": 56000.0},
-            {"age": 37, "gross_monthly": 60000.0},
-            {"age": 40, "gross_monthly": 64000.0},
-            {"age": 45, "gross_monthly": 68000.0},
-            {"age": 50, "gross_monthly": 72000.0},
-            {"age": 55, "gross_monthly": 76000.0},
-            {"age": 58, "gross_monthly": 78000.0}
+            {
+              "age": 23,
+              "gross_monthly": 42500.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 44500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 56000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 64000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 78000.0
+            }
           ],
           "ceiling_age": 58,
           "ceiling_income": 78000.0,
-          "logarithmic_approximation": {"y_max": 109396.97, "c": 67942.02, "k": 0.022268},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 109396.89,
+            "c": 67941.94,
+            "k": 0.022268
+          },
           "logarithmic_r_squared": 0.9965,
-          "parameters": {"y_max": 109396.97, "c": 67942.02, "k": 0.022268}
+          "parameters": {
+            "y_max": 109396.89,
+            "c": 67941.94,
+            "k": 0.022268
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -819,38 +1588,114 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 40000.0},
-          {"age": 25, "gross_monthly": 42500.0},
-          {"age": 28, "gross_monthly": 46000.0},
-          {"age": 31, "gross_monthly": 49000.0},
-          {"age": 34, "gross_monthly": 52000.0},
-          {"age": 37, "gross_monthly": 55000.0},
-          {"age": 40, "gross_monthly": 58000.0},
-          {"age": 45, "gross_monthly": 62000.0},
-          {"age": 50, "gross_monthly": 64000.0},
-          {"age": 55, "gross_monthly": 65000.0},
-          {"age": 58, "gross_monthly": 66000.0}
+          {
+            "age": 23,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 66000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 40000.0},
-            {"age": 25, "gross_monthly": 42500.0},
-            {"age": 28, "gross_monthly": 46000.0},
-            {"age": 31, "gross_monthly": 49000.0},
-            {"age": 34, "gross_monthly": 52000.0},
-            {"age": 37, "gross_monthly": 55000.0},
-            {"age": 40, "gross_monthly": 58000.0},
-            {"age": 45, "gross_monthly": 62000.0},
-            {"age": 50, "gross_monthly": 64000.0},
-            {"age": 55, "gross_monthly": 65000.0},
-            {"age": 58, "gross_monthly": 66000.0}
+            {
+              "age": 23,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 42500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 49000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 64000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 66000.0
+            }
           ],
           "ceiling_age": 58,
           "ceiling_income": 66000.0,
-          "logarithmic_approximation": {"y_max": 74257.37, "c": 34728.37, "k": 0.04305},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 74257.37,
+            "c": 34728.37,
+            "k": 0.04305
+          },
           "logarithmic_r_squared": 0.9956,
-          "parameters": {"y_max": 74257.37, "c": 34728.37, "k": 0.04305}
+          "parameters": {
+            "y_max": 74257.37,
+            "c": 34728.37,
+            "k": 0.04305
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -884,38 +1729,114 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 40000.0},
-          {"age": 25, "gross_monthly": 43000.0},
-          {"age": 28, "gross_monthly": 48000.0},
-          {"age": 31, "gross_monthly": 55000.0},
-          {"age": 34, "gross_monthly": 62000.0},
-          {"age": 37, "gross_monthly": 68000.0},
-          {"age": 40, "gross_monthly": 73000.0},
-          {"age": 45, "gross_monthly": 78000.0},
-          {"age": 50, "gross_monthly": 84000.0},
-          {"age": 55, "gross_monthly": 90000.0},
-          {"age": 58, "gross_monthly": 92000.0}
+          {
+            "age": 23,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 92000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 40000.0},
-            {"age": 25, "gross_monthly": 43000.0},
-            {"age": 28, "gross_monthly": 48000.0},
-            {"age": 31, "gross_monthly": 55000.0},
-            {"age": 34, "gross_monthly": 62000.0},
-            {"age": 37, "gross_monthly": 68000.0},
-            {"age": 40, "gross_monthly": 73000.0},
-            {"age": 45, "gross_monthly": 78000.0},
-            {"age": 50, "gross_monthly": 84000.0},
-            {"age": 55, "gross_monthly": 90000.0},
-            {"age": 58, "gross_monthly": 92000.0}
+            {
+              "age": 23,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 73000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 84000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 92000.0
+            }
           ],
           "ceiling_age": 58,
           "ceiling_income": 92000.0,
-          "logarithmic_approximation": {"y_max": 121810.68, "c": 83324.45, "k": 0.029731},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 121810.63,
+            "c": 83324.4,
+            "k": 0.029731
+          },
           "logarithmic_r_squared": 0.9965,
-          "parameters": {"y_max": 121810.68, "c": 83324.45, "k": 0.029731}
+          "parameters": {
+            "y_max": 121810.63,
+            "c": 83324.4,
+            "k": 0.029731
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -949,40 +1870,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 42000.0},
-          {"age": 27, "gross_monthly": 43500.0},
-          {"age": 29, "gross_monthly": 45500.0},
-          {"age": 31, "gross_monthly": 48000.0},
-          {"age": 35, "gross_monthly": 52000.0},
-          {"age": 39, "gross_monthly": 56000.0},
-          {"age": 43, "gross_monthly": 60000.0},
-          {"age": 47, "gross_monthly": 63000.0},
-          {"age": 51, "gross_monthly": 65000.0},
-          {"age": 55, "gross_monthly": 66000.0},
-          {"age": 60, "gross_monthly": 67000.0},
-          {"age": 65, "gross_monthly": 68000.0}
+          {
+            "age": 25,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 45500.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 68000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 25, "gross_monthly": 42000.0},
-            {"age": 27, "gross_monthly": 43500.0},
-            {"age": 29, "gross_monthly": 45500.0},
-            {"age": 31, "gross_monthly": 48000.0},
-            {"age": 35, "gross_monthly": 52000.0},
-            {"age": 39, "gross_monthly": 56000.0},
-            {"age": 43, "gross_monthly": 60000.0},
-            {"age": 47, "gross_monthly": 63000.0},
-            {"age": 51, "gross_monthly": 65000.0},
-            {"age": 55, "gross_monthly": 66000.0},
-            {"age": 60, "gross_monthly": 67000.0},
-            {"age": 65, "gross_monthly": 68000.0}
+            {
+              "age": 25,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 43500.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 45500.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 56000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 51,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 68000.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 68000.0,
-          "logarithmic_approximation": {"y_max": 74539.55, "c": 33812.14, "k": 0.044709},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 74539.52,
+            "c": 33812.11,
+            "k": 0.044709
+          },
           "logarithmic_r_squared": 0.9929,
-          "parameters": {"y_max": 74539.55, "c": 33812.14, "k": 0.044709}
+          "parameters": {
+            "y_max": 74539.52,
+            "c": 33812.11,
+            "k": 0.044709
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -1016,21 +2019,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 54000.0},
-          {"age": 28, "gross_monthly": 60000.0},
-          {"age": 30, "gross_monthly": 65000.0},
-          {"age": 33, "gross_monthly": 72000.0},
-          {"age": 36, "gross_monthly": 78000.0},
-          {"age": 40, "gross_monthly": 85000.0},
-          {"age": 45, "gross_monthly": 91000.0},
-          {"age": 50, "gross_monthly": 95000.0},
-          {"age": 55, "gross_monthly": 98000.0},
-          {"age": 60, "gross_monthly": 99000.0},
-          {"age": 65, "gross_monthly": 100000.0}
+          {
+            "age": 25,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 91000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 98000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 99000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 100000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 51158.27, "b": 6990.4407, "c": 0.5496},
+          "parameters": {
+            "a": 51158.27,
+            "b": 6990.4407,
+            "c": 0.5496
+          },
           "r_squared": 0.9701
         },
         "currency": "NOK",
@@ -1065,22 +2105,62 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 54000.0},
-          {"age": 26, "gross_monthly": 60000.0},
-          {"age": 28, "gross_monthly": 67000.0},
-          {"age": 30, "gross_monthly": 74000.0},
-          {"age": 33, "gross_monthly": 82000.0},
-          {"age": 36, "gross_monthly": 88000.0},
-          {"age": 40, "gross_monthly": 94000.0},
-          {"age": 45, "gross_monthly": 100000.0},
-          {"age": 50, "gross_monthly": 104000.0},
-          {"age": 55, "gross_monthly": 107000.0},
-          {"age": 60, "gross_monthly": 109000.0},
-          {"age": 65, "gross_monthly": 110000.0}
+          {
+            "age": 24,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 94000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 104000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 107000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 109000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 110000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 49929.7, "b": 10658.1965, "c": 0.4851},
+          "parameters": {
+            "a": 49929.7,
+            "b": 10658.1965,
+            "c": 0.4851
+          },
           "r_squared": 0.9756
         },
         "currency": "NOK",
@@ -1115,21 +2195,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 54000.0},
-          {"age": 28, "gross_monthly": 60000.0},
-          {"age": 30, "gross_monthly": 66000.0},
-          {"age": 33, "gross_monthly": 73000.0},
-          {"age": 36, "gross_monthly": 80000.0},
-          {"age": 40, "gross_monthly": 88000.0},
-          {"age": 45, "gross_monthly": 95000.0},
-          {"age": 50, "gross_monthly": 100000.0},
-          {"age": 55, "gross_monthly": 103000.0},
-          {"age": 60, "gross_monthly": 104000.0},
-          {"age": 65, "gross_monthly": 105000.0}
+          {
+            "age": 25,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 103000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 104000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 105000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 50741.07, "b": 7435.7652, "c": 0.5628},
+          "parameters": {
+            "a": 50741.07,
+            "b": 7435.7652,
+            "c": 0.5628
+          },
           "r_squared": 0.9679
         },
         "currency": "NOK",
@@ -1164,21 +2281,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 54000.0},
-          {"age": 28, "gross_monthly": 59000.0},
-          {"age": 30, "gross_monthly": 64000.0},
-          {"age": 33, "gross_monthly": 71000.0},
-          {"age": 36, "gross_monthly": 78000.0},
-          {"age": 40, "gross_monthly": 85000.0},
-          {"age": 45, "gross_monthly": 92000.0},
-          {"age": 50, "gross_monthly": 97000.0},
-          {"age": 55, "gross_monthly": 100000.0},
-          {"age": 60, "gross_monthly": 101000.0},
-          {"age": 65, "gross_monthly": 102000.0}
+          {
+            "age": 25,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 59000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 71000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 97000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 101000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 102000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 50839.45, "b": 6465.6817, "c": 0.585},
+          "parameters": {
+            "a": 50839.45,
+            "b": 6465.6817,
+            "c": 0.585
+          },
           "r_squared": 0.9674
         },
         "currency": "NOK",
@@ -1213,21 +2367,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 54000.0},
-          {"age": 28, "gross_monthly": 60000.0},
-          {"age": 30, "gross_monthly": 66000.0},
-          {"age": 33, "gross_monthly": 73000.0},
-          {"age": 36, "gross_monthly": 80000.0},
-          {"age": 40, "gross_monthly": 88000.0},
-          {"age": 45, "gross_monthly": 96000.0},
-          {"age": 50, "gross_monthly": 102000.0},
-          {"age": 55, "gross_monthly": 106000.0},
-          {"age": 60, "gross_monthly": 107000.0},
-          {"age": 65, "gross_monthly": 108000.0}
+          {
+            "age": 25,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 96000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 102000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 106000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 107000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 108000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 50782.63, "b": 6964.2702, "c": 0.5949},
+          "parameters": {
+            "a": 50782.63,
+            "b": 6964.2702,
+            "c": 0.5949
+          },
           "r_squared": 0.9726
         },
         "currency": "NOK",
@@ -1262,21 +2453,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 42000.0},
-          {"age": 27, "gross_monthly": 46000.0},
-          {"age": 30, "gross_monthly": 51000.0},
-          {"age": 33, "gross_monthly": 56000.0},
-          {"age": 36, "gross_monthly": 60000.0},
-          {"age": 40, "gross_monthly": 65000.0},
-          {"age": 45, "gross_monthly": 69000.0},
-          {"age": 50, "gross_monthly": 72000.0},
-          {"age": 55, "gross_monthly": 74000.0},
-          {"age": 60, "gross_monthly": 75000.0},
-          {"age": 65, "gross_monthly": 76000.0}
+          {
+            "age": 24,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 69000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 76000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 40032.41, "b": 4788.1304, "c": 0.5632},
+          "parameters": {
+            "a": 40032.41,
+            "b": 4788.1304,
+            "c": 0.5632
+          },
           "r_squared": 0.9729
         },
         "currency": "NOK",
@@ -1311,21 +2539,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 52000.0},
-          {"age": 27, "gross_monthly": 58000.0},
-          {"age": 30, "gross_monthly": 68000.0},
-          {"age": 33, "gross_monthly": 78000.0},
-          {"age": 36, "gross_monthly": 86000.0},
-          {"age": 40, "gross_monthly": 95000.0},
-          {"age": 45, "gross_monthly": 105000.0},
-          {"age": 50, "gross_monthly": 112000.0},
-          {"age": 55, "gross_monthly": 118000.0},
-          {"age": 60, "gross_monthly": 122000.0},
-          {"age": 65, "gross_monthly": 125000.0}
+          {
+            "age": 25,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 86000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 112000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 118000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 122000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 125000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 48582.03, "b": 8593.343, "c": 0.6071},
+          "parameters": {
+            "a": 48582.03,
+            "b": 8593.343,
+            "c": 0.6071
+          },
           "r_squared": 0.9882
         },
         "currency": "NOK",
@@ -1360,40 +2625,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 42000.0},
-          {"age": 25, "gross_monthly": 44000.0},
-          {"age": 28, "gross_monthly": 48000.0},
-          {"age": 31, "gross_monthly": 53000.0},
-          {"age": 35, "gross_monthly": 60000.0},
-          {"age": 39, "gross_monthly": 66000.0},
-          {"age": 43, "gross_monthly": 72000.0},
-          {"age": 47, "gross_monthly": 76000.0},
-          {"age": 51, "gross_monthly": 79000.0},
-          {"age": 55, "gross_monthly": 82000.0},
-          {"age": 60, "gross_monthly": 83000.0},
-          {"age": 65, "gross_monthly": 84000.0}
+          {
+            "age": 23,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 79000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 83000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 84000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 42000.0},
-            {"age": 25, "gross_monthly": 44000.0},
-            {"age": 28, "gross_monthly": 48000.0},
-            {"age": 31, "gross_monthly": 53000.0},
-            {"age": 35, "gross_monthly": 60000.0},
-            {"age": 39, "gross_monthly": 66000.0},
-            {"age": 43, "gross_monthly": 72000.0},
-            {"age": 47, "gross_monthly": 76000.0},
-            {"age": 51, "gross_monthly": 79000.0},
-            {"age": 55, "gross_monthly": 82000.0},
-            {"age": 60, "gross_monthly": 83000.0},
-            {"age": 65, "gross_monthly": 84000.0}
+            {
+              "age": 23,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 51,
+              "gross_monthly": 79000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 82000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 83000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 84000.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 84000.0,
-          "logarithmic_approximation": {"y_max": 97673.05, "c": 57931.6, "k": 0.038191},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 97673.12,
+            "c": 57931.65,
+            "k": 0.038191
+          },
           "logarithmic_r_squared": 0.9908,
-          "parameters": {"y_max": 97673.05, "c": 57931.6, "k": 0.038191}
+          "parameters": {
+            "y_max": 97673.12,
+            "c": 57931.65,
+            "k": 0.038191
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -1427,21 +2774,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 58000.0},
-          {"age": 28, "gross_monthly": 65000.0},
-          {"age": 30, "gross_monthly": 73000.0},
-          {"age": 33, "gross_monthly": 85000.0},
-          {"age": 36, "gross_monthly": 96000.0},
-          {"age": 40, "gross_monthly": 110000.0},
-          {"age": 45, "gross_monthly": 125000.0},
-          {"age": 50, "gross_monthly": 135000.0},
-          {"age": 55, "gross_monthly": 142000.0},
-          {"age": 60, "gross_monthly": 145000.0},
-          {"age": 65, "gross_monthly": 145000.0}
+          {
+            "age": 26,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 96000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 142000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 145000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 52512.71, "b": 11128.7914, "c": 0.6042},
+          "parameters": {
+            "a": 52512.71,
+            "b": 11128.7914,
+            "c": 0.6042
+          },
           "r_squared": 0.9745
         },
         "currency": "NOK",
@@ -1476,21 +2860,58 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 26, "gross_monthly": 40000.0},
-          {"age": 28, "gross_monthly": 44000.0},
-          {"age": 30, "gross_monthly": 50000.0},
-          {"age": 33, "gross_monthly": 58000.0},
-          {"age": 36, "gross_monthly": 65000.0},
-          {"age": 40, "gross_monthly": 72000.0},
-          {"age": 45, "gross_monthly": 80000.0},
-          {"age": 50, "gross_monthly": 87000.0},
-          {"age": 55, "gross_monthly": 92000.0},
-          {"age": 60, "gross_monthly": 95000.0},
-          {"age": 65, "gross_monthly": 96000.0}
+          {
+            "age": 26,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 87000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 96000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 36941.75, "b": 6705.6956, "c": 0.6136},
+          "parameters": {
+            "a": 36941.75,
+            "b": 6705.6956,
+            "c": 0.6136
+          },
           "r_squared": 0.985
         },
         "currency": "NOK",
@@ -1525,22 +2946,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 39500.0},
-          {"age": 23, "gross_monthly": 43000.0},
-          {"age": 25, "gross_monthly": 46000.0},
-          {"age": 28, "gross_monthly": 49500.0},
-          {"age": 30, "gross_monthly": 51000.0},
-          {"age": 35, "gross_monthly": 54000.0},
-          {"age": 40, "gross_monthly": 56000.0},
-          {"age": 45, "gross_monthly": 57500.0},
-          {"age": 50, "gross_monthly": 58500.0},
-          {"age": 55, "gross_monthly": 59000.0},
-          {"age": 60, "gross_monthly": 58500.0},
-          {"age": 64, "gross_monthly": 58000.0}
+          {
+            "age": 20,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 57500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 58500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 59000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 58500.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 58000.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 59349.01, "c": 20427.92, "k": 0.089372},
+          "parameters": {
+            "y_max": 59349.01,
+            "c": 20427.92,
+            "k": 0.089372
+          },
           "r_squared": 0.9946
         },
         "currency": "NOK",
@@ -1575,22 +3036,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 38500.0},
-          {"age": 23, "gross_monthly": 42000.0},
-          {"age": 25, "gross_monthly": 45000.0},
-          {"age": 28, "gross_monthly": 48500.0},
-          {"age": 30, "gross_monthly": 50000.0},
-          {"age": 35, "gross_monthly": 53000.0},
-          {"age": 40, "gross_monthly": 55000.0},
-          {"age": 45, "gross_monthly": 56500.0},
-          {"age": 50, "gross_monthly": 57000.0},
-          {"age": 55, "gross_monthly": 57500.0},
-          {"age": 60, "gross_monthly": 57000.0},
-          {"age": 64, "gross_monthly": 56500.0}
+          {
+            "age": 20,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 56500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 57500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 56500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 57789.93, "c": 19934.34, "k": 0.094295},
+          "parameters": {
+            "y_max": 57789.93,
+            "c": 19934.34,
+            "k": 0.094295
+          },
           "r_squared": 0.9938
         },
         "currency": "NOK",
@@ -1625,22 +3126,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 36500.0},
-          {"age": 23, "gross_monthly": 39500.0},
-          {"age": 25, "gross_monthly": 41500.0},
-          {"age": 28, "gross_monthly": 44000.0},
-          {"age": 30, "gross_monthly": 45500.0},
-          {"age": 35, "gross_monthly": 47500.0},
-          {"age": 40, "gross_monthly": 49000.0},
-          {"age": 45, "gross_monthly": 50000.0},
-          {"age": 50, "gross_monthly": 50500.0},
-          {"age": 55, "gross_monthly": 50500.0},
-          {"age": 60, "gross_monthly": 50000.0},
-          {"age": 64, "gross_monthly": 49500.0}
+          {
+            "age": 20,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 45500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 50500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 50500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 49500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 50609.43, "c": 14561.01, "k": 0.10226},
+          "parameters": {
+            "y_max": 50609.43,
+            "c": 14561.01,
+            "k": 0.10226
+          },
           "r_squared": 0.9907
         },
         "currency": "NOK",
@@ -1675,21 +3216,60 @@
       "income_curve": {
         "archetype": "hump_shaped",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 35500.0},
-          {"age": 23, "gross_monthly": 38500.0},
-          {"age": 25, "gross_monthly": 40500.0},
-          {"age": 28, "gross_monthly": 43000.0},
-          {"age": 30, "gross_monthly": 44500.0},
-          {"age": 35, "gross_monthly": 46500.0},
-          {"age": 40, "gross_monthly": 47500.0},
-          {"age": 45, "gross_monthly": 47000.0},
-          {"age": 50, "gross_monthly": 46000.0},
-          {"age": 55, "gross_monthly": 45000.0},
-          {"age": 60, "gross_monthly": 43500.0}
+          {
+            "age": 20,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 40500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 46500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 43500.0
+          }
         ],
         "fitted_curve": {
           "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
-          "parameters": {"amplitude": 25931.31, "alpha": 0.6527, "beta": 0.4479, "baseline": 34986.02, "span": 43},
+          "parameters": {
+            "amplitude": 25931.31,
+            "alpha": 0.6527,
+            "beta": 0.4479,
+            "baseline": 34986.02,
+            "span": 43
+          },
           "r_squared": 0.9655
         },
         "currency": "NOK",
@@ -1724,22 +3304,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 34500.0},
-          {"age": 23, "gross_monthly": 37500.0},
-          {"age": 25, "gross_monthly": 39500.0},
-          {"age": 28, "gross_monthly": 42000.0},
-          {"age": 30, "gross_monthly": 43500.0},
-          {"age": 35, "gross_monthly": 46000.0},
-          {"age": 40, "gross_monthly": 48000.0},
-          {"age": 45, "gross_monthly": 49000.0},
-          {"age": 50, "gross_monthly": 49500.0},
-          {"age": 55, "gross_monthly": 49500.0},
-          {"age": 60, "gross_monthly": 49000.0},
-          {"age": 64, "gross_monthly": 48500.0}
+          {
+            "age": 20,
+            "gross_monthly": 34500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 48500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 49822.24, "c": 15872.37, "k": 0.094122},
+          "parameters": {
+            "y_max": 49822.24,
+            "c": 15872.37,
+            "k": 0.094122
+          },
           "r_squared": 0.9888
         },
         "currency": "NOK",
@@ -1774,22 +3394,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 36500.0},
-          {"age": 23, "gross_monthly": 40000.0},
-          {"age": 25, "gross_monthly": 42500.0},
-          {"age": 28, "gross_monthly": 45500.0},
-          {"age": 30, "gross_monthly": 47000.0},
-          {"age": 35, "gross_monthly": 49500.0},
-          {"age": 40, "gross_monthly": 51500.0},
-          {"age": 45, "gross_monthly": 52500.0},
-          {"age": 50, "gross_monthly": 53000.0},
-          {"age": 55, "gross_monthly": 53500.0},
-          {"age": 60, "gross_monthly": 53000.0},
-          {"age": 64, "gross_monthly": 52500.0}
+          {
+            "age": 20,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 52500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 52500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 53637.47, "c": 17606.71, "k": 0.097208},
+          "parameters": {
+            "y_max": 53637.47,
+            "c": 17606.71,
+            "k": 0.097208
+          },
           "r_squared": 0.9945
         },
         "currency": "NOK",
@@ -1824,22 +3484,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 35000.0},
-          {"age": 23, "gross_monthly": 38500.0},
-          {"age": 25, "gross_monthly": 41000.0},
-          {"age": 28, "gross_monthly": 44000.0},
-          {"age": 30, "gross_monthly": 46000.0},
-          {"age": 35, "gross_monthly": 49000.0},
-          {"age": 40, "gross_monthly": 51500.0},
-          {"age": 45, "gross_monthly": 53000.0},
-          {"age": 50, "gross_monthly": 53500.0},
-          {"age": 55, "gross_monthly": 54000.0},
-          {"age": 60, "gross_monthly": 53500.0},
-          {"age": 64, "gross_monthly": 53000.0}
+          {
+            "age": 20,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 53000.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 54553.73, "c": 20209.44, "k": 0.08633},
+          "parameters": {
+            "y_max": 54553.73,
+            "c": 20209.44,
+            "k": 0.08633
+          },
           "r_squared": 0.9924
         },
         "currency": "NOK",
@@ -1874,22 +3574,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 34000.0},
-          {"age": 23, "gross_monthly": 37500.0},
-          {"age": 25, "gross_monthly": 40000.0},
-          {"age": 28, "gross_monthly": 43000.0},
-          {"age": 30, "gross_monthly": 44500.0},
-          {"age": 35, "gross_monthly": 47000.0},
-          {"age": 40, "gross_monthly": 49000.0},
-          {"age": 45, "gross_monthly": 50500.0},
-          {"age": 50, "gross_monthly": 51000.0},
-          {"age": 55, "gross_monthly": 51500.0},
-          {"age": 60, "gross_monthly": 51000.0},
-          {"age": 64, "gross_monthly": 50500.0}
+          {
+            "age": 20,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 50500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 51747.18, "c": 18181.94, "k": 0.09177},
+          "parameters": {
+            "y_max": 51747.18,
+            "c": 18181.94,
+            "k": 0.09177
+          },
           "r_squared": 0.9944
         },
         "currency": "NOK",
@@ -1924,22 +3664,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 36000.0},
-          {"age": 23, "gross_monthly": 39500.0},
-          {"age": 25, "gross_monthly": 42000.0},
-          {"age": 28, "gross_monthly": 45000.0},
-          {"age": 30, "gross_monthly": 47000.0},
-          {"age": 35, "gross_monthly": 50000.0},
-          {"age": 40, "gross_monthly": 52000.0},
-          {"age": 45, "gross_monthly": 53500.0},
-          {"age": 50, "gross_monthly": 54000.0},
-          {"age": 55, "gross_monthly": 54500.0},
-          {"age": 60, "gross_monthly": 54000.0},
-          {"age": 64, "gross_monthly": 53500.0}
+          {
+            "age": 20,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 53500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 54500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 53500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 54907.95, "c": 19533.7, "k": 0.089756},
+          "parameters": {
+            "y_max": 54907.95,
+            "c": 19533.7,
+            "k": 0.089756
+          },
           "r_squared": 0.9932
         },
         "currency": "NOK",
@@ -1974,22 +3754,62 @@
       "income_curve": {
         "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 21, "gross_monthly": 36000.0},
-          {"age": 24, "gross_monthly": 39000.0},
-          {"age": 27, "gross_monthly": 42000.0},
-          {"age": 30, "gross_monthly": 44500.0},
-          {"age": 33, "gross_monthly": 46500.0},
-          {"age": 36, "gross_monthly": 48000.0},
-          {"age": 40, "gross_monthly": 49500.0},
-          {"age": 45, "gross_monthly": 51000.0},
-          {"age": 50, "gross_monthly": 52000.0},
-          {"age": 55, "gross_monthly": 52500.0},
-          {"age": 60, "gross_monthly": 52000.0},
-          {"age": 65, "gross_monthly": 51500.0}
+          {
+            "age": 21,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 46500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 49500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 52500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 51500.0
+          }
         ],
         "fitted_curve": {
           "function": "y_max - c * exp(-k * (age - start_age))",
-          "parameters": {"y_max": 52948.34, "c": 17427.88, "k": 0.083274},
+          "parameters": {
+            "y_max": 52948.34,
+            "c": 17427.88,
+            "k": 0.083274
+          },
           "r_squared": 0.9926
         },
         "currency": "NOK",
@@ -2022,22 +3842,66 @@
       "average_gross_monthly": 45416.67,
       "total_growth_percent": 51.5,
       "income_curve": {
-        "archetype": "near_linear",
+        "archetype": "logarithmic",
         "anchor_points": [
-          {"age": 19, "gross_monthly": 34000.0},
-          {"age": 22, "gross_monthly": 37000.0},
-          {"age": 25, "gross_monthly": 39500.0},
-          {"age": 28, "gross_monthly": 41500.0},
-          {"age": 31, "gross_monthly": 43500.0},
-          {"age": 35, "gross_monthly": 46000.0},
-          {"age": 40, "gross_monthly": 48500.0},
-          {"age": 45, "gross_monthly": 50000.0},
-          {"age": 50, "gross_monthly": 51000.0},
-          {"age": 55, "gross_monthly": 51500.0},
-          {"age": 60, "gross_monthly": 51500.0},
-          {"age": 65, "gross_monthly": 51000.0}
+          {
+            "age": 19,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 48500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 51000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 51000.0
+          }
         ],
-        "fitted_curve": {"function": "a + b * (age - start_age)", "parameters": {"a": 37755.11, "b": 372.2213}, "r_squared": 0.857},
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 53100.47,
+            "c": 19522.33,
+            "k": 0.063601
+          },
+          "r_squared": 0.9924
+        },
         "currency": "NOK",
         "reference_year": 2025,
         "includes_feriepenger": false,
@@ -2070,40 +3934,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 38000.0},
-          {"age": 26, "gross_monthly": 41000.0},
-          {"age": 28, "gross_monthly": 43500.0},
-          {"age": 30, "gross_monthly": 46000.0},
-          {"age": 33, "gross_monthly": 49000.0},
-          {"age": 36, "gross_monthly": 51500.0},
-          {"age": 40, "gross_monthly": 54000.0},
-          {"age": 45, "gross_monthly": 57000.0},
-          {"age": 50, "gross_monthly": 59000.0},
-          {"age": 55, "gross_monthly": 60000.0},
-          {"age": 60, "gross_monthly": 61000.0},
-          {"age": 65, "gross_monthly": 61500.0}
+          {
+            "age": 24,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 51500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 59000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 61000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 61500.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 24, "gross_monthly": 38000.0},
-            {"age": 26, "gross_monthly": 41000.0},
-            {"age": 28, "gross_monthly": 43500.0},
-            {"age": 30, "gross_monthly": 46000.0},
-            {"age": 33, "gross_monthly": 49000.0},
-            {"age": 36, "gross_monthly": 51500.0},
-            {"age": 40, "gross_monthly": 54000.0},
-            {"age": 45, "gross_monthly": 57000.0},
-            {"age": 50, "gross_monthly": 59000.0},
-            {"age": 55, "gross_monthly": 60000.0},
-            {"age": 60, "gross_monthly": 61000.0},
-            {"age": 65, "gross_monthly": 61500.0}
+            {
+              "age": 24,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 43500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 49000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 51500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 54000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 57000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 59000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 61000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 61500.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 61500.0,
-          "logarithmic_approximation": {"y_max": 63696.04, "c": 25783.9, "k": 0.062728},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 63696.04,
+            "c": 25783.9,
+            "k": 0.062728
+          },
           "logarithmic_r_squared": 0.9996,
-          "parameters": {"y_max": 63696.04, "c": 25783.9, "k": 0.062728}
+          "parameters": {
+            "y_max": 63696.04,
+            "c": 25783.9,
+            "k": 0.062728
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -2137,40 +4083,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 35000.0},
-          {"age": 25, "gross_monthly": 36500.0},
-          {"age": 28, "gross_monthly": 38500.0},
-          {"age": 30, "gross_monthly": 40000.0},
-          {"age": 33, "gross_monthly": 41500.0},
-          {"age": 36, "gross_monthly": 43000.0},
-          {"age": 40, "gross_monthly": 44500.0},
-          {"age": 45, "gross_monthly": 46000.0},
-          {"age": 50, "gross_monthly": 47000.0},
-          {"age": 55, "gross_monthly": 47500.0},
-          {"age": 60, "gross_monthly": 48000.0},
-          {"age": 64, "gross_monthly": 48000.0}
+          {
+            "age": 23,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 47500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 48000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 23, "gross_monthly": 35000.0},
-            {"age": 25, "gross_monthly": 36500.0},
-            {"age": 28, "gross_monthly": 38500.0},
-            {"age": 30, "gross_monthly": 40000.0},
-            {"age": 33, "gross_monthly": 41500.0},
-            {"age": 36, "gross_monthly": 43000.0},
-            {"age": 40, "gross_monthly": 44500.0},
-            {"age": 45, "gross_monthly": 46000.0},
-            {"age": 50, "gross_monthly": 47000.0},
-            {"age": 55, "gross_monthly": 47500.0},
-            {"age": 60, "gross_monthly": 48000.0},
-            {"age": 64, "gross_monthly": 48000.0}
+            {
+              "age": 23,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 36500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 38500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 41500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 44500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 47500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 64,
+              "gross_monthly": 48000.0
+            }
           ],
           "ceiling_age": 60,
           "ceiling_income": 48000.0,
-          "logarithmic_approximation": {"y_max": 49371.35, "c": 14588.67, "k": 0.063718},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 49371.35,
+            "c": 14588.66,
+            "k": 0.063718
+          },
           "logarithmic_r_squared": 0.9985,
-          "parameters": {"y_max": 49371.35, "c": 14588.67, "k": 0.063718}
+          "parameters": {
+            "y_max": 49371.35,
+            "c": 14588.66,
+            "k": 0.063718
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -2202,23 +4230,133 @@
       "average_gross_monthly": 39923.08,
       "total_growth_percent": 38.7,
       "income_curve": {
-        "archetype": "near_linear",
+        "archetype": "step_function",
         "anchor_points": [
-          {"age": 19, "gross_monthly": 31000.0},
-          {"age": 22, "gross_monthly": 34000.0},
-          {"age": 24, "gross_monthly": 36500.0},
-          {"age": 27, "gross_monthly": 38500.0},
-          {"age": 30, "gross_monthly": 40000.0},
-          {"age": 33, "gross_monthly": 41000.0},
-          {"age": 36, "gross_monthly": 41500.0},
-          {"age": 40, "gross_monthly": 42000.0},
-          {"age": 45, "gross_monthly": 42500.0},
-          {"age": 50, "gross_monthly": 43000.0},
-          {"age": 55, "gross_monthly": 43000.0},
-          {"age": 60, "gross_monthly": 43000.0},
-          {"age": 67, "gross_monthly": 43000.0}
+          {
+            "age": 19,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 43000.0
+          }
         ],
-        "fitted_curve": {"function": "a + b * (age - start_age)", "parameters": {"a": 35747.72, "b": 207.9677}, "r_squared": 0.6748},
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 31000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 34000.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 36500.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 38500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 41500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 42500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 43000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 43000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 43125.71,
+            "c": 12344.0,
+            "k": 0.120632
+          },
+          "logarithmic_r_squared": 0.9974,
+          "parameters": {
+            "y_max": 43125.71,
+            "c": 12344.0,
+            "k": 0.120632
+          }
+        },
         "currency": "NOK",
         "reference_year": 2025,
         "includes_feriepenger": false,
@@ -2249,22 +4387,67 @@
       "average_gross_monthly": 37416.67,
       "total_growth_percent": 43.1,
       "income_curve": {
-        "archetype": "near_linear",
+        "archetype": "gamma_lognormal",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 29000.0},
-          {"age": 23, "gross_monthly": 31500.0},
-          {"age": 25, "gross_monthly": 33000.0},
-          {"age": 28, "gross_monthly": 35000.0},
-          {"age": 30, "gross_monthly": 36500.0},
-          {"age": 35, "gross_monthly": 38500.0},
-          {"age": 40, "gross_monthly": 40000.0},
-          {"age": 45, "gross_monthly": 41000.0},
-          {"age": 50, "gross_monthly": 41500.0},
-          {"age": 55, "gross_monthly": 41500.0},
-          {"age": 60, "gross_monthly": 41000.0},
-          {"age": 65, "gross_monthly": 40500.0}
+          {
+            "age": 20,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 31500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 40500.0
+          }
         ],
-        "fitted_curve": {"function": "a + b * (age - start_age)", "parameters": {"a": 32519.23, "b": 249.0222}, "r_squared": 0.7607},
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 33488.46,
+            "shape": 1.1093,
+            "scale": 29.0512,
+            "baseline": 29015.5
+          },
+          "r_squared": 0.9993
+        },
         "currency": "NOK",
         "reference_year": 2025,
         "includes_feriepenger": false,
@@ -2295,23 +4478,133 @@
       "average_gross_monthly": 38653.85,
       "total_growth_percent": 27.3,
       "income_curve": {
-        "archetype": "near_linear",
+        "archetype": "step_function",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 33000.0},
-          {"age": 22, "gross_monthly": 34000.0},
-          {"age": 24, "gross_monthly": 35500.0},
-          {"age": 26, "gross_monthly": 37000.0},
-          {"age": 28, "gross_monthly": 37500.0},
-          {"age": 30, "gross_monthly": 38000.0},
-          {"age": 35, "gross_monthly": 39000.0},
-          {"age": 40, "gross_monthly": 40000.0},
-          {"age": 45, "gross_monthly": 41000.0},
-          {"age": 50, "gross_monthly": 41500.0},
-          {"age": 55, "gross_monthly": 42000.0},
-          {"age": 60, "gross_monthly": 42000.0},
-          {"age": 67, "gross_monthly": 42000.0}
+          {
+            "age": 20,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 42000.0
+          }
         ],
-        "fitted_curve": {"function": "a + b * (age - start_age)", "parameters": {"a": 35207.17, "b": 185.1518}, "r_squared": 0.848},
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 34000.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 35500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 37500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 41500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 42000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 42000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 42376.25,
+            "c": 9362.5,
+            "k": 0.076266
+          },
+          "logarithmic_r_squared": 0.9929,
+          "parameters": {
+            "y_max": 42376.25,
+            "c": 9362.5,
+            "k": 0.076266
+          }
+        },
         "currency": "NOK",
         "reference_year": 2025,
         "includes_feriepenger": false,
@@ -2344,40 +4637,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 35000.0},
-          {"age": 22, "gross_monthly": 36000.0},
-          {"age": 24, "gross_monthly": 37500.0},
-          {"age": 26, "gross_monthly": 38500.0},
-          {"age": 28, "gross_monthly": 39000.0},
-          {"age": 30, "gross_monthly": 39500.0},
-          {"age": 35, "gross_monthly": 41000.0},
-          {"age": 40, "gross_monthly": 43000.0},
-          {"age": 45, "gross_monthly": 44000.0},
-          {"age": 50, "gross_monthly": 44500.0},
-          {"age": 55, "gross_monthly": 44500.0},
-          {"age": 60, "gross_monthly": 44000.0}
+          {
+            "age": 20,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 44000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 20, "gross_monthly": 35000.0},
-            {"age": 22, "gross_monthly": 36000.0},
-            {"age": 24, "gross_monthly": 37500.0},
-            {"age": 26, "gross_monthly": 38500.0},
-            {"age": 28, "gross_monthly": 39000.0},
-            {"age": 30, "gross_monthly": 39500.0},
-            {"age": 35, "gross_monthly": 41000.0},
-            {"age": 40, "gross_monthly": 43000.0},
-            {"age": 45, "gross_monthly": 44000.0},
-            {"age": 50, "gross_monthly": 44500.0},
-            {"age": 55, "gross_monthly": 44500.0},
-            {"age": 60, "gross_monthly": 44000.0}
+            {
+              "age": 20,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 36000.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 37500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 38500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 39500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 44500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 44500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 44000.0
+            }
           ],
-          "ceiling_age": 60,
+          "ceiling_age": 50,
           "ceiling_income": 44500.0,
-          "logarithmic_approximation": {"y_max": 45539.43, "c": 10686.15, "k": 0.064924},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 45539.43,
+            "c": 10686.15,
+            "k": 0.064924
+          },
           "logarithmic_r_squared": 0.9855,
-          "parameters": {"y_max": 45539.43, "c": 10686.15, "k": 0.064924}
+          "parameters": {
+            "y_max": 45539.43,
+            "c": 10686.15,
+            "k": 0.064924
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -2409,23 +4784,133 @@
       "average_gross_monthly": 38346.15,
       "total_growth_percent": 24.2,
       "income_curve": {
-        "archetype": "near_linear",
+        "archetype": "step_function",
         "anchor_points": [
-          {"age": 20, "gross_monthly": 33000.0},
-          {"age": 22, "gross_monthly": 34000.0},
-          {"age": 24, "gross_monthly": 35500.0},
-          {"age": 26, "gross_monthly": 37000.0},
-          {"age": 28, "gross_monthly": 37500.0},
-          {"age": 30, "gross_monthly": 38000.0},
-          {"age": 35, "gross_monthly": 39000.0},
-          {"age": 40, "gross_monthly": 40000.0},
-          {"age": 45, "gross_monthly": 40500.0},
-          {"age": 50, "gross_monthly": 41000.0},
-          {"age": 55, "gross_monthly": 41000.0},
-          {"age": 60, "gross_monthly": 41000.0},
-          {"age": 67, "gross_monthly": 41000.0}
+          {
+            "age": 20,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 40500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 41000.0
+          }
         ],
-        "fitted_curve": {"function": "a + b * (age - start_age)", "parameters": {"a": 35381.32, "b": 159.2682}, "r_squared": 0.7807},
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 34000.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 35500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 37500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 40500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 41000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 41000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 41200.53,
+            "c": 8342.16,
+            "k": 0.098331
+          },
+          "logarithmic_r_squared": 0.9947,
+          "parameters": {
+            "y_max": 41200.53,
+            "c": 8342.16,
+            "k": 0.098331
+          }
+        },
         "currency": "NOK",
         "reference_year": 2025,
         "includes_feriepenger": false,
@@ -2458,22 +4943,62 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 40000.0},
-          {"age": 26, "gross_monthly": 42000.0},
-          {"age": 28, "gross_monthly": 44500.0},
-          {"age": 30, "gross_monthly": 47000.0},
-          {"age": 33, "gross_monthly": 50500.0},
-          {"age": 36, "gross_monthly": 54000.0},
-          {"age": 40, "gross_monthly": 58000.0},
-          {"age": 45, "gross_monthly": 62000.0},
-          {"age": 50, "gross_monthly": 64000.0},
-          {"age": 55, "gross_monthly": 66000.0},
-          {"age": 60, "gross_monthly": 67000.0},
-          {"age": 65, "gross_monthly": 67500.0}
+          {
+            "age": 24,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 50500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 67500.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 38131.31, "b": 3530.488, "c": 0.5931},
+          "parameters": {
+            "a": 38131.31,
+            "b": 3530.488,
+            "c": 0.5931
+          },
           "r_squared": 0.9755
         },
         "currency": "NOK",
@@ -2508,40 +5033,122 @@
       "income_curve": {
         "archetype": "step_function",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 42000.0},
-          {"age": 26, "gross_monthly": 44000.0},
-          {"age": 28, "gross_monthly": 47000.0},
-          {"age": 30, "gross_monthly": 50500.0},
-          {"age": 33, "gross_monthly": 55000.0},
-          {"age": 36, "gross_monthly": 59000.0},
-          {"age": 40, "gross_monthly": 63000.0},
-          {"age": 45, "gross_monthly": 66000.0},
-          {"age": 50, "gross_monthly": 69000.0},
-          {"age": 55, "gross_monthly": 72000.0},
-          {"age": 60, "gross_monthly": 74000.0},
-          {"age": 65, "gross_monthly": 75000.0}
+          {
+            "age": 24,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 59000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 69000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 75000.0
+          }
         ],
         "fitted_curve": {
           "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
           "breakpoints": [
-            {"age": 24, "gross_monthly": 42000.0},
-            {"age": 26, "gross_monthly": 44000.0},
-            {"age": 28, "gross_monthly": 47000.0},
-            {"age": 30, "gross_monthly": 50500.0},
-            {"age": 33, "gross_monthly": 55000.0},
-            {"age": 36, "gross_monthly": 59000.0},
-            {"age": 40, "gross_monthly": 63000.0},
-            {"age": 45, "gross_monthly": 66000.0},
-            {"age": 50, "gross_monthly": 69000.0},
-            {"age": 55, "gross_monthly": 72000.0},
-            {"age": 60, "gross_monthly": 74000.0},
-            {"age": 65, "gross_monthly": 75000.0}
+            {
+              "age": 24,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 50500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 59000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 69000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 74000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 75000.0
+            }
           ],
           "ceiling_age": 65,
           "ceiling_income": 75000.0,
-          "logarithmic_approximation": {"y_max": 80893.97, "c": 39945.76, "k": 0.047839},
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 80893.97,
+            "c": 39945.76,
+            "k": 0.047839
+          },
           "logarithmic_r_squared": 0.9976,
-          "parameters": {"y_max": 80893.97, "c": 39945.76, "k": 0.047839}
+          "parameters": {
+            "y_max": 80893.97,
+            "c": 39945.76,
+            "k": 0.047839
+          }
         },
         "currency": "NOK",
         "reference_year": 2025,
@@ -2575,20 +5182,54 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 29, "gross_monthly": 45000.0},
-          {"age": 32, "gross_monthly": 52000.0},
-          {"age": 35, "gross_monthly": 60000.0},
-          {"age": 38, "gross_monthly": 67000.0},
-          {"age": 41, "gross_monthly": 73000.0},
-          {"age": 45, "gross_monthly": 79000.0},
-          {"age": 50, "gross_monthly": 85000.0},
-          {"age": 55, "gross_monthly": 89000.0},
-          {"age": 60, "gross_monthly": 90000.0},
-          {"age": 65, "gross_monthly": 90000.0}
+          {
+            "age": 29,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 79000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 89000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 42484.65, "b": 7616.7058, "c": 0.5372},
+          "parameters": {
+            "a": 42484.65,
+            "b": 7616.7058,
+            "c": 0.5372
+          },
           "r_squared": 0.9678
         },
         "currency": "NOK",
@@ -2623,20 +5264,54 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 29, "gross_monthly": 50000.0},
-          {"age": 32, "gross_monthly": 56000.0},
-          {"age": 35, "gross_monthly": 63000.0},
-          {"age": 38, "gross_monthly": 70000.0},
-          {"age": 41, "gross_monthly": 76000.0},
-          {"age": 45, "gross_monthly": 82000.0},
-          {"age": 50, "gross_monthly": 87000.0},
-          {"age": 55, "gross_monthly": 89000.0},
-          {"age": 60, "gross_monthly": 90000.0},
-          {"age": 65, "gross_monthly": 90000.0}
+          {
+            "age": 29,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 87000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 89000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 47408.66, "b": 7330.8488, "c": 0.5193},
+          "parameters": {
+            "a": 47408.66,
+            "b": 7330.8488,
+            "c": 0.5193
+          },
           "r_squared": 0.955
         },
         "currency": "NOK",
@@ -2671,20 +5346,54 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 36, "gross_monthly": 58000.0},
-          {"age": 38, "gross_monthly": 65000.0},
-          {"age": 40, "gross_monthly": 72000.0},
-          {"age": 43, "gross_monthly": 80000.0},
-          {"age": 46, "gross_monthly": 87000.0},
-          {"age": 50, "gross_monthly": 95000.0},
-          {"age": 54, "gross_monthly": 102000.0},
-          {"age": 58, "gross_monthly": 108000.0},
-          {"age": 62, "gross_monthly": 110000.0},
-          {"age": 67, "gross_monthly": 110000.0}
+          {
+            "age": 36,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 87000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 102000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 110000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 55498.45, "b": 8310.81, "c": 0.574},
+          "parameters": {
+            "a": 55498.45,
+            "b": 8310.81,
+            "c": 0.574
+          },
           "r_squared": 0.9802
         },
         "currency": "NOK",
@@ -2719,21 +5428,59 @@
       "income_curve": {
         "archetype": "gamma_lognormal",
         "anchor_points": [
-          {"age": 33, "gross_monthly": 42000.0},
-          {"age": 36, "gross_monthly": 58000.0},
-          {"age": 39, "gross_monthly": 72000.0},
-          {"age": 42, "gross_monthly": 85000.0},
-          {"age": 45, "gross_monthly": 95000.0},
-          {"age": 48, "gross_monthly": 100000.0},
-          {"age": 52, "gross_monthly": 95000.0},
-          {"age": 56, "gross_monthly": 85000.0},
-          {"age": 60, "gross_monthly": 72000.0},
-          {"age": 64, "gross_monthly": 60000.0},
-          {"age": 67, "gross_monthly": 50000.0}
+          {
+            "age": 33,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 50000.0
+          }
         ],
         "fitted_curve": {
           "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
-          "parameters": {"amplitude": 67321.85, "shape": 2.535, "scale": 5.5002, "baseline": 42865.79},
+          "parameters": {
+            "amplitude": 67321.85,
+            "shape": 2.535,
+            "scale": 5.5002,
+            "baseline": 42865.79
+          },
           "r_squared": 0.963
         },
         "currency": "NOK",
@@ -2768,22 +5515,63 @@
       "income_curve": {
         "archetype": "gamma_lognormal",
         "anchor_points": [
-          {"age": 24, "gross_monthly": 35000.0},
-          {"age": 27, "gross_monthly": 45000.0},
-          {"age": 30, "gross_monthly": 58000.0},
-          {"age": 33, "gross_monthly": 68000.0},
-          {"age": 36, "gross_monthly": 76000.0},
-          {"age": 40, "gross_monthly": 83000.0},
-          {"age": 44, "gross_monthly": 85000.0},
-          {"age": 48, "gross_monthly": 80000.0},
-          {"age": 52, "gross_monthly": 72000.0},
-          {"age": 56, "gross_monthly": 65000.0},
-          {"age": 60, "gross_monthly": 58000.0},
-          {"age": 65, "gross_monthly": 50000.0}
+          {
+            "age": 24,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 83000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 50000.0
+          }
         ],
         "fitted_curve": {
           "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
-          "parameters": {"amplitude": 80053.44, "shape": 2.144, "scale": 8.0564, "baseline": 35978.61},
+          "parameters": {
+            "amplitude": 80053.44,
+            "shape": 2.144,
+            "scale": 8.0564,
+            "baseline": 35978.61
+          },
           "r_squared": 0.9891
         },
         "currency": "NOK",
@@ -2818,22 +5606,64 @@
       "income_curve": {
         "archetype": "hump_shaped",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 18000.0},
-          {"age": 26, "gross_monthly": 22000.0},
-          {"age": 29, "gross_monthly": 25000.0},
-          {"age": 32, "gross_monthly": 27000.0},
-          {"age": 35, "gross_monthly": 29000.0},
-          {"age": 40, "gross_monthly": 31000.0},
-          {"age": 45, "gross_monthly": 32000.0},
-          {"age": 50, "gross_monthly": 32000.0},
-          {"age": 55, "gross_monthly": 31000.0},
-          {"age": 60, "gross_monthly": 29000.0},
-          {"age": 65, "gross_monthly": 27000.0},
-          {"age": 70, "gross_monthly": 24000.0}
+          {
+            "age": 23,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 24000.0
+          }
         ],
         "fitted_curve": {
           "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
-          "parameters": {"amplitude": 40044.74, "alpha": 1.0113, "beta": 0.8085, "baseline": 20627.72, "span": 47},
+          "parameters": {
+            "amplitude": 40044.74,
+            "alpha": 1.0113,
+            "beta": 0.8085,
+            "baseline": 20627.72,
+            "span": 47
+          },
           "r_squared": 0.9054
         },
         "currency": "NOK",
@@ -2868,22 +5698,62 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 25, "gross_monthly": 55000.0},
-          {"age": 27, "gross_monthly": 60000.0},
-          {"age": 30, "gross_monthly": 72000.0},
-          {"age": 33, "gross_monthly": 82000.0},
-          {"age": 36, "gross_monthly": 90000.0},
-          {"age": 40, "gross_monthly": 98000.0},
-          {"age": 44, "gross_monthly": 105000.0},
-          {"age": 48, "gross_monthly": 110000.0},
-          {"age": 52, "gross_monthly": 113000.0},
-          {"age": 56, "gross_monthly": 115000.0},
-          {"age": 60, "gross_monthly": 115000.0},
-          {"age": 64, "gross_monthly": 114000.0}
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 98000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 113000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 114000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 50041.09, "b": 11971.7473, "c": 0.4873},
+          "parameters": {
+            "a": 50041.09,
+            "b": 11971.7473,
+            "c": 0.4873
+          },
           "r_squared": 0.9606
         },
         "currency": "NOK",
@@ -2918,22 +5788,62 @@
       "income_curve": {
         "archetype": "concave_growth",
         "anchor_points": [
-          {"age": 23, "gross_monthly": 35000.0},
-          {"age": 25, "gross_monthly": 45000.0},
-          {"age": 28, "gross_monthly": 55000.0},
-          {"age": 31, "gross_monthly": 63000.0},
-          {"age": 34, "gross_monthly": 70000.0},
-          {"age": 38, "gross_monthly": 78000.0},
-          {"age": 42, "gross_monthly": 85000.0},
-          {"age": 46, "gross_monthly": 90000.0},
-          {"age": 50, "gross_monthly": 93000.0},
-          {"age": 55, "gross_monthly": 95000.0},
-          {"age": 60, "gross_monthly": 95000.0},
-          {"age": 64, "gross_monthly": 94000.0}
+          {
+            "age": 23,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 93000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 94000.0
+          }
         ],
         "fitted_curve": {
           "function": "a + b * (age - start_age)^c",
-          "parameters": {"a": 30633.75, "b": 13770.3574, "c": 0.4385},
+          "parameters": {
+            "a": 30633.75,
+            "b": 13770.3574,
+            "c": 0.4385
+          },
           "r_squared": 0.9674
         },
         "currency": "NOK",
@@ -2968,23 +5878,68 @@
       "income_curve": {
         "archetype": "hump_shaped",
         "anchor_points": [
-          {"age": 19, "gross_monthly": 25000.0},
-          {"age": 22, "gross_monthly": 33000.0},
-          {"age": 25, "gross_monthly": 40000.0},
-          {"age": 28, "gross_monthly": 47000.0},
-          {"age": 32, "gross_monthly": 53000.0},
-          {"age": 36, "gross_monthly": 58000.0},
-          {"age": 40, "gross_monthly": 62000.0},
-          {"age": 44, "gross_monthly": 63000.0},
-          {"age": 48, "gross_monthly": 60000.0},
-          {"age": 52, "gross_monthly": 55000.0},
-          {"age": 56, "gross_monthly": 48000.0},
-          {"age": 60, "gross_monthly": 42000.0},
-          {"age": 65, "gross_monthly": 35000.0}
+          {
+            "age": 19,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 35000.0
+          }
         ],
         "fitted_curve": {
           "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
-          "parameters": {"amplitude": 199249.15, "alpha": 1.3673, "beta": 1.2543, "baseline": 29836.41, "span": 46},
+          "parameters": {
+            "amplitude": 199249.15,
+            "alpha": 1.3673,
+            "beta": 1.2543,
+            "baseline": 29836.41,
+            "span": 46
+          },
           "r_squared": 0.9674
         },
         "currency": "NOK",
