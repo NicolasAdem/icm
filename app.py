@@ -62,7 +62,7 @@ from backend.model.model_simple import (
     InputPersonalia, InputIncome, InputProduct, InputProject, InputExpectedResults
 )
 
-from icm.backend.simulators.simulator import Simulator
+from backend.simulators.simulator import Simulator
 
 # Enhancement 07 — Input validation
 from backend.engines.input_validator import validate_simulate_request, validate_price_request

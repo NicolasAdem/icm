@@ -5,8 +5,8 @@ Converted from Simulator.java
 
 from model.utils import Utils
 from model.model_simple import HelpLabel
-from icm.backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
-from icm.backend.simulators.simulator_finances_of_person import SimulatorFinancesOfPerson
+from backend.simulators.simulator_life_of_person import SimulatorLifeOfPerson
+from backend.simulators.simulator_finances_of_person import SimulatorFinancesOfPerson
 
 
 class Simulator:
