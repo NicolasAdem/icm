@@ -46,11 +46,11 @@ export function onCountryChange(code) {
   const hasCurves = COUNTRIES_WITH_CURVES.has(code);
   let msg;
   if (hasEngine && hasCurves) {
-    msg = `${name} — dedicated tax engine active · local profession income curves active.`;
+    msg = `${name} — dedicated tax engine active · country-specific parameters loaded.`;
   } else if (hasEngine) {
-    msg = `${name} — dedicated tax engine active · profession curves use Belgian reference data.`;
+    msg = `${name} — dedicated tax engine active · shared profession parameters still in use.`;
   } else {
-    msg = `${name} — Belgian tax engine used as proxy · profession curves use Belgian reference data.`;
+    msg = `${name} — Belgian tax engine used as proxy · shared profession parameters still in use.`;
   }
   note.style.display = 'block';
   note.textContent   = msg;

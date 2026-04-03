@@ -314,9 +314,19 @@ class SimulatorFinancesOfPerson:
                     fraction = Utils.to_usable_double(
                         getattr(input_income, "fraction_of_time", 1.0), 1.0
                     )
-                    amount_weighted = engine_module.compute_net_monthly(
-                        amount, income_type, fraction
+                    engine_currency = getattr(engine_module, "ENGINE_CURRENCY", "EUR")
+                    taxable_amount = (
+                        Utils.convert_currency_amount(amount, "EUR", engine_currency)
+                        if engine_currency != "EUR"
+                        else amount
                     )
+                    amount_weighted = engine_module.compute_net_monthly(
+                        taxable_amount, income_type, fraction
+                    )
+                    if engine_currency != "EUR":
+                        amount_weighted = Utils.convert_currency_amount(
+                            amount_weighted, engine_currency, "EUR"
+                        )
                     amount_weighted = Utils.to_euro_amount(amount_weighted)
                 except Exception as exc:
                     self.tax_engine_fallbacks.append({
@@ -341,30 +351,48 @@ class SimulatorFinancesOfPerson:
             if input_income.is_professional():
                 profession = Utils.to_usable_string(input_income.profession, "")
                 params_profession = parameters.search_profession_using_name(profession)
-                if params_profession is not None:
-                    growth_per_year = Utils.to_usable_double(
-                        params_profession.income_growth_per_year, 0.0
-                    )
-                    income_when_retired = Utils.to_usable_double(
-                        params_profession.income_when_retired, 0.0
-                    )
-                    group_insurance_employer_fraction = Utils.to_usable_double(
-                        params_profession.group_insurance_employer_fraction, 0.0
-                    )
-                    # BUG FIX (Sprint E / Raichu): pass profession_name and country_code
-                    # so SimulatorIncome can activate age-indexed curve mode when the
-                    # profession is present in the country's curve data file.
-                    # country_code is resolved from input_data.country (set by _build_input
-                    # from the API request) or defaults to "BE".
-                    sim_income.initialize(
-                        income_type, amount_weighted,
-                        Utils.year_to_month(growth_per_year),
-                        growth_per_month_after_retirement,
-                        income_retirement_fraction, income_when_retired,
-                        group_insurance_employer_fraction,
-                        profession_name=profession,
-                        country_code=country_code,
-                    )
+                fallback_profession = parameters.search_profession_using_name("UNKNOWN")
+                profession_defaults = params_profession or fallback_profession
+
+                growth_per_year = Utils.to_usable_double(
+                    getattr(profession_defaults, "income_growth_per_year", 0.0), 0.0
+                )
+                income_when_retired = Utils.to_usable_double(
+                    getattr(profession_defaults, "income_when_retired", 0.0), 0.0
+                )
+                group_insurance_employer_fraction = Utils.to_usable_double(
+                    getattr(profession_defaults, "group_insurance_employer_fraction", 0.0), 0.0
+                )
+
+                # When the profession exists only in the curve dataset, use the
+                # curve's average growth as the flat-growth fallback instead of
+                # silently dropping to an uninitialised zero-income stream.
+                if params_profession is None:
+                    try:
+                        from engines.profession_curve_engine import ProfessionCurveEngine  # noqa: PLC0415
+
+                        curve_growth = ProfessionCurveEngine.instance(country_code).average_growth_per_year(
+                            profession
+                        )
+                        if curve_growth is not None:
+                            growth_per_year = Utils.to_usable_double(curve_growth, growth_per_year)
+                    except Exception:
+                        pass
+
+                # BUG FIX (Sprint E / Raichu): pass profession_name and country_code
+                # so SimulatorIncome can activate age-indexed curve mode when the
+                # profession is present in the country's curve data file.
+                # country_code is resolved from input_data.country (set by _build_input
+                # from the API request) or defaults to "BE".
+                sim_income.initialize(
+                    income_type, amount_weighted,
+                    Utils.year_to_month(growth_per_year),
+                    growth_per_month_after_retirement,
+                    income_retirement_fraction, income_when_retired,
+                    group_insurance_employer_fraction,
+                    profession_name=profession,
+                    country_code=country_code,
+                )
             else:
                 growth_per_year = Utils.to_usable_double(parameters.income_other_growth_per_year, 0.0)
                 sim_income.initialize(

@@ -54,6 +54,13 @@ class Utils:
         (90.0, "Very High"),
     ]
 
+    # Fixed reference FX rates used by country datasets and non-EUR tax engines.
+    # Rates are expressed as units of local currency per EUR.
+    CURRENCY_PER_EUR: dict[str, float] = {
+        "EUR": 1.0,
+        "DKK": 7.46,
+    }
+
     # ------------------------------------------------------------------ #
     # Rounding / conversion
     # ------------------------------------------------------------------ #
@@ -68,6 +75,35 @@ class Utils:
     @staticmethod
     def round_value(value: float, decimals: int) -> float:
         return round(float(value), decimals)
+
+    @classmethod
+    def convert_currency_amount(
+        cls,
+        value: float,
+        from_currency: str = "EUR",
+        to_currency: str = "EUR",
+    ) -> float:
+        """
+        Convert a monetary amount using the model's fixed reference FX table.
+
+        Rates are stored as currency-units-per-EUR, so conversion always goes
+        through an EUR reference amount first.
+        """
+        if value is None:
+            return 0.0
+
+        source = (from_currency or "EUR").upper().strip()
+        target = (to_currency or "EUR").upper().strip()
+        if source == target:
+            return cls.to_euro_amount(value)
+
+        if source not in cls.CURRENCY_PER_EUR:
+            raise ValueError(f"Unsupported source currency '{source}'.")
+        if target not in cls.CURRENCY_PER_EUR:
+            raise ValueError(f"Unsupported target currency '{target}'.")
+
+        amount_in_eur = float(value) / cls.CURRENCY_PER_EUR[source]
+        return cls.to_euro_amount(amount_in_eur * cls.CURRENCY_PER_EUR[target])
 
     @staticmethod
     def year_to_month(rate_per_year: Optional[float]) -> float:

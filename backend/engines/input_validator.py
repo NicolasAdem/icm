@@ -227,8 +227,8 @@ def validate_simulate_request(data: dict) -> list[str]:
     # The sign convention is: these are entered as positive amounts,
     # and the server applies the correct sign internally.
     non_negative_balance_fields = [
-        "ingCurrentBal", "ingSavingsBal", "ingInvestmentBal",
-        "ingCreditBal", "elsSavingsBal", "elsCreditBal",
+        "primaryCurrentBal", "primarySavingsBal", "primaryInvestBal",
+        "primaryCreditBal", "elsSavingsBal", "elsInvestmentBal", "elsCreditBal",
         "projectCredit", "projectOwnFunds",
     ]
     for field in non_negative_balance_fields:
@@ -242,7 +242,7 @@ def validate_simulate_request(data: dict) -> list[str]:
 
     # ── 6. Rate fields — must be between 0.0 and 1.0 ─────────────────────────
     rate_fields = [
-        "ingCreditRate", "elsCreditRate",
+        "primaryCreditRate", "elsCreditRate",
         "projectRate",
         "assetRatePerYear",
     ]
@@ -257,6 +257,15 @@ def validate_simulate_request(data: dict) -> list[str]:
                 )
 
     # ── 7. Project-specific validation ───────────────────────────────────────
+    primary_credit_holders = data.get("primaryCreditHolders")
+    if primary_credit_holders is not None:
+        holders = _as_int(primary_credit_holders, 0)
+        if not _is_numeric(primary_credit_holders) or not (1 <= holders <= 8):
+            errors.append(
+                f"'primaryCreditHolders' must be an integer between 1 and 8, "
+                f"got '{primary_credit_holders}'."
+            )
+
     has_project = bool(data.get("hasProject"))
     if has_project:
         # Credit amount

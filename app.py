@@ -73,6 +73,10 @@ from backend.engines.tax.tax_engine_registry import (
     has_dedicated_engine,
     list_supported_countries,
 )
+from backend.engines.profession_curve_registry import (
+    get_curve_path,
+    has_dedicated_curves,
+)
 
 # ── Logging setup ────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -339,6 +343,28 @@ def _build_institution_registry() -> None:
 _build_institution_registry()
 
 
+def _resolve_request_country_code(default: str = "BE") -> str:
+    """
+    Resolve the request country from query params first, then JSON body.
+
+    This keeps GET /parameters country-aware while preserving the existing
+    POST body contract for /simulate, /price, and /simulate/scenarios.
+    Unknown or missing values are normalized later by the merge layer.
+    """
+    try:
+        country_from_query = request.args.get("country")
+        if country_from_query:
+            return str(country_from_query).upper().strip()
+    except Exception:
+        pass
+
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+        return str(data.get("country", default)).upper().strip()
+    except Exception:
+        return default
+
+
 def _get_parameters_for_request() -> Parameters:
     """
     Return the merged Parameters for the current request.
@@ -351,12 +377,7 @@ def _get_parameters_for_request() -> Parameters:
     Falls back gracefully: unknown country → Belgian data, unknown institution → no overrides.
     Always returns a valid Parameters object.
     """
-    # Parse country from request body — Flask caches get_json() so this is free.
-    try:
-        data = request.get_json(force=True, silent=True) or {}
-        country_code = str(data.get("country", "BE")).upper().strip()
-    except Exception:
-        country_code = "BE"
+    country_code = _resolve_request_country_code()
 
     institution_id = getattr(g, "institution_id", None)
 
@@ -388,6 +409,77 @@ def _get_score_rescale_divisor(parameters: Parameters) -> float:
     return divisor_f if abs(divisor_f) > Utils.EPSILON else Utils.SCORE_RESCALE_DIVISOR
 
 
+def _list_full_model_countries() -> list[str]:
+    """
+    Countries with a calibrated end-to-end browser model:
+    dedicated country layer, dedicated tax engine, and dedicated profession curves.
+    """
+    return [
+        code
+        for code in list_supported_countries()
+        if code in _COUNTRY_RAW and has_dedicated_engine(code) and has_dedicated_curves(code)
+    ]
+
+
+def _has_full_country_model(country_code: str) -> bool:
+    code = str(country_code or "BE").upper().strip()
+    return code in _list_full_model_countries()
+
+
+def _country_not_ready_error(country_code: str) -> str:
+    supported = ", ".join(_list_full_model_countries())
+    code = str(country_code or "BE").upper().strip()
+    return (
+        f"Country '{code}' is not fully calibrated in ICM yet. "
+        f"Supported browser simulation countries: {supported}."
+    )
+
+
+def _load_curve_professions_for_country(country_code: str) -> list[dict]:
+    """
+    Return profession catalog entries from the country's curve dataset.
+
+    incomeAtStart is normalized to EUR so the browser keeps sending EUR inputs
+    even when the source dataset is stored in a local currency such as DKK.
+    """
+    code = str(country_code or "BE").upper().strip()
+    if not _has_full_country_model(code):
+        return []
+
+    curve_path = get_curve_path(code)
+    try:
+        with open(curve_path, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except Exception as exc:
+        log.warning("Could not load profession curve catalog for %s: %s", code, exc)
+        return []
+
+    metadata = raw.get("metadata") or {}
+    dataset_currency = str(metadata.get("currency") or "EUR").upper().strip()
+    catalog = []
+    for prof in raw.get("professions", []):
+        name = prof.get("name")
+        income_at_start = prof.get("income_at_start")
+        if not name or income_at_start is None:
+            continue
+        try:
+            income_at_start_eur = Utils.convert_currency_amount(
+                income_at_start,
+                dataset_currency,
+                "EUR",
+            )
+        except ValueError:
+            continue
+        catalog.append({
+            "name": name,
+            "employmentType": prof.get("employment_type"),
+            "incomeAtStart": income_at_start_eur,
+            "sourceCurrency": dataset_currency,
+        })
+
+    return sorted(catalog, key=lambda prof: str(prof.get("name", "")).lower())
+
+
 def _build_model_meta(
     parameters: Parameters,
     country_code: str,
@@ -398,10 +490,15 @@ def _build_model_meta(
     requested_country = str(country_code or "BE").upper().strip()
     resolved_country = requested_country if requested_country in _COUNTRY_RAW else "BE"
     dedicated_engine = has_dedicated_engine(requested_country)
+    dedicated_curves = has_dedicated_curves(requested_country)
     model_warnings = list(warnings or [])
     if not dedicated_engine:
         model_warnings.append(
             f"No dedicated tax engine for {requested_country}; Belgian proxy logic may be used."
+        )
+    if not dedicated_curves:
+        model_warnings.append(
+            f"No dedicated profession curves for {requested_country}; fallback profession logic may be used."
         )
     if requested_country not in _COUNTRY_RAW:
         model_warnings.append(
@@ -416,6 +513,7 @@ def _build_model_meta(
         "parameterEffectiveFrom": getattr(parameters, "effective_from", None),
         "scoreRescaleDivisor": _get_score_rescale_divisor(parameters),
         "hasDedicatedTaxEngine": dedicated_engine,
+        "hasDedicatedProfessionCurves": dedicated_curves,
         "warnings": model_warnings,
         "scenario": scenario,
     }
@@ -519,14 +617,18 @@ def get_parameters():
     if not _PARAMS_OK:
         return jsonify({"error": "parameters.json not loaded"}), 500
 
+    requested_country = _resolve_request_country_code()
+    resolved_country = requested_country if requested_country in _COUNTRY_RAW else "BE"
     params = _get_parameters_for_request()
     institution_id = getattr(g, "institution_id", None)
 
-    professions = [
-        {"name": p.name, "code": p.code, "incomeAtStart": p.income_at_start}
-        for p in params.profession_list
-        if p.name and p.income_at_start is not None
-    ]
+    professions = _load_curve_professions_for_country(resolved_country)
+    if not professions:
+        professions = [
+            {"name": p.name, "code": p.code, "incomeAtStart": p.income_at_start}
+            for p in params.profession_list
+            if p.name and p.income_at_start is not None
+        ]
     income_types = [
         {"name": i.name, "weight": i.weight, "typeOfEuro": i.type_of_euro}
         for i in params.income_list
@@ -546,6 +648,8 @@ def get_parameters():
     ]
     return jsonify({
         "institution":         institution_id or "default",
+        "countryRequested":    requested_country,
+        "countryResolved":     resolved_country,
         "professions":         professions,
         "incomeTypes":         income_types,
         "productsAtPrimary":   products_at_primary,
@@ -556,7 +660,8 @@ def get_parameters():
         "scoreRescaleDivisor": _get_score_rescale_divisor(params),
         "version":             params.version,
         "effectiveFrom":       params.effective_from,
-        "supportedCountries":  list_supported_countries(),
+        "supportedCountries":  _list_full_model_countries(),
+        "allAcceptedCountries": list_supported_countries(),
     })
 
 
@@ -625,7 +730,28 @@ def _parse_birth_date(data: dict) -> date:
 # ENHANCEMENT 03 — Multiple income streams
 # ══════════════════════════════════════════════════════════════════════════════
 
-def _parse_income_list(data: dict) -> list:
+def _canonical_income_type_from_profession(
+    country_code: str,
+    profession_name: str | None,
+) -> str | None:
+    if not profession_name:
+        return None
+
+    for prof in _load_curve_professions_for_country(country_code):
+        if prof.get("name") != profession_name:
+            continue
+        employment_type = str(prof.get("employmentType") or "").upper().strip()
+        if employment_type == "EMPLOYEESALARY":
+            return "EmployeeSalary"
+        if employment_type == "SELFEMPLOYEDINCOME":
+            return "SelfEmployedIncome"
+        if employment_type == "CIVILSERVANT":
+            return "CivilServant"
+        return None
+    return None
+
+
+def _parse_income_list(data: dict, country_code: str = "BE") -> list:
     """
     Build a list of InputIncome objects from the request payload.
 
@@ -653,8 +779,11 @@ def _parse_income_list(data: dict) -> list:
                 log.warning("incomeList[%d] has no positive amount — skipping.", idx)
                 continue
             inc = InputIncome()
-            inc.type             = str(entry.get("type", "EmployeeSalary"))
             inc.profession       = str(entry.get("profession") or "EMPLOYEE PRIVATE SECTOR")
+            inc.type             = (
+                _canonical_income_type_from_profession(country_code, inc.profession)
+                or str(entry.get("type", "EmployeeSalary"))
+            )
             inc.fraction_of_time = float(entry.get("fractionOfTime", 1.0))
             inc.amount           = amount
             result.append(inc)
@@ -677,7 +806,10 @@ def _parse_income_list(data: dict) -> list:
 
     if income_amount is not None and float(income_amount) > 0:
         inc = InputIncome()
-        inc.type             = income_type
+        inc.type             = (
+            _canonical_income_type_from_profession(country_code, profession)
+            or income_type
+        )
         inc.profession       = profession
         inc.fraction_of_time = fraction
         inc.amount           = float(income_amount)
@@ -756,7 +888,7 @@ def _build_input(data: dict) -> Input:
     input_obj.personalia = personalia
 
     # ── Income (Enhancement 03) ───────────────────────────────────────────
-    input_obj.income_list = _parse_income_list(data)
+    input_obj.income_list = _parse_income_list(data, _country_code)
 
     # ── Helper: add a product only when balance is meaningful ─────────────
     def _add_product(product_list, name, balance, extra=None):
@@ -786,6 +918,7 @@ def _build_input(data: dict) -> Input:
     crd_bal = float(data.get("primaryCreditBal", 0))
     if crd_bal > 0:
         _add_product(input_obj.product_at_primary_list, "Primary Credit", -abs(crd_bal), {
+            "number_of_holders":                      int(data.get("primaryCreditHolders", 1)),
             "liability_type":                         "Constant",
             "liability_rate_per_year":                float(data.get("primaryCreditRate", 0.03)),
             "liability_remaining_maturity_in_months": int(data.get("primaryCreditMonths", 87)),
@@ -794,6 +927,8 @@ def _build_input(data: dict) -> Input:
     # ── Products elsewhere ────────────────────────────────────────────────
     _add_product(input_obj.product_elsewhere_list, "Savings Account",
                  float(data.get("elsSavingsBal", 0)))
+    _add_product(input_obj.product_elsewhere_list, "Investment",
+                 float(data.get("elsInvestmentBal", 0)))
 
     els_crd = float(data.get("elsCreditBal", 0))
     if els_crd > 0:
@@ -1338,6 +1473,8 @@ def simulate():
     if errors:
         log.warning("Validation failed for /simulate (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
+    if not _has_full_country_model(data.get("country", "BE")):
+        return jsonify({"errors": [_country_not_ready_error(data.get("country", "BE"))]}), 400
 
     try:
         input_obj = _build_input(data)
@@ -1397,6 +1534,8 @@ def simulate_scenarios():
     if errors:
         log.warning("Validation failed for /simulate/scenarios (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
+    if not _has_full_country_model(data.get("country", "BE")):
+        return jsonify({"errors": [_country_not_ready_error(data.get("country", "BE"))]}), 400
 
     try:
         input_obj = _build_input(data)
@@ -1452,6 +1591,8 @@ def price():
     if errors:
         log.warning("Validation failed for /price (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
+    if not _has_full_country_model(data.get("country", "BE")):
+        return jsonify({"errors": [_country_not_ready_error(data.get("country", "BE"))]}), 400
 
     roe_target = float(data.get("roe_target", 0.14))
 

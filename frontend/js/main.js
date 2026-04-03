@@ -48,13 +48,30 @@ import {
 window.setView        = (v, btn)  => setView(v, btn);
 window.switchTab      = (n, el)   => switchTab(n, el);
 window.setScenView    = (v, el)   => setScenView(v, el);
-window.onCountryChange= (code)    => { onCountryChange(code); maybeAutoRun(); };
 window.toggleCal      = ()        => toggleCal();
 window.calShiftMonth  = d         => calShiftMonth(d);
 window.calGoToday     = ()        => calGoToday();
 window.stepDep        = d         => stepDep(d, maybeAutoRun);
 window.stepField      = (id, d, min, max) => stepField(id, d, min, max, maybeAutoRun);
 window.nudge          = (id, d)   => nudge(id, d, maybeAutoRun);
+
+async function loadParametersForCountry(countryCode) {
+  try {
+    const params = await api.parameters(countryCode);
+    state.params = params;
+    rebuildAllIncomeRowDropdowns({ refreshSuggestedAmount: true });
+    console.log('[ICM] Parameters loaded:', params);
+  } catch (e) {
+    console.warn('[ICM] Could not load /parameters for country', countryCode, '— using existing dropdown state');
+    rebuildAllIncomeRowDropdowns();
+  }
+}
+
+window.onCountryChange = async (code) => {
+  onCountryChange(code);
+  await loadParametersForCountry(code);
+  maybeAutoRun();
+};
 
 /* ─────────────────────────────────────────────────────────────
    DEPENDANT EVENTS
@@ -311,10 +328,9 @@ window.addEventListener('resize', () => {
 
   /* Load server parameters, then fire the initial simulation */
   try {
-    const params = await api.parameters();
-    state.params = params;
-    rebuildAllIncomeRowDropdowns();
-    console.log('[ICM] Parameters loaded:', params);
+    const initialCountry = document.getElementById('country')?.value || 'BE';
+    onCountryChange(initialCountry);
+    await loadParametersForCountry(initialCountry);
   } catch (e) {
     console.warn('[ICM] Could not load /parameters — using static dropdowns');
     rebuildAllIncomeRowDropdowns();

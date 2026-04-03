@@ -21,6 +21,7 @@ import {
 ───────────────────────────────────────────────────────────── */
 
 let _incomeRowCounter = 0;
+const _CURVE_TYPE_KEYS = new Set(['EMPLOYEESALARY', 'SELFEMPLOYEDINCOME', 'CIVILSERVANT']);
 
 /**
  * Convert ALL CAPS profession names to Title Case for display.
@@ -28,6 +29,69 @@ let _incomeRowCounter = 0;
  */
 function _toTitleCase(str) {
   return str.toLowerCase().replace(/(?:^|\s)\S/g, c => c.toUpperCase());
+}
+
+function _normaliseIncomeType(type) {
+  return (type || '').toString().toUpperCase().replace(/\s+/g, '');
+}
+
+function _availableProfessions(typeName = null) {
+  const all = (state.params && state.params.professions && state.params.professions.length)
+    ? state.params.professions
+    : STATIC_PROFESSIONS.map(name => ({ name, incomeAtStart: null, employmentType: null }));
+
+  const typeKey = _normaliseIncomeType(typeName);
+  if (!_CURVE_TYPE_KEYS.has(typeKey)) return all;
+
+  const filtered = all.filter(prof => _normaliseIncomeType(prof.employmentType) === typeKey);
+  return filtered.length ? filtered : all;
+}
+
+function _findProfession(name) {
+  return _availableProfessions().find(prof => prof.name === name) || null;
+}
+
+function _defaultProfessionName(typeName = null) {
+  return _availableProfessions(typeName)[0]?.name || 'EMPLOYEE PRIVATE SECTOR';
+}
+
+function _shouldRefreshSuggestedAmount(input) {
+  return input && input.dataset.userEdited !== '1';
+}
+
+function _syncSuggestedAmount(row, professionName) {
+  const amtInput = row.querySelector('.income-amount-inp');
+  const prof = _findProfession(professionName);
+  if (!amtInput || !prof || prof.incomeAtStart == null || !_shouldRefreshSuggestedAmount(amtInput)) {
+    return;
+  }
+  amtInput.value = prof.incomeAtStart;
+  amtInput.dataset.userEdited = '0';
+}
+
+function _ensureValidProfessionSelection(row, { refreshSuggestedAmount = false } = {}) {
+  const typeSel = row.querySelector('.income-type-sel');
+  const profSel = row.querySelector('.income-prof-sel');
+  const profInp = row.querySelector('.income-prof-ta');
+  if (!typeSel || !profSel || !profInp) return;
+
+  if (!PROFESSIONAL_TYPES.has(typeSel.value)) {
+    profInp.value = _toTitleCase(profSel.value || _defaultProfessionName(typeSel.value));
+    return;
+  }
+
+  const professionNames = _availableProfessions(typeSel.value).map(prof => prof.name);
+  const previousProfession = profSel.value;
+  const nextProfession = professionNames.includes(previousProfession)
+    ? previousProfession
+    : _defaultProfessionName(typeSel.value);
+
+  profSel.value = nextProfession;
+  profInp.value = _toTitleCase(nextProfession);
+
+  if (refreshSuggestedAmount || nextProfession !== previousProfession) {
+    _syncSuggestedAmount(row, nextProfession);
+  }
 }
 
 /**
@@ -52,13 +116,14 @@ function _incomeTypeOptionsHTML(selectedType) {
 /**
  * Rebuild all income row dropdowns — called after /parameters loads.
  */
-export function rebuildAllIncomeRowDropdowns() {
+export function rebuildAllIncomeRowDropdowns(options = {}) {
   document.querySelectorAll('.income-row').forEach(row => {
     const typeSel = row.querySelector('.income-type-sel');
     const profSel = row.querySelector('.income-prof-sel');
     if (!typeSel || !profSel) return;
     const curType = typeSel.value;
     typeSel.innerHTML = _incomeTypeOptionsHTML(curType);
+    _ensureValidProfessionSelection(row, options);
     _buildTypeaheadList(row);
     _updateRowProfVisibility(row);
   });
@@ -70,10 +135,9 @@ export function rebuildAllIncomeRowDropdowns() {
 function _buildTypeaheadList(row) {
   const list   = row.querySelector('.prof-ta-list');
   const hidden = row.querySelector('.income-prof-sel');
+  const typeSel = row.querySelector('.income-type-sel');
   if (!list || !hidden) return;
-  const profs = (state.params && state.params.professions && state.params.professions.length)
-    ? state.params.professions.map(p => p.name)
-    : STATIC_PROFESSIONS;
+  const profs = _availableProfessions(typeSel?.value).map(prof => prof.name);
   list.querySelectorAll('.prof-ta-item').forEach(li => li.remove());
   profs.forEach(name => {
     const li = document.createElement('li');
@@ -187,18 +251,29 @@ function _updateRowProfVisibility(row) {
   row.classList.toggle('no-prof', !isPro);
 }
 
+function _syncTypeFromProfession(row, professionName) {
+  const typeSel = row.querySelector('.income-type-sel');
+  const prof = _findProfession(professionName);
+  const targetType = prof?.employmentType;
+  if (!typeSel || !_CURVE_TYPE_KEYS.has(_normaliseIncomeType(targetType))) return;
+  if (_normaliseIncomeType(typeSel.value) === _normaliseIncomeType(targetType)) return;
+  typeSel.value = targetType === 'EMPLOYEESALARY'
+    ? 'EmployeeSalary'
+    : targetType === 'SELFEMPLOYEDINCOME'
+      ? 'SelfEmployedIncome'
+      : 'CivilServant';
+}
+
 /**
  * Suggest a default income amount when profession changes within a row.
  */
 function _onProfessionChange(row) {
-  if (!state.params || !state.params.professions) return;
   const profSel  = row.querySelector('.income-prof-sel');
-  const amtInput = row.querySelector('.income-amount-inp');
-  if (!profSel || !amtInput) return;
-  const prof = state.params.professions.find(p => p.name === profSel.value);
-  if (prof && prof.incomeAtStart) {
-    amtInput.value = prof.incomeAtStart;
-  }
+  if (!profSel) return;
+  _syncTypeFromProfession(row, profSel.value);
+  _buildTypeaheadList(row);
+  _updateRowProfVisibility(row);
+  _syncSuggestedAmount(row, profSel.value);
 }
 
 /**
@@ -324,6 +399,8 @@ export function addIncomeRow(opts = {}, onChangeCb = () => {}) {
 
   /* ── Type change: show/hide profession, auto-run ── */
   row.querySelector('.income-type-sel').addEventListener('change', () => {
+    _ensureValidProfessionSelection(row);
+    _buildTypeaheadList(row);
     _updateRowProfVisibility(row);
     onChangeCb();
   });
@@ -335,7 +412,10 @@ export function addIncomeRow(opts = {}, onChangeCb = () => {}) {
   });
 
   /* ── Amount / fraction changes: auto-run ── */
-  row.querySelector('.income-amount-inp').addEventListener('input', onChangeCb);
+  row.querySelector('.income-amount-inp').addEventListener('input', e => {
+    e.target.dataset.userEdited = '1';
+    onChangeCb();
+  });
   row.querySelector('.income-frac-inp').addEventListener('input', onChangeCb);
 
   /* ── Remove button ── */

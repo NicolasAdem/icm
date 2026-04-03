@@ -59,8 +59,9 @@ export async function scenarios(p) {
  * GET /parameters — load server-side profession and income-type lists.
  * @returns {Object}  Parameters object (or null on failure)
  */
-export async function parameters() {
-  const res  = await fetch(`${API}/parameters`);
+export async function parameters(countryCode = 'BE') {
+  const qs = new URLSearchParams({ country: countryCode || 'BE' });
+  const res  = await fetch(`${API}/parameters?${qs.toString()}`);
   const data = await res.json();
   return data;
 }

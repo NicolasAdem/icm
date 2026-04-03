@@ -100,6 +100,25 @@ class TestHealth(unittest.TestCase):
 
 
 @unittest.skipUnless(_APP_AVAILABLE and _PARAMS_LOADED, "app.py or parameters.json not available")
+class TestParameters(unittest.TestCase):
+    def test_parameters_default_to_belgium(self):
+        data = json.loads(_client().get("/parameters").data)
+        self.assertEqual(data.get("countryRequested"), "BE")
+        self.assertEqual(data.get("countryResolved"), "BE")
+        self.assertGreater(len(data.get("professions", [])), 50)
+        self.assertIn("employmentType", data["professions"][0])
+
+    def test_parameters_honor_country_query_string(self):
+        data = json.loads(_client().get("/parameters?country=NL").data)
+        self.assertEqual(data.get("countryRequested"), "NL")
+        self.assertEqual(data.get("countryResolved"), "NL")
+        self.assertEqual(data.get("ageOfRetirement"), 67)
+        self.assertGreater(len(data.get("professions", [])), 40)
+        self.assertNotIn("SE", data.get("supportedCountries", []))
+        self.assertIn("DK", data.get("supportedCountries", []))
+
+
+@unittest.skipUnless(_APP_AVAILABLE and _PARAMS_LOADED, "app.py or parameters.json not available")
 class TestSimulate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -128,6 +147,13 @@ class TestSimulate(unittest.TestCase):
         res = _post(_client(), "/simulate", {})
         self.assertEqual(res.status_code, 400)
         self.assertIn("errors", json.loads(res.data))
+
+    def test_simulate_rejects_country_without_full_model(self):
+        res = _post(_client(), "/simulate", {**_VALID_BODY, "country": "SE"})
+        self.assertEqual(res.status_code, 400)
+        body = json.loads(res.data)
+        self.assertIn("errors", body)
+        self.assertIn("not fully calibrated", body["errors"][0])
 
     def test_simulate_model_meta_present(self):
         meta = self.data.get("modelMeta", {})

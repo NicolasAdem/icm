@@ -93,6 +93,10 @@ _NET_INCOME_FLOOR_RATE: float = 0.33
 
 _MONTHS: int = 12
 
+# Public metadata used by the simulator to convert EUR model inputs before
+# invoking this non-EUR tax engine.
+ENGINE_CURRENCY: str = "DKK"
+
 # ── Derived bracket threshold ─────────────────────────────────────────────────
 # The topskat applies to personal income (PI = gross - AM-bidrag) above DKK 588,900.
 # To drive _apply_pit_brackets with net taxable income (PI − employment_deduction
