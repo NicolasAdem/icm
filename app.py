@@ -78,6 +78,12 @@ from backend.engines.profession_curve_registry import (
     has_dedicated_curves,
 )
 
+# Currency middleware — imported here so the converter is pre-warmed at startup
+# (live ECB rate fetched once) before the first request arrives.
+# The engine itself imports get_converter() internally; this import just ensures
+# the singleton is initialised at a predictable point in the startup sequence.
+from backend.data.currency_middleware import get_converter as _init_currency_converter
+
 # ── Logging setup ────────────────────────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
@@ -163,6 +169,26 @@ except FileNotFoundError as _e:
     log.error("FATAL: %s", _e)
     PARAMETERS = None  # type: ignore[assignment]
     _PARAMS_OK = False
+
+
+# ── Currency converter startup ────────────────────────────────────────────────
+# Pre-warm the shared CurrencyConverter singleton so the live ECB rate fetch
+# happens at server startup rather than on the first income curve evaluation.
+# If the network is unavailable, the converter falls back to hardcoded 2026-04
+# rates automatically — no action required.
+try:
+    _currency_converter = _init_currency_converter()
+    log.info(
+        "Currency converter ready  (source: %s, date: %s).",
+        _currency_converter._rate_source,
+        _currency_converter._rate_date or "fallback",
+    )
+except Exception as _exc:
+    log.warning(
+        "Currency converter startup failed: %s  "
+        "Fallback rates (2026-04) will be used for non-EUR countries (CH, DK, GB, NO, SE).",
+        _exc,
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════

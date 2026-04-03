@@ -54,11 +54,18 @@ class Utils:
         (90.0, "Very High"),
     ]
 
-    # Fixed reference FX rates used by country datasets and non-EUR tax engines.
-    # Rates are expressed as units of local currency per EUR.
+    # Fixed reference FX rates used as a fallback by convert_currency_amount()
+    # when the live CurrencyConverter is unavailable.
+    # Rates are expressed as units of local currency per EUR (2026-04 snapshot).
+    # convert_currency_amount() prefers live ECB rates from CurrencyConverter;
+    # these hardcoded values are only used if the middleware cannot be imported.
     CURRENCY_PER_EUR: dict[str, float] = {
         "EUR": 1.0,
-        "DKK": 7.46,
+        "CHF": 0.934,    # 1 EUR ≈ 0.934 CHF
+        "DKK": 7.461,    # 1 EUR ≈ 7.461 DKK  (quasi-fixed ECB peg)
+        "GBP": 0.838,    # 1 EUR ≈ 0.838 GBP
+        "NOK": 11.62,    # 1 EUR ≈ 11.62 NOK
+        "SEK": 11.38,    # 1 EUR ≈ 11.38 SEK
     }
 
     # ------------------------------------------------------------------ #
@@ -84,10 +91,18 @@ class Utils:
         to_currency: str = "EUR",
     ) -> float:
         """
-        Convert a monetary amount using the model's fixed reference FX table.
+        Convert a monetary amount to the target currency.
 
-        Rates are stored as currency-units-per-EUR, so conversion always goes
-        through an EUR reference amount first.
+        Rate resolution order
+        ─────────────────────
+        1. Live ECB rates via CurrencyConverter (data/currency_middleware.py).
+           This is the shared singleton pre-warmed at server startup, so the
+           live-rate fetch does not happen inline on this call.
+        2. CURRENCY_PER_EUR hardcoded table — used if the middleware cannot be
+           imported (e.g. during isolated unit tests or before server startup).
+
+        Raises ValueError if the source or target currency is not in either
+        the live rate table or CURRENCY_PER_EUR.
         """
         if value is None:
             return 0.0
@@ -97,6 +112,30 @@ class Utils:
         if source == target:
             return cls.to_euro_amount(value)
 
+        # ── Prefer live rates from the shared CurrencyConverter singleton ───
+        # The converter knows EUR↔CHF/DKK/GBP/NOK/SEK; for pairs it does not
+        # know it raises ValueError, which we let propagate as a true error.
+        try:
+            from data.currency_middleware import get_converter  # noqa: PLC0415
+            converter = get_converter()
+            if source == "EUR":
+                # EUR → native: invert the to_eur rate
+                rate_native_per_eur = converter._rates_per_eur.get(target)
+                if rate_native_per_eur is not None:
+                    return cls.to_euro_amount(float(value) * rate_native_per_eur)
+            elif target == "EUR":
+                # native → EUR: direct call
+                return converter.to_eur(float(value), source)
+            else:
+                # Cross-rate: go through EUR
+                value_in_eur = converter.to_eur(float(value), source)
+                rate_native_per_eur = converter._rates_per_eur.get(target)
+                if rate_native_per_eur is not None:
+                    return cls.to_euro_amount(value_in_eur * rate_native_per_eur)
+        except ImportError:
+            pass  # middleware not available — fall through to hardcoded table
+
+        # ── Fallback: hardcoded CURRENCY_PER_EUR table ───────────────────────
         if source not in cls.CURRENCY_PER_EUR:
             raise ValueError(f"Unsupported source currency '{source}'.")
         if target not in cls.CURRENCY_PER_EUR:

@@ -22,6 +22,15 @@ delegated to profession_curve_registry.py.
 All existing callers that call ProfessionCurveEngine.instance() with no
 arguments continue to receive the Belgian engine — zero behaviour change.
 
+Currency conversion (post-Raichu)
+-----------------------------------
+Non-EUR files (CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK) are converted to EUR
+in-memory during __init__, immediately after the JSON is loaded.  Every public
+method therefore always returns EUR regardless of the source file's currency.
+Conversion uses the shared CurrencyConverter singleton from data/currency_middleware.py,
+which fetches live ECB rates on startup and falls back to hardcoded 2026-04 rates
+if the network is unavailable.  The source JSON files are never modified.
+
 JSON schema (unchanged)
 -----------------------
 {
@@ -75,6 +84,7 @@ class ProfessionCurveEngine:
     Per-country engine that serves age-indexed income values.
 
     One instance is created and cached per country code.
+    All monetary values returned by this engine are always in EUR.
     """
 
     # Raichu: per-country instance cache (was a single _instance)
@@ -140,6 +150,14 @@ class ProfessionCurveEngine:
             key = self._normalise(prof["name"])
             self._professions[key] = prof
 
+        # ── Currency conversion ───────────────────────────────────────────────
+        # If the file's native currency is not EUR, convert all monetary fields
+        # to EUR in-memory right now.  Every public method therefore always
+        # speaks EUR, making the rest of the codebase fully currency-agnostic.
+        source_currency = payload.get("metadata", {}).get("currency", "EUR").upper()
+        if source_currency != "EUR" and self._professions:
+            self._apply_eur_conversion(source_currency)
+
     # ------------------------------------------------------------------
     # Public interface — identical to pre-Raichu
     # ------------------------------------------------------------------
@@ -158,8 +176,8 @@ class ProfessionCurveEngine:
         income_at_career_start: float,
     ) -> float:
         """
-        Return gross monthly income for profession_name at age_years, scaled to
-        income_at_career_start.
+        Return gross monthly income (EUR) for profession_name at age_years,
+        scaled to income_at_career_start.
 
         Returns income_at_career_start unchanged if the profession is unknown.
         """
@@ -186,7 +204,7 @@ class ProfessionCurveEngine:
         profession_name: str,
         income_at_career_start: float,
     ) -> float:
-        """Return the scaled retirement income for profession_name."""
+        """Return the scaled retirement income (EUR) for profession_name."""
         prof = self.get_profession(profession_name)
         if prof is None:
             return 0.0
@@ -209,6 +227,69 @@ class ProfessionCurveEngine:
         if prof is None:
             return None
         return prof.get("income_growth_per_year")
+
+    # ------------------------------------------------------------------
+    # Currency conversion — called once in __init__ for non-EUR files
+    # ------------------------------------------------------------------
+    def _apply_eur_conversion(self, source_currency: str) -> None:
+        """
+        Convert all monetary fields in self._professions to EUR in-place.
+
+        Called once at construction time for non-EUR countries:
+            CH → CHF,  DK → DKK,  GB → GBP,  NO → NOK,  SE → SEK
+
+        After this method returns, the engine always speaks EUR and the
+        conversion is fully transparent to all callers.
+
+        Fields converted per profession
+        ────────────────────────────────
+        income_at_start, income_at_peak, income_at_retirement,
+        income_when_retired, average_gross_monthly,
+        income_curve.anchor_points[*].gross_monthly
+
+        Fields NOT converted (dimensionless ratios / ages)
+        ────────────────────────────────────────────────────
+        income_growth_per_year, total_growth_percent, career_span_years,
+        age_of_start, age_of_retirement, group_insurance_employer_fraction
+        """
+        _MONETARY_FIELDS = (
+            "income_at_start",
+            "income_at_peak",
+            "income_at_retirement",
+            "income_when_retired",
+            "average_gross_monthly",
+        )
+
+        try:
+            from data.currency_middleware import get_converter  # noqa: PLC0415
+            converter = get_converter()
+        except Exception as exc:
+            print(
+                f"[ProfessionCurveEngine] WARNING: currency converter unavailable "
+                f"({exc}). Income values remain in {source_currency}; EUR figures "
+                f"will be incorrect for this country. "
+                f"Check that currency_middleware.py is present in backend/data/."
+            )
+            return
+
+        for prof in self._professions.values():
+            # Top-level monetary fields
+            for field in _MONETARY_FIELDS:
+                v = prof.get(field)
+                if v is not None:
+                    prof[field] = converter.to_eur(v, source_currency)
+            # Anchor points
+            for anchor in prof.get("income_curve", {}).get("anchor_points", []):
+                v = anchor.get("gross_monthly")
+                if v is not None:
+                    anchor["gross_monthly"] = converter.to_eur(v, source_currency)
+
+        print(
+            f"[ProfessionCurveEngine] {len(self._professions)} professions converted "
+            f"{source_currency} → EUR "
+            f"(source: {converter._rate_source}, "
+            f"date: {converter._rate_date or 'fallback'})."
+        )
 
     # ------------------------------------------------------------------
     # Private helpers — identical to pre-Raichu
