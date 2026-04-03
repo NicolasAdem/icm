@@ -110,13 +110,13 @@ _BBG_KV_ANNUAL: float   = 66_150.0   # Beitragsbemessungsgrenze KV/PV (§6 Abs. 
 _BBG_RV_ANNUAL: float   = 96_600.0   # Beitragsbemessungsgrenze RV/AV (§159 SGB VI)
 
 # Arbeitnehmeranteil (employee half of each contribution)
-_KV_RATE_EMPLOYEE: float = 0.0815    # 7.30 % allgemein + 0.85 % (½ Zusatzbeitrag 1.70 %)
+_KV_RATE_EMPLOYEE: float = 0.0855  # 7.30% + ½×2.50% avg Zusatzbeitrag 2025 (Bundesanzeiger 07.11.2024)
 _PV_RATE_EMPLOYEE: float = 0.0170    # Pflegeversicherung standard (§55 Abs. 1 SGB XI)
 _RV_RATE_EMPLOYEE: float = 0.0930    # ½ × 18.60 % Rentenversicherung (§168 Nr. 1 SGB VI)
 _AV_RATE_EMPLOYEE: float = 0.0130    # ½ × 2.60 % Arbeitslosenversicherung (§341 SGB III)
 
 # Selbstständige — full contribution (employer + employee share, no employer subsidy)
-_KV_RATE_SE: float       = 0.1630    # 14.60 % + Zusatzbeitrag 1.70 % (§240 SGB V)
+_KV_RATE_SE: float       = 0.1710  # 14.60% + 2.50% avg Zusatzbeitrag 2025 (§242a SGB V)
 _PV_RATE_SE: float       = 0.0340    # Full PV rate (§55 Abs. 1 SGB XI)
 _RV_RATE_SE: float       = 0.1860    # Full RV rate (§169 Nr. 1 SGB VI; statutory system)
 # Note: Freiberufler in a Versorgungswerk pay profession-specific rates instead of RV.

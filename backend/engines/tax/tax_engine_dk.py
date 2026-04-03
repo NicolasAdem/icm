@@ -70,7 +70,7 @@ _AM_BIDRAG_RATE: float = 0.08                    # 8 % flat rate, all income typ
 # Employment deduction — Beskæftigelsesfradrag
 # Source: Ligningsloven § 9J, stk. 1–2 (AJ 2025)
 _EMPLOYMENT_DEDUCTION_RATE: float = 0.1065       # 10.65 % of personal income
-_EMPLOYMENT_DEDUCTION_CAP: float  = 45_600.0     # Annual cap in DKK (AJ 2025)
+_EMPLOYMENT_DEDUCTION_CAP: float = 45_100.0  # Annual cap DKK (income year 2024 — Ligningsloven § 9J)
 
 # Personal allowance — Personfradrag (adults aged 18+)
 # Source: Personskatteloven § 10, stk. 1 (AJ 2025)
