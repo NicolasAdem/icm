@@ -29,13 +29,11 @@ Release status (Raichu / Pikachu)
         FR  France          AVAILABLE
         LU  Luxembourg      AVAILABLE
         DK  Denmark         AVAILABLE
-
-    Phase 2 — Tier 1 expansion  (NOT YET AVAILABLE — files pending)
-        GB  United Kingdom  proxy → BE engine used as fallback
-        SE  Sweden          proxy → BE engine used as fallback
-        NO  Norway          proxy → BE engine used as fallback
-        AT  Austria         proxy → BE engine used as fallback
-        CH  Switzerland     proxy → BE engine used as fallback
+        GB  United Kingdom  AVAILABLE
+        SE  Sweden          AVAILABLE
+        NO  Norway          AVAILABLE
+        AT  Austria         AVAILABLE
+        CH  Switzerland     AVAILABLE
 
     Phase 3 — Tier 2 + US       (NOT YET AVAILABLE — files pending)
         ES  Spain           proxy → BE engine used as fallback
@@ -44,7 +42,7 @@ Release status (Raichu / Pikachu)
         IE  Ireland         proxy → BE engine used as fallback
         US  United States   proxy → BE engine used as fallback
 
-    NOTE: Phase 2/3 country codes intentionally absent from _REGISTRY.
+    NOTE: Phase 3 country codes intentionally absent from _REGISTRY.
     They appear only in SUPPORTED_COUNTRIES so the API accepts them and
     routes them to the Belgian proxy engine.  has_dedicated_engine() will
     correctly return False for them until their engine files are created.
@@ -60,7 +58,7 @@ log = logging.getLogger("icm")
 
 # ── Registry: ISO-3166-1 alpha-2 code → dotted module path ───────────────────
 # Only add a code here once its engine module is FULLY IMPLEMENTED AND TESTED.
-# Phase 2/3 codes are intentionally absent — they have no engine file yet.
+# Phase 3 codes are intentionally absent — they have no engine file yet.
 _REGISTRY: dict[str, str] = {
     # ── Phase 1 — Northwestern core (all implemented) ──────────────────────
     "BE": "engines.tax.tax_engine_be",   # Belgium       — reference implementation
@@ -69,7 +67,11 @@ _REGISTRY: dict[str, str] = {
     "FR": "engines.tax.tax_engine_fr",   # France
     "LU": "engines.tax.tax_engine_lu",   # Luxembourg
     "DK": "engines.tax.tax_engine_dk",   # Denmark
-    # Phase 2 / Phase 3: NOT in registry — engine files not yet created.
+    "NO": "engines.tax.tax_engine_no",   # Norway
+    "SE": "engines.tax.tax_engine_se",   # Sweden
+    "AT": "engines.tax.tax_engine_at",   # Austria
+    "CH": "engines.tax.tax_engine_ch",   # Switzerland
+    # Phase 3: NOT in registry — engine files not yet created.
     # Add each code here when its tax_engine_XX.py file is implemented.
 }
 
@@ -77,7 +79,6 @@ _REGISTRY: dict[str, str] = {
 SUPPORTED_COUNTRIES: list[str] = [
     # Phase 1 — dedicated engine available
     "BE", "NL", "DE", "FR", "LU", "DK",
-    # Phase 2 — proxy (BE engine used as fallback)
     "GB", "SE", "NO", "AT", "CH",
     # Phase 3 — proxy (BE engine used as fallback)
     "ES", "IT", "PL", "IE", "US",
