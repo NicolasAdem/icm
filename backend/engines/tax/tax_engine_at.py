@@ -326,6 +326,77 @@ def compute_net_monthly(
     )
 
 
+def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict:
+    """
+    Return a detailed tax computation breakdown for a given monthly gross income.
+
+    Intended for transparency, reporting, and unit-testing individual steps.
+    Defaults to EmployeeSalary for backward compatibility with ICM callers.
+
+    Returns a dict with keys:
+        gross_monthly       — input gross income (EUR/month)
+        income_type         — income type used
+        sv_monthly          — social contributions (EUR/month)
+        sv_annual           — social contributions (EUR/year)
+        annual_taxable      — gross after social contributions (EUR/year)
+        std_deductions      — Werbungskosten + Sonderausgaben, or GFB for SE (EUR/year)
+        net_taxable         — annual net taxable after all deductions (EUR/year)
+        annual_tax          — PIT payable (EUR/year)
+        monthly_tax         — PIT payable (EUR/month)
+        net_monthly         — final net income after all deductions (EUR/month)
+        effective_rate_pct  — effective total deduction rate as a percentage
+    """
+    it = income_type.strip().lower().replace(" ", "")
+    if it not in _ALL_SUPPORTED:
+        raise ValueError(
+            f"tax_engine_at only handles EmployeeSalary, CivilServant, and "
+            f"SelfEmployedIncome — got '{income_type}'."
+        )
+
+    if gross_monthly <= 0.0:
+        return {
+            "gross_monthly": gross_monthly, "income_type": income_type,
+            "sv_monthly": 0.0, "sv_annual": 0.0,
+            "annual_taxable": 0.0, "std_deductions": 0.0,
+            "net_taxable": 0.0, "annual_tax": 0.0,
+            "monthly_tax": 0.0, "net_monthly": 0.0, "effective_rate_pct": 0.0,
+        }
+
+    annual_gross = gross_monthly * _MONTHS
+    sv_annual    = _social_contributions_annual(annual_gross, it)
+    sv_monthly   = round(sv_annual / _MONTHS, 2)
+    after_sv     = annual_gross - sv_annual
+
+    if it in (_EMPLOYEE_TYPES | _CIVIL_SERVANT_TYPES):
+        std_deductions = _WERBUNGSKOSTEN_ANNUAL + _SONDERAUSGABEN_ANNUAL
+        net_taxable    = max(0.0, after_sv - std_deductions)
+        pit            = _apply_pit_brackets(net_taxable)
+        annual_tax     = max(0.0, pit - _VERKEHRSABSETZBETRAG)
+    else:
+        gfb            = min(after_sv * _GFB_RATE, _GFB_CAP_BASE * _GFB_RATE)
+        std_deductions = gfb
+        net_taxable    = max(0.0, after_sv - gfb)
+        annual_tax     = _apply_pit_brackets(net_taxable)
+
+    monthly_tax = round(annual_tax / _MONTHS, 2)
+    net_monthly = _net_monthly_from_annual(annual_gross, gross_monthly, it)
+    eff_rate    = round((1.0 - net_monthly / gross_monthly) * 100, 2) if gross_monthly > 0 else 0.0
+
+    return {
+        "gross_monthly":      gross_monthly,
+        "income_type":        income_type,
+        "sv_monthly":         sv_monthly,
+        "sv_annual":          round(sv_annual, 2),
+        "annual_taxable":     round(after_sv, 2),
+        "std_deductions":     round(std_deductions, 2),
+        "net_taxable":        round(net_taxable, 2),
+        "annual_tax":         round(annual_tax, 2),
+        "monthly_tax":        monthly_tax,
+        "net_monthly":        net_monthly,
+        "effective_rate_pct": eff_rate,
+    }
+
+
 def get_employer_social_contribution_rate(income_type: str) -> float:
     """
     Return the employer-side total social contribution rate as a decimal.

@@ -82,6 +82,25 @@ Reference
 
 # ── Currency conversion ───────────────────────────────────────────────────────
 
+# ── ARCHITECTURE NOTE — do NOT add ENGINE_CURRENCY to this module ────────────
+# This engine accepts EUR inputs and returns EUR outputs.  All NOK ↔ EUR
+# conversion happens internally (see _EUR_TO_NOK / _NOK_TO_EUR below).
+#
+# contrast with tax_engine_dk.py, which stores DKK constants AND declares
+# ENGINE_CURRENCY = "DKK", signalling simulator_finances_of_person.py to
+# perform the EUR ↔ DKK conversion externally before and after the call.
+#
+# The two approaches are architecturally equivalent but must NOT be mixed:
+#   • Adding ENGINE_CURRENCY = "NOK" here would cause the simulator to convert
+#     EUR → NOK before calling the engine AND the engine would convert again
+#     internally, resulting in a ~126× (NOK/EUR²) magnitude error on net income.
+#   • DK chose external conversion because its profession curve JSON uses DKK
+#     and the FX step is already happening for that data anyway.
+#   • NO/SE/CH chose internal conversion to keep each engine fully self-contained.
+#
+# If you ever refactor to standardise on one approach, update BOTH this comment
+# AND simulator_finances_of_person.py's _initialize_incomes() FX block together.
+# ─────────────────────────────────────────────────────────────────────────────
 _EUR_TO_NOK: float = 11.25
 # TODO: verify — use Norges Bank official annual average for the tax year in
 # production.  See module docstring for reasoning.

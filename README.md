@@ -8,7 +8,7 @@
 **Score:** 8.2 / 10 — independent technical review, March 2026  
 **Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
 **Status:** Pilot-ready · Sprints A–E + Raichu complete · Back-test pending (data partner required)  
-**Tests:** 355 passing · 2 skipped (documented known issues) · 0 failed
+**Tests:** 669 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
 
@@ -88,7 +88,12 @@ All Python modules live under `backend/`. `app.py` adds `backend/` to `sys.path`
 | `engines/tax/tax_engine_fr.py` | French 2025 PIT + cotisations sociales |
 | `engines/tax/tax_engine_lu.py` | Luxembourg 2025 PIT + social contributions |
 | `engines/tax/tax_engine_dk.py` | Danish AJ 2025 AM-bidrag + bundskat/kommuneskat + topskat |
-| `engines/tax/tax_engine_registry.py` | Multi-country registry — routes ISO country codes to engines; BE proxy fallback for Phase 2/3 |
+| `engines/tax/tax_engine_at.py` | Austrian 2025 PIT + social contributions |
+| `engines/tax/tax_engine_ch.py` | Swiss 2025 federal PIT + AHV/IV/ALV |
+| `engines/tax/tax_engine_gb.py` | UK 2025/26 income tax + National Insurance |
+| `engines/tax/tax_engine_no.py` | Norwegian 2025 PIT + trygdeavgift + trinnskatt |
+| `engines/tax/tax_engine_se.py` | Swedish 2025 kommunalskatt + statlig inkomstskatt |
+| `engines/tax/tax_engine_registry.py` | Multi-country registry — routes ISO country codes to engines; BE proxy fallback for remaining markets |
 | `engines/input_validator.py` | Request validation — no traceback is ever returned to callers |
 
 ### Scoring
@@ -545,10 +550,10 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 355 passed · 2 skipped · 0 failed**
+**Current status: 669 passed · 2 skipped · 0 failed**
 
-The 355 passing tests cover the five API endpoints via the Flask test client, API key
-authentication, input validation, all six Phase 1 country tax engines across all three income
+The 669 passing tests cover the five API endpoints via the Flask test client, API key
+authentication, input validation, all eleven dedicated country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
 
@@ -620,10 +625,10 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 |------------|-------------|----------|
 | **No back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. **This is the single most important remaining step. Everything else is secondary to this milestone.** |
 | Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team | ±15–20% score uncertainty | Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration. |
-| Proxy countries outside the six dedicated country packs (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) still use Belgian reference data | Tax and profession-curve behavior is only fully country-specific for BE, NL, DE, FR, LU, and DK | Add dedicated country JSON, profession curves, and tax engines per market; the registry and request plumbing are already in place. |
+| Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data | Tax and profession-curve behavior is only fully country-specific for BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE | Add dedicated country JSON, profession curves, and tax engines per market; the registry and request plumbing are already in place. |
 | `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget tunable per institution |
-| Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) | Results for non-Phase-1 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
+| Phase 3 tax engines not yet built (ES, IT, PL, IE, US) | Results for non-Phase-1/2 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
 
 ---
@@ -647,7 +652,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 **Sprint D — ✓ COMPLETE**
 - `conftest.py` added to `tests/` — inserts `backend/` onto `sys.path`
 - All live simulation tests that import `model/` and `simulators/` directly now pass
-- Result: 355 passing · 2 skipped (documented) · 0 failed
+- Result: 355 passing · 2 skipped (documented) · 0 failed (at Sprint D close)
 
 **Sprint E — ✓ COMPLETE**
 - ✓ E.1: EN 301 549 · WCAG 2.1 AA accessibility audit — frontend and documentation compliant
@@ -659,7 +664,8 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 **Sprint Raichu — ✓ COMPLETE**
 - ✓ Tax engines for NL, DE, FR, LU, DK (Phase 1 Northwestern core — all tested)
-- ✓ `tax_engine_registry.py` — routes ISO country codes to engines; BE proxy for Phase 2/3
+- ✓ Tax engines for AT, CH, GB, NO, SE (Phase 2 — all tested)
+- ✓ `tax_engine_registry.py` — routes ISO country codes to engines; BE proxy for remaining markets
 - ✓ Critical bug fix: tax engine import path corrected in `simulator_finances_of_person.py`
 - ✓ Tax routing extended to all three supported income types via country-aware registry
 - ✓ `profession_name` and `country_code` now passed through to `SimulatorIncome.initialize()`
@@ -669,20 +675,20 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - ✓ `pytest.ini`, `config/`, `fixtures/`, `tests/` repositioned to match professional layout
 - ⏳ **Back-test — highest priority remaining item.** Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r > 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.
 - ⏳ **Cost-of-living replacement.** Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.
-- ✓ **Profession curves for NL, DE, FR, LU, DK.** Country curve files are now present under `backend/data/profession_curves/`. The remaining gap is extending the same depth of country-specific data to the proxy markets outside the six dedicated packs.
+- ✓ **Profession curves for NL, DE, FR, LU, DK, AT, CH, GB, NO, SE.** Country curve files are now present under `backend/data/profession_curves/`. The remaining gap is extending the same depth of country-specific data to the proxy markets outside the eleven dedicated packs.
 
 **Sprint F — Not started**
 - One-page executive summary for bank CRO / Chief Analytics Officer
 - Model Risk Management document for internal model validation
 - Live demo environment with three sample profiles
 - Licensing structure and pricing model (perpetual, SaaS, OEM)
-- Phase 2/3 tax engines: one new `tax_engine_XX.py` per country + one line in `tax_engine_registry.py`. The registry framework is complete — only the per-jurisdiction tax logic remains to be written.
+- Phase 3 tax engines: one new `tax_engine_XX.py` per country + one line in `tax_engine_registry.py`. The registry framework is complete — AT, CH, GB, NO, SE are done; remaining markets (ES, IT, PL, IE, US) follow the same pattern.
 
 ### Valuation path
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E + Raichu complete · 355 passing tests · 6-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu complete · 669 passing tests · 11-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |

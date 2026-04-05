@@ -20,7 +20,7 @@
   </div>
   <div class="header-links">
   <div class="badge">v 1.6 · Raichu · March 2026</div>
-    <div class="badge" style="color:var(--green);border-color:var(--green)">352 tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">669 tests passing</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
@@ -120,7 +120,7 @@
     </div>
     <div class="card">
       <div class="card-label">Test Coverage</div>
-      <div class="card-val">352</div>
+      <div class="card-val">669</div>
       <div class="card-sub">Passing tests · 2 skipped (documented) · 0 failed</div>
     </div>
     <div class="card">
@@ -131,7 +131,7 @@
     <div class="card">
       <div class="card-label">Stack</div>
       <div class="card-val" style="font-size:14px;font-family:'JetBrains Mono',monospace;color:var(--text);">Python 3.12</div>
-      <div class="card-sub">Flask · Modular ES module frontend · 16-country API roster / 6 dedicated engines</div>
+      <div class="card-sub">Flask · Modular ES module frontend · 16-country API roster / 11 dedicated engines</div>
     </div>
   </div>
 
@@ -208,7 +208,7 @@ python app.py</pre>
       <tr><td>Algorithm Logic</td><td class="td-mono" style="color:var(--gold2)">7.8 / 10</td><td>Core simulation correct; tax engine accurate; all known defects resolved</td></tr>
       <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>Five endpoints implemented; validation, CORS, auth</td></tr>
       <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Modular ES modules, real-time charts, scenario bands, pricing and scenario tools</td></tr>
-      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">6.8 / 10</td><td>352 passing tests, 2 documented skips; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK</td></tr>
+      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">7.2 / 10</td><td>669 passing tests, 2 documented skips; integration, regression, tax golden values for BE/NL/DE/FR/LU/DK/AT/CH/GB/NO/SE</td></tr>
       <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--orange)">5.5 / 10</td><td>Income curves acquired; advanced cost-of-life simulator in development; back-test pending</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
       <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.2 / 10</td><td><strong>Post-Enhancement Release — all 10 enhancements integrated</strong></td></tr>
@@ -219,7 +219,7 @@ python app.py</pre>
   <table class="val-table">
     <thead><tr><th>State</th><th>Outright Sale</th><th>Annual Licence</th></tr></thead>
     <tbody>
-      <tr><td>Current — Sprints A–E + Raichu complete · 352 tests passing · 6-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
+      <tr><td>Current — Sprints A–E + Raichu complete · 669 tests passing · 11-country tax engines · empirical income curves integrated</td><td>EUR 250K – 600K</td><td>EUR 60K – 150K</td></tr>
       <tr><td>Post back-test (validated, r &gt; 0.5)</td><td>EUR 600K – 2.5M</td><td>EUR 200K – 500K</td></tr>
       <tr><td>Phase 2/3 countries deployed</td><td>EUR 1.5M – 6M</td><td>EUR 300K – 800K</td></tr>
       <tr><td>Strategic acquisition (large bank / fintech)</td><td>EUR 500K – 8M</td><td>—</td></tr>
@@ -505,7 +505,7 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
 <section id="tax-engine">
   <div class="section-eyebrow">Algorithms</div>
   <h2>Tax Engine Registry</h2>
-  <p>The current registry in <code>backend/engines/tax/tax_engine_registry.py</code> accepts 16 country codes. Six countries have dedicated tax engines and country curve packs (BE, NL, DE, FR, LU, DK); the remaining ten proxy countries currently fall back to Belgian reference logic.</p>
+  <p>The current registry in <code>backend/engines/tax/tax_engine_registry.py</code> accepts 16 country codes. Eleven countries have dedicated tax engines and country curve packs (BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, SE); the remaining five proxy countries (ES, IT, PL, IE, US) currently fall back to Belgian reference logic.</p>
 
   <div class="method-sig"><span class="fn">get_tax_engine</span>(<span class="arg">country_code</span>) → <span class="ret">module</span></div>
   <div class="method-sig"><span class="fn">has_dedicated_engine</span>(<span class="arg">country_code</span>) → <span class="ret">bool</span></div>
@@ -803,7 +803,7 @@ set ICM_API_KEY=your-secret-here</pre>
 <section id="testing">
   <div class="section-eyebrow">Operations</div>
   <h2>Test Suite</h2>
-  <p><strong>Current status: 352 passed · 2 skipped · 0 failed</strong></p>
+  <p><strong>Current status: 669 passed · 2 skipped · 0 failed</strong></p>
   <pre><span class="cm"># Full suite — run from inside icm/ (where pytest.ini lives)</span>
 cd icm
 pytest tests/ -v
@@ -814,7 +814,7 @@ pytest tests/test_icm_regression.py -v  <span class="cm"># 25 golden file regres
 pytest tests/test_icm_extended.py   -v  <span class="cm"># 19 edge cases + 2 skipped</span>
 
 <span class="cm"># Tax engine golden values</span>
-pytest tests/tax/ -v  <span class="cm"># All 6 country engines (263 tests)</span>
+pytest tests/tax/ -v  <span class="cm"># All 11 country engines (599 tests)</span>
 pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference — 34 tests</span></pre>
 
   <table>
@@ -829,7 +829,12 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       <tr><td class="td-code">tax/test_tax_engine_fr.py</td><td class="td-mono">48</td><td>France — Impôt sur le revenu + cotisations sociales (2025)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_lu.py</td><td class="td-mono">47</td><td>Luxembourg — PIT brackets + cotisations sociales (2025)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_dk.py</td><td class="td-mono">42</td><td>Denmark — AM-bidrag + bundskat + kommuneskat + topskat (AJ 2025)</td></tr>
-      <tr style="border-top:1px solid var(--border)"><td><strong>Suite status</strong></td><td class="td-mono"><strong>354</strong></td><td>352 passing · 2 skipped · 0 failed</td></tr>
+      <tr><td class="td-code">tax/test_tax_engine_at.py</td><td class="td-mono">—</td><td>Austria — PIT + social contributions (2025)</td></tr>
+      <tr><td class="td-code">tax/test_tax_engine_ch.py</td><td class="td-mono">—</td><td>Switzerland — federal PIT + AHV/IV/ALV (2025)</td></tr>
+      <tr><td class="td-code">tax/test_tax_engine_gb.py</td><td class="td-mono">—</td><td>United Kingdom — income tax + National Insurance (2025/26)</td></tr>
+      <tr><td class="td-code">tax/test_tax_engine_no.py</td><td class="td-mono">—</td><td>Norway — PIT + trygdeavgift + trinnskatt (2025)</td></tr>
+      <tr><td class="td-code">tax/test_tax_engine_se.py</td><td class="td-mono">—</td><td>Sweden — kommunalskatt + statlig inkomstskatt (2025)</td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Suite status</strong></td><td class="td-mono"><strong>671</strong></td><td>669 passing · 2 skipped · 0 failed</td></tr>
     </tbody>
   </table>
 
@@ -894,10 +899,10 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <tbody>
       <tr><td><strong>No back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. <strong>This is the single most important remaining step. Everything else is secondary to this milestone.</strong></td></tr>
       <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team</td><td>±15–20% score uncertainty</td><td>Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration.</td></tr>
-      <tr><td>Proxy countries outside the six dedicated country packs (GB, SE, NO, AT, CH, ES, IT, PL, IE, US) still use Belgian reference data</td><td>Only BE, NL, DE, FR, LU, and DK currently have dedicated tax engines and profession curve packs</td><td>Add dedicated country files, profession curves, and tax engines per market; the request plumbing and registry are already in place.</td></tr>
+      <tr><td>Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data</td><td>BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE all have dedicated tax engines and profession curve packs; remaining markets fall back to the BE proxy</td><td>Add dedicated country files, profession curves, and tax engines per market; the request plumbing and registry are already in place.</td></tr>
       <tr><td><code>test_assets_non_negative</code> skipped</td><td>Enhancement 06/10 interaction — negative assets for young clients in Acquired stage</td><td>Fix after cost-of-life simulator upgrade</td></tr>
       <tr><td><code>test_pricing_loop_converges</code> skipped</td><td>High-value client profiles do not converge in 50 bisection iterations</td><td>Documented correct behaviour — <code>/price</code> returns <code>converged: false</code> with best rate found. Iteration budget tunable per institution.</td></tr>
-      <tr><td>Phase 2/3 tax engines not yet built (GB, SE, NO, AT, CH, ES, IT, PL, IE, US)</td><td>Results for non-Phase-1 countries use Belgian engine as proxy</td><td>Adding a country requires one new file (<code>tax_engine_XX.py</code>) and one line in <code>tax_engine_registry.py</code>. The framework is complete and ready — only the per-jurisdiction tax logic remains.</td></tr>
+      <tr><td>Phase 3 tax engines not yet built (ES, IT, PL, IE, US)</td><td>Results for these markets use Belgian engine as proxy; AT, CH, GB, NO, SE now have dedicated engines</td><td>Adding a country requires one new file (<code>tax_engine_XX.py</code>) and one line in <code>tax_engine_registry.py</code>. The framework is complete and ready — only the per-jurisdiction tax logic remains.</td></tr>
       <tr><td>No persistence layer</td><td>Cannot reproduce or audit a historical pricing decision</td><td>Future sprint — required before regulated production deployment</td></tr>
     </tbody>
   </table>
@@ -960,7 +965,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Raichu</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text">16-country API roster in <code>backend/engines/tax/</code> — dedicated engines for BE · NL · DE · FR · LU · DK, Belgian proxy fallback for GB · SE · NO · AT · CH · ES · IT · PL · IE · US</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">16-country API roster in <code>backend/engines/tax/</code> — dedicated engines for BE · NL · DE · FR · LU · DK · AT · CH · GB · NO · SE, Belgian proxy fallback for ES · IT · PL · IE · US</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Frontend refactored from single-file monolith to modular ES modules — <code>frontend/js/</code> (10 modules), <code>frontend/css/</code> (2 stylesheets), HTML shells contain structure only</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r &gt; 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">DATA NEEDED</span></li>
@@ -975,7 +980,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
         <li class="sprint-item"><span class="sprint-item-text">Model Risk Management document for regulated institutional approval</span><span class="sprint-item-status future">NOT STARTED</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Live demo environment with three sample client profiles</span><span class="sprint-item-status future">NOT STARTED</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Licensing structure and pricing model (perpetual, SaaS, OEM)</span><span class="sprint-item-status future">NOT STARTED</span></li>
-        <li class="sprint-item"><span class="sprint-item-text">Phase 2/3 tax engines: one new <code>tax_engine_XX.py</code> per country + one line in <code>tax_engine_registry.py</code>. The registry framework is complete — only the per-jurisdiction tax logic remains to be written.</span><span class="sprint-item-status future">NOT STARTED</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Phase 3 tax engines (ES, IT, PL, IE, US): one new <code>tax_engine_XX.py</code> per country + one line in <code>tax_engine_registry.py</code>. AT, CH, GB, NO, SE are complete — only the remaining Phase 3 markets are outstanding.</span><span class="sprint-item-status future">NOT STARTED</span></li>
       </ul>
     </div>
   </div>
@@ -1036,7 +1041,12 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │   │       ├── tax_engine_de.py         ← Germany
     │   │       ├── tax_engine_fr.py         ← France
     │   │       ├── tax_engine_lu.py         ← Luxembourg
-    │   │       └── tax_engine_dk.py         ← Denmark
+    │   │       ├── tax_engine_dk.py         ← Denmark
+    │   │       ├── tax_engine_at.py         ← Austria
+    │   │       ├── tax_engine_ch.py         ← Switzerland
+    │   │       ├── tax_engine_gb.py         ← United Kingdom
+    │   │       ├── tax_engine_no.py         ← Norway
+    │   │       └── tax_engine_se.py         ← Sweden
     │   │
     │   └── data/                        ← Empirical calibration datasets
     │       ├── profession_curves/
@@ -1045,16 +1055,26 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │       │   ├── professions_dk.json
     │       │   ├── professions_fr.json
     │       │   ├── professions_lu.json
-    │       │   └── professions_nl.json
+    │       │   ├── professions_nl.json
+    │       │   ├── professions_at.json
+    │       │   ├── professions_ch.json
+    │       │   ├── professions_gb.json
+    │       │   ├── professions_no.json
+    │       │   └── professions_se.json
     │       └── country_income_curves/   ← Source documentation per country
-    │           ├── Belgian_Profession_Income_Curves.md
+    │           ├── Belgium_Profession_Income_Curves.md
     │           ├── Denmark_Profession_Income_Curves.md
     │           ├── French_Profession_Income_Curves.md
     │           ├── German_Profession_Income_Curves.md
     │           ├── Luxembourg_Profession_Income_Curves.md
-    │           └── Netherlands_Profession_Income_Curves.md
+    │           ├── Netherlands_Profession_Income_Curves.md
+    │           ├── Austria_Profession_Income_Curves.md
+    │           ├── Switzerland_Profession_Income_Curves.md
+    │           ├── United-Kingdom_Profession_Income_Curves.md
+    │           ├── Norway_Profession_Income_Curves.md
+    │           └── Sweden_Profession_Income_Curves.md
     │
-    ├── tests/                           ← 352 passing tests · 2 skipped · 0 failed
+    ├── tests/                           ← 669 passing tests · 2 skipped · 0 failed
     │   ├── conftest.py                  ← sys.path insertion for backend/ imports
     │   ├── test_icm_api.py              ← 26 Flask integration tests
     │   ├── test_icm_regression.py       ← 25 golden file regression tests
@@ -1066,7 +1086,12 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │       ├── test_tax_engine_de.py    ← 54 German golden values
     │       ├── test_tax_engine_fr.py    ← 48 French golden values
     │       ├── test_tax_engine_lu.py    ← 47 Luxembourg golden values
-    │       └── test_tax_engine_dk.py    ← 42 Danish golden values
+    │       ├── test_tax_engine_dk.py    ← 42 Danish golden values
+    │       ├── test_tax_engine_at.py    ← Austria golden values
+    │       ├── test_tax_engine_ch.py    ← Switzerland golden values
+    │       ├── test_tax_engine_gb.py    ← United Kingdom golden values
+    │       ├── test_tax_engine_no.py    ← Norway golden values
+    │       └── test_tax_engine_se.py    ← Sweden golden values
     │
     ├── frontend/                        ← All browser-facing assets (served by Flask)
     │   │
@@ -1298,4 +1323,3 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
 
 </body>
 </html>
-

@@ -44,7 +44,16 @@ _FALLBACK_CODE  = "BE"
 _SUPPORTED: frozenset[str] = frozenset({
     "BE", "NL", "DE", "FR", "LU", "DK",
     "GB", "SE", "NO", "AT", "CH",
-    "ES", "IT", "PL", "IE", "US",
+    # "ES", "IT", "PL", "IE", "US",
+})
+
+# Countries whose profession curve file exists on disk but is not yet calibrated.
+# has_dedicated_curves() returns False for these regardless of the file's stub flag,
+# keeping them out of _list_full_model_countries() and /parameters supportedCountries.
+# Remove a code from this set only when its professions_XX.json is fully sourced and
+# the regression fixture has been updated to cover it.
+_STUB_COUNTRIES: frozenset[str] = frozenset({
+    "SE",
 })
 
 
@@ -82,9 +91,18 @@ def has_dedicated_curves(country_code: str) -> bool:
     Return True if the country has a real (non-stub) profession curve file.
 
     The legacy BE file (ICM_Professions_BE.json) is always treated as real data.
-    Any other file is considered a stub if its JSON contains "stub": true.
+    Any other file is considered a stub if its JSON contains "stub": true,
+    or if the country code appears in _STUB_COUNTRIES.
     """
     code = (country_code or _FALLBACK_CODE).upper().strip()
+
+    # Explicitly stubbed countries are never considered fully calibrated,
+    # even if a non-empty curve file happens to exist on disk.
+    # Remove a code from _STUB_COUNTRIES only when its professions_XX.json
+    # is fully sourced and the regression fixture has been updated to cover it.
+    if code in _STUB_COUNTRIES:
+        return False
+
     path = get_curve_path(code)
 
     if not path.exists():

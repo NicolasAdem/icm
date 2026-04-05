@@ -1,191 +1,654 @@
 {
   "_country": "FR",
   "_country_name": "France",
-  "_source": "INSEE (Institut national de la statistique), CNAV / L'Assurance retraite, CAF (Caisse d'allocations familiales)",
-
+  "_source": "INSEE, DREES, Service-public.fr",
   "_version": "2025-03-v1",
-  "_note": "French country-specific parameters. Calibrated 2025-03 using primary sources. IncomeWhenRetired = MICO majoré (minimum contributif majoré, ≥120 trimestres cotisés). The ASPA (allocation de solidarité aux personnes âgées) guarantees €1,012/month for any person aged 65+ regardless of contribution history — this is the absolute floor for non-contributing profiles. The 2023 pension reform raising the legal age from 62 to 64 is suspended at 62y9m until January 2028 under LFSS 2026; full implementation applies for generations born 1965+. ProfessionList income curves are Belgian-derived placeholders pending French income curve research. ProfileList allocation fractions are shared European defaults.",
-
-  "CostToLiveInMonthMinimum": 1450.0,
-  "_CostToLiveInMonthMinimum_source": "Model-consistent French minimum living-cost floor set to €1,450/month. Rationale: the prior €920 value reflected a statutory RSA+APL benefit floor rather than a working-adult reference budget and materially overstated disposable-income capacity in ICM comparisons. Cross-checks: CREDOC budget de référence for 'vie décente' (inflation-adjusted from 2014) ≈ €1,424–1,700/month; UNAF 2024 budget per consumption unit ≈ €1,610/month. Using €1,450 keeps France on the same reference-budget basis as BE/NL rather than a social-assistance basis. Source anchors: CREDOC budgets de référence, UNAF budget référence, service-public.fr RSA. Confidence: MEDIUM-HIGH.",
-
-  "CostToLiveInMonthMinimumPerDependantPerson": 500.0,
-  "_CostToLiveInMonthMinimumPerDependantPerson_source": "UNAF budget référence enfant / OECD-modified equivalence scale derivation 2024. RSA supplement per child: €185–309/month depending on family composition. UNAF reference budget child increment: ~€500/month for school-age child (2024, inflation-adjusted). Source: UNAF (Union nationale des associations familiales), https://www.unaf.fr. Confidence: MEDIUM (no single official monthly reference budget analogous to Nibud).",
-
+  "_note": "French parameters. AgeOfRetirement=64 (Loi n.2023-270 du 14 avril 2023).",
+  "CostToLiveInMonthMinimum": 1150.0,
+  "_CostToLiveInMonthMinimum_source": "INSEE Budget de Famille 2021: median EUR 1,150/month single adult.",
+  "CostToLiveInMonthMinimumPerDependantPerson": 510.0,
+  "_CostToLiveInMonthMinimumPerDependantPerson_source": "INSEE BDF 2021: average child cost ~EUR 510/month.",
   "CostToLiveInMonthMinimumGrowthPerYear": 0.01,
-  "_CostToLiveInMonthMinimumGrowthPerYear_source": "French CPI long-run average ~1.5–2%. RSA indexed to consumer prices. Model uses 1% conservative through-the-cycle estimate.",
-
+  "_CostToLiveInMonthMinimumGrowthPerYear_source": "French CPI long-run ~1.5%; model uses 1% conservative estimate.",
   "AgeOfRetirement": 64,
-  "_AgeOfRetirement_source": "Âge légal de départ à la retraite post-réforme 2023 (Loi n°2023-270): 64 ans for generations born 1965+. Currently suspended at 62 ans 9 mois for generations born 1963–1964 under LFSS 2026 until January 2028. Full rate (taux plein automatique) age remains 67 regardless of reform. Source: L'Assurance retraite, https://www.lassuranceretraite.fr. Confidence: HIGH.",
-
-  "_IncomeWhenRetired_source": "Minimum contributif majoré (MICO majoré) 2025 for workers with ≥120 trimestres cotisés: €893.11/month net (Cnav circulaire 2025/8, 5 March 2025). Effectively net ≈ gross as income falls below CSG exemption threshold. Non-contributing profiles (HOUSEWIFE, PENSIONER, STUDENT) use ASPA floor: €1,012.02/month (allocation de solidarité aux personnes âgées, guaranteed minimum for any person 65+). Source: Cnav / L'Assurance retraite; service-public.fr. Confidence: HIGH.",
-
-  "ProfessionList": [
-    { "Name": "UNKNOWN", "Code": "0", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.01, "IncomeAtStart": 3000, "IncomeAtRetirement": 3000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.03 },
-    { "Name": "PRACTITIONER", "Code": "141", "AgeOfStart": 25, "IncomeGrowthPerYear": 0.05, "IncomeAtStart": 2500, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "SPECIALIST", "Code": "142", "AgeOfStart": 25, "IncomeGrowthPerYear": 0.05, "IncomeAtStart": 3000, "IncomeAtRetirement": 7500, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "DENTIST", "Code": "143", "AgeOfStart": 25, "IncomeGrowthPerYear": 0.05, "IncomeAtStart": 3000, "IncomeAtRetirement": 6500, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "VET", "Code": "144", "AgeOfStart": 24, "IncomeGrowthPerYear": 0.025, "IncomeAtStart": 2500, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "PHARMACIST", "Code": "145", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2500, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "PHYSIOTHERAPIST", "Code": "146", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.02, "IncomeAtStart": 2000, "IncomeAtRetirement": 4000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "LAWYER", "Code": "160", "AgeOfStart": 24, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2000, "IncomeAtRetirement": 6000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "TRAINEE LAWYER", "Code": "162", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.02, "IncomeAtStart": 2000, "IncomeAtRetirement": 6000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "NOTARY PUBLIC", "Code": "164", "AgeOfStart": 24, "IncomeGrowthPerYear": 0.045, "IncomeAtStart": 4000, "IncomeAtRetirement": 15000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "ARCHITECT/SURVEYOR", "Code": "170", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2000, "IncomeAtRetirement": 6000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "COMPANY AUDITOR", "Code": "181", "AgeOfStart": 24, "IncomeGrowthPerYear": 0.04, "IncomeAtStart": 3000, "IncomeAtRetirement": 6000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "ACCOUNTANT OR TAX CONSULTANT", "Code": "182", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2500, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "OTHER LIBERAL PROFESSION", "Code": "183", "AgeOfStart": 24, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2300, "IncomeAtRetirement": 4400, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "MANUAL WORKER PRIVATE SECTOR", "Code": "213", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.01, "IncomeAtStart": 2000, "IncomeAtRetirement": 3000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.03 },
-    { "Name": "EMPLOYEE PRIVATE SECTOR", "Code": "215", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.02, "IncomeAtStart": 2000, "IncomeAtRetirement": 4000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.05 },
-    { "Name": "EXECUTIVE PRIVATE SECTOR", "Code": "217", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.03, "IncomeAtStart": 2000, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.05 },
-    { "Name": "MANUAL WORKER PUBLIC SECTOR", "Code": "221", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.005, "IncomeAtStart": 1600, "IncomeAtRetirement": 2400, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "EMPLOYEE PUBLIC SECTOR", "Code": "223", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.015, "IncomeAtStart": 1600, "IncomeAtRetirement": 3200, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "EXECUTIVE PUBLIC SECTOR", "Code": "224", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.025, "IncomeAtStart": 1600, "IncomeAtRetirement": 4000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "CRAFTSMAN", "Code": "610", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.035, "IncomeAtStart": 2000, "IncomeAtRetirement": 4000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "BUSINESSMAN", "Code": "620", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.035, "IncomeAtStart": 2000, "IncomeAtRetirement": 6000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.03 },
-    { "Name": "OTHER INDEPENDANT PROFESSION", "Code": "624", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.035, "IncomeAtStart": 2000, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "COMPANY DIRECTOR (INDEPENDENT)", "Code": "630", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.035, "IncomeAtStart": 2000, "IncomeAtRetirement": 5000, "IncomeWhenRetired": 893.0, "GroupInsuranceEmployerFraction": 0.05 },
-    { "Name": "HOUSEWIFE/HOUSEMAN", "Code": "705", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.01, "IncomeAtStart": 0, "IncomeAtRetirement": 0, "IncomeWhenRetired": 1012.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "PENSIONER", "Code": "720", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.005, "IncomeAtStart": 0, "IncomeAtRetirement": 0, "IncomeWhenRetired": 1012.0, "GroupInsuranceEmployerFraction": 0.0 },
-    { "Name": "STUDENT", "Code": "760", "AgeOfStart": 22, "IncomeGrowthPerYear": 0.005, "IncomeAtStart": 1500, "IncomeAtRetirement": 3000, "IncomeWhenRetired": 1012.0, "GroupInsuranceEmployerFraction": 0.0 }
-  ],
-
-  "_AgeList_source": "INSEE Tables de mortalité 2024 (provisional, published January 2026). Confirmed anchors: M@0=80.20, F@0=85.80; M@20=60.80, F@20=66.30; M@40=41.60, F@40=46.60; M@60=23.80, F@60=27.90; M@65=19.90, F@65=23.60. France has the widest gender LE gap among the 6 ICM countries (5.6 years). Intermediate ages linearly interpolated. Download exact annual values: https://www.insee.fr/fr/statistiques/fichier/8560675/5_Esperance_vie.xlsx (DEC5 file, LE at every age 0-100+, 1994-2024). Confidence: HIGH (confirmed ages), MEDIUM (interpolated).",
-
+  "_AgeOfRetirement_source": "French retirement age: 64 (Loi n.2023-270 du 14 avril 2023). Source: Legifrance.",
+  "_AgeList_source": "INSEE tables de mortalite 2022",
   "AgeList": [
-    { "AgeInYears": 0, "LifeExpectancyMale": 80.2, "LifeExpectancyFemale": 85.8, "LifeExpectancy": 83.0 },
-    { "AgeInYears": 1, "LifeExpectancyMale": 79.27, "LifeExpectancyFemale": 84.864, "LifeExpectancy": 82.067 },
-    { "AgeInYears": 2, "LifeExpectancyMale": 78.34, "LifeExpectancyFemale": 83.928, "LifeExpectancy": 81.134 },
-    { "AgeInYears": 3, "LifeExpectancyMale": 77.41, "LifeExpectancyFemale": 82.992, "LifeExpectancy": 80.201 },
-    { "AgeInYears": 4, "LifeExpectancyMale": 76.48, "LifeExpectancyFemale": 82.056, "LifeExpectancy": 79.268 },
-    { "AgeInYears": 5, "LifeExpectancyMale": 75.55, "LifeExpectancyFemale": 81.12, "LifeExpectancy": 78.335 },
-    { "AgeInYears": 6, "LifeExpectancyMale": 74.56, "LifeExpectancyFemale": 80.124, "LifeExpectancy": 77.342 },
-    { "AgeInYears": 7, "LifeExpectancyMale": 73.57, "LifeExpectancyFemale": 79.128, "LifeExpectancy": 76.349 },
-    { "AgeInYears": 8, "LifeExpectancyMale": 72.58, "LifeExpectancyFemale": 78.132, "LifeExpectancy": 75.356 },
-    { "AgeInYears": 9, "LifeExpectancyMale": 71.59, "LifeExpectancyFemale": 77.136, "LifeExpectancy": 74.363 },
-    { "AgeInYears": 10, "LifeExpectancyMale": 70.6, "LifeExpectancyFemale": 76.14, "LifeExpectancy": 73.37 },
-    { "AgeInYears": 11, "LifeExpectancyMale": 69.61, "LifeExpectancyFemale": 75.164, "LifeExpectancy": 72.387 },
-    { "AgeInYears": 12, "LifeExpectancyMale": 68.62, "LifeExpectancyFemale": 74.188, "LifeExpectancy": 71.404 },
-    { "AgeInYears": 13, "LifeExpectancyMale": 67.63, "LifeExpectancyFemale": 73.212, "LifeExpectancy": 70.421 },
-    { "AgeInYears": 14, "LifeExpectancyMale": 66.64, "LifeExpectancyFemale": 72.236, "LifeExpectancy": 69.438 },
-    { "AgeInYears": 15, "LifeExpectancyMale": 65.65, "LifeExpectancyFemale": 71.26, "LifeExpectancy": 68.455 },
-    { "AgeInYears": 16, "LifeExpectancyMale": 64.68, "LifeExpectancyFemale": 70.268, "LifeExpectancy": 67.474 },
-    { "AgeInYears": 17, "LifeExpectancyMale": 63.71, "LifeExpectancyFemale": 69.276, "LifeExpectancy": 66.493 },
-    { "AgeInYears": 18, "LifeExpectancyMale": 62.74, "LifeExpectancyFemale": 68.284, "LifeExpectancy": 65.512 },
-    { "AgeInYears": 19, "LifeExpectancyMale": 61.77, "LifeExpectancyFemale": 67.292, "LifeExpectancy": 64.531 },
-    { "AgeInYears": 20, "LifeExpectancyMale": 60.8, "LifeExpectancyFemale": 66.3, "LifeExpectancy": 63.55 },
-    { "AgeInYears": 21, "LifeExpectancyMale": 59.844, "LifeExpectancyFemale": 65.32, "LifeExpectancy": 62.582 },
-    { "AgeInYears": 22, "LifeExpectancyMale": 58.888, "LifeExpectancyFemale": 64.34, "LifeExpectancy": 61.614 },
-    { "AgeInYears": 23, "LifeExpectancyMale": 57.932, "LifeExpectancyFemale": 63.36, "LifeExpectancy": 60.646 },
-    { "AgeInYears": 24, "LifeExpectancyMale": 56.976, "LifeExpectancyFemale": 62.38, "LifeExpectancy": 59.678 },
-    { "AgeInYears": 25, "LifeExpectancyMale": 56.02, "LifeExpectancyFemale": 61.4, "LifeExpectancy": 58.71 },
-    { "AgeInYears": 26, "LifeExpectancyMale": 55.044, "LifeExpectancyFemale": 60.42, "LifeExpectancy": 57.732 },
-    { "AgeInYears": 27, "LifeExpectancyMale": 54.068, "LifeExpectancyFemale": 59.44, "LifeExpectancy": 56.754 },
-    { "AgeInYears": 28, "LifeExpectancyMale": 53.092, "LifeExpectancyFemale": 58.46, "LifeExpectancy": 55.776 },
-    { "AgeInYears": 29, "LifeExpectancyMale": 52.116, "LifeExpectancyFemale": 57.48, "LifeExpectancy": 54.798 },
-    { "AgeInYears": 30, "LifeExpectancyMale": 51.14, "LifeExpectancyFemale": 56.5, "LifeExpectancy": 53.82 },
-    { "AgeInYears": 31, "LifeExpectancyMale": 50.184, "LifeExpectancyFemale": 55.52, "LifeExpectancy": 52.852 },
-    { "AgeInYears": 32, "LifeExpectancyMale": 49.228, "LifeExpectancyFemale": 54.54, "LifeExpectancy": 51.884 },
-    { "AgeInYears": 33, "LifeExpectancyMale": 48.272, "LifeExpectancyFemale": 53.56, "LifeExpectancy": 50.916 },
-    { "AgeInYears": 34, "LifeExpectancyMale": 47.316, "LifeExpectancyFemale": 52.58, "LifeExpectancy": 49.948 },
-    { "AgeInYears": 35, "LifeExpectancyMale": 46.36, "LifeExpectancyFemale": 51.6, "LifeExpectancy": 48.98 },
-    { "AgeInYears": 36, "LifeExpectancyMale": 45.408, "LifeExpectancyFemale": 50.6, "LifeExpectancy": 48.004 },
-    { "AgeInYears": 37, "LifeExpectancyMale": 44.456, "LifeExpectancyFemale": 49.6, "LifeExpectancy": 47.028 },
-    { "AgeInYears": 38, "LifeExpectancyMale": 43.504, "LifeExpectancyFemale": 48.6, "LifeExpectancy": 46.052 },
-    { "AgeInYears": 39, "LifeExpectancyMale": 42.552, "LifeExpectancyFemale": 47.6, "LifeExpectancy": 45.076 },
-    { "AgeInYears": 40, "LifeExpectancyMale": 41.6, "LifeExpectancyFemale": 46.6, "LifeExpectancy": 44.1 },
-    { "AgeInYears": 41, "LifeExpectancyMale": 40.66, "LifeExpectancyFemale": 45.64, "LifeExpectancy": 43.15 },
-    { "AgeInYears": 42, "LifeExpectancyMale": 39.72, "LifeExpectancyFemale": 44.68, "LifeExpectancy": 42.2 },
-    { "AgeInYears": 43, "LifeExpectancyMale": 38.78, "LifeExpectancyFemale": 43.72, "LifeExpectancy": 41.25 },
-    { "AgeInYears": 44, "LifeExpectancyMale": 37.84, "LifeExpectancyFemale": 42.76, "LifeExpectancy": 40.3 },
-    { "AgeInYears": 45, "LifeExpectancyMale": 36.9, "LifeExpectancyFemale": 41.8, "LifeExpectancy": 39.35 },
-    { "AgeInYears": 46, "LifeExpectancyMale": 36.0, "LifeExpectancyFemale": 40.86, "LifeExpectancy": 38.43 },
-    { "AgeInYears": 47, "LifeExpectancyMale": 35.1, "LifeExpectancyFemale": 39.92, "LifeExpectancy": 37.51 },
-    { "AgeInYears": 48, "LifeExpectancyMale": 34.2, "LifeExpectancyFemale": 38.98, "LifeExpectancy": 36.59 },
-    { "AgeInYears": 49, "LifeExpectancyMale": 33.3, "LifeExpectancyFemale": 38.04, "LifeExpectancy": 35.67 },
-    { "AgeInYears": 50, "LifeExpectancyMale": 32.4, "LifeExpectancyFemale": 37.1, "LifeExpectancy": 34.75 },
-    { "AgeInYears": 51, "LifeExpectancyMale": 31.52, "LifeExpectancyFemale": 36.16, "LifeExpectancy": 33.84 },
-    { "AgeInYears": 52, "LifeExpectancyMale": 30.64, "LifeExpectancyFemale": 35.22, "LifeExpectancy": 32.93 },
-    { "AgeInYears": 53, "LifeExpectancyMale": 29.76, "LifeExpectancyFemale": 34.28, "LifeExpectancy": 32.02 },
-    { "AgeInYears": 54, "LifeExpectancyMale": 28.88, "LifeExpectancyFemale": 33.34, "LifeExpectancy": 31.11 },
-    { "AgeInYears": 55, "LifeExpectancyMale": 28.0, "LifeExpectancyFemale": 32.4, "LifeExpectancy": 30.2 },
-    { "AgeInYears": 56, "LifeExpectancyMale": 27.16, "LifeExpectancyFemale": 31.5, "LifeExpectancy": 29.33 },
-    { "AgeInYears": 57, "LifeExpectancyMale": 26.32, "LifeExpectancyFemale": 30.6, "LifeExpectancy": 28.46 },
-    { "AgeInYears": 58, "LifeExpectancyMale": 25.48, "LifeExpectancyFemale": 29.7, "LifeExpectancy": 27.59 },
-    { "AgeInYears": 59, "LifeExpectancyMale": 24.64, "LifeExpectancyFemale": 28.8, "LifeExpectancy": 26.72 },
-    { "AgeInYears": 60, "LifeExpectancyMale": 23.8, "LifeExpectancyFemale": 27.9, "LifeExpectancy": 25.85 },
-    { "AgeInYears": 61, "LifeExpectancyMale": 23.02, "LifeExpectancyFemale": 27.04, "LifeExpectancy": 25.03 },
-    { "AgeInYears": 62, "LifeExpectancyMale": 22.24, "LifeExpectancyFemale": 26.18, "LifeExpectancy": 24.21 },
-    { "AgeInYears": 63, "LifeExpectancyMale": 21.46, "LifeExpectancyFemale": 25.32, "LifeExpectancy": 23.39 },
-    { "AgeInYears": 64, "LifeExpectancyMale": 20.68, "LifeExpectancyFemale": 24.46, "LifeExpectancy": 22.57 },
-    { "AgeInYears": 65, "LifeExpectancyMale": 19.9, "LifeExpectancyFemale": 23.6, "LifeExpectancy": 21.75 },
-    { "AgeInYears": 66, "LifeExpectancyMale": 19.14, "LifeExpectancyFemale": 22.74, "LifeExpectancy": 20.94 },
-    { "AgeInYears": 67, "LifeExpectancyMale": 18.38, "LifeExpectancyFemale": 21.88, "LifeExpectancy": 20.13 },
-    { "AgeInYears": 68, "LifeExpectancyMale": 17.62, "LifeExpectancyFemale": 21.02, "LifeExpectancy": 19.32 },
-    { "AgeInYears": 69, "LifeExpectancyMale": 16.86, "LifeExpectancyFemale": 20.16, "LifeExpectancy": 18.51 },
-    { "AgeInYears": 70, "LifeExpectancyMale": 16.1, "LifeExpectancyFemale": 19.3, "LifeExpectancy": 17.7 },
-    { "AgeInYears": 71, "LifeExpectancyMale": 15.36, "LifeExpectancyFemale": 18.46, "LifeExpectancy": 16.91 },
-    { "AgeInYears": 72, "LifeExpectancyMale": 14.62, "LifeExpectancyFemale": 17.62, "LifeExpectancy": 16.12 },
-    { "AgeInYears": 73, "LifeExpectancyMale": 13.88, "LifeExpectancyFemale": 16.78, "LifeExpectancy": 15.33 },
-    { "AgeInYears": 74, "LifeExpectancyMale": 13.14, "LifeExpectancyFemale": 15.94, "LifeExpectancy": 14.54 },
-    { "AgeInYears": 75, "LifeExpectancyMale": 12.4, "LifeExpectancyFemale": 15.1, "LifeExpectancy": 13.75 },
-    { "AgeInYears": 76, "LifeExpectancyMale": 11.72, "LifeExpectancyFemale": 14.32, "LifeExpectancy": 13.02 },
-    { "AgeInYears": 77, "LifeExpectancyMale": 11.04, "LifeExpectancyFemale": 13.54, "LifeExpectancy": 12.29 },
-    { "AgeInYears": 78, "LifeExpectancyMale": 10.36, "LifeExpectancyFemale": 12.76, "LifeExpectancy": 11.56 },
-    { "AgeInYears": 79, "LifeExpectancyMale": 9.68, "LifeExpectancyFemale": 11.98, "LifeExpectancy": 10.83 },
-    { "AgeInYears": 80, "LifeExpectancyMale": 9.0, "LifeExpectancyFemale": 11.2, "LifeExpectancy": 10.1 },
-    { "AgeInYears": 81, "LifeExpectancyMale": 8.42, "LifeExpectancyFemale": 10.5, "LifeExpectancy": 9.46 },
-    { "AgeInYears": 82, "LifeExpectancyMale": 7.84, "LifeExpectancyFemale": 9.8, "LifeExpectancy": 8.82 },
-    { "AgeInYears": 83, "LifeExpectancyMale": 7.26, "LifeExpectancyFemale": 9.1, "LifeExpectancy": 8.18 },
-    { "AgeInYears": 84, "LifeExpectancyMale": 6.68, "LifeExpectancyFemale": 8.4, "LifeExpectancy": 7.54 },
-    { "AgeInYears": 85, "LifeExpectancyMale": 6.1, "LifeExpectancyFemale": 7.7, "LifeExpectancy": 6.9 },
-    { "AgeInYears": 86, "LifeExpectancyMale": 5.66, "LifeExpectancyFemale": 7.16, "LifeExpectancy": 6.41 },
-    { "AgeInYears": 87, "LifeExpectancyMale": 5.22, "LifeExpectancyFemale": 6.62, "LifeExpectancy": 5.92 },
-    { "AgeInYears": 88, "LifeExpectancyMale": 4.78, "LifeExpectancyFemale": 6.08, "LifeExpectancy": 5.43 },
-    { "AgeInYears": 89, "LifeExpectancyMale": 4.34, "LifeExpectancyFemale": 5.54, "LifeExpectancy": 4.94 },
-    { "AgeInYears": 90, "LifeExpectancyMale": 3.9, "LifeExpectancyFemale": 5.0, "LifeExpectancy": 4.45 },
-    { "AgeInYears": 91, "LifeExpectancyMale": 3.6, "LifeExpectancyFemale": 4.6, "LifeExpectancy": 4.1 },
-    { "AgeInYears": 92, "LifeExpectancyMale": 3.3, "LifeExpectancyFemale": 4.2, "LifeExpectancy": 3.75 },
-    { "AgeInYears": 93, "LifeExpectancyMale": 3.0, "LifeExpectancyFemale": 3.8, "LifeExpectancy": 3.4 },
-    { "AgeInYears": 94, "LifeExpectancyMale": 2.7, "LifeExpectancyFemale": 3.4, "LifeExpectancy": 3.05 },
-    { "AgeInYears": 95, "LifeExpectancyMale": 2.4, "LifeExpectancyFemale": 3.0, "LifeExpectancy": 2.7 },
-    { "AgeInYears": 96, "LifeExpectancyMale": 2.22, "LifeExpectancyFemale": 2.78, "LifeExpectancy": 2.5 },
-    { "AgeInYears": 97, "LifeExpectancyMale": 2.04, "LifeExpectancyFemale": 2.56, "LifeExpectancy": 2.3 },
-    { "AgeInYears": 98, "LifeExpectancyMale": 1.86, "LifeExpectancyFemale": 2.34, "LifeExpectancy": 2.1 },
-    { "AgeInYears": 99, "LifeExpectancyMale": 1.68, "LifeExpectancyFemale": 2.12, "LifeExpectancy": 1.9 },
-    { "AgeInYears": 100, "LifeExpectancyMale": 1.5, "LifeExpectancyFemale": 1.9, "LifeExpectancy": 1.7 },
-    { "AgeInYears": 101, "LifeExpectancyMale": 1.3, "LifeExpectancyFemale": 1.62, "LifeExpectancy": 1.46 },
-    { "AgeInYears": 102, "LifeExpectancyMale": 1.1, "LifeExpectancyFemale": 1.34, "LifeExpectancy": 1.22 },
-    { "AgeInYears": 103, "LifeExpectancyMale": 0.9, "LifeExpectancyFemale": 1.06, "LifeExpectancy": 0.98 },
-    { "AgeInYears": 104, "LifeExpectancyMale": 0.7, "LifeExpectancyFemale": 0.78, "LifeExpectancy": 0.74 },
-    { "AgeInYears": 105, "LifeExpectancyMale": 0.5, "LifeExpectancyFemale": 0.5, "LifeExpectancy": 0.5 }
-  ],
-
-  "ProfileList": [
-    { "AgeInYears": 30, "TotalIncome": 2100.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.65, "FractionInvestment": 0.2 },
-    { "AgeInYears": 30, "TotalIncome": 2400.0, "FractionAvailable": 0.008, "FractionCurrent": 0.15, "FractionSavings": 0.63, "FractionInvestment": 0.22 },
-    { "AgeInYears": 30, "TotalIncome": 3300.0, "FractionAvailable": 0.064, "FractionCurrent": 0.15, "FractionSavings": 0.61, "FractionInvestment": 0.24 },
-    { "AgeInYears": 30, "TotalIncome": 5000.0, "FractionAvailable": 0.212, "FractionCurrent": 0.15, "FractionSavings": 0.59, "FractionInvestment": 0.26 },
-    { "AgeInYears": 30, "TotalIncome": 999999999.99, "FractionAvailable": 0.428, "FractionCurrent": 0.15, "FractionSavings": 0.57, "FractionInvestment": 0.28 },
-    { "AgeInYears": 35, "TotalIncome": 2100.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.6, "FractionInvestment": 0.25 },
-    { "AgeInYears": 35, "TotalIncome": 2400.0, "FractionAvailable": 0.008, "FractionCurrent": 0.15, "FractionSavings": 0.58, "FractionInvestment": 0.27 },
-    { "AgeInYears": 35, "TotalIncome": 3300.0, "FractionAvailable": 0.048, "FractionCurrent": 0.15, "FractionSavings": 0.56, "FractionInvestment": 0.29 },
-    { "AgeInYears": 35, "TotalIncome": 5000.0, "FractionAvailable": 0.176, "FractionCurrent": 0.15, "FractionSavings": 0.54, "FractionInvestment": 0.31 },
-    { "AgeInYears": 35, "TotalIncome": 999999999.99, "FractionAvailable": 0.384, "FractionCurrent": 0.15, "FractionSavings": 0.52, "FractionInvestment": 0.33 },
-    { "AgeInYears": 40, "TotalIncome": 2100.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.55, "FractionInvestment": 0.3 },
-    { "AgeInYears": 40, "TotalIncome": 2400.0, "FractionAvailable": 0.004, "FractionCurrent": 0.15, "FractionSavings": 0.53, "FractionInvestment": 0.32 },
-    { "AgeInYears": 40, "TotalIncome": 3300.0, "FractionAvailable": 0.036, "FractionCurrent": 0.15, "FractionSavings": 0.51, "FractionInvestment": 0.34 },
-    { "AgeInYears": 40, "TotalIncome": 5000.0, "FractionAvailable": 0.14, "FractionCurrent": 0.15, "FractionSavings": 0.49, "FractionInvestment": 0.36 },
-    { "AgeInYears": 40, "TotalIncome": 999999999.99, "FractionAvailable": 0.344, "FractionCurrent": 0.15, "FractionSavings": 0.47, "FractionInvestment": 0.38 },
-    { "AgeInYears": 45, "TotalIncome": 2100.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.5, "FractionInvestment": 0.35 },
-    { "AgeInYears": 45, "TotalIncome": 2400.0, "FractionAvailable": 0.004, "FractionCurrent": 0.15, "FractionSavings": 0.48, "FractionInvestment": 0.37 },
-    { "AgeInYears": 45, "TotalIncome": 3300.0, "FractionAvailable": 0.028, "FractionCurrent": 0.15, "FractionSavings": 0.46, "FractionInvestment": 0.39 },
-    { "AgeInYears": 45, "TotalIncome": 5000.0, "FractionAvailable": 0.104, "FractionCurrent": 0.15, "FractionSavings": 0.44, "FractionInvestment": 0.41 },
-    { "AgeInYears": 45, "TotalIncome": 999999999.99, "FractionAvailable": 0.32, "FractionCurrent": 0.15, "FractionSavings": 0.42, "FractionInvestment": 0.43 },
-    { "AgeInYears": 999, "TotalIncome": 2100.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.5, "FractionInvestment": 0.35 },
-    { "AgeInYears": 999, "TotalIncome": 2400.0, "FractionAvailable": 0.0, "FractionCurrent": 0.15, "FractionSavings": 0.48, "FractionInvestment": 0.37 },
-    { "AgeInYears": 999, "TotalIncome": 3300.0, "FractionAvailable": 0.016, "FractionCurrent": 0.15, "FractionSavings": 0.46, "FractionInvestment": 0.39 },
-    { "AgeInYears": 999, "TotalIncome": 5000.0, "FractionAvailable": 0.072, "FractionCurrent": 0.15, "FractionSavings": 0.44, "FractionInvestment": 0.41 },
-    { "AgeInYears": 999, "TotalIncome": 999999999.99, "FractionAvailable": 0.3, "FractionCurrent": 0.15, "FractionSavings": 0.42, "FractionInvestment": 0.43 }
+    {
+      "AgeInYears": 0,
+      "LifeExpectancyMale": 79.4,
+      "LifeExpectancyFemale": 85.3,
+      "LifeExpectancy": 82.35
+    },
+    {
+      "AgeInYears": 1,
+      "LifeExpectancyMale": 78.44,
+      "LifeExpectancyFemale": 84.34,
+      "LifeExpectancy": 81.39
+    },
+    {
+      "AgeInYears": 2,
+      "LifeExpectancyMale": 77.48,
+      "LifeExpectancyFemale": 83.38,
+      "LifeExpectancy": 80.43
+    },
+    {
+      "AgeInYears": 3,
+      "LifeExpectancyMale": 76.52,
+      "LifeExpectancyFemale": 82.42,
+      "LifeExpectancy": 79.47
+    },
+    {
+      "AgeInYears": 4,
+      "LifeExpectancyMale": 75.56,
+      "LifeExpectancyFemale": 81.46,
+      "LifeExpectancy": 78.51
+    },
+    {
+      "AgeInYears": 5,
+      "LifeExpectancyMale": 74.6,
+      "LifeExpectancyFemale": 80.5,
+      "LifeExpectancy": 77.55
+    },
+    {
+      "AgeInYears": 6,
+      "LifeExpectancyMale": 73.62,
+      "LifeExpectancyFemale": 79.5,
+      "LifeExpectancy": 76.56
+    },
+    {
+      "AgeInYears": 7,
+      "LifeExpectancyMale": 72.64,
+      "LifeExpectancyFemale": 78.5,
+      "LifeExpectancy": 75.57
+    },
+    {
+      "AgeInYears": 8,
+      "LifeExpectancyMale": 71.66,
+      "LifeExpectancyFemale": 77.5,
+      "LifeExpectancy": 74.58
+    },
+    {
+      "AgeInYears": 9,
+      "LifeExpectancyMale": 70.68,
+      "LifeExpectancyFemale": 76.5,
+      "LifeExpectancy": 73.59
+    },
+    {
+      "AgeInYears": 10,
+      "LifeExpectancyMale": 69.7,
+      "LifeExpectancyFemale": 75.5,
+      "LifeExpectancy": 72.6
+    },
+    {
+      "AgeInYears": 11,
+      "LifeExpectancyMale": 68.7,
+      "LifeExpectancyFemale": 74.5,
+      "LifeExpectancy": 71.6
+    },
+    {
+      "AgeInYears": 12,
+      "LifeExpectancyMale": 67.7,
+      "LifeExpectancyFemale": 73.5,
+      "LifeExpectancy": 70.6
+    },
+    {
+      "AgeInYears": 13,
+      "LifeExpectancyMale": 66.7,
+      "LifeExpectancyFemale": 72.5,
+      "LifeExpectancy": 69.6
+    },
+    {
+      "AgeInYears": 14,
+      "LifeExpectancyMale": 65.7,
+      "LifeExpectancyFemale": 71.5,
+      "LifeExpectancy": 68.6
+    },
+    {
+      "AgeInYears": 15,
+      "LifeExpectancyMale": 64.7,
+      "LifeExpectancyFemale": 70.5,
+      "LifeExpectancy": 67.6
+    },
+    {
+      "AgeInYears": 16,
+      "LifeExpectancyMale": 63.72,
+      "LifeExpectancyFemale": 69.54,
+      "LifeExpectancy": 66.63
+    },
+    {
+      "AgeInYears": 17,
+      "LifeExpectancyMale": 62.74,
+      "LifeExpectancyFemale": 68.58,
+      "LifeExpectancy": 65.66
+    },
+    {
+      "AgeInYears": 18,
+      "LifeExpectancyMale": 61.76,
+      "LifeExpectancyFemale": 67.62,
+      "LifeExpectancy": 64.69
+    },
+    {
+      "AgeInYears": 19,
+      "LifeExpectancyMale": 60.78,
+      "LifeExpectancyFemale": 66.66,
+      "LifeExpectancy": 63.72
+    },
+    {
+      "AgeInYears": 20,
+      "LifeExpectancyMale": 59.8,
+      "LifeExpectancyFemale": 65.7,
+      "LifeExpectancy": 62.75
+    },
+    {
+      "AgeInYears": 21,
+      "LifeExpectancyMale": 58.82,
+      "LifeExpectancyFemale": 64.72,
+      "LifeExpectancy": 61.77
+    },
+    {
+      "AgeInYears": 22,
+      "LifeExpectancyMale": 57.84,
+      "LifeExpectancyFemale": 63.74,
+      "LifeExpectancy": 60.79
+    },
+    {
+      "AgeInYears": 23,
+      "LifeExpectancyMale": 56.86,
+      "LifeExpectancyFemale": 62.76,
+      "LifeExpectancy": 59.81
+    },
+    {
+      "AgeInYears": 24,
+      "LifeExpectancyMale": 55.88,
+      "LifeExpectancyFemale": 61.78,
+      "LifeExpectancy": 58.83
+    },
+    {
+      "AgeInYears": 25,
+      "LifeExpectancyMale": 54.9,
+      "LifeExpectancyFemale": 60.8,
+      "LifeExpectancy": 57.85
+    },
+    {
+      "AgeInYears": 26,
+      "LifeExpectancyMale": 53.92,
+      "LifeExpectancyFemale": 59.8,
+      "LifeExpectancy": 56.86
+    },
+    {
+      "AgeInYears": 27,
+      "LifeExpectancyMale": 52.94,
+      "LifeExpectancyFemale": 58.8,
+      "LifeExpectancy": 55.87
+    },
+    {
+      "AgeInYears": 28,
+      "LifeExpectancyMale": 51.96,
+      "LifeExpectancyFemale": 57.8,
+      "LifeExpectancy": 54.88
+    },
+    {
+      "AgeInYears": 29,
+      "LifeExpectancyMale": 50.98,
+      "LifeExpectancyFemale": 56.8,
+      "LifeExpectancy": 53.89
+    },
+    {
+      "AgeInYears": 30,
+      "LifeExpectancyMale": 50.0,
+      "LifeExpectancyFemale": 55.8,
+      "LifeExpectancy": 52.9
+    },
+    {
+      "AgeInYears": 31,
+      "LifeExpectancyMale": 49.02,
+      "LifeExpectancyFemale": 54.82,
+      "LifeExpectancy": 51.92
+    },
+    {
+      "AgeInYears": 32,
+      "LifeExpectancyMale": 48.04,
+      "LifeExpectancyFemale": 53.84,
+      "LifeExpectancy": 50.94
+    },
+    {
+      "AgeInYears": 33,
+      "LifeExpectancyMale": 47.06,
+      "LifeExpectancyFemale": 52.86,
+      "LifeExpectancy": 49.96
+    },
+    {
+      "AgeInYears": 34,
+      "LifeExpectancyMale": 46.08,
+      "LifeExpectancyFemale": 51.88,
+      "LifeExpectancy": 48.98
+    },
+    {
+      "AgeInYears": 35,
+      "LifeExpectancyMale": 45.1,
+      "LifeExpectancyFemale": 50.9,
+      "LifeExpectancy": 48.0
+    },
+    {
+      "AgeInYears": 36,
+      "LifeExpectancyMale": 44.12,
+      "LifeExpectancyFemale": 49.92,
+      "LifeExpectancy": 47.02
+    },
+    {
+      "AgeInYears": 37,
+      "LifeExpectancyMale": 43.14,
+      "LifeExpectancyFemale": 48.94,
+      "LifeExpectancy": 46.04
+    },
+    {
+      "AgeInYears": 38,
+      "LifeExpectancyMale": 42.16,
+      "LifeExpectancyFemale": 47.96,
+      "LifeExpectancy": 45.06
+    },
+    {
+      "AgeInYears": 39,
+      "LifeExpectancyMale": 41.18,
+      "LifeExpectancyFemale": 46.98,
+      "LifeExpectancy": 44.08
+    },
+    {
+      "AgeInYears": 40,
+      "LifeExpectancyMale": 40.2,
+      "LifeExpectancyFemale": 46.0,
+      "LifeExpectancy": 43.1
+    },
+    {
+      "AgeInYears": 41,
+      "LifeExpectancyMale": 39.26,
+      "LifeExpectancyFemale": 45.04,
+      "LifeExpectancy": 42.15
+    },
+    {
+      "AgeInYears": 42,
+      "LifeExpectancyMale": 38.32,
+      "LifeExpectancyFemale": 44.08,
+      "LifeExpectancy": 41.2
+    },
+    {
+      "AgeInYears": 43,
+      "LifeExpectancyMale": 37.38,
+      "LifeExpectancyFemale": 43.12,
+      "LifeExpectancy": 40.25
+    },
+    {
+      "AgeInYears": 44,
+      "LifeExpectancyMale": 36.44,
+      "LifeExpectancyFemale": 42.16,
+      "LifeExpectancy": 39.3
+    },
+    {
+      "AgeInYears": 45,
+      "LifeExpectancyMale": 35.5,
+      "LifeExpectancyFemale": 41.2,
+      "LifeExpectancy": 38.35
+    },
+    {
+      "AgeInYears": 46,
+      "LifeExpectancyMale": 34.56,
+      "LifeExpectancyFemale": 40.22,
+      "LifeExpectancy": 37.39
+    },
+    {
+      "AgeInYears": 47,
+      "LifeExpectancyMale": 33.62,
+      "LifeExpectancyFemale": 39.24,
+      "LifeExpectancy": 36.43
+    },
+    {
+      "AgeInYears": 48,
+      "LifeExpectancyMale": 32.68,
+      "LifeExpectancyFemale": 38.26,
+      "LifeExpectancy": 35.47
+    },
+    {
+      "AgeInYears": 49,
+      "LifeExpectancyMale": 31.74,
+      "LifeExpectancyFemale": 37.28,
+      "LifeExpectancy": 34.51
+    },
+    {
+      "AgeInYears": 50,
+      "LifeExpectancyMale": 30.8,
+      "LifeExpectancyFemale": 36.3,
+      "LifeExpectancy": 33.55
+    },
+    {
+      "AgeInYears": 51,
+      "LifeExpectancyMale": 29.88,
+      "LifeExpectancyFemale": 35.36,
+      "LifeExpectancy": 32.62
+    },
+    {
+      "AgeInYears": 52,
+      "LifeExpectancyMale": 28.96,
+      "LifeExpectancyFemale": 34.42,
+      "LifeExpectancy": 31.69
+    },
+    {
+      "AgeInYears": 53,
+      "LifeExpectancyMale": 28.04,
+      "LifeExpectancyFemale": 33.48,
+      "LifeExpectancy": 30.76
+    },
+    {
+      "AgeInYears": 54,
+      "LifeExpectancyMale": 27.12,
+      "LifeExpectancyFemale": 32.54,
+      "LifeExpectancy": 29.83
+    },
+    {
+      "AgeInYears": 55,
+      "LifeExpectancyMale": 26.2,
+      "LifeExpectancyFemale": 31.6,
+      "LifeExpectancy": 28.9
+    },
+    {
+      "AgeInYears": 56,
+      "LifeExpectancyMale": 25.32,
+      "LifeExpectancyFemale": 30.68,
+      "LifeExpectancy": 28.0
+    },
+    {
+      "AgeInYears": 57,
+      "LifeExpectancyMale": 24.44,
+      "LifeExpectancyFemale": 29.76,
+      "LifeExpectancy": 27.1
+    },
+    {
+      "AgeInYears": 58,
+      "LifeExpectancyMale": 23.56,
+      "LifeExpectancyFemale": 28.84,
+      "LifeExpectancy": 26.2
+    },
+    {
+      "AgeInYears": 59,
+      "LifeExpectancyMale": 22.68,
+      "LifeExpectancyFemale": 27.92,
+      "LifeExpectancy": 25.3
+    },
+    {
+      "AgeInYears": 60,
+      "LifeExpectancyMale": 21.8,
+      "LifeExpectancyFemale": 27.0,
+      "LifeExpectancy": 24.4
+    },
+    {
+      "AgeInYears": 61,
+      "LifeExpectancyMale": 20.96,
+      "LifeExpectancyFemale": 26.04,
+      "LifeExpectancy": 23.5
+    },
+    {
+      "AgeInYears": 62,
+      "LifeExpectancyMale": 20.12,
+      "LifeExpectancyFemale": 25.08,
+      "LifeExpectancy": 22.6
+    },
+    {
+      "AgeInYears": 63,
+      "LifeExpectancyMale": 19.28,
+      "LifeExpectancyFemale": 24.12,
+      "LifeExpectancy": 21.7
+    },
+    {
+      "AgeInYears": 64,
+      "LifeExpectancyMale": 18.44,
+      "LifeExpectancyFemale": 23.16,
+      "LifeExpectancy": 20.8
+    },
+    {
+      "AgeInYears": 65,
+      "LifeExpectancyMale": 17.6,
+      "LifeExpectancyFemale": 22.2,
+      "LifeExpectancy": 19.9
+    },
+    {
+      "AgeInYears": 66,
+      "LifeExpectancyMale": 16.8,
+      "LifeExpectancyFemale": 21.26,
+      "LifeExpectancy": 19.03
+    },
+    {
+      "AgeInYears": 67,
+      "LifeExpectancyMale": 16.0,
+      "LifeExpectancyFemale": 20.32,
+      "LifeExpectancy": 18.16
+    },
+    {
+      "AgeInYears": 68,
+      "LifeExpectancyMale": 15.2,
+      "LifeExpectancyFemale": 19.38,
+      "LifeExpectancy": 17.29
+    },
+    {
+      "AgeInYears": 69,
+      "LifeExpectancyMale": 14.4,
+      "LifeExpectancyFemale": 18.44,
+      "LifeExpectancy": 16.42
+    },
+    {
+      "AgeInYears": 70,
+      "LifeExpectancyMale": 13.6,
+      "LifeExpectancyFemale": 17.5,
+      "LifeExpectancy": 15.55
+    },
+    {
+      "AgeInYears": 71,
+      "LifeExpectancyMale": 12.88,
+      "LifeExpectancyFemale": 16.64,
+      "LifeExpectancy": 14.76
+    },
+    {
+      "AgeInYears": 72,
+      "LifeExpectancyMale": 12.16,
+      "LifeExpectancyFemale": 15.78,
+      "LifeExpectancy": 13.97
+    },
+    {
+      "AgeInYears": 73,
+      "LifeExpectancyMale": 11.44,
+      "LifeExpectancyFemale": 14.92,
+      "LifeExpectancy": 13.18
+    },
+    {
+      "AgeInYears": 74,
+      "LifeExpectancyMale": 10.72,
+      "LifeExpectancyFemale": 14.06,
+      "LifeExpectancy": 12.39
+    },
+    {
+      "AgeInYears": 75,
+      "LifeExpectancyMale": 10.0,
+      "LifeExpectancyFemale": 13.2,
+      "LifeExpectancy": 11.6
+    },
+    {
+      "AgeInYears": 76,
+      "LifeExpectancyMale": 9.4,
+      "LifeExpectancyFemale": 12.48,
+      "LifeExpectancy": 10.94
+    },
+    {
+      "AgeInYears": 77,
+      "LifeExpectancyMale": 8.8,
+      "LifeExpectancyFemale": 11.76,
+      "LifeExpectancy": 10.28
+    },
+    {
+      "AgeInYears": 78,
+      "LifeExpectancyMale": 8.2,
+      "LifeExpectancyFemale": 11.04,
+      "LifeExpectancy": 9.62
+    },
+    {
+      "AgeInYears": 79,
+      "LifeExpectancyMale": 7.6,
+      "LifeExpectancyFemale": 10.32,
+      "LifeExpectancy": 8.96
+    },
+    {
+      "AgeInYears": 80,
+      "LifeExpectancyMale": 7.0,
+      "LifeExpectancyFemale": 9.6,
+      "LifeExpectancy": 8.3
+    },
+    {
+      "AgeInYears": 81,
+      "LifeExpectancyMale": 6.54,
+      "LifeExpectancyFemale": 8.98,
+      "LifeExpectancy": 7.76
+    },
+    {
+      "AgeInYears": 82,
+      "LifeExpectancyMale": 6.08,
+      "LifeExpectancyFemale": 8.36,
+      "LifeExpectancy": 7.22
+    },
+    {
+      "AgeInYears": 83,
+      "LifeExpectancyMale": 5.62,
+      "LifeExpectancyFemale": 7.74,
+      "LifeExpectancy": 6.68
+    },
+    {
+      "AgeInYears": 84,
+      "LifeExpectancyMale": 5.16,
+      "LifeExpectancyFemale": 7.12,
+      "LifeExpectancy": 6.14
+    },
+    {
+      "AgeInYears": 85,
+      "LifeExpectancyMale": 4.7,
+      "LifeExpectancyFemale": 6.5,
+      "LifeExpectancy": 5.6
+    },
+    {
+      "AgeInYears": 86,
+      "LifeExpectancyMale": 4.36,
+      "LifeExpectancyFemale": 6.02,
+      "LifeExpectancy": 5.19
+    },
+    {
+      "AgeInYears": 87,
+      "LifeExpectancyMale": 4.02,
+      "LifeExpectancyFemale": 5.54,
+      "LifeExpectancy": 4.78
+    },
+    {
+      "AgeInYears": 88,
+      "LifeExpectancyMale": 3.68,
+      "LifeExpectancyFemale": 5.06,
+      "LifeExpectancy": 4.37
+    },
+    {
+      "AgeInYears": 89,
+      "LifeExpectancyMale": 3.34,
+      "LifeExpectancyFemale": 4.58,
+      "LifeExpectancy": 3.96
+    },
+    {
+      "AgeInYears": 90,
+      "LifeExpectancyMale": 3.0,
+      "LifeExpectancyFemale": 4.1,
+      "LifeExpectancy": 3.55
+    },
+    {
+      "AgeInYears": 91,
+      "LifeExpectancyMale": 2.78,
+      "LifeExpectancyFemale": 3.78,
+      "LifeExpectancy": 3.28
+    },
+    {
+      "AgeInYears": 92,
+      "LifeExpectancyMale": 2.56,
+      "LifeExpectancyFemale": 3.46,
+      "LifeExpectancy": 3.01
+    },
+    {
+      "AgeInYears": 93,
+      "LifeExpectancyMale": 2.34,
+      "LifeExpectancyFemale": 3.14,
+      "LifeExpectancy": 2.74
+    },
+    {
+      "AgeInYears": 94,
+      "LifeExpectancyMale": 2.12,
+      "LifeExpectancyFemale": 2.82,
+      "LifeExpectancy": 2.47
+    },
+    {
+      "AgeInYears": 95,
+      "LifeExpectancyMale": 1.9,
+      "LifeExpectancyFemale": 2.5,
+      "LifeExpectancy": 2.2
+    },
+    {
+      "AgeInYears": 96,
+      "LifeExpectancyMale": 1.76,
+      "LifeExpectancyFemale": 2.3,
+      "LifeExpectancy": 2.03
+    },
+    {
+      "AgeInYears": 97,
+      "LifeExpectancyMale": 1.62,
+      "LifeExpectancyFemale": 2.1,
+      "LifeExpectancy": 1.86
+    },
+    {
+      "AgeInYears": 98,
+      "LifeExpectancyMale": 1.48,
+      "LifeExpectancyFemale": 1.9,
+      "LifeExpectancy": 1.69
+    },
+    {
+      "AgeInYears": 99,
+      "LifeExpectancyMale": 1.34,
+      "LifeExpectancyFemale": 1.7,
+      "LifeExpectancy": 1.52
+    },
+    {
+      "AgeInYears": 100,
+      "LifeExpectancyMale": 1.2,
+      "LifeExpectancyFemale": 1.5,
+      "LifeExpectancy": 1.35
+    },
+    {
+      "AgeInYears": 101,
+      "LifeExpectancyMale": 1.06,
+      "LifeExpectancyFemale": 1.3,
+      "LifeExpectancy": 1.18
+    },
+    {
+      "AgeInYears": 102,
+      "LifeExpectancyMale": 0.92,
+      "LifeExpectancyFemale": 1.1,
+      "LifeExpectancy": 1.01
+    },
+    {
+      "AgeInYears": 103,
+      "LifeExpectancyMale": 0.78,
+      "LifeExpectancyFemale": 0.9,
+      "LifeExpectancy": 0.84
+    },
+    {
+      "AgeInYears": 104,
+      "LifeExpectancyMale": 0.64,
+      "LifeExpectancyFemale": 0.7,
+      "LifeExpectancy": 0.67
+    },
+    {
+      "AgeInYears": 105,
+      "LifeExpectancyMale": 0.5,
+      "LifeExpectancyFemale": 0.5,
+      "LifeExpectancy": 0.5
+    }
   ]
 }

@@ -71,6 +71,7 @@ _REGISTRY: dict[str, str] = {
     "SE": "engines.tax.tax_engine_se",   # Sweden
     "AT": "engines.tax.tax_engine_at",   # Austria
     "CH": "engines.tax.tax_engine_ch",   # Switzerland
+    "GB": "engines.tax.tax_engine_gb",   # United Kingdom  (Pikachu fix — engine existed but was omitted)
     # Phase 3: NOT in registry — engine files not yet created.
     # Add each code here when its tax_engine_XX.py file is implemented.
 }

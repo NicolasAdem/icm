@@ -77,6 +77,25 @@ _IBB: float = 80_600.0
 
 _MONTHS: int = 12
 
+# ── ARCHITECTURE NOTE — do NOT add ENGINE_CURRENCY to this module ────────────
+# This engine accepts EUR inputs and returns EUR outputs.  All SEK ↔ EUR
+# conversion happens internally (see _SEK_PER_EUR below).
+#
+# Contrast with tax_engine_dk.py, which declares ENGINE_CURRENCY = "DKK",
+# signalling simulator_finances_of_person.py to perform EUR ↔ DKK conversion
+# externally before and after calling the engine.
+#
+# The two approaches are architecturally equivalent but must NOT be mixed:
+#   • Adding ENGINE_CURRENCY = "SEK" here would cause the simulator to convert
+#     EUR → SEK before calling the engine AND the engine would convert again
+#     internally, resulting in a ~122× (SEK/EUR²) magnitude error on net income.
+#   • NO/SE/CH use internal conversion to keep each engine fully self-contained.
+#   • DK uses external conversion because its profession curve JSON is in DKK
+#     and the FX step is already happening for that data layer anyway.
+#
+# If you ever refactor to standardise on one approach, update BOTH this comment
+# AND simulator_finances_of_person.py's _initialize_incomes() FX block together.
+# ─────────────────────────────────────────────────────────────────────────────
 # Currency conversion — all public API amounts in EUR; internal calc in SEK
 _SEK_PER_EUR: float = 11.07
 # ECB annual average reference rate 2025 (Bundesbank publication, 2026-03-27)
