@@ -114,7 +114,7 @@ class TestParameters(unittest.TestCase):
         self.assertEqual(data.get("countryResolved"), "NL")
         self.assertEqual(data.get("ageOfRetirement"), 67)
         self.assertGreater(len(data.get("professions", [])), 40)
-        self.assertNotIn("SE", data.get("supportedCountries", []))
+        self.assertIn("SE", data.get("supportedCountries", []))
         self.assertIn("DK", data.get("supportedCountries", []))
 
 
@@ -149,7 +149,10 @@ class TestSimulate(unittest.TestCase):
         self.assertIn("errors", json.loads(res.data))
 
     def test_simulate_rejects_country_without_full_model(self):
-        res = _post(_client(), "/simulate", {**_VALID_BODY, "country": "SE"})
+        # Use a Phase 3 country (IT) that has no tax engine, country config, or
+        # profession curves. If IT is ever promoted, update this to another
+        # unsupported country from the same set (ES, PL, IE, US).
+        res = _post(_client(), "/simulate", {**_VALID_BODY, "country": "IT"})
         self.assertEqual(res.status_code, 400)
         body = json.loads(res.data)
         self.assertIn("errors", body)

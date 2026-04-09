@@ -50,11 +50,9 @@ _SUPPORTED: frozenset[str] = frozenset({
 # Countries whose profession curve file exists on disk but is not yet calibrated.
 # has_dedicated_curves() returns False for these regardless of the file's stub flag,
 # keeping them out of _list_full_model_countries() and /parameters supportedCountries.
-# Remove a code from this set only when its professions_XX.json is fully sourced and
-# the regression fixture has been updated to cover it.
-_STUB_COUNTRIES: frozenset[str] = frozenset({
-    "SE",
-})
+# Add a code here to hold a country back from production; remove it once its
+# professions_XX.json has been sourced and reviewed.
+_STUB_COUNTRIES: frozenset[str] = frozenset()
 
 
 def get_curve_path(country_code: str) -> Path:
@@ -98,8 +96,6 @@ def has_dedicated_curves(country_code: str) -> bool:
 
     # Explicitly stubbed countries are never considered fully calibrated,
     # even if a non-empty curve file happens to exist on disk.
-    # Remove a code from _STUB_COUNTRIES only when its professions_XX.json
-    # is fully sourced and the regression fixture has been updated to cover it.
     if code in _STUB_COUNTRIES:
         return False
 

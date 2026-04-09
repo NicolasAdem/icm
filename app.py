@@ -600,24 +600,26 @@ def check_api_key():
     is_protected = any(
         path == p or path.startswith(p + "/") for p in _PROTECTED_PREFIXES
     )
-    if not is_protected:
-        return None  # Unprotected endpoint — pass through
 
     provided_key = request.headers.get("X-API-Key", "")
 
     # ── Multi-institution mode ────────────────────────────────────────────
+    # Always resolve the institution identity from the key so that unprotected
+    # endpoints (e.g. GET /parameters) can personalise their response via
+    # g.institution_id.  Auth enforcement (401) only applies to protected paths.
     if _API_KEY_REGISTRY:
         institution_id = _API_KEY_REGISTRY.get(provided_key)
-        if not institution_id:
+        if institution_id:
+            g.institution_id = institution_id
+            log.info("Request authenticated as institution '%s'.", institution_id)
+        elif is_protected:
             log.warning("Unauthorized request to %s — key not in registry.", path)
             return jsonify({"error": "Unauthorized — invalid or missing X-API-Key."}), 401
-        g.institution_id = institution_id
-        log.info("Request authenticated as institution '%s'.", institution_id)
         return None
 
     # ── Legacy single-key mode ────────────────────────────────────────────
     if _LEGACY_API_KEY:
-        if provided_key != _LEGACY_API_KEY:
+        if is_protected and provided_key != _LEGACY_API_KEY:
             log.warning("Unauthorized request to %s — key missing or incorrect.", path)
             return jsonify({"error": "Unauthorized — X-API-Key header required."}), 401
         return None
