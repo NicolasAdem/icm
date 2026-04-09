@@ -246,7 +246,8 @@ class CurrencyConverter:
 
     def _fetch_live_rates(self):
         try:
-            with urllib.request.urlopen(FRANKFURTER_API, timeout=4) as resp:
+            req = urllib.request.Request(FRANKFURTER_API, headers={"User-Agent": "ICM/1.0"})
+            with urllib.request.urlopen(req, timeout=4) as resp:
                 raw = json.loads(resp.read())
             rates = raw.get("rates", {})
             # Frankfurter returns how much native currency per 1 EUR
