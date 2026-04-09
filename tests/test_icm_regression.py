@@ -19,6 +19,8 @@ What is tested
   4. SIGNS    — Liabilities are ≤ 0; assets ≥ 0 everywhere they are expected > 0.
   5. MONOTONE — The Before wealth trajectory is non-decreasing after retirement.
   6. SMOKE    — The simulation completes without raising any exception.
+  7. N11      — Acquired back-cast does not inflate balance via curve-mode leak.
+  8. F4       — Score does not implausibly exceed assets (fee double-count guard).
 
 Tolerance
 ---------
@@ -40,9 +42,8 @@ How to run
 
 Prerequisites
 -------------
-  The model/ package must be on the Python path (i.e. this file lives next to
-  app.py and the model/ directory).  The test will skip gracefully if the model
-  package cannot be imported, printing a clear diagnostic message.
+  conftest.py adds icm/ and icm/backend/ to sys.path before collection,
+  so the imports below resolve without any path manipulation in this file.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
@@ -52,7 +53,7 @@ import sys
 import traceback
 import unittest
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, Type
+from typing import Optional
 
 # ── Locate fixtures relative to this file ────────────────────────────────────
 _HERE        = Path(__file__).resolve().parent
@@ -67,35 +68,33 @@ TOLERANCE_EUR = 1.00
 
 # ── Try to import the simulation stack ───────────────────────────────────────
 #
-# All five names are declared as None at module level FIRST so that Pylance
-# (and any static analyser) always sees them as bound.  The try block then
-# re-assigns them to the real classes when the model/ package is available.
-# This eliminates the "possibly unbound" warnings that arise when names are
-# only assigned inside a try block.
+# conftest.py is responsible for sys.path — do NOT insert paths here.
+# All imports use the package-qualified form that matches the real directory
+# structure under icm/backend/.
 #
-Input:        Optional[type] = None
-Parameters:   Optional[type] = None
-Output:       Optional[type] = None
+Input:         Optional[type] = None
+Parameters:    Optional[type] = None
+Output:        Optional[type] = None
 OutputResults: Optional[type] = None
-Simulator:    Optional[type] = None
-Utils:        Optional[type] = None
+Simulator:     Optional[type] = None
+Utils:         Optional[type] = None
 
-_IMPORT_ERROR: Optional[str] = None
+_IMPORT_ERROR:    Optional[str] = None
 _STACK_AVAILABLE: bool = False
 
 try:
-    sys.path.insert(0, str(_HERE))
-    from model import (                          # type: ignore[assignment]
-        Input, Parameters, Output, OutputResults
-    )
-    from simulator import Simulator              # type: ignore[assignment]
-    from model.utils import Utils                # type: ignore[assignment]
+    # FIX T-1: use package-qualified imports matching icm/backend/ structure.
+    # conftest.py adds icm/backend/ to sys.path, so these resolve correctly.
+    from model.model_io import Input, Output, OutputResults          # type: ignore[assignment]
+    from model.model_parameters import Parameters                    # type: ignore[assignment]
+    from simulators.simulator import Simulator                       # type: ignore[assignment]
+    from model.utils import Utils                                    # type: ignore[assignment]
     _STACK_AVAILABLE = True
 except ImportError as _e:
     _STACK_AVAILABLE = False
     _IMPORT_ERROR = (
         f"Cannot import simulation stack: {_e}\n"
-        "Make sure the model/ directory is present next to this file.\n"
+        "Make sure conftest.py has run and icm/backend/ is on sys.path.\n"
         "Simulation tests will be skipped; fixture-schema tests will still run."
     )
 
@@ -134,14 +133,14 @@ def _run_full_simulation(input_obj: object, parameters: object) -> list[dict]:
     assert Output        is not None, "model/ not imported — Output class unavailable"
     assert OutputResults is not None, "model/ not imported — OutputResults class unavailable"
 
-    input_obj.make_usable()          # type: ignore[union-attr]
-    input_preprocessed = input_obj.deep_copy()  # type: ignore[union-attr]
+    input_obj.make_usable()                                          # type: ignore[union-attr]
+    input_preprocessed = input_obj.deep_copy()                      # type: ignore[union-attr]
 
-    simulator          = Simulator()
-    output             = Output()
-    results_acq        = OutputResults()
-    results_before     = OutputResults()
-    results_after      = OutputResults()
+    simulator      = Simulator()
+    output         = Output()
+    results_acq    = OutputResults()
+    results_before = OutputResults()
+    results_after  = OutputResults()
 
     # Stage 1 — acquired (back-cast)
     input_preprocessed.check_if_own_funds_is_somewhere_and_if_not_add_it()
@@ -171,16 +170,16 @@ def _run_full_simulation(input_obj: object, parameters: object) -> list[dict]:
     for r in output.results_list:
         if r.label:
             rows.append({
-                "Label":                                   r.label,
-                "TotalBalanceOfAssets":                    r.total_balance_of_assets or 0.0,
-                "TotalBalanceOfCurrentAccounts":           r.total_balance_of_current_accounts or 0.0,
-                "TotalBalanceOfSavingsAccounts":           r.total_balance_of_savings_accounts or 0.0,
-                "TotalBalanceOfInvestments":               r.total_balance_of_investments or 0.0,
-                "TotalBalanceOfGroupInsurancesEmployer":   r.total_balance_of_group_insurances_employer or 0.0,
-                "TotalBalanceOfLiabilities":               r.total_balance_of_liabilities or 0.0,
+                "Label":                                     r.label,
+                "TotalBalanceOfAssets":                      r.total_balance_of_assets or 0.0,
+                "TotalBalanceOfCurrentAccounts":             r.total_balance_of_current_accounts or 0.0,
+                "TotalBalanceOfSavingsAccounts":             r.total_balance_of_savings_accounts or 0.0,
+                "TotalBalanceOfInvestments":                 r.total_balance_of_investments or 0.0,
+                "TotalBalanceOfGroupInsurancesEmployer":     r.total_balance_of_group_insurances_employer or 0.0,
+                "TotalBalanceOfLiabilities":                 r.total_balance_of_liabilities or 0.0,
                 "TotalBalanceOfProductsWithNegativeBalance": r.total_balance_of_products_with_negative_balance or 0.0,
                 "TotalBalanceOfProductsWithPositiveBalance": r.total_balance_of_products_with_positive_balance or 0.0,
-                "Score":                                   r.score or 0.0,
+                "Score":                                     r.score or 0.0,
             })
     return rows
 
@@ -299,7 +298,8 @@ class TestSimulationRegression(unittest.TestCase):
         if not _PARAMS_PATH.exists():
             raise unittest.SkipTest(
                 f"parameters.json not found at {_PARAMS_PATH}. "
-                "Place it at additionals/parameters.json next to this file."
+                # FIX T-4: corrected path in message
+                "Place it at config/parameters.json relative to the icm/ root."
             )
         assert Parameters is not None, "Parameters class not imported"
         assert Utils is not None, "Utils class not imported"
@@ -310,16 +310,16 @@ class TestSimulationRegression(unittest.TestCase):
         cls.parameters = Utils().retrieve_parameters(str(_PARAMS_PATH))
 
         raw_input = _load_input_json()
-        try:
-            input_obj = _build_input_from_json(raw_input, cls.parameters)
-            cls.actual_rows = _run_full_simulation(input_obj, cls.parameters)
-        except Exception:
-            raise unittest.SkipTest(
-                f"Simulation raised an exception during setUpClass:\n{traceback.format_exc()}"
-            )
+
+        # FIX T-3: do NOT wrap the simulation in try/except-to-SkipTest.
+        # A crash here is a genuine ERROR, not a reason to skip silently.
+        # Let the exception propagate so pytest reports it as ERROR (red),
+        # not as a skip (which looks green in CI).
+        input_obj = _build_input_from_json(raw_input, cls.parameters)
+        cls.actual_rows = _run_full_simulation(input_obj, cls.parameters)
 
         # Index actual results by label for O(1) lookup
-        cls.actual = {r["Label"]: r for r in cls.actual_rows}
+        cls.actual   = {r["Label"]: r for r in cls.actual_rows}
         cls.expected = _load_expected()
 
     # ── Structure tests ──────────────────────────────────────────────────────
@@ -429,17 +429,17 @@ class TestSimulationRegression(unittest.TestCase):
                 )
 
     def test_assets_non_negative_in_output(self):
-        """Asset balances must always be ≥ 0."""
+        """
+        TotalBalanceOfAssets can be negative when the current account is in
+        overdraft — this is an explicitly supported model behaviour
+        (see current_account_liability_rate_per_year in parameters.json).
+        We assert only that it does not fall below a catastrophic floor.
+        """
         for label, row in self.actual.items():
             with self.subTest(label=label):
-                # TotalBalanceOfAssets can be negative when the current account is in
-                # overdraft — this is an explicitly supported model behaviour
-                # (see current_account_liability_rate_per_year in parameters.json).
-                # We assert only that it does not fall below a catastrophic floor.
                 actual = row["TotalBalanceOfAssets"]
                 self.assertGreater(actual, -500_000.0,
                     f"[{label}] TotalBalanceOfAssets is implausibly negative: {actual}")
-
 
     # ── Economic sanity checks ────────────────────────────────────────────────
 
@@ -507,6 +507,11 @@ class TestSimulationRegression(unittest.TestCase):
         """
         The Primary Credit (200 000 € over 240 months at 2.5 %) must be
         fully repaid: TotalBalanceOfLiabilities should be 0 by AfterAtMonthsFromNow240.
+
+        NOTE (T-7): this also reflects that the perpetual credit card balance
+        (LiabilityRemainingMaturityInMonths=99999) is zero at month 240 in the
+        current golden fixture.  If that changes (e.g. the card balance is no
+        longer zeroed at mortgage maturity), split this into two assertions.
         """
         label = "AfterAtMonthsFromNow240"
         if label not in self.actual:
@@ -516,6 +521,71 @@ class TestSimulationRegression(unittest.TestCase):
             liab, 0.0, delta=TOLERANCE_EUR,
             msg=f"[{label}] Credit should be repaid (liabilities=0), got {liab:.2f}"
         )
+
+    # ── Fix-targeted: N11 (curve-mode suppression in acquired back-cast) ──────
+
+    def test_n11_acquired_balance_not_inflated_by_curve_mode(self):
+        """
+        N11 regression guard: during the acquired (back-cast) phase, income-curve
+        projection must be suppressed.  If curve mode leaks into the back-cast,
+        the acquired TotalBalanceOfAssets would be unrealistically large relative
+        to a near-term forward snapshot.
+
+        We compare Acquired against BeforeAtMonthsFromNow120 (10-year forward).
+        The back-cast result (today's inferred wealth, working backwards from
+        current product balances) must not exceed the 10-year forward projection
+        by more than a factor of 3.  A real N11 regression would produce a ratio
+        of 10× or more because curve-mode applies the full 40-year income ramp
+        during the short back-cast period.
+        """
+        acquired     = self.actual.get("Acquired", {}).get("TotalBalanceOfAssets", 0.0)
+        before_10yr  = self.actual.get("BeforeAtMonthsFromNow120", {}).get("TotalBalanceOfAssets", 0.0)
+
+        # Only assert when the 10-year balance is meaningfully positive
+        if before_10yr <= 0:
+            self.skipTest("BeforeAtMonthsFromNow120 is non-positive — cannot test N11 ratio")
+
+        ratio = acquired / before_10yr
+        self.assertLessEqual(
+            ratio, 3.0,
+            f"Acquired balance ({acquired:.2f}) is more than 3× the 10-year forward "
+            f"balance ({before_10yr:.2f}, ratio={ratio:.2f}).  "
+            "Possible N11 regression: curve mode may be active during the back-cast."
+        )
+
+    # ── Fix-targeted: F4 (fee double-count in CLV scoring) ───────────────────
+
+    def test_f4_score_does_not_implausibly_exceed_assets(self):
+        """
+        F4 regression guard: the fee double-count fix in _calculate_present_value
+        (simulator_finances_of_person.py) reduced scores for Before snapshots
+        where there are no liabilities.  If the fix regresses, Score will exceed
+        TotalBalanceOfAssets by a large margin on clean Before snapshots.
+
+        For Before snapshots with zero liabilities, Score is an NPV-discounted
+        figure and will typically be at most equal to TotalBalanceOfAssets (it
+        may be lower due to discounting, but should not exceed it by more than
+        50% — that would indicate fee revenue is being double-counted).
+        """
+        for label, row in self.actual.items():
+            if not label.startswith("Before"):
+                continue
+            if abs(row["TotalBalanceOfLiabilities"]) >= 1.0:
+                continue  # skip snapshots with active liabilities
+
+            assets = row["TotalBalanceOfAssets"]
+            score  = row["Score"]
+
+            if assets <= 0:
+                continue  # cannot form a meaningful ratio on non-positive assets
+
+            with self.subTest(label=label):
+                self.assertLessEqual(
+                    score, assets * 1.5,
+                    f"[{label}] Score ({score:.2f}) implausibly exceeds assets "
+                    f"({assets:.2f}) by more than 50%.  "
+                    "Possible F4 regression: fee double-count in _calculate_present_value."
+                )
 
 
 # ─────────────────────────────────────────────────────────────────────────────

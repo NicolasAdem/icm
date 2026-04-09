@@ -67,6 +67,15 @@ class BiSection:
         ------
         ValueError
             If no data points have been recorded yet.
+
+        Caller responsibility — B1
+        --------------------------
+        The "no not-OK value yet" branch doubles the last OK value
+        unconditionally.  If the feasibility boundary is very high (e.g. a
+        small mortgage relative to income), successive doublings race upward
+        before a "not OK" result is found.  The calling loop in app.py MUST
+        cap iterations (e.g. max_iterations=50) to prevent a pathological
+        run producing an astronomically large rate suggestion.
         """
         if self.lowest_x_that_is_not_ok is None:
             if self.highest_x_that_is_ok is None:
@@ -88,9 +97,21 @@ class BiSection:
         return Decimal(str(best))
 
     def are_last_results_the_same(self, number_of_results_to_check: int) -> bool:
-        """True when the last N history entries all have the same X value."""
-        if number_of_results_to_check > 1:
-            if number_of_results_to_check <= len(self.history):
-                tail = self.history[-number_of_results_to_check:]
-                return all(tail[i].x == tail[i - 1].x for i in range(1, len(tail)))
+        """True when the last N history entries all have the same X value.
+
+        Parameters
+        ----------
+        number_of_results_to_check : int
+            Minimum meaningful value is 2 (comparing one entry to itself is
+            always trivially true).  For n == 1 this method returns True when
+            at least one result exists — a single-entry history is vacuously
+            "all the same".  For n < 1 or an empty history, False is returned.
+        """
+        if number_of_results_to_check < 1:
+            return False
+        if number_of_results_to_check == 1:
+            return len(self.history) >= 1
+        if number_of_results_to_check <= len(self.history):
+            tail = self.history[-number_of_results_to_check:]
+            return all(tail[i].x == tail[i - 1].x for i in range(1, len(tail)))
         return False

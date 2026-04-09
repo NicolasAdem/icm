@@ -40,16 +40,18 @@ from __future__ import annotations
 
 import pytest
 
-from icm.backend.model.model_parameters import Parameters
+# FIX: use the package-qualified import path matching icm/backend/model/
+# conftest.py adds icm/backend/ to sys.path, so this resolves correctly.
+from model.model_parameters import Parameters
 
 
 # ===========================================================================
 # Helpers
 # ===========================================================================
 
-BASE_DIVISOR = 100_000.0   # default documented in README
-BELFIUS_DIVISOR = 85_000.0
-ING_DIVISOR = 120_000.0
+BASE_DIVISOR    = 100_000.0   # default documented in README
+BELFIUS_DIVISOR =  85_000.0
+ING_DIVISOR     = 120_000.0
 
 
 def _base_params_dict(divisor: float = BASE_DIVISOR) -> dict:
@@ -181,8 +183,8 @@ class TestInstitutionMerge:
         Simulate the full default → country → institution chain.
         Institution value must win even when both country and base also define it.
         """
-        base       = _base_params_dict(BASE_DIVISOR)
-        country    = {"ScoreRescaleDivisor": 95_000.0, "AgeOfRetirement": 65}
+        base        = _base_params_dict(BASE_DIVISOR)
+        country     = {"ScoreRescaleDivisor": 95_000.0, "AgeOfRetirement": 65}
         institution = {"ScoreRescaleDivisor": BELFIUS_DIVISOR}
 
         after_country     = _merge(base, country)

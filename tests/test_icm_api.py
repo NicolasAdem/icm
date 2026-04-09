@@ -12,12 +12,15 @@ import unittest
 from pathlib import Path
 from typing import Optional
 
-_HERE = Path(__file__).resolve().parent
-_ICM = _HERE.parent
-_ROOT = _ICM.parent
+_HERE = Path(__file__).resolve().parent   # icm/tests/
+_ICM  = _HERE.parent                      # icm/
+_ROOT = _ICM.parent                       # project root
 
-sys.path.insert(0, str(_ICM))
-sys.path.insert(0, str(_ROOT))
+# FIX: insert icm/ and icm/backend/ so app.py and its imports resolve.
+# Do NOT insert _ROOT alone — app.py lives in icm/, not the project root.
+for _p in (str(_ICM), str(_ICM / "backend")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 _APP_AVAILABLE: bool = False
 _APP_ERROR: Optional[str] = None
@@ -246,10 +249,10 @@ class TestScenarios(unittest.TestCase):
                 self.assertIn("after", self.data[scenario])
 
     def test_scenarios_ordering(self):
-        opt = self.data.get("optimistic", {}).get("before", {}).get("score", 0)
-        base = self.data.get("base", {}).get("before", {}).get("score", 0)
+        opt  = self.data.get("optimistic",  {}).get("before", {}).get("score", 0)
+        base = self.data.get("base",        {}).get("before", {}).get("score", 0)
         pess = self.data.get("pessimistic", {}).get("before", {}).get("score", 0)
-        self.assertGreaterEqual(opt, base - 1e-4)
+        self.assertGreaterEqual(opt,  base - 1e-4)
         self.assertGreaterEqual(base, pess - 1e-4)
 
 
@@ -336,10 +339,13 @@ class TestAuditMetadata(unittest.TestCase):
         self.assertIn("scoreRescaleDivisor", body)
 
     def test_score_divisor_is_request_local_helper(self):
+        # FIX: use the package-qualified class from the imported app module,
+        # not a bare 'Parameters' name which would require a separate import.
+        assert _app_module is not None
         params_a = _app_module.Parameters.from_dict({"ScoreRescaleDivisor": 111111.0})  # type: ignore[attr-defined]
         params_b = _app_module.Parameters.from_dict({"ScoreRescaleDivisor": 222222.0})  # type: ignore[attr-defined]
-        divisor_a = _app_module._get_score_rescale_divisor(params_a)  # type: ignore[attr-defined]
-        divisor_b = _app_module._get_score_rescale_divisor(params_b)  # type: ignore[attr-defined]
+        divisor_a = _app_module._get_score_rescale_divisor(params_a)                    # type: ignore[attr-defined]
+        divisor_b = _app_module._get_score_rescale_divisor(params_b)                    # type: ignore[attr-defined]
         self.assertEqual(divisor_a, 111111.0)
         self.assertEqual(divisor_b, 222222.0)
 

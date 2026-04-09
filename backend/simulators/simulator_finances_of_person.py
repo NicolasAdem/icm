@@ -219,6 +219,22 @@ class SimulatorFinancesOfPerson:
                     liability_remaining_maturity,
                 )
                 self.product_list.append(sim_product)
+            else:
+                # F1: product name not recognised as asset or liability — log and skip.
+                # Insurance products (e.g. "Primary Insurance") are a known example:
+                # they appear in ProductAtPrimaryList but are not modelled as balance-
+                # bearing instruments.  Any other unrecognised name is a data error
+                # and must be visible in the audit trail.
+                self.tax_engine_fallbacks.append({
+                    "type": "unrecognised_product_at_primary",
+                    "name": name,
+                    "balance": balance,
+                })
+                print(
+                    f"[SimulatorFinancesOfPerson] WARNING: product_at_primary '{name}' "
+                    f"is neither an asset nor a liability — skipped.  "
+                    f"Check Utils.is_asset / Utils.is_liability classification."
+                )
         self._merge_products("redit")
 
     def _initialize_products_elsewhere(self, input_data, parameters) -> None:
@@ -265,6 +281,18 @@ class SimulatorFinancesOfPerson:
                     liability_remaining_maturity,
                 )
                 self.product_list.append(sim_product)
+            else:
+                # F1: same silent-drop guard as _initialize_products_at_primary.
+                self.tax_engine_fallbacks.append({
+                    "type": "unrecognised_product_elsewhere",
+                    "name": name,
+                    "balance": balance,
+                })
+                print(
+                    f"[SimulatorFinancesOfPerson] WARNING: product_elsewhere '{name}' "
+                    f"is neither an asset nor a liability — skipped.  "
+                    f"Check Utils.is_asset / Utils.is_liability classification."
+                )
         self._merge_products("redit")
 
     def _initialize_incomes(self, input_data, parameters, use_tax_engine: bool = True) -> None:
@@ -470,11 +498,21 @@ class SimulatorFinancesOfPerson:
         self.income_other_total += self.income_other
 
         # step 2a: cost-to-live
+        # do_income_update doubles as do_minimum_update for SimulatorCostToLive:
+        # both flags are False during the acquired (back-cast) pass and True
+        # during the forward simulation, so a single flag governs both.
         total_income = self.income_profession + self.income_other
         self.cost_to_live.move_to_next_month(total_income, simulator_life_of_person, do_income_update)
         self.cost_to_live_total += self.cost_to_live.amount
 
         # step 2b: cost of liabilities
+        # Note on current account (F2): the Primary Current Account is
+        # initialised as both asset and liability (initialize_asset_and_liability)
+        # with if_liability_type = "PERPETUAL" and maturity = 99 999.  When its
+        # balance goes negative (overdraft), move_to_next_month_liability fires
+        # the PERPETUAL branch, which charges the overdraft rate set from
+        # CurrentAccountLiabilityRatePerYear — not the deposit RatePerYear.
+        # This is the intended design; the two rates live in separate fields.
         self.cost_of_interest = 0.0
         self.cost_of_liabilities_that_cannot_be_carried_over = 0.0
         self.cost_of_liabilities_that_can_be_carried_over = 0.0
@@ -548,10 +586,16 @@ class SimulatorFinancesOfPerson:
             self.income_that_was_put_in_investment = Utils.to_euro_amount(
                 max(Utils.to_euro_amount(self.income_available * self.fraction_investment), 0.0)
             )
-            self.income_that_was_put_in_current = (
+            # F3: computed as a residual so the three fractions always sum exactly
+            # to income_available.  Clamped to 0.0 to absorb any sub-cent floating-
+            # point overshoot from the individual savings/investment calculations
+            # (fraction_savings + fraction_investment can round to just above 1.0
+            # after Utils.to_euro_amount, making the residual a tiny negative).
+            self.income_that_was_put_in_current = max(
                 self.income_available
                 - self.income_that_was_put_in_savings
-                - self.income_that_was_put_in_investment
+                - self.income_that_was_put_in_investment,
+                0.0,
             )
 
         # Transfer group insurance balance to savings at retirement year
@@ -585,6 +629,27 @@ class SimulatorFinancesOfPerson:
     def _calculate_present_value(
         self, score: float, index_of_month: int, definition_of_score: str
     ) -> float:
+        """
+        Accumulate discounted profit contribution of all products.
+
+        SUMOFPOTENTIALPROFIT scoring
+        ----------------------------
+        Assets  : (transfer_rate - asset_rate) × balance  +  fee
+        Liabilities: (liability_rate - transfer_rate) × |balance|  +  fee
+
+        F4 fix — fee double-count for dual products
+        --------------------------------------------
+        The Primary Current Account satisfies both is_asset() and is_liability()
+        because it can run negative.  Without a guard, fee_per_month would be
+        added once in the asset block and again in the liability block, doubling
+        the fee contribution to the CLV score.
+
+        Guard: in the liability block, fee_per_month is only added when the
+        product is NOT also classified as an asset.  For pure liabilities
+        (credit cards, credits) the fee is still counted exactly once.
+        For the current account (dual product) the fee is counted once — in
+        the asset block.
+        """
         total = 0.0
         discount_factor = 1.0 / ((1.0 + self.discount_rate_per_month) ** index_of_month)
         for product in self.product_list:
@@ -599,7 +664,11 @@ class SimulatorFinancesOfPerson:
                 if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
                     margin = product.if_liability_rate_per_month - product.transfer_rate_per_month
                     total += abs(product.balance) * margin * discount_factor
-                    total += product.fee_per_month * discount_factor
+                    # F4: only count the fee here for pure liabilities.
+                    # Dual asset+liability products (current account) already had
+                    # their fee counted in the asset block above.
+                    if not product.is_asset():
+                        total += product.fee_per_month * discount_factor
                 else:
                     total += product.balance * discount_factor
         if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":

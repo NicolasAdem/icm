@@ -2,16 +2,16 @@
 """
 regenerate_golden.py
 --------------------
-Regenerates additionals/output1.json (and output2.json) using the current
+Regenerates fixtures/output1.json (and output2.json) using the current
 simulation engine.  Run this once after any model change that intentionally
-alters simulation output (such as the AJ 2025 tax engine correction in
-Sprint E) to update the regression test golden files.
+alters simulation output (such as the N11 curve-mode suppression fix or the
+F4 fee double-count fix) to update the regression test golden files.
 
 Usage — run from the project root (one level above icm/):
-    python regenerate_golden.py
+    python icm/docs/archive/regenerate_golden.py
 
 Or from inside icm/:
-    python ../regenerate_golden.py
+    python docs/archive/regenerate_golden.py
 
 The script prints a diff summary so you can confirm the changes are expected
 before committing the new golden files.
@@ -24,37 +24,51 @@ import sys
 from pathlib import Path
 
 # ── Path setup ────────────────────────────────────────────────────────────────
-_HERE = Path(__file__).resolve().parent
+_HERE = Path(__file__).resolve().parent  # icm/docs/archive/
 
-# Support running from project root OR from inside icm/
-if (_HERE / "icm").exists():
-    _ICM = _HERE / "icm"
-elif (_HERE / "model").exists():
-    _ICM = _HERE
-else:
-    print("ERROR: Cannot locate icm/ directory. Run from the project root.")
+# Walk up until we find the icm/ root (identified by app.py)
+_ICM = next(
+    (p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists()),
+    None,
+)
+if _ICM is None:
+    print("ERROR: Cannot locate icm/ directory (no app.py found in parent chain).")
+    print("Run from the project root or from inside icm/.")
     sys.exit(1)
 
-sys.path.insert(0, str(_ICM))
+# FIX R-1: fixtures live at icm/fixtures/, not icm/additionals/
+_FIXTURES = _ICM / "fixtures"
+# FIX R-4: parameters.json lives at icm/config/parameters.json
+_CONFIG   = _ICM / "config"
 
-_ADDITIONALS = _ICM / "additionals"
+# FIX R-2: add icm/ and icm/backend/ so imports resolve correctly
+sys.path.insert(0, str(_ICM))
+sys.path.insert(0, str(_ICM / "backend"))
 
 # ── Import simulation stack ───────────────────────────────────────────────────
 try:
-    from model import Input, Parameters, Output, OutputResults
-    from simulators.simulator import Simulator
+    from model.model_io import Input, Output, OutputResults          # type: ignore[import]
+    from model.model_parameters import Parameters                    # type: ignore[import]
+    from model.utils import Utils                                    # type: ignore[import]
+    from simulators.simulator import Simulator                       # type: ignore[import]
 except ImportError as e:
     print(f"ERROR: Cannot import simulation stack: {e}")
-    print("Make sure you are running from the correct directory.")
+    print("Make sure you are running from the correct directory and that")
+    print("requirements.txt dependencies are installed.")
     sys.exit(1)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _load_parameters() -> Parameters:
-    path = _ADDITIONALS / "parameters.json"
-    with open(path, encoding="utf-8") as fh:
-        return Parameters.from_dict(json.load(fh))
+    # FIX R-4: correct path
+    path = _CONFIG / "parameters.json"
+    if not path.exists():
+        print(f"ERROR: parameters.json not found at {path}")
+        sys.exit(1)
+    # Use Utils.retrieve_parameters() so the country file (be.json) is merged in,
+    # matching the behaviour of the live app and the test suite's setUpClass.
+    return Utils().retrieve_parameters(str(path))
 
 
 def _run(input_path: Path, parameters: Parameters) -> list[dict]:
@@ -112,7 +126,7 @@ def _run(input_path: Path, parameters: Parameters) -> list[dict]:
 def _diff_summary(old_path: Path, new_rows: list[dict]) -> None:
     """Print a human-readable summary of what changed."""
     if not old_path.exists():
-        print(f"  (no existing file to compare against)")
+        print("  (no existing file to compare against)")
         return
     with open(old_path, encoding="utf-8") as fh:
         old_rows = {r["Label"]: r for r in json.load(fh)["ResultsList"]}
@@ -139,10 +153,16 @@ def _diff_summary(old_path: Path, new_rows: list[dict]) -> None:
                 print(f"  [{label}] {field}: {ov:.2f} → {nv:.2f}  ({delta:+.2f})")
                 changed += 1
 
+    # Report labels present in old but missing from new
+    for label in sorted(old_rows):
+        if label not in new_rows_by_label:
+            print(f"  REMOVED label: {label}")
+            changed += 1
+
     if changed == 0:
         print("  No changes detected.")
     else:
-        print(f"\n  {changed} field(s) changed.")
+        print(f"\n  {changed} field(s)/label(s) changed.")
 
 
 def _write(output_path: Path, rows: list[dict]) -> None:
@@ -164,8 +184,9 @@ def main() -> None:
     ]
 
     for input_name, output_name in fixtures:
-        input_path  = _ADDITIONALS / input_name
-        output_path = _ADDITIONALS / output_name
+        # FIX R-1: use _FIXTURES, not _ADDITIONALS
+        input_path  = _FIXTURES / input_name
+        output_path = _FIXTURES / output_name
 
         if not input_path.exists():
             print(f"\nSkipping {output_name} — {input_path} not found.")

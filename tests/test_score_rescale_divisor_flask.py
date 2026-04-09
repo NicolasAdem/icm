@@ -56,13 +56,14 @@ import unittest
 from pathlib import Path
 from typing import Optional
 
-# ── Path setup (mirrors test_icm_api.py) ─────────────────────────────────────
-_HERE = Path(__file__).resolve().parent
-_ICM  = _HERE.parent
-_ROOT = _ICM.parent
+# ── Path setup ────────────────────────────────────────────────────────────────
+_HERE = Path(__file__).resolve().parent   # icm/tests/
+_ICM  = _HERE.parent                      # icm/
 
-sys.path.insert(0, str(_ICM))
-sys.path.insert(0, str(_ROOT))
+# FIX: insert icm/ and icm/backend/ — app.py lives in icm/, not the project root.
+for _p in (str(_ICM), str(_ICM / "backend")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 _APP_AVAILABLE: bool = False
 _APP_ERROR: Optional[str] = None
@@ -81,7 +82,7 @@ except Exception as _e:
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 _DEFAULT_DIVISOR  = 100_000.0   # documented default in parameters.json / README
-_BELFIUS_DIVISOR  = 85_000.0
+_BELFIUS_DIVISOR  =  85_000.0
 _ING_DIVISOR      = 120_000.0
 
 _BELFIUS_KEY = "test-key-belfius-integration"

@@ -7,18 +7,27 @@ guards in each test file succeed and the simulation tests run instead
 of being skipped.
 
 Paths added (all absolute, each inserted only once):
-  <project_root>/icm/           → resolves  model.*  and  engines.*
-  <project_root>/icm/backend/   → resolves  backend.simulators.*  and  backend.model.*
-                                   (required because simulator_finances_of_person imports
-                                    from backend.simulators.simulator_income etc.)
-  <project_root>/icm/simulators/ → resolves  simulator,
+
+  <project_root>/               → resolves  icm.backend.engines.tax.*
+                                   (required by all 11 tax engine test files,
+                                    which use the fully-qualified
+                                    icm.backend.engines.tax.tax_engine_xx form)
+  <project_root>/icm/           → resolves  model.*  and  simulators.*
+  <project_root>/icm/backend/   → resolves  backend.simulators.*,
+                                             backend.model.*,
+                                             data.currency_middleware
+  <project_root>/icm/backend/simulators/ → resolves bare-name imports:
+                                              simulator,
                                               simulator_finances_of_person,
                                               simulator_life_of_person,
                                               simulator_income,
                                               simulator_cost_to_live,
                                               simulator_product
-  <project_root>/icm/engines/   → resolves  tax_engine_be,
-                                              input_validator
+  <project_root>/icm/backend/engines/   → resolves  input_validator
+  <project_root>/icm/backend/engines/tax/ → resolves bare-name imports:
+                                              tax_engine_be  (and peers)
+                                              when imported without the
+                                              icm.backend.engines.tax prefix
 """
 
 import sys
@@ -27,12 +36,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv()
 
-_TESTS_DIR   = Path(__file__).resolve().parent          # icm/tests/
-_ICM_ROOT    = _TESTS_DIR.parent                        # icm/
-_BACKEND     = _ICM_ROOT / "backend"                    # icm/backend/
-_SIMULATORS  = _ICM_ROOT / "simulators"                 # icm/simulators/
-_ENGINES     = _ICM_ROOT / "engines"                    # icm/engines/
+_TESTS_DIR    = Path(__file__).resolve().parent          # icm/tests/
+_ICM_ROOT     = _TESTS_DIR.parent                        # icm/
+_PROJECT_ROOT = _ICM_ROOT.parent                         # project root (contains icm/)
+_BACKEND      = _ICM_ROOT / "backend"                    # icm/backend/
+_SIMULATORS   = _BACKEND  / "simulators"                 # icm/backend/simulators/
+_ENGINES      = _BACKEND  / "engines"                    # icm/backend/engines/
+_TAX          = _ENGINES  / "tax"                        # icm/backend/engines/tax/
 
-for _p in (_ICM_ROOT, _BACKEND, _SIMULATORS, _ENGINES):
+for _p in (_PROJECT_ROOT, _ICM_ROOT, _BACKEND, _SIMULATORS, _ENGINES, _TAX):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))

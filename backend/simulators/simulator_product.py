@@ -234,6 +234,11 @@ class SimulatorProduct:
                     self.if_liability_remaining_maturity_in_months -= 1
 
                 elif lt == "BULLET":
+                    # capital is explicitly initialised here so the BULLET branch
+                    # never relies on the method-level zero from a prior branch.
+                    # In every non-final month capital stays 0.0 (interest-only);
+                    # in the final month the entire outstanding balance is repaid.
+                    capital = 0.0
                     interest = Utils.to_euro_amount(-self.balance * self.if_liability_rate_per_month)
                     if self.if_liability_remaining_maturity_in_months == 1:
                         capital = -self.balance
@@ -244,9 +249,25 @@ class SimulatorProduct:
                     self.if_liability_remaining_maturity_in_months -= 1
 
                 elif lt == "PERPETUAL":
+                    # Interest on the outstanding balance is a hard monthly cost
+                    # (cannot be deferred).
                     interest = Utils.to_euro_amount(-self.balance * self.if_liability_rate_per_month)
                     result.cost_of_interest += interest
                     result.cost_of_liabilities_that_cannot_be_carried_over += interest
+                    # Design convention (carried from Java original):
+                    # The full outstanding balance is recorded as a "carryable" cost
+                    # each month.  SimulatorFinancesOfPerson.move_to_next_month()
+                    # (step 5a-5c) uses this to drain asset balances if income
+                    # doesn't cover it, then _remove_balance_of_perpetuals() reduces
+                    # the liability balance by whatever was recovered.  The effect is
+                    # that the model always attempts to pay off the full perpetual
+                    # balance from available assets — which is conservative.
+                    #
+                    # Known limitation (P2): this overstates the monthly cash demand
+                    # for large revolving balances (e.g. credit cards).  A future
+                    # parameter ``perpetual_minimum_payment_fraction_per_month``
+                    # (e.g. 0.02) would cap the carryable cost at
+                    # ``min(-self.balance, -self.balance * fraction)``.
                     result.cost_of_liabilities_that_can_be_carried_over += -self.balance
 
         return result
@@ -260,8 +281,27 @@ class SimulatorProduct:
         Rules that prevent asset growth beyond a certain horizon or event.
         As noted in the Java original, management is not interested in growth
         too far in the future.
+
+        MaximumGrowthTime sentinel
+        --------------------------
+        A value of 99999 in parameters.json means "no time-based limit": the
+        time-horizon check will never fire in practice (99999 months ≈ 8 333 years).
+        The active governor for primary bank products is therefore the
+        MaximumGrowthEvent ("Death" or "Retirement"), not the time horizon.
+        Do not replace 99999 with a lower value unless a genuine time cap is
+        intended; the two mechanisms are deliberately independent.
+
+        Current-account overdraft note (P4)
+        ------------------------------------
+        The Primary Current Account's liability rate is read from
+        ``CurrentAccountLiabilityRatePerYear`` (the dedicated country-level field,
+        set in initialize_asset_and_liability at the call site in
+        SimulatorFinancesOfPerson._initialize_products_dummy).  It is NOT taken
+        from ProductAtPrimaryList["Primary Current Account"]["RatePerYear"], which
+        holds the deposit (asset) rate of 0%.  The two rates are purposely stored
+        in separate fields and must not be conflated.
         """
-        # rule 1: time horizon
+        # rule 1: time horizon (99999 = no effective cap; see docstring)
         if self.time_in_months > self.if_asset_maximum_growth_time_in_months:
             return False
         # rule 2: life event
