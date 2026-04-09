@@ -11,12 +11,13 @@ Rules enforced:
   - Income amount and fraction-of-time range
   - Project fields (credit, own funds, rate, maturity) when hasProject=True
   - All balance / rate fields within permitted ranges
+  - Minimum age >= AgeOfStart (consistent with app.py _validate_birth_date_age)
   - No traceback is ever returned to callers from this module
 
 Usage:
     from input_validator import validate_simulate_request
 
-    errors = validate_simulate_request(request_data)
+    errors = validate_simulate_request(request_data, age_of_start=25)
     if errors:
         return jsonify({"errors": errors}), 400
 """
@@ -58,13 +59,33 @@ def _current_year() -> int:
     return datetime.date.today().year
 
 
+def _age_from_date(birth_date: datetime.date) -> float:
+    """
+    Return age in fractional years, using the same day-precision formula as
+    app.py's _validate_birth_date_age().  This keeps both validation layers
+    consistent: a client who is exactly AgeOfStart today passes both checks.
+    """
+    today = datetime.date.today()
+    return (today - birth_date).days / 365.25
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Core validator
 # ══════════════════════════════════════════════════════════════════════════════
 
-def validate_simulate_request(data: dict) -> list[str]:
+def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
     """
     Validate the JSON body sent to /simulate (and /price).
+
+    Parameters
+    ----------
+    data : dict
+        Parsed JSON body of the request.
+    age_of_start : int, optional
+        Minimum client age accepted by the model.  Defaults to 25, which
+        matches the universal scaffold value in parameters.json.  app.py
+        passes the resolved value from the merged per-request Parameters
+        object so institution- or country-specific overrides are respected.
 
     Returns a list of human-readable error strings.
     An empty list means all checks passed.
@@ -81,6 +102,10 @@ def validate_simulate_request(data: dict) -> list[str]:
     birth_date_raw = data.get("birthDate")
     birth_year_raw = data.get("birthYear")
 
+    # Track whether we successfully parsed a full date so we can run the
+    # AgeOfStart check (section 1b) with day precision.
+    _parsed_birth_date: datetime.date | None = None
+
     if birth_date_raw is None and birth_year_raw is None:
         errors.append(
             "Missing birth date: supply 'birthDate' (ISO string, e.g. '1978-10-21') "
@@ -90,6 +115,7 @@ def validate_simulate_request(data: dict) -> list[str]:
         # Validate full ISO date string
         try:
             parsed = datetime.date.fromisoformat(str(birth_date_raw).strip())
+            _parsed_birth_date = parsed
             current_year = _current_year()
             if parsed.year < 1900:
                 errors.append(
@@ -123,6 +149,11 @@ def validate_simulate_request(data: dict) -> list[str]:
                     f"'birthYear' {year} implies the client is under 18 "
                     f"(maximum: {current_year - 18})."
                 )
+            else:
+                # Best-effort date for AgeOfStart check when only year is given.
+                # Use July 1 (mid-year), matching app.py's _parse_birth_date()
+                # fallback so the two validation layers stay in sync.
+                _parsed_birth_date = datetime.date(year, 7, 1)
 
         # Optional month / day components — validate only when present
         birth_month_raw = data.get("birthMonth")
@@ -141,6 +172,20 @@ def validate_simulate_request(data: dict) -> list[str]:
                     f"'birthDay' must be an integer between 1 and 31, "
                     f"got '{birth_day_raw}'."
                 )
+
+    # ── 1b. Minimum age — AgeOfStart ──────────────────────────────────────────
+    # Mirrors the logic in app.py _validate_birth_date_age() so that malformed
+    # requests are rejected here, before _build_input() is ever called.
+    # The check is skipped when _parsed_birth_date is None (birth date was
+    # already flagged as invalid above — no need to pile on a second error).
+    if _parsed_birth_date is not None:
+        age_years = _age_from_date(_parsed_birth_date)
+        if age_years < age_of_start:
+            errors.append(
+                f"Client age {age_years:.1f} years is below the model's minimum "
+                f"starting age of {age_of_start}. Please supply a date of birth "
+                f"for a client who is at least {age_of_start} years old."
+            )
 
     # ── 2. Gender ─────────────────────────────────────────────────────────────
     gender = data.get("gender")
@@ -343,7 +388,7 @@ def validate_simulate_request(data: dict) -> list[str]:
 
 # ── Convenience wrapper for the /price route ──────────────────────────────────
 
-def validate_price_request(data: dict) -> list[str]:
+def validate_price_request(data: dict, age_of_start: int = 25) -> list[str]:
     """
     Validate the /price endpoint body.
 
@@ -351,8 +396,15 @@ def validate_price_request(data: dict) -> list[str]:
       - hasProject must be true
       - projectCredit must be present and > 0
       - roe_target, if supplied, must be between 0.0 and 2.0 exclusive
+
+    Parameters
+    ----------
+    data : dict
+        Parsed JSON body of the request.
+    age_of_start : int, optional
+        Forwarded to validate_simulate_request.  See that function for details.
     """
-    errors = validate_simulate_request(data)
+    errors = validate_simulate_request(data, age_of_start=age_of_start)
 
     if not data.get("hasProject"):
         errors.append(

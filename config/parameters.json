@@ -1,27 +1,75 @@
 {
   "version": "2025-03-v2",
   "effective_from": "2025-03-01",
-  "_note": "Universal scaffold. Country-specific data (ProfessionList, AgeList, ProfileList, cost-of-living) lives in config/countries/{cc}.json and is merged at request time. Institution overrides live in config/institutions/{id}.json.",
-
+  "_note": "Universal scaffold. Country-specific data (AgeList, CostToLive, AgeOfRetirement) lives in config/countries/{cc}.json and is merged at request time. ProfileList and ProfessionList (minimal UNKNOWN fallback) are now included here as universal defaults; be.json overrides with full Belgian calibration. RentalPropertyMultiplier is now configurable here and per country. Institution overrides live in config/institutions/{id}.json.",
   "IncomeList": [
-    { "Name": "EmployeeSalary",        "Weight": 1.08, "TypeOfEuro": 1 },
-    { "Name": "MealVouchers",          "Weight": 1,    "TypeOfEuro": 1 },
-    { "Name": "CompanyCar",            "Weight": 1,    "TypeOfEuro": 1 },
-    { "Name": "Independant",           "Weight": 1,    "TypeOfEuro": 4 },
-    { "Name": "BenefitsUnemployment",  "Weight": 0.8,  "TypeOfEuro": 1 },
-    { "Name": "BenefitsOther",         "Weight": 0.9,  "TypeOfEuro": 1 },
-    { "Name": "Replacement",           "Weight": 0.9,  "TypeOfEuro": 1 },
-    { "Name": "Interim",               "Weight": 0.9,  "TypeOfEuro": 1 },
-    { "Name": "RentExisting",          "Weight": 0.75, "TypeOfEuro": 1 },
-    { "Name": "RentFuture",            "Weight": 0.75, "TypeOfEuro": 1 },
-    { "Name": "OtherIncome",           "Weight": 1,    "TypeOfEuro": 1 }
+    {
+      "Name": "EmployeeSalary",
+      "Weight": 1.08,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "MealVouchers",
+      "Weight": 1,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "CompanyCar",
+      "Weight": 1,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "Independant",
+      "Weight": 1,
+      "TypeOfEuro": 4,
+      "_note": "LEGACY: 'Independant' is a misspelling of 'Independent'. The canonical income type for self-employed persons is 'SelfEmployedIncome'. This entry is retained for backward compatibility with any existing data that may reference this name. Do not create new clients with this type. Rename to 'SelfEmployedIncome' in client data migration when possible."
+    },
+    {
+      "Name": "BenefitsUnemployment",
+      "Weight": 0.8,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "BenefitsOther",
+      "Weight": 0.9,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "Replacement",
+      "Weight": 0.9,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "Interim",
+      "Weight": 0.9,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "RentExisting",
+      "Weight": 0.75,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "RentFuture",
+      "Weight": 0.75,
+      "TypeOfEuro": 1
+    },
+    {
+      "Name": "OtherIncome",
+      "Weight": 1,
+      "TypeOfEuro": 1
+    }
   ],
-
   "ProductAtPrimaryList": [
     {
       "Name": "Primary Current Account",
-      "Type": "CURRENT", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
+      "Type": "CURRENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
       "RatePerYear": 0.0,
       "_RatePerYear_source": "Belgian current accounts pay zero interest (Trends/Knack, NBB MFI statistics 2024-2025). Validated.",
       "TransferRatePerYear": 0.0275,
@@ -31,8 +79,13 @@
     },
     {
       "Name": "Primary Savings Account",
-      "Type": "SAVINGS", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.015, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
+      "Type": "SAVINGS",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.015,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
       "RatePerYear": 0.01,
       "_RatePerYear_source": "Belgian regulated savings: weighted market average 0.80-1.20% (NBB/ECB MFI stats, Curvo.eu March 2026). 1.00% validated.",
       "TransferRatePerYear": 0.0275,
@@ -41,8 +94,13 @@
     },
     {
       "Name": "Primary Investment",
-      "Type": "INVESTMENT", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.035, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
+      "Type": "INVESTMENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.035,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
       "RatePerYear": 0.0125,
       "_RatePerYear_source": "Bank-retained revenue on Belgian retail investment AUM: 40-60% of ~1.4% avg TER = 0.55-0.85%/yr retrocession + entry fees. Total 1.0-1.5%. Midpoint 1.25%. Source: FSMA 2024 fund cost report.",
       "TransferRatePerYear": 0.0275,
@@ -51,8 +109,13 @@
     },
     {
       "Name": "Primary Credit Card",
-      "Type": "CARD", "SubType": null, "Group": "LIABILITY", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
+      "Type": "CARD",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
       "RatePerYear": 0.045,
       "TransferRatePerYear": 0.0275,
       "FeePerYear": 30.0,
@@ -60,71 +123,130 @@
     },
     {
       "Name": "Primary Credit",
-      "Type": "LIABILITY", "SubType": null, "Group": "LIABILITY", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
+      "Type": "LIABILITY",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
       "RatePerYear": 0.03,
       "TransferRatePerYear": 0.0275,
       "FeePerYear": 0.0
     },
     {
       "Name": "Primary Insurance",
-      "Type": "INSURANCE", "SubType": null, "Group": "INSURANCE", "Weight": 0.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.02, "TransferRatePerYear": 0.0275, "FeePerYear": 50.0
+      "Type": "INSURANCE",
+      "SubType": null,
+      "Group": "INSURANCE",
+      "Weight": 0.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.02,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 50.0
     }
   ],
-
   "ProductElsewhereList": [
     {
       "Name": "Current Account",
-      "Type": "CURRENT", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.0, "TransferRatePerYear": 0.0275, "FeePerYear": 30.0
+      "Type": "CURRENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.0,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 30.0
     },
     {
       "Name": "Savings Account",
-      "Type": "SAVINGS", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.015, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.01, "TransferRatePerYear": 0.0275, "FeePerYear": 0.0
+      "Type": "SAVINGS",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.015,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.01,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 0.0
     },
     {
       "Name": "Investment",
-      "Type": "INVESTMENT", "SubType": null, "Group": "ASSET", "Weight": 1.0,
-      "GrowthPerYear": 0.035, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.0125, "TransferRatePerYear": 0.0275, "FeePerYear": 50.0
+      "Type": "INVESTMENT",
+      "SubType": null,
+      "Group": "ASSET",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.035,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.0125,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 50.0
     },
     {
       "Name": "Credit Card",
-      "Type": "CARD", "SubType": null, "Group": "LIABILITY", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.045, "TransferRatePerYear": 0.0275, "FeePerYear": 30.0
+      "Type": "CARD",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.045,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 30.0
     },
     {
       "Name": "Credit",
-      "Type": "LIABILITY", "SubType": null, "Group": "LIABILITY", "Weight": 1.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.025, "TransferRatePerYear": 0.0275, "FeePerYear": 10.0
+      "Type": "LIABILITY",
+      "SubType": null,
+      "Group": "LIABILITY",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.025,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 10.0
     },
     {
       "Name": "Insurance",
-      "Type": "INSURANCE", "SubType": null, "Group": "INSURANCE", "Weight": 0.0,
-      "GrowthPerYear": 0.0, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Death",
-      "RatePerYear": 0.02, "TransferRatePerYear": 0.0275, "FeePerYear": 25.0
+      "Type": "INSURANCE",
+      "SubType": null,
+      "Group": "INSURANCE",
+      "Weight": 0.0,
+      "GrowthPerYear": 0.0,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Death",
+      "RatePerYear": 0.02,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 25.0
     },
     {
       "Name": "Group Insurance Employer",
-      "Type": "INSURANCE", "SubType": "GROUP", "Group": "INSURANCE", "Weight": 1.0,
-      "GrowthPerYear": 0.02, "MaximumGrowthTime": 99999, "MaximumGrowthEvent": "Retirement",
-      "RatePerYear": 0.02, "TransferRatePerYear": 0.0275, "FeePerYear": 0.0
+      "Type": "INSURANCE",
+      "SubType": "GROUP",
+      "Group": "INSURANCE",
+      "Weight": 1.0,
+      "GrowthPerYear": 0.02,
+      "MaximumGrowthTime": 99999,
+      "MaximumGrowthEvent": "Retirement",
+      "RatePerYear": 0.02,
+      "TransferRatePerYear": 0.0275,
+      "FeePerYear": 0.0
     }
   ],
-
   "AgeOfStart": 25,
   "AgeOfRetirement": 65,
-  "DiscountRatePerYear": 0.10,
+  "DiscountRatePerYear": 0.1,
   "_DiscountRatePerYear_source": "CAPM estimate for Belgian retail bank: 8.9-10.5%. EBA RAR Nov 2024: 60% of EU banks estimate CoE >10%, modal range 10-12%. 10% validated as through-the-cycle hurdle rate. Source: EBA Risk Assessment Report Nov 2024, PwC Belgium eValuation Data.",
   "IncomeOtherGrowthPerYear": 0.01,
-  "IncomeRetirementFraction": 0.20,
+  "IncomeRetirementFraction": 0.2,
   "IncomeRetirementMinimum": 800.0,
   "IncomeRetirementGrowthPerYear": 0.01,
   "UncertaintyFactor": 0.01,
@@ -135,17 +257,328 @@
   "MortgageEquityFraction": 0.017,
   "_MortgageEquityFraction_source": "Belgian IRB bank residential mortgage equity: RWA density ~10% x total CET1 requirement ~16.6% (incl. SyRB 6% + CCyB 1%) = ~1.66% of notional. Source: ESRB Opinion Jun 2017, NBB macroprudential measures Apr 2024, KBC/Belfius SREP 2024 disclosures. SA banks should use 0.037 (35% RWA x ~10.6% capital rate). Previous value of 0.15 (15%) had no empirical basis.",
   "ObservedValuesList": [
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0.05439525, 0.21263968, 0.46810892, 0.679360800000001, 0.797375325, 0.96970576, 1.13768178,
-    1.23841094, 1.402642815, 1.556513, 1.697695555, 1.79022885, 1.929324165, 2.05488822,
-    2.171285375, 2.25253931, 2.36818692, 2.45959214, 2.64144206, 2.74136255, 2.84641755,
-    2.9572116, 3.068286625, 3.20554616, 3.293244475, 3.36180582, 3.458503825, 3.53840692,
-    3.66653226, 3.7608342, 3.90503235, 3.99788682, 4.09797466, 4.19440148, 4.3148179,
-    4.44202067, 4.587278465, 4.69128528, 4.808760745, 4.97231745, 5.101742295, 5.22190156,
-    5.3698689, 5.51522399, 5.63224995, 5.72501864, 5.833337195, 5.92641924, 6.042377975,
-    6.2438715, 6.403990185, 6.62687371, 6.974456375, 7.97562833999996, 9.561173, 11.18585714,
-    13.183933615, 16.1818226, 21.442466235, 23.61599555, 36.7733814650006, 55.2183138800001,
-    73.408654845, 89.71917268, 108.773912225, 128.14419288, 151.02189828, 186.21027735,
-    229.210168735001, 2375.0655922
-  ]
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05439525,
+    0.21263968,
+    0.46810892,
+    0.679360800000001,
+    0.797375325,
+    0.96970576,
+    1.13768178,
+    1.23841094,
+    1.402642815,
+    1.556513,
+    1.697695555,
+    1.79022885,
+    1.929324165,
+    2.05488822,
+    2.171285375,
+    2.25253931,
+    2.36818692,
+    2.45959214,
+    2.64144206,
+    2.74136255,
+    2.84641755,
+    2.9572116,
+    3.068286625,
+    3.20554616,
+    3.293244475,
+    3.36180582,
+    3.458503825,
+    3.53840692,
+    3.66653226,
+    3.7608342,
+    3.90503235,
+    3.99788682,
+    4.09797466,
+    4.19440148,
+    4.3148179,
+    4.44202067,
+    4.587278465,
+    4.69128528,
+    4.808760745,
+    4.97231745,
+    5.101742295,
+    5.22190156,
+    5.3698689,
+    5.51522399,
+    5.63224995,
+    5.72501864,
+    5.833337195,
+    5.92641924,
+    6.042377975,
+    6.2438715,
+    6.403990185,
+    6.62687371,
+    6.974456375,
+    7.97562833999996,
+    9.561173,
+    11.18585714,
+    13.183933615,
+    16.1818226,
+    21.442466235,
+    23.61599555,
+    36.7733814650006,
+    55.2183138800001,
+    73.408654845,
+    89.71917268,
+    108.773912225,
+    128.14419288,
+    151.02189828,
+    186.21027735,
+    229.210168735001,
+    2375.0655922
+  ],
+  "ProfessionList": [
+    {
+      "Name": "UNKNOWN",
+      "Code": "000",
+      "AgeOfStart": 25,
+      "IncomeGrowthPerYear": 0.01,
+      "IncomeAtStart": 2500.0,
+      "IncomeAtRetirement": 3500.0,
+      "IncomeWhenRetired": 800.0,
+      "GroupInsuranceEmployerFraction": 0.0,
+      "_note": "Universal fallback profession. Used when the client's profession is not found in the country-specific ProfessionList. income_when_retired and group_insurance_employer_fraction use conservative generic defaults."
+    }
+  ],
+  "_ProfessionList_note": "Minimal universal fallback. Full country-calibrated ProfessionLists live in config/countries/{cc}.json (currently only be.json). All non-BE countries use this UNKNOWN catch-all until their ProfessionList is sourced.",
+  "ProfileList": [
+    {
+      "AgeInYears": 30,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.65,
+      "FractionInvestment": 0.2
+    },
+    {
+      "AgeInYears": 30,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.008,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.63,
+      "FractionInvestment": 0.22
+    },
+    {
+      "AgeInYears": 30,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.064,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.61,
+      "FractionInvestment": 0.24
+    },
+    {
+      "AgeInYears": 30,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.212,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.59,
+      "FractionInvestment": 0.26
+    },
+    {
+      "AgeInYears": 30,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.428,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.57,
+      "FractionInvestment": 0.28
+    },
+    {
+      "AgeInYears": 35,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.6,
+      "FractionInvestment": 0.25
+    },
+    {
+      "AgeInYears": 35,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.008,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.58,
+      "FractionInvestment": 0.27
+    },
+    {
+      "AgeInYears": 35,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.048,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.56,
+      "FractionInvestment": 0.29
+    },
+    {
+      "AgeInYears": 35,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.176,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.54,
+      "FractionInvestment": 0.31
+    },
+    {
+      "AgeInYears": 35,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.384,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.52,
+      "FractionInvestment": 0.33
+    },
+    {
+      "AgeInYears": 40,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.55,
+      "FractionInvestment": 0.3
+    },
+    {
+      "AgeInYears": 40,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.004,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.53,
+      "FractionInvestment": 0.32
+    },
+    {
+      "AgeInYears": 40,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.036,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.51,
+      "FractionInvestment": 0.34
+    },
+    {
+      "AgeInYears": 40,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.14,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.49,
+      "FractionInvestment": 0.36
+    },
+    {
+      "AgeInYears": 40,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.344,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.47,
+      "FractionInvestment": 0.38
+    },
+    {
+      "AgeInYears": 45,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.5,
+      "FractionInvestment": 0.35
+    },
+    {
+      "AgeInYears": 45,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.004,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.48,
+      "FractionInvestment": 0.37
+    },
+    {
+      "AgeInYears": 45,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.028,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.46,
+      "FractionInvestment": 0.39
+    },
+    {
+      "AgeInYears": 45,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.104,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.44,
+      "FractionInvestment": 0.41
+    },
+    {
+      "AgeInYears": 45,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.32,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.42,
+      "FractionInvestment": 0.43
+    },
+    {
+      "AgeInYears": 999,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.5,
+      "FractionInvestment": 0.35
+    },
+    {
+      "AgeInYears": 999,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.48,
+      "FractionInvestment": 0.37
+    },
+    {
+      "AgeInYears": 999,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.016,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.46,
+      "FractionInvestment": 0.39
+    },
+    {
+      "AgeInYears": 999,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.072,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.44,
+      "FractionInvestment": 0.41
+    },
+    {
+      "AgeInYears": 999,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.3,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.42,
+      "FractionInvestment": 0.43
+    }
+  ],
+  "_ProfileList_note": "Universal scaffold — NBB/ECB household balance sheet calibration 2024. BE values identical (be.json may override with locally recalibrated fractions). Other countries inherit this until country-specific data is sourced.",
+  "RentalPropertyMultiplier": 350.0,
+  "_RentalPropertyMultiplier_note": "Monthly rent × this factor = estimated property value. Derived from gross rental yield: multiplier = 1200 / yield_pct. 350 = Belgian ~3.4% yield (StatBel/NBB 2024). Override per country: NL=340 (3.5%), DE=300 (4.0%), FR=333 (3.6%), GB=267 (4.5%), DK=320 (3.75%), LU=400 (3.0%).",
+  "_CurrentAccountLiabilityRatePerYear_note": "Fallback overdraft penalty rate for countries without a dedicated country file. 5% is a conservative floor — real rates are typically 7-9% in Western Europe. Override per country: BE=0.07, NL=0.08, DE~0.075, FR~0.07. See config/countries/{cc}.json.",
+  "_IncomeRetirementFraction_note": "Fallback second-pillar pension replacement fraction for countries without calibration. 20% is conservative (Belgian reference). Override per country: NL=0.40, DE~0.35, FR~0.25.",
+  "_IncomeRetirementMinimum_note": "Fallback minimum second-pillar pension. €800 is Belgian reference. Override per country: NL=600, DE~500, FR~400."
 }

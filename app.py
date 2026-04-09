@@ -151,9 +151,122 @@ def _find_and_load_parameters() -> Parameters:
             "Create config/countries/be.json to enable country-specific parameters."
         )
 
+    # ── 3. Auto-inject ProfessionList from curve files ────────────────────
+    # For countries that have a calibrated professions_XX.json but no
+    # ProfessionList key in their country JSON (currently every country
+    # except BE), populate _COUNTRY_RAW[cc]["ProfessionList"] at startup
+    # from the curve file.  This wires the two data sources together so
+    # Parameters.search_profession_using_name() works for all countries,
+    # not just BE.
+    #
+    # BE is explicitly excluded: be.json already carries a hand-calibrated
+    # ProfessionList and must never be silently overwritten.
+    #
+    # Non-EUR curve files (CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK) have
+    # their monetary fields converted to EUR using the shared
+    # CurrencyConverter singleton, which is pre-warmed immediately after
+    # this function returns.  Because the converter is initialised lazily
+    # (the singleton is created on first call), calling get_converter()
+    # here is safe — it will fetch live ECB rates or fall back to the
+    # hardcoded 2026-04 rates exactly as it does for ProfessionCurveEngine.
+    _curves_dir = BACKEND / "data" / "profession_curves"
+    for cc, raw in _COUNTRY_RAW.items():
+        if "ProfessionList" in raw:
+            # Country already has a calibrated ProfessionList (e.g. BE) — leave it.
+            continue
+        curve_path = _curves_dir / f"professions_{cc.lower()}.json"
+        if not curve_path.exists():
+            continue
+        try:
+            with open(curve_path, "r", encoding="utf-8") as fh:
+                curve_data = json.load(fh)
+            if curve_data.get("stub", False):
+                log.info(
+                    "Skipping ProfessionList injection for %s: curve file is a stub.", cc
+                )
+                continue
+            professions = curve_data.get("professions", [])
+            if not professions:
+                continue
+
+            dataset_currency = str(
+                (curve_data.get("metadata") or {}).get("currency") or "EUR"
+            ).upper().strip()
+            needs_conversion = dataset_currency != "EUR"
+
+            profession_list: list[dict] = []
+            for prof in professions:
+                name = prof.get("name")
+                if not name:
+                    continue
+                income_at_start      = prof.get("income_at_start")
+                income_at_retirement = prof.get("income_at_retirement")
+                income_when_retired  = prof.get("income_when_retired")
+                if needs_conversion:
+                    try:
+                        _conv = _init_currency_converter()
+                        if income_at_start is not None:
+                            income_at_start = Utils.convert_currency_amount(
+                                income_at_start, dataset_currency, "EUR"
+                            )
+                        if income_at_retirement is not None:
+                            income_at_retirement = Utils.convert_currency_amount(
+                                income_at_retirement, dataset_currency, "EUR"
+                            )
+                        if income_when_retired is not None:
+                            income_when_retired = Utils.convert_currency_amount(
+                                income_when_retired, dataset_currency, "EUR"
+                            )
+                    except Exception as conv_exc:
+                        log.warning(
+                            "Currency conversion failed for %s profession '%s': %s — "
+                            "using raw %s values.",
+                            cc, name, conv_exc, dataset_currency,
+                        )
+                profession_list.append({
+                    "Name":                          name,
+                    "Code":                          None,
+                    "AgeOfStart":                    prof.get("age_of_start"),
+                    "IncomeGrowthPerYear":            prof.get("income_growth_per_year"),
+                    "IncomeAtStart":                  income_at_start,
+                    "IncomeAtRetirement":             income_at_retirement,
+                    "IncomeWhenRetired":              income_when_retired,
+                    "GroupInsuranceEmployerFraction": prof.get(
+                        "group_insurance_employer_fraction", 0.0
+                    ),
+                })
+
+            raw["ProfessionList"] = profession_list
+            log.info(
+                "ProfessionList auto-injected for %s: %d professions from %s%s.",
+                cc,
+                len(profession_list),
+                curve_path.name,
+                f" (converted from {dataset_currency})" if needs_conversion else "",
+            )
+        except Exception as exc:
+            log.warning(
+                "Could not auto-inject ProfessionList for %s from %s: %s",
+                cc, curve_path.name, exc,
+            )
+
     # ── Build the Belgian default (BE is the universal fallback) ──────────
     merged_be = {**_DEFAULT_RAW, **_COUNTRY_RAW.get("BE", {})}
     obj = Parameters.from_dict(merged_be)
+    # N13: Utils.load_from_parameters sets two class-level fallback constants:
+    #   Utils.RENTAL_PROPERTY_MULTIPLIER  (fallback when parameters.rental_property_multiplier is None)
+    #   Utils.SCORE_RESCALE_DIVISOR       (fallback when _get_score_rescale_divisor finds None)
+    # Called once at startup with the BE-merged dict, so both fallbacks reflect
+    # the BE + scaffold values (currently both 350 for rental multiplier).
+    # Per-request values always come from the Parameters object built by
+    # _get_parameters_for_request(); the class-level constants are only reached
+    # when a country file omits the key entirely.
+    # NOTE FOR FUTURE COUNTRY ADDITIONS: if a new country file omits
+    # RentalPropertyMultiplier or ScoreRescaleDivisor, the fallback used will
+    # be the BE-startup value, not the scaffold default.  Since scaffold and BE
+    # both set RentalPropertyMultiplier=350, there is no current discrepancy.
+    # If BE's value ever diverges from the scaffold default, re-call
+    # Utils.load_from_parameters(_DEFAULT_RAW) here to use the true scaffold fallback.
     Utils.load_from_parameters(merged_be)
     log.info(
         "Parameters loaded from %s  (ScoreRescaleDivisor=%.0f, countries: %s)",
@@ -754,6 +867,30 @@ def _parse_birth_date(data: dict) -> date:
     return date(birth_year, month, day)
 
 
+def _validate_birth_date_age(birth_date: date, parameters) -> None:
+    """
+    N2 fix: raise ValueError if the client's age today is less than AgeOfStart.
+
+    A client younger than AgeOfStart causes months_to_roll_back to be negative
+    in _initialize_incomes_acquired(), which means range() receives a negative
+    argument, silently skips all iterations, and produces an overestimated
+    acquired wealth figure.
+
+    AgeOfStart is read from the merged parameters for the current request so the
+    check stays consistent even if AgeOfStart differs per institution/country.
+    """
+    age_of_start = getattr(parameters, "age_of_start", None) or 25
+    today = date.today()
+    age_years = (today - birth_date).days / 365.25
+    if age_years < age_of_start:
+        raise ValueError(
+            f"Client date of birth {birth_date.isoformat()} implies age "
+            f"{age_years:.1f} years, which is below the model's minimum "
+            f"starting age of {age_of_start}. Please use a date of birth "
+            f"corresponding to a client who is at least {age_of_start} years old."
+        )
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # ENHANCEMENT 03 — Multiple income streams
 # ══════════════════════════════════════════════════════════════════════════════
@@ -909,11 +1046,14 @@ def _build_input(data: dict) -> Input:
     personalia.gender              = gender_raw if gender_raw in ("Male", "Female") else "?"
     personalia.dat_of_birth        = _parse_birth_date(data)         # Enh. 01
     personalia.number_of_dependants = int(data.get("dependants", 0))
-    # Enh. 04 — InputPersonalia.dependant_events is added by Enhancement 04;
-    # use setattr so static analysers don't complain about the field being absent
-    # from older versions of the class that predate Enhancement 04.
-    setattr(personalia, "dependant_events", _parse_dependant_events(data))
+    # N4 fix: dependant_events is now a declared field on InputPersonalia (model_simple.py).
+    # Direct assignment replaces the old setattr workaround.
+    personalia.dependant_events = _parse_dependant_events(data)
     input_obj.personalia = personalia
+
+    # N2 fix: enforce minimum age = AgeOfStart before proceeding.
+    _req_params_for_age_check = _get_parameters_for_request()
+    _validate_birth_date_age(personalia.dat_of_birth, _req_params_for_age_check)
 
     # ── Income (Enhancement 03) ───────────────────────────────────────────
     input_obj.income_list = _parse_income_list(data, _country_code)
@@ -932,15 +1072,18 @@ def _build_input(data: dict) -> Input:
         product_list.append(p)
 
     # ── Primary bank assets ────────────────────────────────────────────────────────
+    # Finding 2 fix: asset_rate_per_year is intentionally NOT set here.
+    # InputProduct.asset_rate_per_year remains None → simulator reads it as
+    # 99999.99 sentinel → falls back to ProductAtPrimaryList[name].RatePerYear
+    # from the merged parameters (scaffold → country → institution).
+    # This makes primary asset rates fully configurable per country/institution
+    # instead of being hardcoded to Belgian-calibrated 0.5/1.0/2.0% literals.
     _add_product(input_obj.product_at_primary_list, "Primary Current Account",
-                 float(data.get("primaryCurrentBal", 0)),
-                 {"asset_rate_per_year": 0.005})
+                 float(data.get("primaryCurrentBal", 0)))
     _add_product(input_obj.product_at_primary_list, "Primary Savings Account",
-                 float(data.get("primarySavingsBal", 0)),
-                 {"asset_rate_per_year": 0.010})
+                 float(data.get("primarySavingsBal", 0)))
     _add_product(input_obj.product_at_primary_list, "Primary Investment",
-                 float(data.get("primaryInvestBal", 0)),
-                 {"asset_rate_per_year": 0.020})
+                 float(data.get("primaryInvestBal", 0)))
 
     # ── Primary bank liability ─────────────────────────────────────────────────────
     crd_bal = float(data.get("primaryCreditBal", 0))
@@ -1497,7 +1640,10 @@ def simulate():
     data = request.get_json(force=True, silent=True) or {}
 
     # ── Enhancement 07: validate before touching _build_input ─────────────────────
-    errors = validate_simulate_request(data)
+    # Pass the resolved AgeOfStart so the validator enforces the model's minimum
+    # age floor consistently with app.py's _validate_birth_date_age() (N2 fix).
+    _pre_params = _get_parameters_for_request()
+    errors = validate_simulate_request(data, age_of_start=_pre_params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /simulate (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
@@ -1558,7 +1704,8 @@ def simulate_scenarios():
     data = request.get_json(force=True, silent=True) or {}
 
     # Reuse the standard validation — same input shape as /simulate.
-    errors = validate_simulate_request(data)
+    _pre_params = _get_parameters_for_request()
+    errors = validate_simulate_request(data, age_of_start=_pre_params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /simulate/scenarios (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
@@ -1615,7 +1762,8 @@ def price():
     data = request.get_json(force=True, silent=True) or {}
 
     # ── Enhancement 07: validate before touching _build_input ─────────────────────
-    errors = validate_price_request(data)
+    _pre_params = _get_parameters_for_request()
+    errors = validate_price_request(data, age_of_start=_pre_params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /price (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400

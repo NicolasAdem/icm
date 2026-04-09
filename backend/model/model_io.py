@@ -146,8 +146,18 @@ class Input:
                         type_of_euro = Utils.to_usable_integer(params_income.type_of_euro, 0)
                         amount = Utils.to_weighted_income_amount(amount, weight, type_of_euro)
                         rent_existing += amount
+            # N1 fix: use per-request country multiplier from Parameters object.
+            # parameters.rental_property_multiplier is Optional[float]; we use
+            # Utils.to_usable_double() which accepts None and returns the fallback.
+            # The fallback is Utils.RENTAL_PROPERTY_MULTIPLIER (class-level constant
+            # loaded from parameters.json at startup), so behaviour is identical to
+            # the pre-fix path when rental_property_multiplier is None.
+            _rental_multiplier: float = Utils.to_usable_double(
+                parameters.rental_property_multiplier,
+                Utils.RENTAL_PROPERTY_MULTIPLIER,
+            )
             value_of_asset_that_is_rented = Utils.to_euro_amount(
-                rent_existing * Utils.RENTAL_PROPERTY_MULTIPLIER
+                rent_existing * _rental_multiplier
             )
             missing = -min(value_of_asset_that_is_rented - missing, 0.0)
 

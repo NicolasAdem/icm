@@ -67,6 +67,10 @@ class InputPersonalia:
         self.gender: Optional[str] = None
         self.dat_of_birth: Optional[date] = None
         self.number_of_dependants: Optional[int] = None
+        # N4 fix: properly declare dependant_events so deep_copy() preserves it.
+        # Each entry: {"age": int, "count": int} — "at age X total dependants become Y".
+        # Set by app.py _build_input(); read by simulator_life_of_person.py.
+        self.dependant_events: List[dict] = []
 
     @classmethod
     def from_dict(cls, d: dict) -> "InputPersonalia":
@@ -80,6 +84,7 @@ class InputPersonalia:
             elif isinstance(raw_dob, str):
                 obj.dat_of_birth = datetime.fromisoformat(raw_dob).date()
         obj.number_of_dependants = d.get("NumberOfDependants")
+        obj.dependant_events = list(d.get("DependantEvents") or [])
         return obj
 
     def deep_copy(self) -> "InputPersonalia":
@@ -90,6 +95,8 @@ class InputPersonalia:
             obj.dat_of_birth = self.dat_of_birth   # date is immutable → safe shallow copy
         if self.number_of_dependants is not None:
             obj.number_of_dependants = self.number_of_dependants
+        # N4 fix: deep-copy dependant_events (list of dicts — each dict is immutable in practice)
+        obj.dependant_events = [dict(e) for e in self.dependant_events]
         return obj
 
     def to_dict(self) -> dict:
@@ -97,6 +104,7 @@ class InputPersonalia:
             "Gender": self.gender,
             "DateOfBirth": self.dat_of_birth.isoformat() if self.dat_of_birth else None,
             "NumberOfDependants": self.number_of_dependants,
+            "DependantEvents": list(self.dependant_events),
         }
 
 

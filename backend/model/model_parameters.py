@@ -224,6 +224,12 @@ class Parameters:
         # SA banks should use 0.037. Configurable via MortgageEquityFraction in parameters.json.
         # Falls back to 0.017 in simulator.py if absent from parameters.
         self.mortgage_equity_fraction: Optional[float] = None
+        # N1 fix: rental property multiplier — monthly_rent × multiplier = property value.
+        # Derived from gross rental yield: multiplier = 1200 / yield_pct.
+        # Default: 350 (Belgian ~3.4%). Configurable per country/institution.
+        # Must be a proper field so to_dict()/from_dict() preserve it across the
+        # scenario-analysis JSON round-trip (_apply_scenario_overrides in app.py).
+        self.rental_property_multiplier: Optional[float] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Parameters":
@@ -252,6 +258,7 @@ class Parameters:
         obj.version = d.get("version")
         obj.effective_from = d.get("effective_from")
         obj.mortgage_equity_fraction = d.get("MortgageEquityFraction")
+        obj.rental_property_multiplier = d.get("RentalPropertyMultiplier")
         return obj
 
     def to_dict(self) -> dict:
@@ -280,6 +287,7 @@ class Parameters:
             "version": self.version,
             "effective_from": self.effective_from,
             "MortgageEquityFraction": self.mortgage_equity_fraction,
+            "RentalPropertyMultiplier": self.rental_property_multiplier,
         }
 
     # ------------------------------------------------------------------ #

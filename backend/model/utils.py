@@ -28,9 +28,12 @@ class Utils:
     EPSILON: float = 0.000001
 
     # Monthly rental income to estimated property value multiplier.
-    # Derived from Belgian residential gross rental yield (~3.4%).
     # Formula: property_value = monthly_rent * RENTAL_PROPERTY_MULTIPLIER
-    # Default: 350000 / 1000 = 350x  →  €1000/month rent ≈ €350,000 property
+    # Default: 350 → €1 000/month rent ≈ €350 000 property (Belgian ~3.4% yield).
+    # Loaded from parameters.json key "RentalPropertyMultiplier" at server startup
+    # via Utils.load_from_parameters().  Country files may override per-country
+    # (e.g. NL=340 for ~3.5% yield, GB=267 for ~4.5% yield).
+    # Do not change this constant directly — update parameters.json instead.
     RENTAL_PROPERTY_MULTIPLIER: float = 350.0
 
     # Divisor used to rescale raw net-worth scores (in euros) into a
@@ -496,6 +499,19 @@ class Utils:
         if divisor is not None:
             try:
                 cls.SCORE_RESCALE_DIVISOR = float(divisor)
+            except (TypeError, ValueError):
+                pass  # Malformed value — keep the hardcoded default
+
+        # Finding 5 fix: load country/institution-specific rental yield multiplier.
+        # Key: "RentalPropertyMultiplier" (e.g. 350 for BE, 340 for NL, 267 for GB).
+        # Used in model_io.py check_if_acquired_is_somewhere_and_if_not_add_it()
+        # to convert monthly rental income → implied property value.
+        multiplier = params.get('RentalPropertyMultiplier')
+        if multiplier is not None:
+            try:
+                m = float(multiplier)
+                if m > 0:
+                    cls.RENTAL_PROPERTY_MULTIPLIER = m
             except (TypeError, ValueError):
                 pass  # Malformed value — keep the hardcoded default
 

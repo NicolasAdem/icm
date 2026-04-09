@@ -379,18 +379,33 @@ class SimulatorFinancesOfPerson:
                     except Exception:
                         pass
 
-                # BUG FIX (Sprint E / Raichu): pass profession_name and country_code
-                # so SimulatorIncome can activate age-indexed curve mode when the
-                # profession is present in the country's curve data file.
-                # country_code is resolved from input_data.country (set by _build_input
-                # from the API request) or defaults to "BE".
+                # N11 fix: curve mode must be suppressed during the acquired
+                # (historical back-cast) pass, i.e. when use_tax_engine=False.
+                #
+                # If curve mode were active during acquired initialisation, the
+                # ProfessionCurveEngine would scale the curve using the client's
+                # CURRENT-AGE net income as _income_at_career_start.  That scaling
+                # baseline is wrong for a back-cast: a 40-year-old's current income
+                # is far above the career-start level, so the curve would evaluate
+                # inflated gross monthly values for every month of the back-cast.
+                # Those inflated values feed calculate_group_insurance_employer(),
+                # which accumulates the employer group-insurance balance used as the
+                # starting balance in _initialize_products_dummy() for the forward
+                # simulation.  The result is an overstated group-insurance product
+                # balance at simulation start for curve-mode professions.
+                #
+                # The acquired pass uses flat growth rates throughout (tax engine
+                # also disabled for the same reason: applying 2025 PIT rules to
+                # 15-year-old income is semantically incorrect).  Passing
+                # profession_name=None keeps curve mode off and makes both decisions
+                # consistent: weight-based net income + flat growth for back-cast.
                 sim_income.initialize(
                     income_type, amount_weighted,
                     Utils.year_to_month(growth_per_year),
                     growth_per_month_after_retirement,
                     income_retirement_fraction, income_when_retired,
                     group_insurance_employer_fraction,
-                    profession_name=profession,
+                    profession_name=None if not use_tax_engine else profession,
                     country_code=country_code,
                 )
             else:
