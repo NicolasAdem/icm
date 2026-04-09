@@ -119,10 +119,11 @@ class CurrencyConverter:
 
     def to_eur(self, value: float, currency: str) -> float:
         """Convert a value in `currency` to EUR. Returns value unchanged for EUR."""
-        if currency == "EUR":
+        currency_code = (currency or "EUR").upper().strip()
+        if currency_code == "EUR":
             return value
         self._maybe_refresh()
-        rate = self._rates_per_eur.get(currency.upper())
+        rate = self._rates_per_eur.get(currency_code)
         if rate is None:
             raise ValueError(
                 f"Unknown currency '{currency}'. "
@@ -135,6 +136,7 @@ class CurrencyConverter:
         Return a deep copy of `profession` with all income values converted to EUR.
         Adds a `converted_to_eur` metadata flag. Does not mutate the original.
         """
+        source_currency = (source_currency or "EUR").upper().strip()
         if source_currency == "EUR":
             return deepcopy(profession)
 
@@ -196,7 +198,7 @@ class CurrencyConverter:
         Return a deep copy of an entire profession JSON file with all income
         values converted to EUR. Adds a conversion note to metadata.
         """
-        source_currency = data.get("metadata", {}).get("currency", "EUR")
+        source_currency = (data.get("metadata", {}).get("currency", "EUR") or "EUR").upper().strip()
         if source_currency == "EUR":
             return deepcopy(data)
 
@@ -310,7 +312,7 @@ def main():
     with open(args.file, encoding="utf-8") as fh:
         data = json.load(fh)
 
-    source_currency = data.get("metadata", {}).get("currency", "EUR")
+    source_currency = (data.get("metadata", {}).get("currency", "EUR") or "EUR").upper().strip()
     if source_currency == "EUR":
         print(f"File is already in EUR. No conversion needed.")
         return
