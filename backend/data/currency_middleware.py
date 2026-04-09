@@ -5,6 +5,12 @@ Provides live EUR conversion rates for all non-EUR profession curve files
 (CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK) via the ECB-backed Frankfurter API,
 with hardcoded fallback rates when the API is unreachable.
 
+Conversion covers every monetary value in a profession entry: top-level income
+summary fields, income_curve anchor points, and fitted_curve parameters that
+are denominated in the source currency (y_max, c, a, b, baseline, amplitude,
+ceiling_income, breakpoints).  Dimensionless shape/rate parameters (k, alpha,
+beta, shape, scale, span) are left unchanged.
+
 ARCHITECTURE NOTE
 ─────────────────
 Profession income values are intentionally stored in their native national
@@ -46,8 +52,8 @@ import json
 import os
 import time
 import argparse
+import threading
 import urllib.request
-import urllib.error
 from datetime import datetime
 from copy import deepcopy
 
@@ -74,6 +80,19 @@ INCOME_FIELDS = [
 
 ANCHOR_FIELD = "gross_monthly"
 
+# Monetary parameters per fitted-curve archetype.
+# These are in native currency units and must be scaled on conversion.
+# Parameters NOT listed (k, shape, scale, alpha, beta, span, c-exponent in
+# concave_growth) are dimensionless rates or time spans — they must NOT be scaled.
+_ARCHETYPE_MONETARY_PARAMS: dict[str, list[str]] = {
+    "logarithmic":    ["y_max", "c"],
+    "concave_growth": ["a", "b"],
+    "near_linear":    ["a", "b"],
+    "gamma_lognormal": ["baseline", "amplitude"],
+    "hump_shaped":    ["baseline", "amplitude"],
+    "step_function":  ["y_max", "c"],   # also ceiling_income + breakpoints — handled inline
+}
+
 FRANKFURTER_API = "https://api.frankfurter.app/latest?from=EUR"
 
 
@@ -93,6 +112,7 @@ class CurrencyConverter:
         self._rate_source: str = "fallback"
         self._last_fetch: float = 0.0
         self._refresh_interval: float = auto_refresh_hours * 3600
+        self._refresh_lock = threading.Lock()
         self._fetch_live_rates()
 
     # ── Public API ────────────────────────────────────────────────────────────
@@ -116,7 +136,7 @@ class CurrencyConverter:
         Adds a `converted_to_eur` metadata flag. Does not mutate the original.
         """
         if source_currency == "EUR":
-            return profession
+            return deepcopy(profession)
 
         p = deepcopy(profession)
 
@@ -129,6 +149,36 @@ class CurrencyConverter:
         for anchor in p.get("income_curve", {}).get("anchor_points", []):
             if ANCHOR_FIELD in anchor:
                 anchor[ANCHOR_FIELD] = self.to_eur(anchor[ANCHOR_FIELD], source_currency)
+
+        # Convert fitted_curve monetary parameters.
+        # Only the parameters that represent income levels are scaled; dimensionless
+        # shape/rate/exponent parameters (k, alpha, beta, shape, scale, span, c in
+        # concave_growth) are left untouched because they describe curve shape, not
+        # currency-denominated magnitudes.
+        if "income_curve" in p:
+            fc = p["income_curve"].get("fitted_curve", {})
+            archetype = p["income_curve"].get("archetype", "")
+            monetary_params = _ARCHETYPE_MONETARY_PARAMS.get(archetype, [])
+
+            if monetary_params and fc:
+                params = fc.get("parameters", {})
+                for param in monetary_params:
+                    if param in params:
+                        params[param] = self.to_eur(params[param], source_currency)
+
+            if archetype == "step_function" and fc:
+                # ceiling_income is a standalone monetary field
+                if "ceiling_income" in fc:
+                    fc["ceiling_income"] = self.to_eur(fc["ceiling_income"], source_currency)
+                # breakpoints duplicate the anchor_points in CHF
+                for bp in fc.get("breakpoints", []):
+                    if ANCHOR_FIELD in bp:
+                        bp[ANCHOR_FIELD] = self.to_eur(bp[ANCHOR_FIELD], source_currency)
+                # logarithmic_approximation is a secondary fit also in native currency
+                log_approx = fc.get("logarithmic_approximation", {})
+                for param in ["y_max", "c"]:
+                    if param in log_approx:
+                        log_approx[param] = self.to_eur(log_approx[param], source_currency)
 
         # Update curve currency annotation
         if "income_curve" in p:
@@ -148,7 +198,7 @@ class CurrencyConverter:
         """
         source_currency = data.get("metadata", {}).get("currency", "EUR")
         if source_currency == "EUR":
-            return data
+            return deepcopy(data)
 
         result = deepcopy(data)
         result["metadata"]["currency_original"] = source_currency
@@ -160,9 +210,10 @@ class CurrencyConverter:
             "rate_source": self._rate_source,
             "rate_date": self._rate_date or "fallback",
             "note": (
-                "All gross_monthly and income_* values have been converted to EUR "
-                "at the rate shown. Source JSON files retain original native-currency "
-                "values as the authoritative data source."
+                "All income_* fields, anchor_points, and fitted_curve monetary "
+                "parameters have been converted to EUR at the rate shown. "
+                "Source JSON files retain original native-currency values as "
+                "the authoritative data source."
             ),
         }
 
@@ -187,7 +238,9 @@ class CurrencyConverter:
 
     def _maybe_refresh(self):
         if time.time() - self._last_fetch > self._refresh_interval:
-            self._fetch_live_rates()
+            with self._refresh_lock:
+                if time.time() - self._last_fetch > self._refresh_interval:
+                    self._fetch_live_rates()
 
     def _fetch_live_rates(self):
         try:
@@ -202,7 +255,7 @@ class CurrencyConverter:
             self._rate_source = "frankfurter.app (ECB)"
             self._last_fetch = time.time()
             print(f"[CurrencyConverter] Live rates fetched: {self._rate_date} via {self._rate_source}")
-        except (urllib.error.URLError, Exception) as exc:
+        except Exception as exc:
             self._rate_source = "fallback (hardcoded 2026-04)"
             self._last_fetch = time.time()
             print(f"[CurrencyConverter] WARNING: Live rate fetch failed ({exc}). "
@@ -236,8 +289,8 @@ def main():
     parser = argparse.ArgumentParser(
         description="Convert a profession JSON file's income values to EUR."
     )
-    parser.add_argument("--file",   required=True, help="Input professions_XX.json path")
-    parser.add_argument("--output", required=True, help="Output path for EUR-converted file")
+    parser.add_argument("--file",   help="Input professions_XX.json path")
+    parser.add_argument("--output", help="Output path for EUR-converted file")
     parser.add_argument(
         "--rates",
         action="store_true",
@@ -250,6 +303,9 @@ def main():
     if args.rates:
         print(json.dumps(converter.rates_summary(), indent=2))
         return
+
+    if not args.file or not args.output:
+        parser.error("--file and --output are required unless --rates is specified")
 
     with open(args.file, encoding="utf-8") as fh:
         data = json.load(fh)
@@ -289,17 +345,20 @@ def main():
 # the ECB rate cache before the first request arrives.
 # ─────────────────────────────────────────────────────────────────────────────
 _singleton: "CurrencyConverter | None" = None
+_singleton_lock = threading.Lock()
 
 
 def get_converter() -> "CurrencyConverter":
     """
     Return the shared module-level CurrencyConverter instance.
     Created (and live rates fetched) on first call; reused on all subsequent
-    calls.  Thread-safe for read access after first construction.
+    calls.  Thread-safe via double-checked locking.
     """
     global _singleton
     if _singleton is None:
-        _singleton = CurrencyConverter()
+        with _singleton_lock:
+            if _singleton is None:
+                _singleton = CurrencyConverter()
     return _singleton
 
 
