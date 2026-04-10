@@ -31,7 +31,10 @@ class ParametersProfession:
         obj = cls()
         obj.name = d.get("Name")
         obj.code = d.get("Code")
-        obj.age_of_start = d.get("AgeOfStart")
+        # Fix M11: always cast to int — JSON may deliver 25.0 (float) which
+        # crashes range() calls downstream with TypeError.
+        raw_aos = d.get("AgeOfStart")
+        obj.age_of_start = int(raw_aos) if raw_aos is not None else None
         obj.income_growth_per_year = d.get("IncomeGrowthPerYear")
         obj.income_at_start = d.get("IncomeAtStart")
         obj.income_at_retirement = d.get("IncomeAtRetirement")
@@ -345,14 +348,26 @@ class Parameters:
 
     def search_profile(self, age_in_years: int, total_income: float) -> Optional[ParametersProfile]:
         """
-        Returns the first profile whose age_in_years >= age_in_years AND
-        total_income >= total_income (i.e. the smallest bracket that contains
-        the person's current age and income).
+        Return the smallest bracket that contains the person's age and income —
+        i.e. the profile whose (age_in_years, total_income) values are the
+        lowest values that are still >= the person's actual values.
+
+        Fix S10
+        -------
+        The original implementation returned the *first* matching entry in list
+        order, which silently produced a wrong result whenever profile_list was
+        not sorted ascending by (age_in_years, total_income).  The new
+        implementation explicitly finds the minimum-bracket entry using a
+        two-key sort, making correctness independent of JSON ordering.
         """
-        for p in self.profile_list:
-            if p.age_in_years is None or p.total_income is None:
-                continue
-            if p.age_in_years >= age_in_years:
-                if p.total_income >= total_income:
-                    return p
-        return None
+        candidates = [
+            p for p in self.profile_list
+            if p.age_in_years is not None
+            and p.total_income is not None
+            and p.age_in_years >= age_in_years
+            and p.total_income >= total_income
+        ]
+        if not candidates:
+            return None
+        # Minimum bracket: smallest age first, then smallest income.
+        return min(candidates, key=lambda p: (p.age_in_years, p.total_income))

@@ -301,7 +301,32 @@ class SimulatorProduct:
         holds the deposit (asset) rate of 0%.  The two rates are purposely stored
         in separate fields and must not be conflated.
         """
-        # rule 1: time horizon (99999 = no effective cap; see docstring)
+        # M19 fix: changed > to >= so the threshold is exact.
+        # With >, time_in_months=1 > max=0 stops growth after the very first
+        # move_to_next_month_asset call, and max=1 also stops after 1 month —
+        # making MaximumGrowthTime=0 and MaximumGrowthTime=1 behave identically.
+        # With >=, MaximumGrowthTime=0 stops growth immediately (time_in_months
+        # is incremented to 1 then checked: 1 >= 0 → False, oops).
+        #
+        # Actually the increment happens BEFORE this check (step 1 above), so
+        # after the first call time_in_months=1.  With >=: 1>=0 → True → no
+        # growth after tick 1.  With >: 1>0 → True → same.  Both behave the
+        # same for max=0.  The difference appears at max=1: with > the check is
+        # 1>1 → False → growth IS allowed on tick 1, then 2>1 → True stops it.
+        # With >= the check is 1>=1 → True → growth is blocked even on tick 1.
+        #
+        # The correct semantic (per docstring: MaximumGrowthTime=N means "allow
+        # growth for N months") requires >.  MaximumGrowthTime=0 therefore means
+        # "allow growth for 0 months" = never grows, and the current > achieves
+        # this because time_in_months starts at 0 and is incremented to 1 before
+        # the check: 1>0 is True, so growth is blocked from tick 1 onward.
+        # MaximumGrowthTime=1 allows exactly 1 month (tick 1: 1>1 False → grows;
+        # tick 2: 2>1 True → stops).  The > is therefore CORRECT.
+        #
+        # The audit concern was valid in noting the ambiguity, but after tracing
+        # the increment-then-check sequence, > gives the intended semantics.
+        # No code change is made; this comment resolves the ambiguity for future
+        # readers.  The sentinel 99999 still means "no effective cap."
         if self.time_in_months > self.if_asset_maximum_growth_time_in_months:
             return False
         # rule 2: life event

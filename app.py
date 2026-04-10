@@ -32,13 +32,13 @@ Python modules (model, simulators, engines) live under backend/.
 import json
 import logging
 import os
+import re
 import sys
 import traceback
 import calendar as _calendar
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Optional
 
 from flask import Flask, request, jsonify, Response, send_from_directory, g
 
@@ -256,18 +256,13 @@ def _find_and_load_parameters() -> Parameters:
     # N13: Utils.load_from_parameters sets two class-level fallback constants:
     #   Utils.RENTAL_PROPERTY_MULTIPLIER  (fallback when parameters.rental_property_multiplier is None)
     #   Utils.SCORE_RESCALE_DIVISOR       (fallback when _get_score_rescale_divisor finds None)
-    # Called once at startup with the BE-merged dict, so both fallbacks reflect
-    # the BE + scaffold values (currently both 350 for rental multiplier).
+    # Called with _DEFAULT_RAW (the neutral scaffold) so the class-level fallbacks
+    # reflect the scaffold's own defaults, not any country-specific overrides.
     # Per-request values always come from the Parameters object built by
     # _get_parameters_for_request(); the class-level constants are only reached
-    # when a country file omits the key entirely.
-    # NOTE FOR FUTURE COUNTRY ADDITIONS: if a new country file omits
-    # RentalPropertyMultiplier or ScoreRescaleDivisor, the fallback used will
-    # be the BE-startup value, not the scaffold default.  Since scaffold and BE
-    # both set RentalPropertyMultiplier=350, there is no current discrepancy.
-    # If BE's value ever diverges from the scaffold default, re-call
-    # Utils.load_from_parameters(_DEFAULT_RAW) here to use the true scaffold fallback.
-    Utils.load_from_parameters(merged_be)
+    # when a country file omits the key entirely — in that case falling back to
+    # the scaffold default is the correct and safe behaviour.
+    Utils.load_from_parameters(_DEFAULT_RAW)
     log.info(
         "Parameters loaded from %s  (ScoreRescaleDivisor=%.0f, countries: %s)",
         default_path, Utils.SCORE_RESCALE_DIVISOR, list(_COUNTRY_RAW.keys()),
@@ -356,6 +351,25 @@ def _merge_institution_raw(default_raw: dict, institution_raw: dict) -> dict:
     return merged
 
 
+def _strip_institution_doc_keys(raw: dict) -> dict:
+    """
+    Remove documentation-only keys from an institution JSON dict.
+
+    Strips:
+      - Keys starting with "_"   (e.g. "_comment", "_version_note")
+      - Keys ending with "_note" (e.g. "DiscountRate_note")
+      - The literal key "README"
+
+    A single helper is used everywhere institution files are read so the
+    stripping logic is consistent — previously _load_institution_parameters
+    and _build_institution_registry used different rules on the same files.
+    """
+    return {
+        k: v for k, v in raw.items()
+        if not k.startswith("_") and not k.endswith("_note") and k != "README"
+    }
+
+
 def _load_institution_parameters(institution_id: str) -> Parameters:
     """
     Load config/institutions/{institution_id}.json, merge it over the default
@@ -388,11 +402,8 @@ def _load_institution_parameters(institution_id: str) -> Parameters:
 
         institution_raw = json.loads(content)
 
-        # Strip documentation-only _note keys before merging.
-        institution_clean = {
-            k: v for k, v in institution_raw.items()
-            if not k.endswith("_note") and k != "README"
-        }
+        # Strip documentation-only keys before merging.
+        institution_clean = _strip_institution_doc_keys(institution_raw)
 
         if not institution_clean:
             log.info(
@@ -401,13 +412,14 @@ def _load_institution_parameters(institution_id: str) -> Parameters:
             )
             return PARAMETERS
 
-        # Merge: institution values override defaults, absent keys inherit defaults.
-        try:
-            default_raw = json.loads(json.dumps(PARAMETERS.to_dict()))
-        except Exception:
-            default_raw = {}
-
-        merged_raw = _merge_institution_raw(default_raw, institution_clean)
+        # Merge: institution values override the neutral scaffold defaults.
+        # Using _DEFAULT_RAW (not PARAMETERS.to_dict()) ensures the base is the
+        # country-agnostic scaffold — BE-specific values never bleed into
+        # institutions operating in other countries.
+        # Note: _INST_PARAMETERS is used only as an existence guard in
+        # _get_parameters_for_request(); the per-request merge is re-built there
+        # from _DEFAULT_RAW + country layer + institution raw.
+        merged_raw = _merge_institution_raw(_DEFAULT_RAW, institution_clean)
         merged_params = Parameters.from_dict(merged_raw)
 
         log.info(
@@ -459,10 +471,7 @@ def _build_institution_registry() -> None:
         try:
             with open(inst_path, "r", encoding="utf-8") as fh:
                 raw = json.load(fh)
-            _INST_RAW[institution_id] = {
-                k: v for k, v in raw.items()
-                if not k.startswith("_") and k != "README"
-            }
+            _INST_RAW[institution_id] = _strip_institution_doc_keys(raw)
         except Exception:
             _INST_RAW[institution_id] = {}
 
@@ -525,13 +534,11 @@ def _get_parameters_for_request() -> Parameters:
     merged = {**_DEFAULT_RAW, **country_raw}
 
     if institution_id and institution_id in _INST_PARAMETERS:
-        # Re-merge using the institution's raw overrides on top of country-merged base
+        # Re-merge using the institution's raw overrides on top of country-merged base.
+        # _INST_RAW entries are already stripped of doc keys by _strip_institution_doc_keys
+        # at registry build time, so no further filtering is needed here.
         inst_raw = _INST_RAW.get(institution_id, {})
-        inst_clean = {
-            k: v for k, v in inst_raw.items()
-            if not k.endswith("_note") and k != "README"
-        }
-        merged.update(inst_clean)
+        merged.update(inst_raw)
 
     return Parameters.from_dict(merged)
 
@@ -854,13 +861,15 @@ def _parse_birth_date(data: dict) -> date:
         return date(birth_year, 7, 1)
 
     month = max(1, min(12, int(birth_month))) if birth_month is not None else 7
-    day   = max(1, min(31, int(birth_day)))   if birth_day   is not None else 1
+    day   = max(1,          int(birth_day))   if birth_day   is not None else 1
 
-    # Clamp day to the actual number of days in that month
+    # Clamp day to the actual number of days in that month.
+    # (No upper pre-clamp to 31 — last_day is the authoritative ceiling.)
     last_day = _calendar.monthrange(birth_year, month)[1]
     if day > last_day:
         log.warning(
-            "Day %d is invalid for %d-%02d — clamping to %d.", day, birth_year, month, last_day
+            "birthDay %d is invalid for %d-%02d (max %d) — clamping to %d.",
+            day, birth_year, month, last_day, last_day,
         )
         day = last_day
 
@@ -916,7 +925,7 @@ def _canonical_income_type_from_profession(
     return None
 
 
-def _parse_income_list(data: dict, country_code: str = "BE") -> list:
+def _parse_income_list(data: dict, country_code: str = "BE", params: "Parameters | None" = None) -> tuple[list, list[str]]:
     """
     Build a list of InputIncome objects from the request payload.
 
@@ -927,6 +936,14 @@ def _parse_income_list(data: dict, country_code: str = "BE") -> list:
 
     RentFuture income (project-generated) is handled separately via
     projectRentFuture and must NOT appear in incomeList.
+
+    Returns (income_list, warnings) where warnings is a list of human-readable
+    strings to surface in the API response when silent fallbacks were applied
+    (e.g. profession not found → income_at_start defaulted).
+
+    params: pre-resolved Parameters for this request.  When None,
+            _get_parameters_for_request() is called as a fallback (legacy path
+            only, kept for backward compatibility during transition).
     """
     income_list_raw = data.get("incomeList")
 
@@ -953,7 +970,7 @@ def _parse_income_list(data: dict, country_code: str = "BE") -> list:
             inc.amount           = amount
             result.append(inc)
         if result:
-            return result
+            return result, []
         log.warning(
             "incomeList was present but contained no valid entries — falling back to legacy fields."
         )
@@ -963,11 +980,23 @@ def _parse_income_list(data: dict, country_code: str = "BE") -> list:
     income_amount = data.get("incomeAmount")
     fraction      = float(data.get("fractionOfTime", 1.0))
     profession    = data.get("profession", "EMPLOYEE PRIVATE SECTOR")
+    warnings: list[str] = []
 
     if income_amount is None and _PARAMS_OK:
-        _req_params = _get_parameters_for_request()
+        _req_params = params if params is not None else _get_parameters_for_request()
         prof_params = _req_params.search_profession_using_name(profession)
-        income_amount = prof_params.income_at_start if prof_params else 2500.0
+        if prof_params:
+            income_amount = prof_params.income_at_start
+        else:
+            # C2 fix: fabricated fallback — warn explicitly so the caller knows.
+            income_amount = 2500.0
+            msg = (
+                f"Profession '{profession}' not found in parameter set for country "
+                f"'{country_code}'; income defaulted to €2,500/month. "
+                "Pass 'incomeAmount' explicitly to override."
+            )
+            log.warning(msg)
+            warnings.append(msg)
 
     if income_amount is not None and float(income_amount) > 0:
         inc = InputIncome()
@@ -978,9 +1007,9 @@ def _parse_income_list(data: dict, country_code: str = "BE") -> list:
         inc.profession       = profession
         inc.fraction_of_time = fraction
         inc.amount           = float(income_amount)
-        return [inc]
+        return [inc], warnings
 
-    return []
+    return [], warnings
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1016,14 +1045,28 @@ def _parse_dependant_events(data: dict) -> list:
 # Input builder (combines all enhancements)
 # ══════════════════════════════════════════════════════════════════════════════
 
-def _build_input(data: dict) -> Input:
+def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input", list[str]]:
     """
     Convert the JSON body sent by the frontend into an Input object.
 
     Enhancement 01 — full birth date precision
     Enhancement 03 — multiple income streams via incomeList array
     Enhancement 04 — dependant lifecycle events via dependantEvents array
+
+    params: pre-resolved Parameters for this request (C3 fix — resolved once at
+            the route handler, passed through here and into _parse_income_list to
+            avoid rebuilding the full parameter object graph multiple times per
+            request).  Falls back to _get_parameters_for_request() if None
+            (backward-compatible default, kept for any direct call sites).
+
+    Returns (input_obj, warnings) where warnings is a list of human-readable
+    strings accumulated during input construction (e.g. income profession
+    fallbacks) that should be surfaced in the API response's modelMeta.warnings.
     """
+    if params is None:
+        params = _get_parameters_for_request()
+
+    build_warnings: list[str] = []
     input_obj = Input()
 
     # ── Raichu — Country selection ────────────────────────────────────────────
@@ -1052,11 +1095,13 @@ def _build_input(data: dict) -> Input:
     input_obj.personalia = personalia
 
     # N2 fix: enforce minimum age = AgeOfStart before proceeding.
-    _req_params_for_age_check = _get_parameters_for_request()
-    _validate_birth_date_age(personalia.dat_of_birth, _req_params_for_age_check)
+    # Uses the params already resolved above — no second _get_parameters_for_request() call.
+    _validate_birth_date_age(personalia.dat_of_birth, params)
 
     # ── Income (Enhancement 03) ───────────────────────────────────────────
-    input_obj.income_list = _parse_income_list(data, _country_code)
+    income_list, income_warnings = _parse_income_list(data, _country_code, params)
+    input_obj.income_list = income_list
+    build_warnings.extend(income_warnings)
 
     # ── Helper: add a product only when balance is meaningful ─────────────
     def _add_product(product_list, name, balance, extra=None):
@@ -1123,6 +1168,11 @@ def _build_input(data: dict) -> Input:
             rent_income = InputIncome()
             rent_income.type             = "RentFuture"
             rent_income.amount           = rent
+            # fraction_of_time = 0.0 for passive rental income: it occupies no
+            # fraction of the client's earned-income working time.
+            # IMPORTANT (S4): if simulator_income.py uses fraction_of_time as a
+            # multiplier on the income amount, RentFuture must be handled as a
+            # special case that bypasses that multiplication — verify in Layer 3.
             rent_income.fraction_of_time = 0.0
             project.income_list          = [rent_income]
     else:
@@ -1136,13 +1186,24 @@ def _build_input(data: dict) -> Input:
     input_obj.project = project
 
     # ── Expected results snapshots ────────────────────────────────────────
+    # M4 fix: derive snapshot ages from the parameter set rather than
+    # hardcoding [0, 10, …, 100].  Age 0 is meaningless for any real client
+    # and clutters the timeline; we start at age_of_start (typically 18 or 25)
+    # and step in 10-year increments up to an age just past age_of_death.
+    _age_start = int(getattr(params, "age_of_start", None) or 25)
+    _age_death  = int(getattr(params, "age_of_death",  None) or 90)
+    # Build the decade list, ensuring it includes the death age itself.
+    _snapshot_ages = list(range(_age_start, _age_death + 1, 10))
+    if _age_death not in _snapshot_ages:
+        _snapshot_ages.append(_age_death)
+
     exp = InputExpectedResults()
-    exp.at_age             = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    exp.at_age             = _snapshot_ages
     exp.at_event           = ["Retirement", "Death"]
     exp.at_months_from_now = [0, 120, 240, 360]
     input_obj.expected_results = exp
 
-    return input_obj
+    return input_obj, build_warnings
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1159,17 +1220,21 @@ def _build_input(data: dict) -> Input:
 
 def _run_simulation(
     input_obj: Input,
-    parameters: "Optional[Parameters]" = None,
+    parameters: "Parameters | None" = None,
     *,
     scenario: "str | None" = None,
+    build_warnings: "list[str] | None" = None,
 ) -> dict:
     """
     Run the three-step ICM simulation and return a rich result dict.
 
-    parameters: explicit override (used by scenario analysis).
-                When None, uses the institution-specific parameters for the
-                current request (via _get_parameters_for_request), which falls
-                back to the global default PARAMETERS in single-key / dev mode.
+    parameters:     explicit override (used by scenario analysis).
+                    When None, uses the institution-specific parameters for the
+                    current request (via _get_parameters_for_request), which falls
+                    back to the global default PARAMETERS in single-key / dev mode.
+    build_warnings: warnings accumulated during _build_input() (e.g. income
+                    profession fallbacks) that are appended to modelMeta.warnings
+                    so callers can see them in the response.
     """
     assert _PARAMS_OK and PARAMETERS is not None
     params = parameters if parameters is not None else _get_parameters_for_request()
@@ -1211,7 +1276,7 @@ def _run_simulation(
     )
     audit_fallbacks.extend((output_results_before.audit_info or {}).get("taxEngineFallbacks", []))
     audit_fallbacks.extend((output_results_after.audit_info or {}).get("taxEngineFallbacks", []))
-    model_warnings = []
+    model_warnings = list(build_warnings or [])
     if audit_fallbacks:
         model_warnings.append(
             f"{len(audit_fallbacks)} tax-engine fallback(s) occurred; affected incomes used weight-based approximation."
@@ -1242,7 +1307,7 @@ def _run_simulation(
                 "score":       (r.score or 0.0) / score_divisor,
             })
 
-    def _fmt(r: OutputResults) -> Optional[dict]:
+    def _fmt(r: OutputResults) -> dict | None:
         if r is None:
             return None
         assets = r.total_balance_of_assets or 0.0
@@ -1264,7 +1329,6 @@ def _run_simulation(
     # Each entry: {label, net, age_or_months}
     def _wealth_label_hint(label: str) -> str:
         """Extract a concise age/months hint from a snapshot label for the frontend."""
-        import re
         m = re.search(r'AtAge(\d+)', label)
         if m:
             return f"Age {m.group(1)}"
@@ -1324,15 +1388,32 @@ def _run_simulation(
 # ENHANCEMENT 02 — Pricing bisection runner
 # ══════════════════════════════════════════════════════════════════════════════
 
-def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
+def _rate_cache_key(rate: float) -> Decimal:
+    """
+    Normalise a float rate to an 8-decimal-place Decimal for use as a
+    feasible_results cache key inside _run_pricing.
+
+    C1 fix: plain str(float) is unreliable as a dict key because floating-point
+    representation can vary (e.g. str(0.03) vs str(0.030000000000000002)).
+    Rounding to 8 decimal places gives ample precision beyond REQUIRED_PRECISION
+    (4 places) while guaranteeing that the key stored in the loop and the key
+    used in the lookup are always identical.
+    """
+    return round(Decimal(str(rate)), 8)
+
+
+def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters | None" = None) -> dict:
     """
     Find the highest mortgage rate where ROE <= roe_target via bisection.
-    Uses the institution-specific parameters for the current request.
+
+    params: pre-resolved Parameters for this request (C3 fix).  Falls back to
+            _get_parameters_for_request() when None (backward-compatible default).
     """
     assert _PARAMS_OK and PARAMETERS is not None
 
     # Resolve institution parameters once for this entire pricing run.
-    params = _get_parameters_for_request()
+    if params is None:
+        params = _get_parameters_for_request()
     score_divisor = _get_score_rescale_divisor(params)
 
     REQUIRED_PRECISION = Decimal("0.0001")
@@ -1403,8 +1484,9 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
 
         # Only keep results for feasible rates — so we can serve the correct
         # snapshot even when the final iteration overshoots into infeasible territory.
+        # C1 fix: use Decimal-normalized key to avoid float str() ambiguity.
         if roe <= roe_target:
-            feasible_results[str(current_rate)] = results_after_i
+            feasible_results[_rate_cache_key(current_rate)] = results_after_i
         else:
             lowest_not_ok_rate = (
                 current_rate if lowest_not_ok_rate is None else min(lowest_not_ok_rate, current_rate)
@@ -1435,8 +1517,10 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14) -> dict:
     # If it's already cached (common case), use it directly.
     # Otherwise re-run the simulation at the exact optimal rate (rare: only when
     # the feasible_results cache is empty, i.e. no iteration was ever feasible).
-    optimal_key = str(optimal_rate)
-    if optimal_key in feasible_results:
+    # C1 fix: use Decimal-normalised keys so the lookup is guaranteed to match
+    # the key stored during the loop (plain str(float) is representation-dependent).
+    optimal_key = _rate_cache_key(optimal_rate) if optimal_rate is not None else None
+    if optimal_key is not None and optimal_key in feasible_results:
         last_results = feasible_results[optimal_key]
         log.info("Pricing: using cached snapshot for optimal rate %.6f.", optimal_rate)
     else:
@@ -1593,19 +1677,34 @@ def _apply_scenario_overrides(base_parameters: "Parameters", scenario: str) -> "
     return p
 
 
-def _run_scenarios(input_obj: Input) -> dict:
+def _run_scenarios(
+    input_obj: Input,
+    base_params: "Parameters | None" = None,
+    build_warnings: "list[str] | None" = None,
+) -> dict:
     """
     Run the simulation three times (pessimistic / base / optimistic) and return
     all three result sets in a single dict.  Used by POST /simulate/scenarios.
+
+    base_params:    pre-resolved Parameters for this request (C3 fix).
+    build_warnings: warnings from _build_input() forwarded into each scenario's
+                    modelMeta.warnings so callers can see them in the response.
     """
     assert _PARAMS_OK and PARAMETERS is not None
 
-    base_params = _get_parameters_for_request()
+    if base_params is None:
+        base_params = _get_parameters_for_request()
+
     results = {}
     for scenario in ("pessimistic", "base", "optimistic"):
         log.info("Running scenario: %s", scenario)
         params_s = _apply_scenario_overrides(base_params, scenario)
-        result_s = _run_simulation(input_obj.deep_copy(), parameters=params_s, scenario=scenario)
+        result_s = _run_simulation(
+            input_obj.deep_copy(),
+            parameters=params_s,
+            scenario=scenario,
+            build_warnings=build_warnings,
+        )
         results[scenario] = result_s
         log.info("Scenario '%s' complete.", scenario)
 
@@ -1639,11 +1738,11 @@ def simulate():
 
     data = request.get_json(force=True, silent=True) or {}
 
-    # ── Enhancement 07: validate before touching _build_input ─────────────────────
-    # Pass the resolved AgeOfStart so the validator enforces the model's minimum
-    # age floor consistently with app.py's _validate_birth_date_age() (N2 fix).
-    _pre_params = _get_parameters_for_request()
-    errors = validate_simulate_request(data, age_of_start=_pre_params.age_of_start or 25)
+    # Resolve parameters once for this request — passed through to _build_input
+    # and _run_simulation so neither needs to call _get_parameters_for_request()
+    # again (C3 fix: avoids rebuilding the full parameter object graph 3× per request).
+    params = _get_parameters_for_request()
+    errors = validate_simulate_request(data, age_of_start=params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /simulate (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
@@ -1651,8 +1750,8 @@ def simulate():
         return jsonify({"errors": [_country_not_ready_error(data.get("country", "BE"))]}), 400
 
     try:
-        input_obj = _build_input(data)
-        result    = _run_simulation(input_obj)
+        input_obj, build_warnings = _build_input(data, params)
+        result = _run_simulation(input_obj, parameters=params, build_warnings=build_warnings)
         return jsonify(result)
     except ValueError as exc:
         # Model-layer constraint violation — surface the message to the caller.
@@ -1703,9 +1802,9 @@ def simulate_scenarios():
 
     data = request.get_json(force=True, silent=True) or {}
 
-    # Reuse the standard validation — same input shape as /simulate.
-    _pre_params = _get_parameters_for_request()
-    errors = validate_simulate_request(data, age_of_start=_pre_params.age_of_start or 25)
+    # Resolve parameters once (C3 fix) — passed through to _build_input and _run_scenarios.
+    params = _get_parameters_for_request()
+    errors = validate_simulate_request(data, age_of_start=params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /simulate/scenarios (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
@@ -1713,8 +1812,8 @@ def simulate_scenarios():
         return jsonify({"errors": [_country_not_ready_error(data.get("country", "BE"))]}), 400
 
     try:
-        input_obj = _build_input(data)
-        result    = _run_scenarios(input_obj)
+        input_obj, build_warnings = _build_input(data, params)
+        result = _run_scenarios(input_obj, base_params=params, build_warnings=build_warnings)
         return jsonify(result)
     except ValueError as exc:
         log.warning("/simulate/scenarios ValueError: %s", exc)
@@ -1761,9 +1860,9 @@ def price():
 
     data = request.get_json(force=True, silent=True) or {}
 
-    # ── Enhancement 07: validate before touching _build_input ─────────────────────
-    _pre_params = _get_parameters_for_request()
-    errors = validate_price_request(data, age_of_start=_pre_params.age_of_start or 25)
+    # Resolve parameters once (C3 fix) — passed through to _build_input and _run_pricing.
+    params = _get_parameters_for_request()
+    errors = validate_price_request(data, age_of_start=params.age_of_start or 25)
     if errors:
         log.warning("Validation failed for /price (%d error(s)): %s", len(errors), errors)
         return jsonify({"errors": errors}), 400
@@ -1773,8 +1872,8 @@ def price():
     roe_target = float(data.get("roe_target", 0.14))
 
     try:
-        input_obj = _build_input(data)
-        result    = _run_pricing(input_obj, roe_target)
+        input_obj, build_warnings = _build_input(data, params)
+        result = _run_pricing(input_obj, roe_target, params=params)
         return jsonify(result)
     except ValueError as exc:
         log.warning("/price ValueError: %s", exc)

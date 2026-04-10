@@ -153,11 +153,12 @@ class SimulatorLifeOfPerson:
 
     def get_events_that_have_occurred_in_month(self) -> List[str]:
         events = []
-        # Checks whether the person started working THIS year (years-since-start == 0).
-        # NOTE: The Java original had a copy-paste error here, calling
-        # has_died_for_how_many_years() == 0 instead of the correct check below.
-        # That bug has been corrected in this Python translation.
-        if self.has_started_working_for_how_many_years() == 0:
+        # M17 fix: the original check was has_started_working_for_how_many_years() == 0,
+        # which is true for all 12 months of the first working year, producing 12
+        # consecutive StartedWorking events.  The correct check is whether the person
+        # started working THIS month specifically (months-since-start == 0), which fires
+        # exactly once — on the first month of work.
+        if self.has_started_working() and self.age_in_months - self.age_of_start * 12 == 0:
             events.append("StartedWorking")
         if self.has_retired_for_how_many_years() == 0:
             events.append("Retirement")
@@ -175,6 +176,17 @@ class SimulatorLifeOfPerson:
         if age_in_years < 0:
             age_in_years = 0
         parameters_age = parameters.search_age_using_age_in_years(age_in_years)
+        # S18 fix: search_age_using_age_in_years can return None when the
+        # parameters age_list is empty or does not cover the client's age (e.g.
+        # a country file whose list starts at 25 and a client aged 24 slips
+        # through validation).  Guard with an explicit ValueError rather than
+        # letting the next attribute access crash with an opaque AttributeError.
+        if parameters_age is None:
+            raise ValueError(
+                f"_get_expected_age_of_death_in_months: no life-expectancy entry found "
+                f"for age_in_years={age_in_years}.  Check that the country parameters "
+                f"file's AgeList covers this age."
+            )
         gender_upper = (gender or "").upper()
         if gender_upper == "MALE":
             life_expectancy = parameters_age.life_expectancy_male

@@ -9,7 +9,7 @@ These are all small data-carrier classes with no heavy logic.
 """
 
 from __future__ import annotations
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import List, Optional
 from .utils import Utils
 
@@ -80,7 +80,9 @@ class InputPersonalia:
         if raw_dob:
             # Jackson serialises Date as epoch-millis; also accept ISO strings
             if isinstance(raw_dob, (int, float)):
-                obj.dat_of_birth = datetime.utcfromtimestamp(raw_dob / 1000).date()
+                # Fix M13: datetime.utcfromtimestamp is deprecated in Python 3.12+.
+                # Use fromtimestamp with explicit UTC timezone instead.
+                obj.dat_of_birth = datetime.fromtimestamp(raw_dob / 1000, tz=timezone.utc).date()
             elif isinstance(raw_dob, str):
                 obj.dat_of_birth = datetime.fromisoformat(raw_dob).date()
         obj.number_of_dependants = d.get("NumberOfDependants")
@@ -185,6 +187,10 @@ class InputProduct:
         return obj
 
     def deep_copy(self) -> "InputProduct":
+        # Note — M12: guards use `if self.X is not None`, not `if self.X`.
+        # This is intentional: a field explicitly set to 0, 0.0, or False must
+        # still be copied.  Do NOT change these guards to `if self.X:` — that
+        # would silently skip falsy-but-valid values and introduce a copy bug.
         obj = InputProduct()
         if self.name is not None:
             obj.name = self.name

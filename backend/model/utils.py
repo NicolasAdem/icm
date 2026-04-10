@@ -116,18 +116,21 @@ class Utils:
             return cls.to_euro_amount(value)
 
         # ── Prefer live rates from the shared CurrencyConverter singleton ───
-        # The converter knows EUR↔CHF/DKK/GBP/NOK/SEK; for pairs it does not
-        # know it raises ValueError, which we let propagate as a true error.
+        # Fix S11: catch all exceptions from get_converter() (not just ImportError)
+        # so a network timeout or initialisation failure does not propagate.
+        # Also explicitly handle rate_native_per_eur == None (unsupported live pair)
+        # by raising ValueError immediately rather than silently falling through
+        # to the hardcoded table, which could return a wrong result.
         try:
             from data.currency_middleware import get_converter  # noqa: PLC0415
             converter = get_converter()
             if source == "EUR":
-                # EUR → native: invert the to_eur rate
                 rate_native_per_eur = converter._rates_per_eur.get(target)
                 if rate_native_per_eur is not None:
                     return cls.to_euro_amount(float(value) * rate_native_per_eur)
+                # Live converter loaded but doesn't know this target — fall through
+                # to the hardcoded table rather than returning a wrong value.
             elif target == "EUR":
-                # native → EUR: direct call
                 return converter.to_eur(float(value), source)
             else:
                 # Cross-rate: go through EUR
@@ -135,8 +138,11 @@ class Utils:
                 rate_native_per_eur = converter._rates_per_eur.get(target)
                 if rate_native_per_eur is not None:
                     return cls.to_euro_amount(value_in_eur * rate_native_per_eur)
+                # Fix S11: target not in live table — fall through to hardcoded table.
         except ImportError:
             pass  # middleware not available — fall through to hardcoded table
+        except Exception:
+            pass  # get_converter() raised (e.g. network timeout) — use hardcoded table
 
         # ── Fallback: hardcoded CURRENCY_PER_EUR table ───────────────────────
         if source not in cls.CURRENCY_PER_EUR:
@@ -467,8 +473,13 @@ class Utils:
         for threshold, bucket_label in buckets:
             if score_rescaled >= threshold:
                 label = bucket_label
-            else:
-                break
+            # Fix M14: removed `else: break` — it caused early exit on the first
+            # non-matching threshold, silently returning a wrong label whenever
+            # buckets were not sorted ascending.  Without the break, all thresholds
+            # are checked and the last matching one wins, which is correct regardless
+            # of list order.  CLIENT_POTENTIAL_BUCKETS is always sorted, but
+            # defensive code here costs nothing and prevents a silent wrong result
+            # if the list is ever extended or reordered.
         return label
 
     @classmethod

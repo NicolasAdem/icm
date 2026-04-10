@@ -173,7 +173,12 @@ class SimulatorFinancesOfPerson:
                            max_time, max_event)
         self.product_list.append(p)
 
-        self._merge_products("redit")
+        # S15 fix: the premature _merge_products("redit") call that existed here
+        # has been removed.  At this point only the 4 dummy products exist and
+        # none of them share a name, so the call was a no-op.  It was misleading
+        # because it looked like a merge was needed here — it is not.  The real
+        # merge calls happen at the end of _initialize_products_at_primary() and
+        # _initialize_products_elsewhere() after client products have been added.
 
     def _initialize_products_at_primary(self, input_data, parameters) -> None:
         for input_product in input_data.product_at_primary_list:
@@ -182,7 +187,10 @@ class SimulatorFinancesOfPerson:
             number_of_holders = Utils.to_usable_integer(input_product.number_of_holders, 1)
             asset_rate_per_year = Utils.to_usable_double(input_product.asset_rate_per_year, 99999.99)
             liability_type = Utils.to_usable_string(input_product.liability_type, "Constant")
-            liability_rate_per_year = Utils.to_usable_double(input_product.liability_rate_per_year, 0.02)
+            # S16 fix: do not default to a hardcoded Belgian 0.02 rate when the
+            # input omits liability_rate_per_year.  Use a sentinel (99999.99) and
+            # resolve it from parameters.json after the product lookup below.
+            liability_rate_per_year_input = input_product.liability_rate_per_year
             liability_remaining_maturity = Utils.to_usable_integer(
                 input_product.liability_remaining_maturity_in_months, 180
             )
@@ -200,6 +208,17 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
+            # Resolve liability rate: prefer explicit client input, then
+            # parameters.json RatePerYear for that product, then 0.0.
+            # The old hardcoded 0.02 fallback has been removed.
+            if liability_rate_per_year_input is not None:
+                liability_rate_per_year = Utils.to_usable_double(liability_rate_per_year_input, 0.0)
+            elif pp is not None:
+                liability_rate_per_year = Utils.to_usable_double(
+                    getattr(pp, "rate_per_year", 0.0), 0.0
+                )
+            else:
+                liability_rate_per_year = 0.0
             sim_product = SimulatorProduct()
             sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
             b = Utils.to_euro_amount(balance / number_of_holders)
@@ -244,7 +263,9 @@ class SimulatorFinancesOfPerson:
             number_of_holders = Utils.to_usable_integer(input_product.number_of_holders, 1)
             asset_rate_per_year = Utils.to_usable_double(input_product.asset_rate_per_year, 99999.99)
             liability_type = Utils.to_usable_string(input_product.liability_type, "Constant")
-            liability_rate_per_year = Utils.to_usable_double(input_product.liability_rate_per_year, 0.02)
+            # S16 fix: same as _initialize_products_at_primary — do not default
+            # to hardcoded 0.02; resolve from parameters.json instead.
+            liability_rate_per_year_input = input_product.liability_rate_per_year
             liability_remaining_maturity = Utils.to_usable_integer(
                 input_product.liability_remaining_maturity_in_months, 180
             )
@@ -262,6 +283,14 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
+            if liability_rate_per_year_input is not None:
+                liability_rate_per_year = Utils.to_usable_double(liability_rate_per_year_input, 0.0)
+            elif pp is not None:
+                liability_rate_per_year = Utils.to_usable_double(
+                    getattr(pp, "rate_per_year", 0.0), 0.0
+                )
+            else:
+                liability_rate_per_year = 0.0
             sim_product = SimulatorProduct()
             sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
             b = Utils.to_euro_amount(balance / number_of_holders)
@@ -450,23 +479,56 @@ class SimulatorFinancesOfPerson:
         """Initialise incomes and roll them back to age-of-start.
 
         The tax engine (Enhancement 06) is intentionally disabled here.
-        Applying 2025 Belgian PIT rates to historical income would produce
+        Applying 2025 Belgian PIT rules to historical income would produce
         incorrect net figures and break regression golden outputs, which
         were calibrated against the weight-based approximation.
+
+        C8 fix: the rollback must operate on the gross income amount, not the
+        net-weighted amount produced by _initialize_incomes().  Previously the
+        code rolled back sim_income.amount (net-weighted) using growth_per_month
+        (a gross growth rate), which mixed net and gross figures and produced a
+        systematically incorrect acquired income trajectory.
+
+        The fix rolls back the raw gross amount from the input directly, then
+        applies the weight-based net conversion to the rolled-back gross value.
+        This keeps the gross/net conversion and the growth rollback on the same
+        side of the equation.
         """
         date_of_birth = input_data.personalia.dat_of_birth
         age_in_months = Utils.calculate_age_in_months_at(date_of_birth, Utils.get_date_of_today())
         age_of_start = Utils.to_usable_integer(parameters.age_of_start, 0)
-        self._initialize_incomes(input_data, parameters, use_tax_engine=False)
         months_to_roll_back = age_in_months - age_of_start * 12
-        for sim_income in self.income_list:
-            amount = sim_income.amount
+
+        # Rebuild income list from scratch using rolled-back gross amounts.
+        # We iterate the input list in parallel with the income_list produced
+        # by _initialize_incomes so we have both the raw gross amount and the
+        # initialised SimulatorIncome object available.
+        self._initialize_incomes(input_data, parameters, use_tax_engine=False)
+
+        for sim_income, input_income in zip(self.income_list, input_data.income_list):
+            # Start from the gross input amount (same source _initialize_incomes uses).
+            gross_amount = Utils.to_euro_amount(
+                Utils.to_usable_double(input_income.amount, 0.0)
+            )
             growth_per_month = sim_income.growth_per_month
+
+            # Roll back the gross amount to age-of-start.
+            rolled_gross = gross_amount
             for _ in range(months_to_roll_back):
-                if amount > 0.0000001:
-                    amount = amount / (1.0 + growth_per_month)
-                    amount = Utils.to_euro_amount(amount)
-            sim_income.amount = amount
+                if rolled_gross > 0.0000001:
+                    rolled_gross = rolled_gross / (1.0 + growth_per_month)
+                    rolled_gross = Utils.to_euro_amount(rolled_gross)
+
+            # Re-apply the weight-based net conversion to the rolled-back gross.
+            income_type = Utils.to_usable_string(input_income.type, "")
+            params_income = parameters.search_income_using_name(income_type)
+            weight = 0.0
+            type_of_euro = 1
+            if params_income is not None:
+                weight = Utils.to_usable_double(params_income.weight, 0.0)
+                type_of_euro = Utils.to_usable_integer(params_income.type_of_euro, 0)
+
+            sim_income.amount = Utils.to_weighted_income_amount(rolled_gross, weight, type_of_euro)
 
     def _initialize_cost_to_live(self, parameters) -> None:
         self.cost_to_live.initialize(parameters)
@@ -530,7 +592,15 @@ class SimulatorFinancesOfPerson:
         # step 3: available income before deductions
         self.income_available = total_income
 
-        # step 4a: subtract costs that cannot be carried over from income
+        # step 4a: subtract costs that cannot be carried over from income.
+        # C9 note: reduction_to_do and reduction_done are both initialised to
+        # 0.0 here and again at step 5.  reduction_done is passed into
+        # _reduce_balance_of_assets as the starting "already reduced" value and
+        # is used as an accumulator inside that method.  The two variables are
+        # intentionally local to each step: step 4 handles cannot-carry-over
+        # costs and step 5 handles can-carry-over costs independently.
+        # Do NOT reuse or accumulate reduction_done across steps — doing so
+        # would cause double-counting of asset reductions.
         reduction_to_do = 0.0
         reduction_done = 0.0
         if self.income_available >= self.cost_to_live.amount - 0.000001:

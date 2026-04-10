@@ -33,18 +33,28 @@ class Simulator:
         # step 2: month 0 (no income update on first tick)
         finances.move_to_next_month(0, "Potential", life, False, parameters)
 
-        # step 3: simulate forward until we reach today's age
+        # step 3: simulate forward until we reach today's age.
+        # C6 fix: finances.move_to_next_month must be called for every month
+        # including the final one where has_reached_age_of_today() first fires.
+        # Previously the break fired on the same tick as the age check, so the
+        # last month's financial update was silently skipped.
+        # The discounting exponent is now -index_of_month (not -(index_of_month-1))
+        # because index_of_month counts how many times finances.move_to_next_month
+        # has been called (month-0 call at step 2 is index 0; this loop runs from
+        # 1 to N inclusive), so the total number of simulated months is
+        # index_of_month + 1 (0-based), meaning the last simulated index is
+        # index_of_month — the correct exponent for discounting back to month 0.
         index_of_month = 0
         for index_of_month in range(1, 1201):
             life.move_to_next_month()
+            finances.move_to_next_month(index_of_month, "Potential", life, True, parameters)
             if life.has_reached_age_of_today():
                 break
-            finances.move_to_next_month(index_of_month, "Potential", life, True, parameters)
 
         output_results_acquired.set_from("Acquired", finances, use_net_balance=False)
         output_results_acquired.apply_discounting_to_all(
             Utils.year_to_month(parameters.discount_rate_per_year),
-            -(index_of_month - 1),
+            -index_of_month,
         )
         output.results_list.append(output_results_acquired)
 
@@ -109,11 +119,17 @@ class Simulator:
                 return True
 
         # Event-based snapshots
+        # S14 fix: the has_anniversary_in_month() guard is intentionally absent
+        # here.  Retirement and Death are threshold events that fire at a specific
+        # month which is almost never the person's birthday month.  Requiring an
+        # anniversary caused these snapshots to be silently dropped for the vast
+        # majority of clients.  Age-based snapshots above still use the guard
+        # (correct: one snapshot per age-year); event snapshots fire on the exact
+        # month the event occurs, regardless of birth month.
         for event in simulator_life_of_person.get_events_that_have_occurred_in_month():
             if input_data.expected_results.is_event_in_scope(event):
-                if simulator_life_of_person.has_anniversary_in_month():
-                    help_label.add("AtEvent" + event)
-                    return True
+                help_label.add("AtEvent" + event)
+                return True
 
         # Month-based snapshots
         if input_data.expected_results.is_months_from_now_in_scope(index_of_month):
@@ -149,6 +165,19 @@ class Simulator:
         before_potential_score must be computed once before the bisection loop
         (it does not depend on the mortgage rate) and passed in on every call.
         Defaults to 0.0 for backward compatibility with non-pricing callers.
+
+        Design note — potential_score is already discounted inline
+        -----------------------------------------------------------
+        output_results.potential_score holds the value of
+        SimulatorFinancesOfPerson.score, which is the running sum produced by
+        _calculate_present_value().  That method multiplies each month's margin
+        contribution by 1/(1+r)^t before accumulating, so the sum IS already a
+        present value.  It is NOT the raw undiscounted accumulation the word
+        "score" might suggest.  The ROE numerator therefore has the correct
+        economic meaning: it is the discounted incremental bank profit from
+        adding the mortgage.  The docstring previously described this as
+        "actual NPV of bank profit", which was ambiguous; the implementation
+        was always correct.
         """
         incremental = (output_results.potential_score or 0.0) - before_potential_score
         r = incremental - self._get_operational_expenses(input_data, parameters)
@@ -166,4 +195,11 @@ class Simulator:
         return 99999999.99
 
     def _get_operational_expenses(self, input_data, parameters) -> float:
-        return Utils.to_euro_amount(input_data.project.amount_credit * 0.001)
+        # S13 fix: read fraction from MortgageOperationalExpenseFraction in
+        # parameters.json so it can be institution- and country-tuned.
+        # The historic default of 0.001 (0.1% of credit) is the fallback for
+        # any deployment that does not yet include this key.
+        fraction = getattr(parameters, "mortgage_operational_expense_fraction", None)
+        if fraction is None:
+            fraction = 0.001
+        return Utils.to_euro_amount(input_data.project.amount_credit * float(fraction))

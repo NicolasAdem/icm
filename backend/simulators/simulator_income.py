@@ -160,10 +160,20 @@ class SimulatorIncome:
           for professions that have a retirement income component; otherwise
           set amount to 0.
         """
-        # These are always set together with _use_curve; the asserts narrow the
-        # types for Pylance and guard against any future inconsistency.
-        assert self._curve_engine is not None
-        assert self._profession_name is not None
+        # M16 fix: replaced assert statements with explicit raises.
+        # assert is silently disabled under python -O (common in production
+        # Flask deployments), which would cause a confusing AttributeError
+        # later rather than a clear error here.
+        if self._curve_engine is None:
+            raise ValueError(
+                "SimulatorIncome._move_to_next_month_curve: _curve_engine is None "
+                "but _use_curve is True.  This is an initialisation bug."
+            )
+        if self._profession_name is None:
+            raise ValueError(
+                "SimulatorIncome._move_to_next_month_curve: _profession_name is None "
+                "but _use_curve is True.  This is an initialisation bug."
+            )
 
         # Step 1: retirement transition
         if not self.has_retired:
@@ -212,8 +222,14 @@ class SimulatorIncome:
 
         This replaces _calculate_income_when_retired() in curve mode.
         """
-        assert self._curve_engine is not None
-        assert self._profession_name is not None
+        if self._curve_engine is None:
+            raise ValueError(
+                "SimulatorIncome._transition_to_retirement_curve: _curve_engine is None."
+            )
+        if self._profession_name is None:
+            raise ValueError(
+                "SimulatorIncome._transition_to_retirement_curve: _profession_name is None."
+            )
 
         scaled_retirement = self._curve_engine.income_when_retired(
             self._profession_name,

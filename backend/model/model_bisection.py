@@ -10,8 +10,6 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 from typing import List, Optional
 from .model_simple import PairXY
-from .utils import Utils
-
 
 class BiSection:
     """
@@ -45,12 +43,15 @@ class BiSection:
         return False
 
     def get_best_x(self) -> Optional[Decimal]:
-        """Midpoint of [highest_ok, lowest_not_ok], or None if either bound is missing."""
+        """Midpoint of [highest_ok, lowest_not_ok], or None if either bound is missing.
+
+        Fix S7: quantize is applied to the final midpoint, not to the sum
+        before halving.  Quantizing the sum introduced a systematic rounding
+        error of up to 0.5 × 10⁻¹⁰ in the returned midpoint.
+        """
         if self.lowest_x_that_is_not_ok is not None and self.highest_x_that_is_ok is not None:
-            return (
-                (self.lowest_x_that_is_not_ok + self.highest_x_that_is_ok)
-                .quantize(Decimal("0.0000000001"), rounding=ROUND_HALF_UP)
-            ) / Decimal("2")
+            midpoint = (self.lowest_x_that_is_not_ok + self.highest_x_that_is_ok) / Decimal("2")
+            return midpoint.quantize(Decimal("0.0000000001"), rounding=ROUND_HALF_UP)
         return None
 
     def get_highest_x_that_is_ok(self) -> Optional[Decimal]:
@@ -83,18 +84,20 @@ class BiSection:
                     "BiSection.suggest_new_x_value() called with no data points.  "
                     "Call add_new_result() with at least one PairXY before requesting a suggestion."
                 )
-            suggestion = self.highest_x_that_is_ok * Decimal("2.0")
-            return Decimal(str(Utils.to_euro_amount(float(suggestion))))
+            # Fix M7: do NOT round via to_euro_amount (2 d.p.) — interest rates
+            # are not euro amounts.  Rounding 0.003 → 0.00 destroys the seed
+            # precision and makes the bisection algorithm degenerate on sub-1% rates.
+            return self.highest_x_that_is_ok * Decimal("2.0")
         if self.highest_x_that_is_ok is None:
-            suggestion = self.lowest_x_that_is_not_ok * Decimal("0.5")
-            return Decimal(str(Utils.to_euro_amount(float(suggestion))))
+            # Fix M7: same reasoning — preserve full Decimal precision.
+            return self.lowest_x_that_is_not_ok * Decimal("0.5")
         best = self.get_best_x()
         if best is None:
             raise ValueError(
                 "BiSection.suggest_new_x_value() could not compute midpoint.  "
                 "Both bounds are set but get_best_x() returned None — this indicates an internal error."
             )
-        return Decimal(str(best))
+        return best
 
     def are_last_results_the_same(self, number_of_results_to_check: int) -> bool:
         """True when the last N history entries all have the same X value.
@@ -106,6 +109,14 @@ class BiSection:
             always trivially true).  For n == 1 this method returns True when
             at least one result exists — a single-entry history is vacuously
             "all the same".  For n < 1 or an empty history, False is returned.
+
+        Note — M8
+        ---------
+        This method is not called anywhere in the current codebase.  It was
+        present in the Java original as a convergence guard but the Python
+        port's calling loop in app.py uses has_converged_sufficiently() and
+        an iteration cap instead.  Retained for API compatibility; remove if
+        the Java parity requirement is ever dropped.
         """
         if number_of_results_to_check < 1:
             return False

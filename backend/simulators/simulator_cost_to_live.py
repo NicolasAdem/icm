@@ -52,10 +52,27 @@ class SimulatorCostToLive:
         )
         self.minimum_growth_per_month = Utils.year_to_month(self.minimum_growth_per_year)
         self.fraction_available_in_month = 0.0
-        # C1: load country-specific income anchor (falls back to 2000.0 if absent)
-        self._income_reference = Utils.to_usable_double(
-            getattr(parameters, "cost_to_live_income_reference", 2000.0), 2000.0
-        )
+        # S20 fix: load country-specific income anchor (falls back to 2000.0 if absent)
+        # and emit a warning when the default is used for a non-BE country.
+        # Countries with structurally higher income levels (NO, CH, LU, DK, GB, SE)
+        # must set CostToLiveIncomeReference in their country JSON; without it the
+        # sigmoid evaluates in the wrong region and overstates the savings fraction.
+        override = getattr(parameters, "cost_to_live_income_reference", None)
+        if override is not None:
+            self._income_reference = Utils.to_usable_double(override, 2000.0)
+        else:
+            self._income_reference = 2000.0
+            country_code = getattr(parameters, "country_code", "BE")
+            if (country_code or "BE").upper() != "BE":
+                import warnings
+                warnings.warn(
+                    f"SimulatorCostToLive: CostToLiveIncomeReference not set for country "
+                    f"'{country_code}'.  Falling back to Belgian default of €2,000/month. "
+                    f"For countries with higher structural income levels this will overstate "
+                    f"the available savings fraction.  Add CostToLiveIncomeReference to the "
+                    f"country parameters file to suppress this warning.",
+                    stacklevel=3,
+                )
 
     def initialize_acquired(self, input_data, parameters) -> None:
         """

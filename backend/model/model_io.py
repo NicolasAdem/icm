@@ -90,13 +90,27 @@ class Input:
         If the project specifies own funds, check whether sufficient assets
         already exist in the product lists.  If not, add the gap as a
         synthetic Savings Account in the elsewhere list.
+
+        Fix S8
+        ------
+        The original code divided own_funds by number_of_credit_takers and
+        then compared against _sum_assets() which divides each product's
+        balance by its number_of_holders.  This is only consistent when
+        number_of_holders == number_of_credit_takers for every product — a
+        coincidence that does not hold for joint savings accounts on a solo
+        mortgage.
+
+        Correct approach: own_funds is a project-level total, so it must be
+        compared against the project-level total of available assets (i.e.
+        without dividing by holders).  _sum_assets_total() does this.
+        The per-credit-taker split of own_funds is irrelevant for the
+        sufficiency check — we only care whether the household has enough.
         """
         own_funds = Utils.to_usable_double(self.project.amount_own_funds, 0.0)
-        number_of_credit_takers = Utils.to_usable_integer(self.project.number_of_credit_takers, 1)
         if own_funds > Utils.EPSILON:
-            own_funds = Utils.to_euro_amount(own_funds / number_of_credit_takers)
-            assets_at_primary = self._sum_assets(self.product_at_primary_list)
-            assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
+            own_funds = Utils.to_euro_amount(own_funds)
+            assets_at_primary = self._sum_assets_total(self.product_at_primary_list)
+            assets_elsewhere = self._sum_assets_total(self.product_elsewhere_list)
             assets_total = assets_at_primary + assets_elsewhere
             missing = -min(assets_total - own_funds, 0.0)
             if missing > Utils.EPSILON:
@@ -241,7 +255,23 @@ class Input:
             self.product_at_primary_list.append(product)
 
     def initialize_with_defaults(self) -> None:
-        """Populate the object with a hard-coded example (mirrors Java initializeWithDefaults)."""
+        """Populate the object with a hard-coded example (mirrors Java initializeWithDefaults).
+
+        Warning — M9
+        ------------
+        This method adds a "Primary Credit" product directly to
+        product_at_primary_list as part of the example data.
+        If remove_own_funds_and_add_liability() is subsequently called (as it
+        is in Step 3 of the normal simulation pipeline), a *second* "Primary
+        Credit" entry will be appended, resulting in two entries with the same
+        name.  The simulator likely aggregates by name, which would double the
+        mortgage liability in the After simulation.
+
+        This method is intended for isolated tests and demonstrations only.
+        Do NOT call it followed by the full simulation pipeline without first
+        removing the pre-existing "Primary Credit" entry, or without guarding
+        against duplicates in the product list.
+        """
         from datetime import date
         self.personalia.gender = "Male"
         self.personalia.dat_of_birth = date(1978, 10, 21)
@@ -312,6 +342,22 @@ class Input:
                 total += Utils.to_euro_amount(balance / holders)
         return total
 
+    @staticmethod
+    def _sum_assets_total(product_list: List[InputProduct]) -> float:
+        """
+        Sum of asset balances without dividing by number_of_holders.
+
+        Used by check_if_own_funds_is_somewhere_and_if_not_add_it() (Fix S8)
+        where own_funds is a household-level total and must be compared against
+        the household's total assets, not a per-holder share.
+        """
+        total = 0.0
+        for product in product_list:
+            balance = Utils.to_usable_double(product.balance, 0.0)
+            if product.is_asset():
+                total += Utils.to_euro_amount(balance)
+        return total
+
     def _remove_amount_from_assets_at_primary(
         self, product_name_to_match: str, amount_to_remove: float
     ) -> float:
@@ -332,18 +378,48 @@ class Input:
         product_name_to_match: str,
         amount_to_remove: float,
     ) -> float:
+        """
+        Drain `amount_to_remove` from matching asset products in `product_list`,
+        returning whatever could not be removed (the leftover).
+
+        Fix C4
+        ------
+        Two latent bugs in the original Java translation are corrected here:
+
+        1. The method previously called ``product.balance = balance`` for every
+           iteration, including products whose name did *not* match.  On a
+           non-matching product, ``balance`` held the product's original balance
+           (read at the top of the loop body), so the assignment was technically
+           a no-op — but only because the variable was always re-read from
+           ``product.balance`` at the start of the loop.  If any future refactor
+           moves that read outside the loop, the bug would silently corrupt all
+           non-matching products.  The assignment is now inside the name-match
+           block only.
+
+        2. No is_asset() guard existed.  A product with a negative balance
+           (liability) whose name happens to contain the match string (e.g. a
+           "Primary Credit" whose name contains "urrent" — it does not, but a
+           future product could) would have its balance made more negative,
+           silently increasing the client's debt.  The guard is now explicit:
+           only asset products are touched.
+        """
         match_upper = product_name_to_match.upper()
         for product in product_list:
-            if amount_to_remove > Utils.EPSILON:
-                name = Utils.to_usable_string(product.name, "")
+            if amount_to_remove <= Utils.EPSILON:
+                break
+            # Fix C4(2): only drain asset products — never touch liabilities.
+            if not product.is_asset():
+                continue
+            name = Utils.to_usable_string(product.name, "")
+            if match_upper in name.upper():
                 balance = Utils.to_usable_double(product.balance, 0.0)
-                if match_upper in name.upper():
-                    if balance >= amount_to_remove - Utils.EPSILON:
-                        balance -= amount_to_remove
-                        amount_to_remove = 0.0
-                    else:
-                        amount_to_remove -= balance
-                        balance = 0.0
+                if balance >= amount_to_remove - Utils.EPSILON:
+                    balance -= amount_to_remove
+                    amount_to_remove = 0.0
+                else:
+                    amount_to_remove -= balance
+                    balance = 0.0
+                # Fix C4(1): only write back when the product was actually matched.
                 product.balance = balance
         return amount_to_remove
 
@@ -455,12 +531,24 @@ class OutputResults:
                     # Only correct for the Acquired final result.
                     self.score = simulator_finances.score
 
-                # Always capture the raw SumOfPotentialProfit accumulator
-                # separately, regardless of use_net_balance.
-                # self.score above serves display/net-worth purposes; this
-                # field is the actual NPV of the bank's profit from the
-                # relationship and is what Simulator.get_return_on_equity()
-                # must use to compute ROE correctly.
+                # potential_score: meaning depends on the calling context.
+                #
+                # When use_net_balance=False (Acquired result only):
+                #   This equals the raw SumOfPotentialProfit / Potential accumulator
+                #   from the back-cast simulation.  After apply_discounting_to_all()
+                #   amplifies self.score, potential_score retains the pre-amplification
+                #   value.  Simulator.get_return_on_equity() MUST use this value —
+                #   not self.score — to compute ROE correctly.
+                #
+                # When use_net_balance=True (Before / After / intermediate snapshots):
+                #   potential_score equals simulator_finances.score which at these
+                #   snapshots holds net worth, NOT bank profit.  It must NOT be used
+                #   for ROE on these snapshot types.  ROE is only computed on the
+                #   Acquired result; callers should guard on the snapshot label.
+                #
+                # Fix S9: the comment in the original code implied potential_score was
+                # always the "NPV of bank profit", which is only true for Acquired.
+                # The field assignment is unchanged; the contract is now explicit.
                 self.potential_score = simulator_finances.score
                 if hasattr(simulator_finances, "get_audit_info"):
                     self.audit_info = simulator_finances.get_audit_info()
@@ -498,9 +586,14 @@ class OutputResults:
         amplifies the small Potential accumulator stored in set_from(...,
         use_net_balance=False) back to the person's net worth today.
 
+        Note — M10 (naming)
+        -------------------
+        The method name says "to_all" but only self.score is discounted.
         Balance fields (TotalBalanceOfAssets etc.) are intentionally left
         un-discounted — they represent actual euro values at that point in
-        time, not present-value estimates.
+        time, not present-value estimates.  "to_all" refers to "all results
+        objects in a collection" from the Java call site, not "all fields
+        within this object".  Do not add discounting of balance fields here.
         """
         if self.score is not None:
             self.score = self.score / math.pow(
