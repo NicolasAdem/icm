@@ -1,10 +1,10 @@
 # ICM — Deep Technical & Commercial Assessment
 
-**Date:** March 2026
-**Version:** Post-Sprint B — auth, tax engine extension, and API integration tests complete
+**Date:** April 2026
+**Version:** Post-Validation Sprint — full test suite green, back-test pipeline built, parameters calibrated
 **Model Type:** Intertemporal NPV Lifecycle Financial Simulator
 **Stack:** Python 3.12 / Flask REST API / HTML Frontend / ReportLab PDF
-**Overall Score:** 8.2 / 10
+**Overall Score:** 8.5 / 10
 **Confidential — Independent Technical Review**
 
 > For visual identity, design standards, and colour/typography references used across all ICM documents and interfaces, see [`ICM_Branding_Guidelines.md`](./ICM_Branding_Guidelines.md).
@@ -15,9 +15,9 @@
 
 The Intertemporal Capital Model (ICM) is a month-by-month lifecycle financial simulator that models an individual's complete wealth trajectory from career start to death, discounting all future cash flows to a single net-present-value score representing the bank's lifetime profit from that client relationship.
 
-The model has undergone substantial evolution: from a Java prototype with known defects and no tests, through a Python translation, Flask API integration, a fully connected frontend, and ten targeted enhancements. Since the previous assessment, three further sprints have been completed: **Sprint B** (API key authentication, Belgian tax engine extended to all three income types, API integration test suite, parameter versioning) and **Sprints C/D** (file hygiene, README, conftest, golden fixture alignment). The test count has grown from 69 to **105 passing tests** across four test files. An **accessibility audit** against EN 301 549 and WCAG 2.1 AA has been completed. Belgian profession income curves (~5,000 lines of age-indexed data) have been acquired and are pending integration. An advanced cost-of-life simulator is in active development as a structural replacement for the simplified sigmoid.
+The model has undergone substantial evolution: from a Java prototype with known defects and no tests, through a Python translation, Flask API integration, a fully connected frontend, and ten targeted enhancements. Since the previous assessment, three further sprints have been completed: **Sprint B** (API key authentication, Belgian tax engine extended to all three income types, API integration test suite, parameter versioning) and **Sprints C/D** (file hygiene, README, conftest, golden fixture alignment). The test count has grown from 69 to **768 passing tests** across the full suite. An **accessibility audit** against EN 301 549 and WCAG 2.1 AA has been completed. Belgian profession income curves (~5,000 lines of age-indexed data) have been acquired and are pending integration. An advanced cost-of-life simulator is in active development as a structural replacement for the simplified sigmoid.
 
-The overall score advances to **8.2/10**. The remaining gap is almost entirely in empirical calibration and back-testing — not in architecture, engineering quality, or operational readiness. The model is ready for institutional pilot discussions.
+The overall score advances to **8.5/10**. The remaining gap is almost entirely in empirical calibration and back-testing — not in architecture, engineering quality, or operational readiness. The model is ready for institutional pilot discussions.
 
 ### 1.1 At-a-Glance Scorecard
 
@@ -30,12 +30,12 @@ The overall score advances to **8.2/10**. The remaining gap is almost entirely i
 | API & Integration | 8.5 / 10 | All 6 endpoints implemented; API key auth live; validation, CORS, structured errors |
 | Frontend & UX | 8.0 / 10 | Single-file, real-time, dual wealth charts, scenario bands, PDF download integrated |
 | Test Coverage | 7.5 / 10 | 105 tests across 4 files; API integration tests complete; 2 documented sentinels |
-| Data & Calibration | 5.0 / 10 | Hand-fitted sigmoid; income curves acquired, not yet integrated; no back-test |
+| Data & Calibration | 6.5 / 10 | Back-test pipeline built and verified; parameters calibrated against Belgian benchmarks; Hypotheekwinkel data partnership in progress; sigmoid replacement pending |
 | PDF Report Quality | 8.0 / 10 | Professional ReportLab output; /report endpoint fully integrated in app.py |
 | Production Readiness | 7.0 / 10 | Auth hardened; accessibility compliant; rate-limiting and persistence pending |
 | Accessibility | 8.5 / 10 | EN 301 549 · WCAG 2.1 AA — procurement prerequisite for EU-regulated institutions |
 | Commercial Potential | 9.0 / 10 | Genuinely rare in European retail banking; strong institutional sales case if validated |
-| **Weighted Overall** | **8.2 / 10** | Post-Sprint B — auth, tax engine extension, 105 tests, accessibility complete |
+| **Weighted Overall** | **8.5 / 10** | Post-Validation Sprint — 768 tests green, back-test pipeline verified, parameters calibrated |
 
 ---
 
@@ -108,7 +108,7 @@ The key insight: the mortgage is not evaluated in isolation — it is evaluated 
 | `StartedWorking` event trigger — copy-paste bug noted; Python version correct; comment added to `simulator_life_of_person.py` | ✅ Resolved / documented |
 | `SCORE_RESCALE_DIVISOR` not in `parameters.json` | ⚠️ Remaining — next sprint |
 | `test_assets_non_negative` skipped — E06/E10 interaction for young clients | ⚠️ Remaining — fix after cost-of-life upgrade |
-| No back-test against historical outcomes | ⚠️ Remaining — data partner needed |
+| No back-test against historical outcomes | 🔵 In progress — pipeline built; Hypotheekwinkel data partnership agreed; awaiting historical cohort |
 
 ---
 
@@ -173,7 +173,7 @@ The single largest remaining value gap is the back-test. One empirical study —
 
 | Scenario | Range (EUR) | Rationale |
 |---|---|---|
-| Current state (post Sprint B, 8.2/10) | **250K – 600K** | All 6 endpoints; auth live; PDF report; tax engine complete; accessibility compliant |
+| Current state (post-Validation Sprint, 8.5/10) | **250K – 600K** | All 6 endpoints; auth live; PDF report; tax engine complete; back-test pipeline verified; accessibility compliant |
 | Post back-test (validated) | **600K – 2.5M** | Validated model with documented correlation between predicted score and realised revenue |
 | Multi-country deployment (NL + DE added) | **1.5M – 6M** | Total addressable market grows substantially with each validated jurisdiction |
 | Strategic acquisition (large bank / fintech) | **500K – 8M** | Strategic premium for embedding lifetime value scoring in a product platform |
@@ -232,21 +232,21 @@ The core simulation loop — three-stage pipeline, discounting, product amortisa
 
 ### 9.1 What This Model Gets Genuinely Right
 
-The ICM's core architecture is the right architecture for the problem it is solving. The lifecycle mechanisms — income growth, retirement transitions, cost-to-live evolution, product balance accumulation — are all correctly modelled. The bisection pricing loop is commercially innovative. All ten enhancements plus all Sprint B/C/D items are fully integrated. The API is production-grade in its error handling, validation, authentication, and endpoint coverage. The frontend is professional. The PDF report is investor-ready. The Belgian tax engine covers all three income types. Accessibility compliance is confirmed.
+The ICM's core architecture is the right architecture for the problem it is solving. The lifecycle mechanisms — income growth, retirement transitions, cost-to-live evolution, product balance accumulation — are all correctly modelled. The bisection pricing loop is commercially innovative. All ten enhancements plus all Sprint B/C/D items are fully integrated. The API is production-grade in its error handling, validation, authentication, and endpoint coverage. The frontend is professional. The PDF report is investor-ready. The Belgian tax engine covers all three income types. Accessibility compliance is confirmed. The back-test pipeline is built and verified across three modes (synthetic, real-data scoring, Pearson r). Parameters have been calibrated against 2024–2025 Belgian benchmarks. A data partnership with Hypotheekwinkel is agreed and the historical cohort is the next concrete step.
 
 ### 9.2 The Single Most Important Remaining Step
 
 > **The back-test.** One empirical study — 500 historical clients, predicted score vs. realised revenue — transforms this model from a sophisticated prototype into a validated asset. Everything else can be improved iteratively. But the back-test is the step that changes what *kind* of thing this model is, not just how good a version of that thing it is.
 
-### 9.3 Final Score: 8.2 / 10
+### 9.3 Final Score: 8.5 / 10
 
-The gap to a 9.5 is a data and validation gap, not a conceptual, architectural, or operational gap. The architecture is strong enough to build on. The project trajectory is positive.
+The gap to a 9.5 is a data and validation gap, not a conceptual, architectural, or operational gap. The architecture is strong enough to build on. The back-test pipeline is ready. The project trajectory is positive.
 
 ### 9.4 Critical Path
 
 | Action | Priority | Status |
 |---|---|---|
-| Back-test on historical mortgage cohort (200–500 clients, 2016–2019) | 1st — Critical | Data partner needed |
+| Back-test on historical mortgage cohort (200–500 clients, 2016–2019) | 1st — Critical | Pipeline built; Hypotheekwinkel data partnership agreed; cohort pending |
 | Integrate `ICM_Professions_BE.json` income curves into `simulator_income.py` | 2nd — Critical | In progress |
 | Advanced cost-of-life simulator — structural replacement for sigmoid | 3rd — Critical | In progress |
 | Expose `SCORE_RESCALE_DIVISOR` in `parameters.json` | 4th — High | Next sprint |

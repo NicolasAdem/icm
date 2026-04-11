@@ -4,11 +4,11 @@
 > trajectory from career start to death, discounting all future cash flows to a single
 > net-present-value score representing a bank's expected lifetime profit from that client relationship.
 
-**Version:** v1.6 · Raichu release · March 2026  
-**Score:** 8.2 / 10 — independent technical review, March 2026  
+**Version:** v1.7 · Post-Validation Sprint · April 2026  
+**Score:** 8.5 / 10 — independent technical review, April 2026  
 **Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
-**Status:** Pilot-ready · Sprints A–E + Raichu complete · Back-test pending (data partner required)  
-**Tests:** 669 passing · 2 skipped (documented known issues) · 0 failed
+**Status:** Pilot-ready · Sprints A–E + Raichu + Validation complete · Back-test pipeline built · Hypotheekwinkel data partnership agreed  
+**Tests:** 768 passing · 2 skipped (documented known issues) · 0 failed
 
 ---
 
@@ -550,9 +550,9 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 669 passed · 2 skipped · 0 failed**
+**Current status: 768 passed · 2 skipped · 0 failed**
 
-The 669 passing tests cover the five API endpoints via the Flask test client, API key
+The 768 passing tests cover the five API endpoints via the Flask test client, API key
 authentication, input validation, all eleven dedicated country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
@@ -562,7 +562,7 @@ The 2 skipped tests are documented known issues:
 | Skipped test | Reason | Status |
 |---|---|---|
 | `TestPricingConvergence::test_pricing_loop_converges` | Bisection does not converge within the 50-iteration budget for this specific high-value client profile. The `/price` endpoint correctly returns `converged: false` — this is documented correct behaviour. | Known — documented |
-| `TestYoungClient::test_assets_non_negative` | Enhancement 06 × Enhancement 10 interaction causes a negative acquired-stage asset position for a young low-income client. Simulation does not crash; result is bounded. | Known — fix after cost-of-life upgrade |
+| `TestYoungClient::test_assets_non_negative` | Interaction between the Belgian tax engine and the product merge rate fix causes a negative acquired-stage asset position for a young low-income client. Simulation does not crash; result is bounded. | Known — fix after cost-of-life upgrade |
 
 ---
 
@@ -623,10 +623,10 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | Limitation | Score impact | Fix path |
 |------------|-------------|----------|
-| **No back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Requires a data partner — a Belgian bank or broker with 200–500 mortgage originations from 2016–2019. **This is the single most important remaining step. Everything else is secondary to this milestone.** |
+| **Back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Back-test pipeline built and verified. Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort (200–500 mortgage originations, 2016–2019). **This remains the single most important remaining step.** |
 | Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team | ±15–20% score uncertainty | Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration. |
 | Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data | Tax and profession-curve behavior is only fully country-specific for BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE | Add dedicated country JSON, profession curves, and tax engines per market; the registry and request plumbing are already in place. |
-| `test_assets_non_negative` skipped | Enhancement 06/10 interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
+| `test_assets_non_negative` skipped | Tax engine / product merge rate interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget tunable per institution |
 | Phase 3 tax engines not yet built (ES, IT, PL, IE, US) | Results for non-Phase-1/2 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
@@ -673,7 +673,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - ✓ Frontend refactored from 3,600-line monolith to modular ES modules (`frontend/js/`, 10 modules)
 - ✓ `backend/` / `frontend/` directory split — hard Python/browser boundary enforced
 - ✓ `pytest.ini`, `config/`, `fixtures/`, `tests/` repositioned to match professional layout
-- ⏳ **Back-test — highest priority remaining item.** Run the model against 200–500 historical Belgian mortgage originations (2016–2019). A Pearson r > 0.5 between predicted CLV scores and realised bank revenue transforms the ICM from a sophisticated estimate into a validated model that a bank's risk team will approve. Requires a Belgian bank or broker as data partner. Everything else in the roadmap is secondary to this milestone.
+- ⏳ **Back-test — highest priority remaining item.** Pipeline built and verified (synthetic, real-data scoring, Pearson r). Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r > 0.5. Everything else in the roadmap is secondary to this milestone.
 - ⏳ **Cost-of-living replacement.** Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.
 - ✓ **Profession curves for NL, DE, FR, LU, DK, AT, CH, GB, NO, SE.** Country curve files are now present under `backend/data/profession_curves/`. The remaining gap is extending the same depth of country-specific data to the proxy markets outside the eleven dedicated packs.
 
@@ -688,7 +688,7 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | State | Outright sale | Annual licence |
 |-------|--------------|----------------|
-| Current — Sprints A–E + Raichu complete · 669 passing tests · 11-country tax engines · empirical income curves · modular architecture | EUR 250K – 600K | EUR 60K – 150K |
+| Current — Sprints A–E + Raichu + Validation complete · 768 passing tests · 11-country tax engines · empirical income curves · back-test pipeline verified | EUR 250K – 600K | EUR 60K – 150K |
 | Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
 | Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
 | Strategic acquisition | EUR 500K – 8M | — |
@@ -717,4 +717,4 @@ and the full project roadmap.
 
 ---
 
-*Independent technical review — March 2026*
+*Independent technical review — April 2026*

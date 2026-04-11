@@ -28,12 +28,11 @@ class SimulatorLifeOfPerson:
         self.age_in_years: int = 0
         self.age_in_years_decimal: float = 0.0
         self.number_of_dependants: int = 0
-        # Enhancement 04: client-specified dependant event list.
-        # Each entry is {"age": int, "count": int}, sorted ascending by age.
-        # When the simulation reaches the listed age, number_of_dependants is
-        # updated to the listed count.  An empty list means the initial
-        # number_of_dependants stays constant throughout the simulation
-        # (no automatic rules applied).
+        # Dependant events are supplied by the caller as a sorted list.
+        # Each entry is {"age": int, "count": int}. When the simulation reaches
+        # the listed age, number_of_dependants is updated to the listed count.
+        # An empty list means the initial number_of_dependants stays constant
+        # throughout the simulation (no automatic rules applied).
         self.dependant_events: List[dict] = []
 
     # ------------------------------------------------------------------ #
@@ -63,9 +62,9 @@ class SimulatorLifeOfPerson:
         self.number_of_dependants = Utils.to_usable_integer(
             input_data.personalia.number_of_dependants, 0
         )
-        # Enhancement 04: load dependant events.
-        # getattr with [] default so this works even if personalia was built
-        # by code that predates Enhancement 04 (e.g. Input.initialize_with_defaults).
+        # Load and sort the dependant event list; last-write-wins on duplicate ages.
+        # getattr with [] default ensures backward compatibility with input objects
+        # built before dependant_events was introduced.
         raw_events = getattr(input_data.personalia, "dependant_events", []) or []
         # Validate and sort; silently skip any malformed entries.
         valid_events = []
@@ -93,20 +92,15 @@ class SimulatorLifeOfPerson:
         self.age_in_years = Utils.map_age_in_months_to_age_in_years(self.age_in_months)
         self.age_in_years_decimal = Utils.map_age_in_months_to_decimal_years(self.age_in_months)
 
-        # Enhancement 04: client-specified dependant timeline.
-        # For every event whose age matches the current simulation age, update
-        # the dependant count.  Sorting is guaranteed at initialise time, so the
-        # first matching event in the list is always the correct one; iterating
-        # the full list handles the (rare) case of duplicate-age entries
-        # gracefully by keeping the last listed value — consistent with
-        # last-write-wins semantics.
+        # Advance the dependant timeline using the client-supplied event list.
+        # Sorting is guaranteed at initialise time. Iterating the full list handles
+        # the rare case of duplicate-age entries by keeping the last listed value —
+        # consistent with last-write-wins semantics.
         #
-        # BEHAVIOURAL CHANGE from pre-Enhancement-04 code:
-        #   OLD: any person with 0 dependants was automatically given 1
-        #        dependant when they turned 30, regardless of client intent.
-        #   NEW: no automatic rule is applied.  Pass dependantEvents:[{age:30,
-        #        count:1}] in the API request to reproduce the old behaviour
-        #        explicitly and transparently.
+        # Note: no automatic dependant rule is applied. The former hard-coded rule
+        # (any person with 0 dependants was given 1 at age 30) has been removed.
+        # Pass dependantEvents:[{age:30, count:1}] in the API request to reproduce
+        # that behaviour explicitly.
         for event in self.dependant_events:
             if self.age_in_years == event["age"]:
                 self.number_of_dependants = event["count"]

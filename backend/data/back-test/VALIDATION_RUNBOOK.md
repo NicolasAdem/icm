@@ -324,3 +324,64 @@ icm/
     ├── output1.json              ← Regenerated golden file (Goal 4)
     └── output2.json              ← Regenerated golden file (Goal 4)
 ```
+---
+
+## Interpreting Negative CLV Deltas
+
+### What a negative delta means
+
+The CLV delta is `ScoreAfter − ScoreBefore`: the NPV impact of adding the mortgage to the
+client relationship. A **negative delta** means the mortgage, at the proposed rate, costs the
+bank more in deposit margin than it earns in interest margin — the relationship is worth less
+with the mortgage than without it.
+
+This is **economically correct behaviour**, not a model error.
+
+The mechanism is straightforward: when the bank issues a mortgage, it must fund that loan.
+The `TransferRatePerYear` on liability products (currently 0.01 — the Belgian deposit rate)
+is the bank's cost of funds. If the net interest margin on the mortgage (lending rate minus
+transfer rate) does not exceed the opportunity cost of the client's deposit relationship,
+the mortgage destroys rather than creates value at that rate.
+
+### What causes it in the current parameterisation
+
+With `TransferRatePerYear = 0.01` on liability products and `ScoreRescaleDivisor = 100,000`
+(placeholder), the bisection loop can converge on a rate that yields a marginally positive
+ROE while the CLV delta remains negative. This means:
+
+- The mortgage is marginally profitable on a standalone basis (ROE ≥ 0).
+- But it displaces or encumbers a client relationship that was profitable without it.
+- The delta correctly surfaces this trade-off.
+
+### What to do about it before the Hypotheekwinkel meeting
+
+You do not need to eliminate negative deltas — you need to be able to explain them. The
+correct framing for a bank audience is:
+
+> "A negative CLV delta flags a client where the proposed mortgage rate is insufficient to
+> compensate the bank for the full cost of the relationship. The model is telling the
+> relationship manager to either price higher, require additional product cross-sell, or
+> accept a below-hurdle relationship. Most credit models do not surface this trade-off at all."
+
+This is a feature. Banks that understand it will immediately grasp the commercial value.
+
+---
+
+## ScoreRescaleDivisor — Calibration Note
+
+`ScoreRescaleDivisor = 100,000` is a normalisation constant that maps the raw NPV score
+(in EUR) onto a dimensionless scale for reporting and comparison. The current value is a
+placeholder. It has no effect on the sign of the CLV delta, the bisection convergence, or
+the relative ranking of clients — it only affects the absolute magnitude of the reported score.
+
+**This parameter cannot be calibrated without real data.** The correct procedure is:
+
+1. Run `backtest_runner.py --mode correlate` against the Hypotheekwinkel cohort.
+2. Identify the median raw NPV score across the population.
+3. Set `ScoreRescaleDivisor` so that the median client scores approximately 1.0 (or whatever
+   internal reporting convention the bank uses).
+4. Commit the institution-specific value to `config/institutions/<bank>.json` — not to
+   `config/parameters.json`, which must remain institution-agnostic.
+
+Until this is done, treat all reported score magnitudes as indicative. Relative comparisons
+between clients scored under the same divisor are valid and meaningful.

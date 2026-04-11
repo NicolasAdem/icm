@@ -1,25 +1,25 @@
 """
-app.py — ICM Flask API server  (Enhanced — all 10 enhancements applied)
+app.py — ICM Flask API server
 
-Enhancements applied in this version:
-  01 — Birth date precision: accepts full ISO date (birthDate) or
-       year+month+day components; falls back to mid-year when only year given.
-  02 — Pricing endpoint /price: bisection loop exposed as REST API.
-  03 — Multiple income streams: incomeList array accepted alongside legacy
-       flat fields for backward compatibility.
-  04 — Dependant events: dependantEvents array accepted and passed through
-       to the simulation engine.
-  05 — Wealth projections: wealthBefore, wealthAfter, wealthDelta added to
-       /simulate response.
-  06 — Belgian tax engine: EmployeeSalary net income computed via
-       tax_engine_be.py (2025 PIT + NSSO); integrated in the simulation layer.
-  07 — Input validation: validate_simulate_request / validate_price_request
-       called before _build_input(); structured exception handling on all routes;
-       no Python traceback ever returned to HTTP callers.
-  08 — Scenario analysis: POST /simulate/scenarios runs optimistic / base /
-       pessimistic projections in three sequential simulation passes.
-  09 — Product merge fix: is_client_provided flag ensures client-specified
-       product rates are never silently overridden by dummy defaults.
+Key capabilities:
+  - Birth date precision: accepts full ISO date (birthDate) or year+month+day
+    components; falls back to mid-year when only year is given.
+  - Pricing endpoint /price: bisection loop exposed as REST API.
+  - Multiple income streams: incomeList array accepted alongside legacy flat
+    fields for backward compatibility.
+  - Dependant events: dependantEvents array accepted and passed through to the
+    simulation engine.
+  - Wealth projections: wealthBefore, wealthAfter, wealthDelta included in the
+    /simulate response for frontend charting and scenario comparison.
+  - Belgian tax engine: EmployeeSalary net income computed via tax_engine_be.py
+    (2025 PIT + NSSO); integrated in the simulation layer.
+  - Input validation: validate_simulate_request / validate_price_request called
+    before _build_input(); structured exception handling on all routes; no Python
+    traceback ever returned to HTTP callers.
+  - Scenario analysis: POST /simulate/scenarios runs optimistic / base /
+    pessimistic projections in three sequential simulation passes.
+  - Product merge fix: is_client_provided flag ensures client-specified product
+    rates are never silently overridden by dummy defaults.
 
 Run:
     python app.py
@@ -64,7 +64,8 @@ from backend.model.model_simple import (
 
 from backend.simulators.simulator import Simulator
 
-# Enhancement 07 — Input validation
+# Request validation — all required fields are checked before the simulation runs.
+# Returns HTTP 400 with a structured error list on invalid input.
 from backend.engines.input_validator import validate_simulate_request, validate_price_request
 
 # Raichu — Tax engine registry
@@ -1054,9 +1055,8 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     """
     Convert the JSON body sent by the frontend into an Input object.
 
-    Enhancement 01 — full birth date precision
-    Enhancement 03 — multiple income streams via incomeList array
-    Enhancement 04 — dependant lifecycle events via dependantEvents array
+    Handles full birth date precision, multiple income streams via incomeList,
+    and dependant lifecycle events via dependantEvents.
 
     params: pre-resolved Parameters for this request.  Resolved once at the
             route handler and passed through here and into _parse_income_list to
@@ -1102,7 +1102,7 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     # Uses the params already resolved above — no redundant parameter resolution.
     _validate_birth_date_age(personalia.dat_of_birth, params)
 
-    # ── Income (Enhancement 03) ───────────────────────────────────────────
+    # ── Income ────────────────────────────────────────────────────────────
     income_list, income_warnings = _parse_income_list(data, _country_code, params)
     input_obj.income_list = income_list
     build_warnings.extend(income_warnings)
@@ -1210,7 +1210,7 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Simulation runner (Enhancement 05 — wealth projections added)
+# Simulation runner
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Sprint E.2: SCORE_RESCALE_DIVISOR is now loaded from parameters.json at
@@ -1330,7 +1330,8 @@ def _run_simulation(
             "groupIns":    r.total_balance_of_group_insurances_employer,
         }
 
-    # Enhancement 05 — client-facing wealth projections
+    # Wealth projection arrays — wealthBefore, wealthAfter, and wealthDelta are
+    # included in the response for frontend charting and scenario comparison.
     # wealthBefore: net worth trajectory without the project (Before series + Acquired)
     # wealthAfter:  net worth trajectory with the project (After series)
     # Each entry: {label, net, age_or_months}
