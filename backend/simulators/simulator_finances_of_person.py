@@ -3,6 +3,7 @@ simulator_finances_of_person.py
 Converted from SimulatorFinancesOfPerson.java
 """
 
+import logging
 import math
 from typing import List, Optional
 from model.utils import Utils
@@ -10,10 +11,11 @@ from backend.simulators.simulator_income import SimulatorIncome
 from backend.simulators.simulator_product import SimulatorProduct
 from backend.simulators.simulator_cost_to_live import SimulatorCostToLive
 
-# Enhancement 06 — Tax Engine (multi-country via registry)
-# The registry is imported at the top level so import errors surface early.
-# get_tax_engine(country_code) returns the correct engine module for BE, NL, DE, FR, LU, DK;
-# falls back to the Belgian engine as proxy for any unsupported country code.
+# Multi-country tax engine (registry pattern).
+# Imported at module level so import errors surface at startup rather than
+# silently at runtime.  get_tax_engine(country_code) returns the correct engine
+# for BE, NL, DE, FR, LU, DK; falls back to the Belgian engine for any
+# unsupported country code.
 try:
     from engines.tax.tax_engine_registry import get_tax_engine as _get_tax_engine
     _TAX_ENGINE_AVAILABLE = True
@@ -28,6 +30,8 @@ _TAX_ENGINE_INCOME_TYPES: frozenset[str] = frozenset({
     "civilservant",
     "selfemployedincome",
 })
+
+log = logging.getLogger("icm")
 
 
 class SimulatorFinancesOfPerson:
@@ -173,12 +177,10 @@ class SimulatorFinancesOfPerson:
                            max_time, max_event)
         self.product_list.append(p)
 
-        # S15 fix: the premature _merge_products("redit") call that existed here
-        # has been removed.  At this point only the 4 dummy products exist and
-        # none of them share a name, so the call was a no-op.  It was misleading
-        # because it looked like a merge was needed here — it is not.  The real
-        # merge calls happen at the end of _initialize_products_at_primary() and
-        # _initialize_products_elsewhere() after client products have been added.
+        # No merge call here: at this point only the 4 placeholder products exist
+        # and none share a name, so merging would be a no-op.  The real merge
+        # calls happen at the end of _initialize_products_at_primary() and
+        # _initialize_products_elsewhere() once client products have been added.
 
     def _initialize_products_at_primary(self, input_data, parameters) -> None:
         for input_product in input_data.product_at_primary_list:
@@ -187,9 +189,9 @@ class SimulatorFinancesOfPerson:
             number_of_holders = Utils.to_usable_integer(input_product.number_of_holders, 1)
             asset_rate_per_year = Utils.to_usable_double(input_product.asset_rate_per_year, 99999.99)
             liability_type = Utils.to_usable_string(input_product.liability_type, "Constant")
-            # S16 fix: do not default to a hardcoded Belgian 0.02 rate when the
-            # input omits liability_rate_per_year.  Use a sentinel (99999.99) and
-            # resolve it from parameters.json after the product lookup below.
+            # Do not default to a hardcoded Belgian rate when the input omits
+            # liability_rate_per_year.  Capture None here and resolve it below
+            # from parameters.json so each institution/country uses its own value.
             liability_rate_per_year_input = input_product.liability_rate_per_year
             liability_remaining_maturity = Utils.to_usable_integer(
                 input_product.liability_remaining_maturity_in_months, 180
@@ -208,9 +210,10 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
-            # Resolve liability rate: prefer explicit client input, then
-            # parameters.json RatePerYear for that product, then 0.0.
-            # The old hardcoded 0.02 fallback has been removed.
+            # Liability rate resolution order:
+            #   1. Explicit client value (from the request).
+            #   2. RatePerYear from parameters.json for this product.
+            #   3. 0.0 as a safe default.
             if liability_rate_per_year_input is not None:
                 liability_rate_per_year = Utils.to_usable_double(liability_rate_per_year_input, 0.0)
             elif pp is not None:
@@ -220,7 +223,7 @@ class SimulatorFinancesOfPerson:
             else:
                 liability_rate_per_year = 0.0
             sim_product = SimulatorProduct()
-            sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
+            sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
                 sim_product.initialize_asset(
@@ -239,20 +242,20 @@ class SimulatorFinancesOfPerson:
                 )
                 self.product_list.append(sim_product)
             else:
-                # F1: product name not recognised as asset or liability — log and skip.
+                # Product name is not recognised as an asset or liability.
                 # Insurance products (e.g. "Primary Insurance") are a known example:
-                # they appear in ProductAtPrimaryList but are not modelled as balance-
-                # bearing instruments.  Any other unrecognised name is a data error
-                # and must be visible in the audit trail.
+                # they appear in ProductAtPrimaryList but carry no balance in the model.
+                # Any other unrecognised name is a data error and must be visible
+                # in the audit trail.
                 self.tax_engine_fallbacks.append({
                     "type": "unrecognised_product_at_primary",
                     "name": name,
                     "balance": balance,
                 })
-                print(
-                    f"[SimulatorFinancesOfPerson] WARNING: product_at_primary '{name}' "
-                    f"is neither an asset nor a liability — skipped.  "
-                    f"Check Utils.is_asset / Utils.is_liability classification."
+                log.warning(
+                    "product_at_primary '%s' is neither an asset nor a liability — skipped. "
+                    "Check Utils.is_asset / Utils.is_liability classification.",
+                    name,
                 )
         self._merge_products("redit")
 
@@ -263,8 +266,8 @@ class SimulatorFinancesOfPerson:
             number_of_holders = Utils.to_usable_integer(input_product.number_of_holders, 1)
             asset_rate_per_year = Utils.to_usable_double(input_product.asset_rate_per_year, 99999.99)
             liability_type = Utils.to_usable_string(input_product.liability_type, "Constant")
-            # S16 fix: same as _initialize_products_at_primary — do not default
-            # to hardcoded 0.02; resolve from parameters.json instead.
+            # Same sentinel pattern as _initialize_products_at_primary: capture None
+            # and resolve from parameters.json rather than hardcoding a default rate.
             liability_rate_per_year_input = input_product.liability_rate_per_year
             liability_remaining_maturity = Utils.to_usable_integer(
                 input_product.liability_remaining_maturity_in_months, 180
@@ -292,7 +295,7 @@ class SimulatorFinancesOfPerson:
             else:
                 liability_rate_per_year = 0.0
             sim_product = SimulatorProduct()
-            sim_product.is_client_provided = True   # Enhancement 10: flag as real client data
+            sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
                 sim_product.initialize_asset(
@@ -311,16 +314,16 @@ class SimulatorFinancesOfPerson:
                 )
                 self.product_list.append(sim_product)
             else:
-                # F1: same silent-drop guard as _initialize_products_at_primary.
+                # Same silent-drop guard as _initialize_products_at_primary.
                 self.tax_engine_fallbacks.append({
                     "type": "unrecognised_product_elsewhere",
                     "name": name,
                     "balance": balance,
                 })
-                print(
-                    f"[SimulatorFinancesOfPerson] WARNING: product_elsewhere '{name}' "
-                    f"is neither an asset nor a liability — skipped.  "
-                    f"Check Utils.is_asset / Utils.is_liability classification."
+                log.warning(
+                    "product_elsewhere '%s' is neither an asset nor a liability — skipped. "
+                    "Check Utils.is_asset / Utils.is_liability classification.",
+                    name,
                 )
         self._merge_products("redit")
 
@@ -344,20 +347,19 @@ class SimulatorFinancesOfPerson:
             amount = Utils.to_euro_amount(Utils.to_usable_double(input_income.amount, 0.0))
 
             # ----------------------------------------------------------------
-            # Enhancement 06 — Multi-country Tax Engine (Raichu)
+            # Multi-country tax engine
             # For EmployeeSalary, CivilServant, and SelfEmployedIncome we
             # replace the flat weight-factor conversion with a full PIT +
-            # social-contribution calculation via the country-appropriate
-            # engine (resolved through the registry).
+            # social-contribution calculation via the country-appropriate engine.
             #
             # All other income types (RentExisting, RentFuture, …) continue
             # to use the lookup-table weight from parameters.json because no
             # generic tax treatment applies to them.
             #
             # use_tax_engine is False for the acquired (historical back-cast)
-            # simulation: applying today's tax law to income from 10-25 years
-            # ago is semantically wrong, and the acquired stage uses the
-            # weight-based approximation which was the calibration baseline.
+            # simulation: applying today's tax law to income from 10–25 years
+            # ago is semantically wrong, and the acquired stage was calibrated
+            # against the weight-based approximation.
             # ----------------------------------------------------------------
             country_code = getattr(input_data, "country", "BE")
             if (
@@ -392,11 +394,11 @@ class SimulatorFinancesOfPerson:
                         "error_type": type(exc).__name__,
                         "error_message": str(exc),
                     })
-                    # Tax-engine failure should be visible in logs so model reviewers
-                    # can distinguish validated tax treatment from a fallback path.
-                    print(
-                        f"[SimulatorFinancesOfPerson] WARNING: tax engine fallback for "
-                        f"{country_code}/{income_type}: {type(exc).__name__}: {exc}"
+                    # Log tax-engine failures so model reviewers can distinguish
+                    # validated tax treatment from a weight-based fallback path.
+                    log.warning(
+                        "Tax engine fallback for %s/%s: %s: %s",
+                        country_code, income_type, type(exc).__name__, exc,
                     )
                     # Unknown income type for this engine or registry error →
                     # fall through to weight-based conversion below.
@@ -421,41 +423,41 @@ class SimulatorFinancesOfPerson:
                     getattr(profession_defaults, "group_insurance_employer_fraction", 0.0), 0.0
                 )
 
-                # When the profession exists only in the curve dataset, use the
-                # curve's average growth as the flat-growth fallback instead of
-                # silently dropping to an uninitialised zero-income stream.
+                # When the profession exists only in the curve dataset (not in parameters.json
+                # ProfessionList), use the curve's average annual growth as the flat-growth
+                # fallback so the income stream is not silently initialised with zero growth.
                 if params_profession is None:
                     try:
                         from engines.profession_curve_engine import ProfessionCurveEngine  # noqa: PLC0415
-
                         curve_growth = ProfessionCurveEngine.instance(country_code).average_growth_per_year(
                             profession
                         )
                         if curve_growth is not None:
                             growth_per_year = Utils.to_usable_double(curve_growth, growth_per_year)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        # Engine failure at this point means a missing/corrupt curve file.
+                        # Log it so model reviewers can investigate; fall through to the
+                        # growth_per_year already resolved from profession_defaults above.
+                        log.warning(
+                            "Could not read average growth from profession curve engine "
+                            "for '%s' (%s: %s). Using parameters.json fallback growth.",
+                            profession, type(exc).__name__, exc,
+                        )
 
-                # N11 fix: curve mode must be suppressed during the acquired
-                # (historical back-cast) pass, i.e. when use_tax_engine=False.
+                # Curve mode is suppressed during the acquired (historical back-cast) pass
+                # (use_tax_engine=False).  If curve mode were active here, the engine would
+                # scale the curve using the client's current-age income as the career-start
+                # baseline — which is far above the actual start-of-career level, producing
+                # systematically inflated back-cast incomes and an overstated group-insurance
+                # starting balance in the forward simulation.
                 #
-                # If curve mode were active during acquired initialisation, the
-                # ProfessionCurveEngine would scale the curve using the client's
-                # CURRENT-AGE net income as _income_at_career_start.  That scaling
-                # baseline is wrong for a back-cast: a 40-year-old's current income
-                # is far above the career-start level, so the curve would evaluate
-                # inflated gross monthly values for every month of the back-cast.
-                # Those inflated values feed calculate_group_insurance_employer(),
-                # which accumulates the employer group-insurance balance used as the
-                # starting balance in _initialize_products_dummy() for the forward
-                # simulation.  The result is an overstated group-insurance product
-                # balance at simulation start for curve-mode professions.
+                # The acquired pass uses flat growth + weight-based net conversion throughout
+                # (consistent: applying 2025 PIT rules to 15-year-old income is also wrong).
+                # Passing profession_name=None keeps curve mode off for back-cast.
                 #
-                # The acquired pass uses flat growth rates throughout (tax engine
-                # also disabled for the same reason: applying 2025 PIT rules to
-                # 15-year-old income is semantically incorrect).  Passing
-                # profession_name=None keeps curve mode off and makes both decisions
-                # consistent: weight-based net income + flat growth for back-cast.
+                # For the forward pass (use_tax_engine=True), the raw gross amount is passed
+                # as income_at_career_start_gross so the curve scales gross-to-gross rather
+                # than net-to-gross (which would underestimate income by ~20% for employed types).
                 sim_income.initialize(
                     income_type, amount_weighted,
                     Utils.year_to_month(growth_per_year),
@@ -464,6 +466,7 @@ class SimulatorFinancesOfPerson:
                     group_insurance_employer_fraction,
                     profession_name=None if not use_tax_engine else profession,
                     country_code=country_code,
+                    income_at_career_start_gross=amount,
                 )
             else:
                 growth_per_year = Utils.to_usable_double(parameters.income_other_growth_per_year, 0.0)
@@ -478,21 +481,17 @@ class SimulatorFinancesOfPerson:
     def _initialize_incomes_acquired(self, input_data, parameters) -> None:
         """Initialise incomes and roll them back to age-of-start.
 
-        The tax engine (Enhancement 06) is intentionally disabled here.
-        Applying 2025 Belgian PIT rules to historical income would produce
-        incorrect net figures and break regression golden outputs, which
-        were calibrated against the weight-based approximation.
+        The tax engine is intentionally disabled here.  Applying today's PIT rules
+        to historical income (from 10–25 years ago) would produce incorrect net
+        figures and break regression golden outputs calibrated against the
+        weight-based approximation.
 
-        C8 fix: the rollback must operate on the gross income amount, not the
-        net-weighted amount produced by _initialize_incomes().  Previously the
-        code rolled back sim_income.amount (net-weighted) using growth_per_month
-        (a gross growth rate), which mixed net and gross figures and produced a
-        systematically incorrect acquired income trajectory.
-
-        The fix rolls back the raw gross amount from the input directly, then
-        applies the weight-based net conversion to the rolled-back gross value.
-        This keeps the gross/net conversion and the growth rollback on the same
-        side of the equation.
+        The rollback operates on the raw gross amount from the input, not on the
+        post-tax net amount produced by _initialize_incomes().  Rolling back the
+        net figure using a gross growth rate mixes two different bases and produces
+        a systematically incorrect acquired income trajectory.  The correct
+        approach is: roll back the gross amount to age-of-start, then apply the
+        weight-based net conversion to the rolled-back gross value.
         """
         date_of_birth = input_data.personalia.dat_of_birth
         age_in_months = Utils.calculate_age_in_months_at(date_of_birth, Utils.get_date_of_today())
@@ -560,20 +559,19 @@ class SimulatorFinancesOfPerson:
         self.income_other_total += self.income_other
 
         # step 2a: cost-to-live
-        # do_income_update doubles as do_minimum_update for SimulatorCostToLive:
-        # both flags are False during the acquired (back-cast) pass and True
-        # during the forward simulation, so a single flag governs both.
+        # do_income_update doubles as the minimum-update flag for SimulatorCostToLive:
+        # both are False during the acquired (back-cast) pass and True during the
+        # forward simulation, so a single flag governs both correctly.
         total_income = self.income_profession + self.income_other
         self.cost_to_live.move_to_next_month(total_income, simulator_life_of_person, do_income_update)
         self.cost_to_live_total += self.cost_to_live.amount
 
         # step 2b: cost of liabilities
-        # Note on current account (F2): the Primary Current Account is
-        # initialised as both asset and liability (initialize_asset_and_liability)
-        # with if_liability_type = "PERPETUAL" and maturity = 99 999.  When its
-        # balance goes negative (overdraft), move_to_next_month_liability fires
-        # the PERPETUAL branch, which charges the overdraft rate set from
-        # CurrentAccountLiabilityRatePerYear — not the deposit RatePerYear.
+        # The Primary Current Account is initialised as both asset and liability
+        # (initialize_asset_and_liability) with if_liability_type = "PERPETUAL" and
+        # maturity = 99,999.  When its balance goes negative (overdraft),
+        # move_to_next_month_liability fires the PERPETUAL branch, which charges the
+        # overdraft rate (CurrentAccountLiabilityRatePerYear) — not the deposit rate.
         # This is the intended design; the two rates live in separate fields.
         self.cost_of_interest = 0.0
         self.cost_of_liabilities_that_cannot_be_carried_over = 0.0
@@ -593,14 +591,10 @@ class SimulatorFinancesOfPerson:
         self.income_available = total_income
 
         # step 4a: subtract costs that cannot be carried over from income.
-        # C9 note: reduction_to_do and reduction_done are both initialised to
-        # 0.0 here and again at step 5.  reduction_done is passed into
-        # _reduce_balance_of_assets as the starting "already reduced" value and
-        # is used as an accumulator inside that method.  The two variables are
-        # intentionally local to each step: step 4 handles cannot-carry-over
-        # costs and step 5 handles can-carry-over costs independently.
-        # Do NOT reuse or accumulate reduction_done across steps — doing so
-        # would cause double-counting of asset reductions.
+        # Steps 4 and 5 each use their own independent reduction_to_do / reduction_done
+        # pair.  Do NOT accumulate reduction_done across steps — doing so would cause
+        # double-counting of asset reductions.  Step 4 handles cannot-carry-over costs;
+        # step 5 handles can-carry-over costs independently.
         reduction_to_do = 0.0
         reduction_done = 0.0
         if self.income_available >= self.cost_to_live.amount - 0.000001:
@@ -656,11 +650,11 @@ class SimulatorFinancesOfPerson:
             self.income_that_was_put_in_investment = Utils.to_euro_amount(
                 max(Utils.to_euro_amount(self.income_available * self.fraction_investment), 0.0)
             )
-            # F3: computed as a residual so the three fractions always sum exactly
-            # to income_available.  Clamped to 0.0 to absorb any sub-cent floating-
-            # point overshoot from the individual savings/investment calculations
-            # (fraction_savings + fraction_investment can round to just above 1.0
-            # after Utils.to_euro_amount, making the residual a tiny negative).
+            # Current account receives the residual so the three allocations sum
+            # exactly to income_available.  Clamped to 0.0 to absorb any sub-cent
+            # floating-point overshoot from the savings/investment rounding above
+            # (fraction_savings + fraction_investment can round to just over 1.0 after
+            # Utils.to_euro_amount, making the residual a tiny negative).
             self.income_that_was_put_in_current = max(
                 self.income_available
                 - self.income_that_was_put_in_savings
@@ -707,8 +701,8 @@ class SimulatorFinancesOfPerson:
         Assets  : (transfer_rate - asset_rate) × balance  +  fee
         Liabilities: (liability_rate - transfer_rate) × |balance|  +  fee
 
-        F4 fix — fee double-count for dual products
-        --------------------------------------------
+        Fee counting for dual asset+liability products (Primary Current Account)
+        -------------------------------------------------------------------------
         The Primary Current Account satisfies both is_asset() and is_liability()
         because it can run negative.  Without a guard, fee_per_month would be
         added once in the asset block and again in the liability block, doubling
@@ -734,9 +728,8 @@ class SimulatorFinancesOfPerson:
                 if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
                     margin = product.if_liability_rate_per_month - product.transfer_rate_per_month
                     total += abs(product.balance) * margin * discount_factor
-                    # F4: only count the fee here for pure liabilities.
-                    # Dual asset+liability products (current account) already had
-                    # their fee counted in the asset block above.
+                    # Only count the fee for pure liabilities.  Dual asset+liability products
+                    # (current account) already had their fee counted in the asset block above.
                     if not product.is_asset():
                         total += product.fee_per_month * discount_factor
                 else:
@@ -932,19 +925,19 @@ class SimulatorFinancesOfPerson:
         Merge duplicate products (same name) by summing their balances.
         Products whose name contains `exclude_if_contains` (case-insensitive) are skipped.
 
-        Enhancement 10 — Rate-override fix
-        ------------------------------------
-        When two products with the same name are merged (a dummy placeholder at
-        index2 and a client-provided product at index1), the client-provided
-        product's rate fields take priority over the parameter defaults.
-        Specifically:
+        Rate priority on merge
+        ----------------------
+        When a dummy placeholder (added by _initialize_products_dummy) and a
+        client-provided product (added by _initialize_products_at_primary or
+        _initialize_products_elsewhere) share the same name, the client-provided
+        product's rate fields take priority over the parameter defaults:
           • if_asset_rate_per_month   — client rate wins
-          • if_asset_growth_per_month — client rate wins (was previously ignored!)
+          • if_asset_growth_per_month — client rate wins
           • if_liability_rate_per_month — client rate wins
 
-        If neither product is flagged as client-provided (rare, e.g. two dummies
-        with the same name), the legacy behaviour is preserved: index1's rate
-        is copied into index2.
+        If neither product is client-provided (e.g. two dummies with the same
+        name), the legacy behaviour is preserved: the later product's asset rate
+        is copied into the earlier one.
 
         The is_client_provided flag is set to True in:
           • _initialize_products_at_primary()

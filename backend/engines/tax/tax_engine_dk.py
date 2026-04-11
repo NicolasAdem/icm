@@ -97,11 +97,15 @@ _MONTHS: int = 12
 # invoking this non-EUR tax engine.
 ENGINE_CURRENCY: str = "DKK"
 
-# ── Derived bracket threshold ─────────────────────────────────────────────────
+# Derived bracket threshold ─────────────────────────────────────────────────
 # The topskat applies to personal income (PI = gross - AM-bidrag) above DKK 588,900.
 # To drive _apply_pit_brackets with net taxable income (PI − employment_deduction
 # − personfradrag), we translate the PI threshold into net-taxable terms.
-# At the threshold, PI ≥ DKK 428,169 so the employment deduction is at its cap:
+#
+# Key assumption: at PI = DKK 588,900, the employment deduction is always at its cap.
+# The cap is reached when PI × 10.65 % ≥ 45,600, i.e. PI ≥ 428,169 DKK.
+# Since topskat fires only above 588,900 DKK, the cap is guaranteed to be in effect
+# at and above the threshold. Therefore the derivation is exact, not an approximation:
 #   net_taxable_threshold = 588,900 − 45,600 − 49,700 = 493,600
 _TOPSKAT_NET_THRESHOLD: float = (
     _TOPSKAT_THRESHOLD_PI - _EMPLOYMENT_DEDUCTION_CAP - _PERSONFRADRAG

@@ -29,6 +29,34 @@ const i = id => {
 const s = id => document.getElementById(id)?.value || null;
 
 /**
+ * Convert a percentage field value to a decimal fraction for the API.
+ * Fields are labelled and validated in percentage format (e.g. "3.0" means 3 %).
+ * The API expects a decimal fraction (0.03).
+ *
+ * Guard: if the user types a decimal (e.g. "0.03") instead of a percentage ("3.0"),
+ * the result would be 0.0003 which passes the UI min/max but produces a confusing
+ * API validation error ("must be between 0.001 and 0.25") with no indication that
+ * the frontend already divided by 100.
+ *
+ * We detect values < 0.1 that were almost certainly entered as decimals
+ * (a 0.1 % mortgage rate or credit rate is not realistic) and warn in the console.
+ * The raw percentage value is still divided by 100 — the API validation error will
+ * surface to the user via the normal error path, which is preferable to silently
+ * treating 0.03 as 3 %. If you want silent correction, replace the console.warn
+ * with: return rawPct;  (i.e. use the value as-is).
+ */
+const pctToFraction = (fieldId, fallbackPct) => {
+  const rawPct = n(fieldId) ?? fallbackPct;
+  if (rawPct > 0 && rawPct < 0.1) {
+    console.warn(
+      `[ICM] payload: "${fieldId}" value ${rawPct} looks like a decimal fraction ` +
+      `(expected a percentage, e.g. 3.0 for 3 %). Sending ${rawPct / 100} to API.`
+    );
+  }
+  return rawPct / 100;
+};
+
+/**
  * Build and return the full simulation request payload.
  *
  * @returns {Object} Plain object matching the ICM API input schema.
@@ -62,7 +90,16 @@ export function payload() {
   });
 
   return {
-    birthDate:           s('birthDate'),
+    // M37 fix: if the browser doesn't support <input type="date"> and returns an empty
+    // string, birthDate would be null and the API returns a birth-date-missing error
+    // with no fallback. We use the calendar widget's display value as a secondary source.
+    birthDate: s('birthDate') || (() => {
+      const txt = document.getElementById('calDisplayText')?.textContent?.trim();
+      if (!txt) return null;
+      // calDisplayText format: "01 Jul 1985" — convert to ISO
+      const d = new Date(txt);
+      return isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+    })(),
     gender:              s('gender'),
     country:             s('country') || 'BE',
     dependants:          i('dependants'),
@@ -72,18 +109,18 @@ export function payload() {
     primarySavingsBal:   n('primarySavingsBal'),
     primaryInvestBal:    n('primaryInvestBal'),
     primaryCreditBal:    n('primaryCreditBal'),
-    primaryCreditRate:   (n('primaryCreditRate') ?? 3.0) / 100,
+    primaryCreditRate:   pctToFraction('primaryCreditRate', 3.0),
     primaryCreditHolders:i('primaryCreditHolders'),
     primaryCreditMonths: i('primaryCreditMonths'),
     elsSavingsBal:       n('elsSavingsBal'),
     elsInvestmentBal:    n('elsInvestmentBal'),
     elsCreditBal:        n('elsCreditBal'),
-    elsCreditRate:       (n('elsCreditRate') ?? 5.0) / 100,
+    elsCreditRate:       pctToFraction('elsCreditRate', 5.0),
     elsCreditMonths:     i('elsCreditMonths'),
     hasProject:          state.projOn,
     projectCredit:       n('projectCredit'),
     projectOwnFunds:     n('projectOwnFunds'),
-    projectRate:         (n('projectRate') ?? 2.5) / 100,
+    projectRate:         pctToFraction('projectRate', 2.5),
     projectMonths:       i('projectMonths'),
     projectRentFuture:   n('projectRentFuture'),
   };

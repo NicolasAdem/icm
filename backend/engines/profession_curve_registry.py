@@ -47,12 +47,33 @@ _SUPPORTED: frozenset[str] = frozenset({
     # "ES", "IT", "PL", "IE", "US",
 })
 
+_STUB_COUNTRIES: frozenset[str] = frozenset()
 # Countries whose profession curve file exists on disk but is not yet calibrated.
 # has_dedicated_curves() returns False for these regardless of the file's stub flag,
-# keeping them out of _list_full_model_countries() and /parameters supportedCountries.
-# Add a code here to hold a country back from production; remove it once its
-# professions_XX.json has been sourced and reviewed.
-_STUB_COUNTRIES: frozenset[str] = frozenset()
+# keeping them out of list_countries_with_dedicated_curves() and /parameters
+# supportedCountries.  Add a code here to hold a country back from production;
+# remove it once its professions_XX.json has been sourced and reviewed.
+
+# Cache the stub-flag result per country so the JSON file is opened and parsed
+# at most once per process lifetime rather than on every /simulate request.
+# Keys are normalised country codes; values are bool (True = has real curves).
+_DEDICATED_CURVES_CACHE: dict[str, bool] = {}
+
+
+def _clear_dedicated_curves_cache() -> None:
+    """
+    Flush the has_dedicated_curves result cache.
+
+    TESTING ONLY — do not call in production.  Exists so tests that modify
+    profession curve files on disk can force re-evaluation.
+    """
+    import os
+    if not os.environ.get("ICM_TESTING"):
+        raise RuntimeError(
+            "_clear_dedicated_curves_cache() may only be called in test "
+            "environments (set ICM_TESTING=1 to enable)."
+        )
+    _DEDICATED_CURVES_CACHE.clear()
 
 
 def get_curve_path(country_code: str) -> Path:
@@ -91,11 +112,22 @@ def has_dedicated_curves(country_code: str) -> bool:
     The legacy BE file (ICM_Professions_BE.json) is always treated as real data.
     Any other file is considered a stub if its JSON contains "stub": true,
     or if the country code appears in _STUB_COUNTRIES.
+
+    Results are cached per country after the first call so that the JSON file
+    is opened and parsed at most once per process lifetime.
     """
     code = (country_code or _FALLBACK_CODE).upper().strip()
 
-    # Explicitly stubbed countries are never considered fully calibrated,
-    # even if a non-empty curve file happens to exist on disk.
+    if code in _DEDICATED_CURVES_CACHE:
+        return _DEDICATED_CURVES_CACHE[code]
+
+    result = _compute_has_dedicated_curves(code)
+    _DEDICATED_CURVES_CACHE[code] = result
+    return result
+
+
+def _compute_has_dedicated_curves(code: str) -> bool:
+    """Internal: compute the has_dedicated_curves result without caching."""
     if code in _STUB_COUNTRIES:
         return False
 

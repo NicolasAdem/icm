@@ -202,8 +202,9 @@ def _social_contributions_annual(annual_gross: float, income_type_lower: str) ->
         min(monthly_gross, EUR 6,450), then annualised.
 
     CivilServant:
-        GehG/B-KUVG flat rate (22.65 %) applied to full annual gross.
+        GehG/B-KUVG flat rate (17.65 %) applied to full annual gross.
         No ceiling is applied (conservative; non-harmonized Beamte have none).
+        Components: PV 12.55 % + KV 4.10 % + WBF 0.50 % + AK 0.50 % = 17.65 %.
 
     SelfEmployedIncome:
         GSVG rate (26.83 %) applied to capped monthly basis

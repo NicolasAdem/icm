@@ -188,6 +188,7 @@ export function renderAll(data) {
   document.getElementById('pane-scenarios').style.display= 'none';
 
   /* ── Net Worth Today (header) ── */
+  // liabilities are already negative in the API response, so this is assets + (−liabilities) = net worth.
   const netWorth = (b.assets || 0) + (b.liabilities || 0);
   const nwEl = v => {
     if (!v) return;
@@ -452,7 +453,6 @@ export function renderPriceResult(data) {
 
   const badgeCls = conv ? 'ok' : 'warn';
   const badgeTxt = conv ? 'CONVERGED' : (infeasible ? 'NO FEASIBLE RATE' : 'MAX ITER');
-  const badge    = `<span class="convergence-badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</span>`;
 
   const net    = (!infeasible && sim.net        != null) ? fmtEuro(sim.net)        : '—';
   const assets = (!infeasible && sim.assets     != null) ? fmtEuro(sim.assets)     : '—';
@@ -460,46 +460,92 @@ export function renderPriceResult(data) {
   const score  = (!infeasible && sim.score      != null) ? sim.score.toFixed(2)    : '—';
 
   const alwaysProfitable = infeasible && (roe != null && roe <= (data.roe_target || 0.14));
-  const infeasibleNote   = infeasible
-    ? `<div class="price-meta-row"><div class="price-meta" style="grid-column:1/-1;padding:8px 0">
-        ${alwaysProfitable
-          ? `<div style="color:var(--green);font-size:9px;font-weight:bold;margin-bottom:4px">✓ Exceptionally attractive client profile.</div>
-             <div style="color:var(--text-sub);font-size:9px;line-height:1.6">
-               The bank achieves its ROE target at <em>every</em> feasible mortgage rate for this client —
-               their projected lifetime value is high enough that the relationship is unconditionally profitable.
-               The algorithm could not find an upper bound because none exists below 50 %.
-               To get a specific rate: raise the ROE target, reduce the credit amount, or run again with
-               different parameters. This is a client the bank should actively want to retain.
-             </div>`
-          : `<div style="color:var(--red);font-size:9px;font-weight:bold;margin-bottom:4px">✗ Project not viable at current parameters.</div>
-             <div style="color:var(--text-sub);font-size:9px;line-height:1.6">
-               The bank cannot meet its ${((data.roe_target||0.14)*100).toFixed(0)} % ROE target at any feasible mortgage rate
-               for this client profile. The project should not be granted as specified.
-               Consider: reducing the credit amount, requiring a higher own-funds contribution,
-               or lowering the ROE target before re-running the pricing.
-             </div>`
-        }
-       </div></div><div class="price-divider"></div>`
-    : '';
+  const roeTarget        = ((data.roe_target || 0.14) * 100).toFixed(0);
 
-  inner.innerHTML = `
-    ${badge}
-    <div class="price-rate-main">${rateDisp}</div>
-    <div class="price-rate-label">Optimal mortgage rate &nbsp;·&nbsp; ROE ≤ ${((data.roe_target||0.14)*100).toFixed(0)}%</div>
-    <div class="price-divider"></div>
-    ${infeasibleNote}
-    <div class="price-meta-row">
-      <div class="price-meta"><div class="price-meta-lbl">ROE at Rate</div><div class="price-meta-val">${fmtRoe(roe)}</div></div>
-      <div class="price-meta"><div class="price-meta-lbl">Iterations</div><div class="price-meta-val">${iters}</div></div>
-      <div class="price-meta"><div class="price-meta-lbl">CLV Score</div><div class="price-meta-val">${score}</div></div>
-    </div>
-    <div class="price-divider"></div>
-    <div class="price-meta-row">
-      <div class="price-meta"><div class="price-meta-lbl">Final Assets</div><div class="price-meta-val">${assets}</div></div>
-      <div class="price-meta"><div class="price-meta-lbl">Final Liabilities</div><div class="price-meta-val" style="color:var(--red)">${liabs}</div></div>
-      <div class="price-meta"><div class="price-meta-lbl">Net Worth</div><div class="price-meta-val" style="color:${(!infeasible&&(sim.net||0)>=0)?'var(--green)':'var(--red)'}">${net}</div></div>
-    </div>
-  `;
+  /**
+   * S48 fix: all server-controlled strings (rateDisp, roeTarget, iters, score, fmtRoe values,
+   * fmtEuro values) are set via textContent so that a compromised server or malicious
+   * institution file cannot inject HTML into the DOM via optimal_rate_display or any
+   * numeric field.
+   *
+   * Only static, developer-authored strings appear in innerHTML/template literals below.
+   */
+  const mk = (tag, cls, style) => {
+    const el = document.createElement(tag);
+    if (cls)   el.className = cls;
+    if (style) el.style.cssText = style;
+    return el;
+  };
+  const setText = (tag, cls, style, text) => {
+    const el = mk(tag, cls, style);
+    el.textContent = text;
+    return el;
+  };
+
+  inner.innerHTML = '';
+
+  // Badge
+  const badge = mk('span', `convergence-badge ${badgeCls}`);
+  const dot   = mk('span', 'dot');
+  badge.appendChild(dot);
+  badge.appendChild(document.createTextNode(badgeTxt));
+  inner.appendChild(badge);
+
+  // Rate
+  inner.appendChild(setText('div', 'price-rate-main', null, rateDisp));
+  inner.appendChild(setText('div', 'price-rate-label', null,
+    `Optimal mortgage rate · ROE ≤ ${roeTarget}%`));
+  inner.appendChild(mk('div', 'price-divider'));
+
+  // Infeasible note (entirely static strings — no server data)
+  if (infeasible) {
+    const noteRow  = mk('div', 'price-meta-row');
+    const noteMeta = mk('div', 'price-meta', 'grid-column:1/-1;padding:8px 0');
+    if (alwaysProfitable) {
+      noteMeta.appendChild(setText('div', null, 'color:var(--green);font-size:9px;font-weight:bold;margin-bottom:4px',
+        '✓ Exceptionally attractive client profile.'));
+      noteMeta.appendChild(setText('div', null, 'color:var(--text-sub);font-size:9px;line-height:1.6',
+        'The bank achieves its ROE target at every feasible mortgage rate for this client — ' +
+        'their projected lifetime value is high enough that the relationship is unconditionally profitable. ' +
+        'The algorithm could not find an upper bound because none exists below 50 %. ' +
+        'To get a specific rate: raise the ROE target, reduce the credit amount, or run again with different parameters. ' +
+        'This is a client the bank should actively want to retain.'));
+    } else {
+      noteMeta.appendChild(setText('div', null, 'color:var(--red);font-size:9px;font-weight:bold;margin-bottom:4px',
+        '✗ Project not viable at current parameters.'));
+      noteMeta.appendChild(setText('div', null, 'color:var(--text-sub);font-size:9px;line-height:1.6',
+        `The bank cannot meet its ${roeTarget} % ROE target at any feasible mortgage rate for this client profile. ` +
+        'The project should not be granted as specified. ' +
+        'Consider: reducing the credit amount, requiring a higher own-funds contribution, ' +
+        'or lowering the ROE target before re-running the pricing.'));
+    }
+    noteRow.appendChild(noteMeta);
+    inner.appendChild(noteRow);
+    inner.appendChild(mk('div', 'price-divider'));
+  }
+
+  // Helper: build a price-meta cell with label + value
+  const metaCell = (lbl, val, valStyle) => {
+    const cell = mk('div', 'price-meta');
+    cell.appendChild(setText('div', 'price-meta-lbl', null, lbl));
+    cell.appendChild(setText('div', 'price-meta-val', valStyle || null, val));
+    return cell;
+  };
+
+  const row1 = mk('div', 'price-meta-row');
+  row1.appendChild(metaCell('ROE at Rate',  fmtRoe(roe), null));
+  row1.appendChild(metaCell('Iterations',   String(iters), null));
+  row1.appendChild(metaCell('CLV Score',    score, null));
+  inner.appendChild(row1);
+
+  inner.appendChild(mk('div', 'price-divider'));
+
+  const netColor = (!infeasible && (sim.net || 0) >= 0) ? 'var(--green)' : 'var(--red)';
+  const row2     = mk('div', 'price-meta-row');
+  row2.appendChild(metaCell('Final Assets',      assets, null));
+  row2.appendChild(metaCell('Final Liabilities', liabs,  'color:var(--red)'));
+  row2.appendChild(metaCell('Net Worth',         net,    `color:${netColor}`));
+  inner.appendChild(row2);
 
   callout.classList.remove('err');
   callout.classList.add('visible');

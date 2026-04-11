@@ -34,16 +34,17 @@ class Simulator:
         finances.move_to_next_month(0, "Potential", life, False, parameters)
 
         # step 3: simulate forward until we reach today's age.
-        # C6 fix: finances.move_to_next_month must be called for every month
-        # including the final one where has_reached_age_of_today() first fires.
-        # Previously the break fired on the same tick as the age check, so the
-        # last month's financial update was silently skipped.
-        # The discounting exponent is now -index_of_month (not -(index_of_month-1))
-        # because index_of_month counts how many times finances.move_to_next_month
-        # has been called (month-0 call at step 2 is index 0; this loop runs from
-        # 1 to N inclusive), so the total number of simulated months is
-        # index_of_month + 1 (0-based), meaning the last simulated index is
-        # index_of_month — the correct exponent for discounting back to month 0.
+        #
+        # move_to_next_month is called for every month INCLUDING the final one
+        # where has_reached_age_of_today() first becomes True.  The break must
+        # come after the financial update so the last month's changes are captured;
+        # breaking on the same tick as the age check would silently drop them.
+        #
+        # Discounting exponent:
+        #   The month-0 call above is index 0.  This loop increments from 1 to N,
+        #   so after the loop index_of_month equals the number of simulated months
+        #   minus one (0-based count), which is the correct exponent for discounting
+        #   all balances back to month 0.
         index_of_month = 0
         for index_of_month in range(1, 1201):
             life.move_to_next_month()
@@ -112,20 +113,19 @@ class Simulator:
         if simulator_life_of_person is None:
             return False
 
-        # Age-based snapshots
+        # Age-based snapshots: one per birthday year, guarded so the same age
+        # is never recorded twice even if the loop passes through it again.
         if input_data.expected_results.is_age_in_scope(simulator_life_of_person.age_in_years):
             if simulator_life_of_person.has_anniversary_in_month():
                 help_label.add("AtAge" + str(simulator_life_of_person.age_in_years))
                 return True
 
-        # Event-based snapshots
-        # S14 fix: the has_anniversary_in_month() guard is intentionally absent
-        # here.  Retirement and Death are threshold events that fire at a specific
+        # Event-based snapshots (Retirement, Death): the anniversary guard is
+        # intentionally absent.  These are threshold events that fire at a specific
         # month which is almost never the person's birthday month.  Requiring an
-        # anniversary caused these snapshots to be silently dropped for the vast
-        # majority of clients.  Age-based snapshots above still use the guard
-        # (correct: one snapshot per age-year); event snapshots fire on the exact
-        # month the event occurs, regardless of birth month.
+        # anniversary would silently drop event snapshots for most clients.
+        # Age snapshots above still require an anniversary (correct: one per year);
+        # event snapshots fire on the exact month the event occurs.
         for event in simulator_life_of_person.get_events_that_have_occurred_in_month():
             if input_data.expected_results.is_event_in_scope(event):
                 help_label.add("AtEvent" + event)
@@ -151,41 +151,31 @@ class Simulator:
     ) -> float:
         """
         Return-on-equity = (incremental_bank_profit - operational_expenses) / equity
-        Equity is assumed to be 15 % of the credit amount.
+        Equity = MortgageEquityFraction × credit amount.
 
-        incremental_bank_profit = After.potential_score - Before.potential_score
+        incremental_bank_profit = After.potential_score − Before.potential_score
 
-        Using only After.potential_score (total relationship profit) produces
-        ROE values that are dominated by non-mortgage product margins and are
-        therefore insensitive to the mortgage rate — bisection never converges.
-        Subtracting the Before baseline isolates the mortgage's own contribution,
-        making ROE monotonically increasing with rate and allowing the bisection
-        to converge correctly.
+        Using total After.potential_score alone produces ROE values dominated by
+        non-mortgage product margins, making ROE insensitive to the mortgage rate
+        and preventing bisection from converging.  Subtracting the Before baseline
+        isolates the mortgage's own contribution so ROE is monotonically increasing
+        with rate, which lets bisection converge correctly.
 
         before_potential_score must be computed once before the bisection loop
-        (it does not depend on the mortgage rate) and passed in on every call.
+        (it does not change with rate) and passed in on each call.
         Defaults to 0.0 for backward compatibility with non-pricing callers.
 
-        Design note — potential_score is already discounted inline
-        -----------------------------------------------------------
-        output_results.potential_score holds the value of
-        SimulatorFinancesOfPerson.score, which is the running sum produced by
-        _calculate_present_value().  That method multiplies each month's margin
-        contribution by 1/(1+r)^t before accumulating, so the sum IS already a
-        present value.  It is NOT the raw undiscounted accumulation the word
-        "score" might suggest.  The ROE numerator therefore has the correct
-        economic meaning: it is the discounted incremental bank profit from
-        adding the mortgage.  The docstring previously described this as
-        "actual NPV of bank profit", which was ambiguous; the implementation
-        was always correct.
+        Note on discounting: output_results.potential_score is already a present
+        value — each month's margin contribution is multiplied by 1/(1+r)^t before
+        accumulating, so the numerator has the correct economic meaning.
+
+        Equity fraction default: 1.7% for Belgian IRB banks (RWA density ~10% ×
+        total CET1 ~16.6% incl. SyRB + CCyB ≈ 1.66% of notional; ESRB Opinion
+        Jun 2017, NBB macroprudential measures Apr 2024).  SA banks should use
+        0.037.  Configurable via MortgageEquityFraction in parameters.json.
         """
         incremental = (output_results.potential_score or 0.0) - before_potential_score
         r = incremental - self._get_operational_expenses(input_data, parameters)
-        # Equity = MortgageEquityFraction × credit amount.
-        # Research-validated default: 1.7% for Belgian IRB banks (RWA density ~10%
-        # × total CET1 requirement ~16.6% incl. SyRB + CCyB = ~1.66% of notional).
-        # Source: ESRB Opinion Jun 2017, NBB macroprudential measures Apr 2024.
-        # SA banks should use 0.037. Configurable via MortgageEquityFraction in parameters.json.
         equity_fraction = getattr(parameters, 'mortgage_equity_fraction', None)
         if equity_fraction is None:
             equity_fraction = 0.017
@@ -195,10 +185,10 @@ class Simulator:
         return 99999999.99
 
     def _get_operational_expenses(self, input_data, parameters) -> float:
-        # S13 fix: read fraction from MortgageOperationalExpenseFraction in
-        # parameters.json so it can be institution- and country-tuned.
-        # The historic default of 0.001 (0.1% of credit) is the fallback for
-        # any deployment that does not yet include this key.
+        # Read the operational expense fraction from parameters.json
+        # (key: MortgageOperationalExpenseFraction) so it can be tuned per
+        # institution and country without a code change.  Falls back to 0.1%
+        # of the credit amount — the calibrated Belgian default.
         fraction = getattr(parameters, "mortgage_operational_expense_fraction", None)
         if fraction is None:
             fraction = 0.001

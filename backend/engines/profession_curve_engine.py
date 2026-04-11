@@ -4,8 +4,8 @@ engines/profession_curve_engine.py
 Loads a country's profession income curve JSON once per country at first access,
 then serves age-indexed income evaluations for all professions in that dataset.
 
-Public interface (unchanged from pre-Raichu)
---------------------------------------------
+Public interface
+----------------
 ProfessionCurveEngine.instance(country_code="BE")  -> engine
 engine.has_profession(name)                         -> bool
 engine.evaluate_income(name, age, start)            -> float
@@ -13,17 +13,17 @@ engine.get_profession(name)                         -> dict | None
 engine.income_when_retired(name, start)             -> float
 engine.average_growth_per_year(name)                -> float | None
 
-Raichu change — country awareness
-----------------------------------
-instance() now accepts an optional country_code parameter (default "BE").
+Country awareness
+-----------------
+instance() accepts an optional country_code parameter (default "BE").
 One engine instance is cached per country code.  File path resolution is
 delegated to profession_curve_registry.py.
 
 All existing callers that call ProfessionCurveEngine.instance() with no
 arguments continue to receive the Belgian engine — zero behaviour change.
 
-Currency conversion (post-Raichu)
------------------------------------
+Currency conversion
+-------------------
 Non-EUR files (CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK) are converted to EUR
 in-memory during __init__, immediately after the JSON is loaded.  Every public
 method therefore always returns EUR regardless of the source file's currency.
@@ -31,8 +31,8 @@ Conversion uses the shared CurrencyConverter singleton from data/currency_middle
 which fetches live ECB rates on startup and falls back to hardcoded 2026-04 rates
 if the network is unavailable.  The source JSON files are never modified.
 
-JSON schema (unchanged)
------------------------
+JSON schema
+-----------
 {
   "professions": [
     {
@@ -57,8 +57,8 @@ contain "professions": [] — the engine loads them without error; has_professio
 returns False for every name; the simulator falls back to flat growth.  This is
 correct documented behaviour until per-country data is sourced.
 
-Design notes (unchanged)
-------------------------
+Design notes
+------------
 * Piecewise-linear interpolation over anchor_points is used for all archetypes.
 * Proportional scaling: every curve value is multiplied by
       scale = user_income_at_career_start / profession_income_at_start
@@ -69,11 +69,14 @@ Design notes (unchanged)
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Optional
 
 from model.utils import Utils
+
+log = logging.getLogger("icm")
 
 
 # ---------------------------------------------------------------------------
@@ -87,7 +90,7 @@ class ProfessionCurveEngine:
     All monetary values returned by this engine are always in EUR.
     """
 
-    # Raichu: per-country instance cache (was a single _instance)
+    # Per-country instance cache
     _instances: dict[str, "ProfessionCurveEngine"] = {}
 
     # ------------------------------------------------------------------
@@ -127,7 +130,23 @@ class ProfessionCurveEngine:
 
     @classmethod
     def clear_cache(cls) -> None:
-        """Flush the per-country instance cache.  Intended for testing only."""
+        """
+        Flush the per-country instance cache.
+
+        TESTING ONLY.  This method must not be called in production: it forces
+        all engines to be rebuilt on the next request, causing a cold-start
+        latency spike.  It is guarded by the ICM_TESTING environment variable.
+
+        Raises
+        ------
+        RuntimeError — if called outside a testing environment.
+        """
+        import os
+        if not os.environ.get("ICM_TESTING"):
+            raise RuntimeError(
+                "ProfessionCurveEngine.clear_cache() may only be called in "
+                "test environments (set ICM_TESTING=1 to enable)."
+            )
         cls._instances.clear()
 
     # ------------------------------------------------------------------
@@ -137,9 +156,10 @@ class ProfessionCurveEngine:
         self._professions: dict[str, dict] = {}  # normalised_name -> profession dict
 
         if not json_path.exists():
-            print(
-                f"[ProfessionCurveEngine] WARNING: data file not found at {json_path}. "
-                "Income curve mode disabled; flat growth rate will be used for all professions."
+            log.warning(
+                "Profession curve data file not found at %s. "
+                "Income curve mode disabled; flat growth rate will be used for all professions.",
+                json_path,
             )
             return
 
@@ -148,9 +168,15 @@ class ProfessionCurveEngine:
 
         for prof in payload.get("professions", []):
             key = self._normalise(prof["name"])
+            # Sort anchor points once at load time so _interpolate_anchor_points
+            # can iterate without re-sorting on every evaluation call.
+            curve = prof.get("income_curve", {})
+            if "anchor_points" in curve:
+                curve["anchor_points"] = sorted(
+                    curve["anchor_points"], key=lambda p: p["age"]
+                )
             self._professions[key] = prof
 
-        # ── Currency conversion ───────────────────────────────────────────────
         # If the file's native currency is not EUR, convert all monetary fields
         # to EUR in-memory right now.  Every public method therefore always
         # speaks EUR, making the rest of the codebase fully currency-agnostic.
@@ -159,7 +185,7 @@ class ProfessionCurveEngine:
             self._apply_eur_conversion(source_currency)
 
     # ------------------------------------------------------------------
-    # Public interface — identical to pre-Raichu
+    # Public interface
     # ------------------------------------------------------------------
     def has_profession(self, name: str) -> bool:
         """Return True if name matches a known profession (case-insensitive)."""
@@ -264,13 +290,14 @@ class ProfessionCurveEngine:
             from data.currency_middleware import get_converter  # noqa: PLC0415
             converter = get_converter()
         except Exception as exc:
-            print(
-                f"[ProfessionCurveEngine] WARNING: currency converter unavailable "
-                f"({exc}). Income values remain in {source_currency}; EUR figures "
-                f"will be incorrect for this country. "
+            raise RuntimeError(
+                f"[ProfessionCurveEngine] Currency converter unavailable for "
+                f"{source_currency} → EUR conversion ({exc}). "
+                f"Cannot construct engine: income_at_start and anchor points would "
+                f"remain in {source_currency} while evaluate_income callers supply EUR, "
+                f"producing scale errors of up to {source_currency}/EUR magnitude. "
                 f"Check that currency_middleware.py is present in backend/data/."
-            )
-            return
+            ) from exc
 
         for prof in self._professions.values():
             # Top-level monetary fields
@@ -284,15 +311,16 @@ class ProfessionCurveEngine:
                 if v is not None:
                     anchor["gross_monthly"] = converter.to_eur(v, source_currency)
 
-        print(
-            f"[ProfessionCurveEngine] {len(self._professions)} professions converted "
-            f"{source_currency} → EUR "
-            f"(source: {converter._rate_source}, "
-            f"date: {converter._rate_date or 'fallback'})."
+        log.info(
+            "%d professions converted %s → EUR (source: %s, date: %s).",
+            len(self._professions),
+            source_currency,
+            converter._rate_source,
+            converter._rate_date or "fallback",
         )
 
     # ------------------------------------------------------------------
-    # Private helpers — identical to pre-Raichu
+    # Private helpers
     # ------------------------------------------------------------------
     @staticmethod
     def _normalise(name: str) -> str:
@@ -305,11 +333,14 @@ class ProfessionCurveEngine:
         Piecewise-linear interpolation over anchor_points.
         Each point: {"age": int, "gross_monthly": float}.
         Clamps at both ends.
+
+        Anchor points are guaranteed to be sorted by age (ascending) at
+        construction time — do NOT sort here.
         """
         if not anchor_points:
             return 0.0
 
-        points = sorted(anchor_points, key=lambda p: p["age"])
+        points = anchor_points  # pre-sorted in __init__
 
         if age <= points[0]["age"]:
             return points[0]["gross_monthly"]

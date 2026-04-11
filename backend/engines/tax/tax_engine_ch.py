@@ -109,18 +109,36 @@ _BVG_DEFAULT_EMPLOYEE_RATE: float = 0.050  # age 35–44 cohort used when age un
 
 # Extra BVG employee contribution for civil servants (BVK, canton Zurich)
 # BVK contributions exceed BVG minimums; modelled as +1 pp on employee share
-_BVG_CIVIL_SERVANT_EXTRA: float = 0.010   # ⚠️ TODO: verify exact BVK 2025 employee rate
+_BVG_CIVIL_SERVANT_EXTRA: float = 0.010
+# Extra BVG employee contribution for civil servants (BVK, canton Zurich).
+# BVK contributions exceed BVG minimums; modelled as +1 pp on employee share.
+# ⚠️ UNVERIFIED — confirm exact 2025 BVK employee savings rate at:
+#    bvk.ch → "Beiträge" → employee savings contribution for age bracket 35–44.
+#    Typical BVK employee rates are 6–9 % of coordinated salary; 1 pp extra vs
+#    BVG minimum (5 %) is a conservative approximation pending confirmation.
 
 # NBU — non-occupational accident insurance; employee-borne (UVG Art. 91 Abs. 1)
 # Ceiling = ALV ceiling; rate is office/services default — varies by insurer
-_NBU_RATE: float          = 0.0150        # 1.50 % — conservative office-sector estimate ⚠️ TODO: verify
+_NBU_RATE: float          = 0.0150
+# Non-occupational accident insurance employee rate (UVG Art. 91 Abs. 1).
+# ⚠️ UNVERIFIED — confirm exact 2025 rate with SUVA tariff table at:
+#    suva.ch → "Prämiensätze" → NBU tariff for Risikoklasse I (Büro/Dienstleistung).
+#    Typical office-sector NBU rates range 0.50–2.00 %; 1.50 % is the median estimate.
 _NBU_CEILING_ANNUAL: float = 148_200.0    # same as ALV ceiling (UVG / SUVA tariffs)
 
 # FAK — family allowance fund; employer-only in Zurich (SVA Zürich 2025)
-_FAK_EMPLOYER_RATE: float  = 0.0120       # ~1.20 % ⚠️ TODO: verify exact SVA Zürich 2025 rate
+_FAK_EMPLOYER_RATE: float  = 0.0120
+# Family allowance fund employer rate (SVA Zürich 2025).
+# ⚠️ UNVERIFIED — confirm exact 2025 rate at:
+#    sva-zuerich.ch → "Familienzulagen" → Beitragssatz Arbeitgeber 2025.
+#    The 2024 rate was 1.20 %; indexation is rare but should be confirmed annually.
 
 # BU — occupational accident insurance; employer-only (UVG Art. 91 Abs. 2)
-_BU_EMPLOYER_RATE: float   = 0.0020       # ~0.20 % office/services default ⚠️ TODO: verify
+_BU_EMPLOYER_RATE: float   = 0.0020
+# Occupational accident insurance employer rate (UVG Art. 91 Abs. 2).
+# ⚠️ UNVERIFIED — confirm exact 2025 rate with SUVA tariff table at:
+#    suva.ch → "Prämiensätze" → BU tariff for Risikoklasse I (Büro/Dienstleistung).
+#    Office-sector BU rates are typically 0.10–0.30 %; 0.20 % is the median estimate.
 
 # SE AHV/IV/EO — self-employed rate (AHVG Art. 8; AHVV Anhang; BSV Merkblatt 2.02)
 _SE_AHV_FULL_RATE: float    = 0.1000      # 10.00 % on net income ≥ CHF 60,500/yr
@@ -196,6 +214,10 @@ _INSURANCE_DEDUCTION_CANTONAL: float  = 2_900.0   # CHF/year (single with BVG)
 # ── Constants: engine mechanics ──────────────────────────────────────────────
 
 _MONTHS: int = 12
+
+# Model-stability floor — matches ICM convention across all engines (S32 context).
+# Switzerland has no statutory minimum net; 35 % is a computational safeguard only.
+_NET_INCOME_FLOOR_RATE: float = 0.35
 
 # Supported income types
 _EMPLOYEE_TYPES: frozenset[str] = frozenset({"employeesalary", "civilservant"})
@@ -439,7 +461,12 @@ def _net_monthly_from_annual(
     cantonal_tax    = einfache_steuer * _STEUERFUSS_TOTAL + _PERSONALSTEUER_ANNUAL
 
     net_annual  = annual_gross - social_annual - federal_tax - cantonal_tax
-    return round(net_annual / _MONTHS, 2)
+    net_monthly_raw = round(net_annual / _MONTHS, 2)
+    # Model-stability floor consistent with all other ICM engines.
+    # Switzerland has no statutory minimum net income; this is an ICM
+    # model guard only — it never triggers for any realistic Swiss salary.
+    floor = round((annual_gross / _MONTHS) * _NET_INCOME_FLOOR_RATE, 2)
+    return max(net_monthly_raw, floor)
 
 
 # ── Public API ────────────────────────────────────────────────────────────────

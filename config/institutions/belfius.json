@@ -1,0 +1,13 @@
+{
+  "_institution": "Belfius Banque SA / Belfius Bank NV",
+  "_institution_id": "belfius",
+  "_note": "Belgian state-owned retail and corporate bank. Populate ScoreRescaleDivisor and DiscountRatePerYear before go-live.",
+  "_readme": "ICM Institution Configuration. Every field omitted here is inherited from parameters.json. Fields marked REQUIRED must be set before go-live. Fields marked RECOMMENDED should be reviewed. See CONFIGURATION_GUIDE.md for full documentation.",
+  "_ScoreRescaleDivisor_instruction": "REQUIRED before go-live. Run the ICM model on a representative sample of your client base, find the median client's raw score, and set this value to that score so the median client scores 1.0. The current value of 100000 is the scaffold default and is NOT institution-calibrated.",
+  "ScoreRescaleDivisor": 100000.0,
+  "_DiscountRatePerYear_instruction": "RECOMMENDED. Set to your institution's internal hurdle rate / WACC. The scaffold default is 0.10 (10%), which is a conservative through-the-cycle estimate for Belgian retail banks. Typical range: 0.07 (ING group target) to 0.12 (smaller institutions).",
+  "DiscountRatePerYear": 0.1,
+  "_CurrentAccountLiabilityRatePerYear_instruction": "RECOMMENDED. Set to your published overdraft rate. The scaffold default of 0.05 is intentionally conservative. Typical Belgian range: 0.08–0.14.",
+  "CurrentAccountLiabilityRatePerYear": 0.05,
+  "_ObservedValuesList_instruction": "REQUIRED after back-test. Replace the scaffold ObservedValuesList with the raw ICM scores from your own client base (minimum 100 values). Until then, percentile scores are not institution-calibrated."
+}

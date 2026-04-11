@@ -33,8 +33,13 @@ Paths added (all absolute, each inserted only once):
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-load_dotenv()
+# FIX M34: python-dotenv is optional — guard the import so its absence doesn't
+# prevent pytest from collecting any tests at all.
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # No .env support; environment variables must be set externally.
 
 _TESTS_DIR    = Path(__file__).resolve().parent          # icm/tests/
 _ICM_ROOT     = _TESTS_DIR.parent                        # icm/

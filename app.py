@@ -253,7 +253,7 @@ def _find_and_load_parameters() -> Parameters:
     # ── Build the Belgian default (BE is the universal fallback) ──────────
     merged_be = {**_DEFAULT_RAW, **_COUNTRY_RAW.get("BE", {})}
     obj = Parameters.from_dict(merged_be)
-    # N13: Utils.load_from_parameters sets two class-level fallback constants:
+    # Utils.load_from_parameters sets two class-level fallback constants:
     #   Utils.RENTAL_PROPERTY_MULTIPLIER  (fallback when parameters.rental_property_multiplier is None)
     #   Utils.SCORE_RESCALE_DIVISOR       (fallback when _get_score_rescale_divisor finds None)
     # Called with _DEFAULT_RAW (the neutral scaffold) so the class-level fallbacks
@@ -428,7 +428,7 @@ def _load_institution_parameters(institution_id: str) -> Parameters:
         )
         return merged_params
 
-    except (json.JSONDecodeError, Exception) as exc:
+    except Exception as exc:
         log.error(
             "Failed to load institution file for '%s': %s — using default parameters.",
             institution_id, exc,
@@ -472,9 +472,13 @@ def _build_institution_registry() -> None:
             with open(inst_path, "r", encoding="utf-8") as fh:
                 raw = json.load(fh)
             _INST_RAW[institution_id] = _strip_institution_doc_keys(raw)
-        except Exception:
+        except Exception as exc:
+            log.warning(
+                "Could not re-read institution file '%s' for raw-override cache: %s "
+                "— per-request country merging will use empty overrides for this institution.",
+                institution_id, exc,
+            )
             _INST_RAW[institution_id] = {}
-
         registered += 1
         log.info("Institution '%s' registered (env var: %s).", institution_id, env_var)
 
@@ -504,7 +508,7 @@ def _resolve_request_country_code(default: str = "BE") -> str:
         if country_from_query:
             return str(country_from_query).upper().strip()
     except Exception:
-        pass
+        pass  # No query params available (e.g. non-GET request) — fall through to JSON body.
 
     try:
         data = request.get_json(force=True, silent=True) or {}
@@ -878,7 +882,7 @@ def _parse_birth_date(data: dict) -> date:
 
 def _validate_birth_date_age(birth_date: date, parameters) -> None:
     """
-    N2 fix: raise ValueError if the client's age today is less than AgeOfStart.
+    Raise ValueError if the client's age today is less than AgeOfStart.
 
     A client younger than AgeOfStart causes months_to_roll_back to be negative
     in _initialize_incomes_acquired(), which means range() receives a negative
@@ -988,7 +992,8 @@ def _parse_income_list(data: dict, country_code: str = "BE", params: "Parameters
         if prof_params:
             income_amount = prof_params.income_at_start
         else:
-            # C2 fix: fabricated fallback — warn explicitly so the caller knows.
+            # Profession not found in parameter set — warn explicitly so the
+            # caller knows a fabricated default is in use.
             income_amount = 2500.0
             msg = (
                 f"Profession '{profession}' not found in parameter set for country "
@@ -1053,10 +1058,10 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     Enhancement 03 — multiple income streams via incomeList array
     Enhancement 04 — dependant lifecycle events via dependantEvents array
 
-    params: pre-resolved Parameters for this request (C3 fix — resolved once at
-            the route handler, passed through here and into _parse_income_list to
+    params: pre-resolved Parameters for this request.  Resolved once at the
+            route handler and passed through here and into _parse_income_list to
             avoid rebuilding the full parameter object graph multiple times per
-            request).  Falls back to _get_parameters_for_request() if None
+            request.  Falls back to _get_parameters_for_request() if None
             (backward-compatible default, kept for any direct call sites).
 
     Returns (input_obj, warnings) where warnings is a list of human-readable
@@ -1089,13 +1094,12 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     personalia.gender              = gender_raw if gender_raw in ("Male", "Female") else "?"
     personalia.dat_of_birth        = _parse_birth_date(data)         # Enh. 01
     personalia.number_of_dependants = int(data.get("dependants", 0))
-    # N4 fix: dependant_events is now a declared field on InputPersonalia (model_simple.py).
-    # Direct assignment replaces the old setattr workaround.
+    # dependant_events is a declared field on InputPersonalia — assign directly.
     personalia.dependant_events = _parse_dependant_events(data)
     input_obj.personalia = personalia
 
-    # N2 fix: enforce minimum age = AgeOfStart before proceeding.
-    # Uses the params already resolved above — no second _get_parameters_for_request() call.
+    # Enforce minimum age = AgeOfStart before proceeding.
+    # Uses the params already resolved above — no redundant parameter resolution.
     _validate_birth_date_age(personalia.dat_of_birth, params)
 
     # ── Income (Enhancement 03) ───────────────────────────────────────────
@@ -1117,12 +1121,12 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
         product_list.append(p)
 
     # ── Primary bank assets ────────────────────────────────────────────────────────
-    # Finding 2 fix: asset_rate_per_year is intentionally NOT set here.
-    # InputProduct.asset_rate_per_year remains None → simulator reads it as
+    # asset_rate_per_year is intentionally NOT set here.
+    # InputProduct.asset_rate_per_year remains None → simulator reads it as the
     # 99999.99 sentinel → falls back to ProductAtPrimaryList[name].RatePerYear
     # from the merged parameters (scaffold → country → institution).
     # This makes primary asset rates fully configurable per country/institution
-    # instead of being hardcoded to Belgian-calibrated 0.5/1.0/2.0% literals.
+    # instead of being hardcoded to a specific value.
     _add_product(input_obj.product_at_primary_list, "Primary Current Account",
                  float(data.get("primaryCurrentBal", 0)))
     _add_product(input_obj.product_at_primary_list, "Primary Savings Account",
@@ -1186,10 +1190,9 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     input_obj.project = project
 
     # ── Expected results snapshots ────────────────────────────────────────
-    # M4 fix: derive snapshot ages from the parameter set rather than
-    # hardcoding [0, 10, …, 100].  Age 0 is meaningless for any real client
-    # and clutters the timeline; we start at age_of_start (typically 18 or 25)
-    # and step in 10-year increments up to an age just past age_of_death.
+    # Derive snapshot ages from the parameter set rather than hardcoding a fixed list.
+    # Age 0 is meaningless for any real client and clutters the timeline; we start at
+    # age_of_start (typically 18 or 25) and step in 10-year increments up to age_of_death.
     _age_start = int(getattr(params, "age_of_start", None) or 25)
     _age_death  = int(getattr(params, "age_of_death",  None) or 90)
     # Build the decade list, ensuring it includes the death age itself.
@@ -1236,7 +1239,11 @@ def _run_simulation(
                     profession fallbacks) that are appended to modelMeta.warnings
                     so callers can see them in the response.
     """
-    assert _PARAMS_OK and PARAMETERS is not None
+    if not _PARAMS_OK or PARAMETERS is None:
+        raise RuntimeError(
+            "_run_simulation called before parameters.json was loaded successfully. "
+            "Check server startup logs."
+        )
     params = parameters if parameters is not None else _get_parameters_for_request()
     score_divisor = _get_score_rescale_divisor(params)
     audit_fallbacks = []
@@ -1393,7 +1400,7 @@ def _rate_cache_key(rate: float) -> Decimal:
     Normalise a float rate to an 8-decimal-place Decimal for use as a
     feasible_results cache key inside _run_pricing.
 
-    C1 fix: plain str(float) is unreliable as a dict key because floating-point
+    Plain str(float) is unreliable as a dict key because floating-point
     representation can vary (e.g. str(0.03) vs str(0.030000000000000002)).
     Rounding to 8 decimal places gives ample precision beyond REQUIRED_PRECISION
     (4 places) while guaranteeing that the key stored in the loop and the key
@@ -1406,10 +1413,14 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
     """
     Find the highest mortgage rate where ROE <= roe_target via bisection.
 
-    params: pre-resolved Parameters for this request (C3 fix).  Falls back to
+    params: pre-resolved Parameters for this request.  Falls back to
             _get_parameters_for_request() when None (backward-compatible default).
     """
-    assert _PARAMS_OK and PARAMETERS is not None
+    if not _PARAMS_OK or PARAMETERS is None:
+        raise RuntimeError(
+            "_run_pricing called before parameters.json was loaded successfully. "
+            "Check server startup logs."
+        )
 
     # Resolve institution parameters once for this entire pricing run.
     if params is None:
@@ -1484,7 +1495,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
 
         # Only keep results for feasible rates — so we can serve the correct
         # snapshot even when the final iteration overshoots into infeasible territory.
-        # C1 fix: use Decimal-normalized key to avoid float str() ambiguity.
+        # Decimal-normalised key avoids float str() ambiguity.
         if roe <= roe_target:
             feasible_results[_rate_cache_key(current_rate)] = results_after_i
         else:
@@ -1517,8 +1528,7 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
     # If it's already cached (common case), use it directly.
     # Otherwise re-run the simulation at the exact optimal rate (rare: only when
     # the feasible_results cache is empty, i.e. no iteration was ever feasible).
-    # C1 fix: use Decimal-normalised keys so the lookup is guaranteed to match
-    # the key stored during the loop (plain str(float) is representation-dependent).
+    # Decimal-normalised keys guarantee the lookup matches the key stored in the loop.
     optimal_key = _rate_cache_key(optimal_rate) if optimal_rate is not None else None
     if optimal_key is not None and optimal_key in feasible_results:
         last_results = feasible_results[optimal_key]
@@ -1686,15 +1696,18 @@ def _run_scenarios(
     Run the simulation three times (pessimistic / base / optimistic) and return
     all three result sets in a single dict.  Used by POST /simulate/scenarios.
 
-    base_params:    pre-resolved Parameters for this request (C3 fix).
+    base_params:    pre-resolved Parameters for this request.
     build_warnings: warnings from _build_input() forwarded into each scenario's
                     modelMeta.warnings so callers can see them in the response.
     """
-    assert _PARAMS_OK and PARAMETERS is not None
+    if not _PARAMS_OK or PARAMETERS is None:
+        raise RuntimeError(
+            "_run_scenarios called before parameters.json was loaded successfully. "
+            "Check server startup logs."
+        )
 
     if base_params is None:
         base_params = _get_parameters_for_request()
-
     results = {}
     for scenario in ("pessimistic", "base", "optimistic"):
         log.info("Running scenario: %s", scenario)
@@ -1739,8 +1752,7 @@ def simulate():
     data = request.get_json(force=True, silent=True) or {}
 
     # Resolve parameters once for this request — passed through to _build_input
-    # and _run_simulation so neither needs to call _get_parameters_for_request()
-    # again (C3 fix: avoids rebuilding the full parameter object graph 3× per request).
+    # and _run_simulation so neither rebuilds the full parameter object graph.
     params = _get_parameters_for_request()
     errors = validate_simulate_request(data, age_of_start=params.age_of_start or 25)
     if errors:
@@ -1802,7 +1814,7 @@ def simulate_scenarios():
 
     data = request.get_json(force=True, silent=True) or {}
 
-    # Resolve parameters once (C3 fix) — passed through to _build_input and _run_scenarios.
+    # Resolve parameters once for this request — passed through to _build_input and _run_scenarios.
     params = _get_parameters_for_request()
     errors = validate_simulate_request(data, age_of_start=params.age_of_start or 25)
     if errors:
@@ -1860,7 +1872,7 @@ def price():
 
     data = request.get_json(force=True, silent=True) or {}
 
-    # Resolve parameters once (C3 fix) — passed through to _build_input and _run_pricing.
+    # Resolve parameters once for this request — passed through to _build_input and _run_pricing.
     params = _get_parameters_for_request()
     errors = validate_price_request(data, age_of_start=params.age_of_start or 25)
     if errors:
@@ -1954,11 +1966,11 @@ def serve_static(filename):
 
 if __name__ == "__main__":
     debug_enabled = os.environ.get("ICM_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}
-    print("[ICM] Starting server on http://localhost:5000")
-    print(f"[ICM] Backend modules loaded from: {BACKEND}")
-    print(f"[ICM] Frontend assets served from: {FRONTEND}")
-    print("[ICM] Frontend:  http://localhost:5000")
-    print("[ICM] Docs:      http://localhost:5000/docs")
-    print("[ICM] Health:    http://localhost:5000/health")
-    print(f"[ICM] Debug mode: {'on' if debug_enabled else 'off'} (set ICM_DEBUG=1 to enable)")
+    log.info("Starting server on http://localhost:5000")
+    log.info("Backend modules loaded from: %s", BACKEND)
+    log.info("Frontend assets served from: %s", FRONTEND)
+    log.info("Frontend:  http://localhost:5000")
+    log.info("Docs:      http://localhost:5000/docs")
+    log.info("Health:    http://localhost:5000/health")
+    log.info("Debug mode: %s (set ICM_DEBUG=1 to enable)", "on" if debug_enabled else "off")
     app.run(host="0.0.0.0", port=5000, debug=debug_enabled)

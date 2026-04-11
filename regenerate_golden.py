@@ -4,8 +4,7 @@ regenerate_golden.py
 --------------------
 Regenerates fixtures/output1.json (and output2.json) using the current
 simulation engine.  Run this once after any model change that intentionally
-alters simulation output (such as the N11 curve-mode suppression fix or the
-F4 fee double-count fix) to update the regression test golden files.
+alters simulation output to update the regression test golden files.
 
 Usage — run from the project root (one level above icm/):
     python icm/docs/archive/regenerate_golden.py
@@ -36,12 +35,13 @@ if _ICM is None:
     print("Run from the project root or from inside icm/.")
     sys.exit(1)
 
-# FIX R-1: fixtures live at icm/fixtures/, not icm/additionals/
-_FIXTURES = _ICM / "fixtures"
-# FIX R-4: parameters.json lives at icm/config/parameters.json
+# Fixtures live in icm/tests/fixtures/ alongside the test files that consume them.
+_FIXTURES = _ICM / "tests" / "fixtures"
+# parameters.json lives at icm/config/parameters.json
 _CONFIG   = _ICM / "config"
 
-# FIX R-2: add icm/ and icm/backend/ so imports resolve correctly
+# Add icm/ and icm/backend/ to sys.path so all internal imports resolve correctly
+# regardless of the working directory from which this script is invoked.
 sys.path.insert(0, str(_ICM))
 sys.path.insert(0, str(_ICM / "backend"))
 
@@ -61,7 +61,6 @@ except ImportError as e:
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _load_parameters() -> Parameters:
-    # FIX R-4: correct path
     path = _CONFIG / "parameters.json"
     if not path.exists():
         print(f"ERROR: parameters.json not found at {path}")
@@ -184,7 +183,6 @@ def main() -> None:
     ]
 
     for input_name, output_name in fixtures:
-        # FIX R-1: use _FIXTURES, not _ADDITIONALS
         input_path  = _FIXTURES / input_name
         output_path = _FIXTURES / output_name
 

@@ -96,7 +96,7 @@ def _social_contributions_annual(annual_gross: float, income_type_lower: str) ->
     Compute annual social security / NSSO contributions.
 
     EmployeeSalary / CivilServant: flat 13.07 % of annual gross.
-    SelfEmployedIncome:            20.5 % up to EUR 68,695; 14.16 % above.
+    SelfEmployedIncome:            20.5 % up to EUR 73,367 annual; 14.16 % above.
     """
     if income_type_lower in _EMPLOYEE_TYPES:
         return annual_gross * _NSSO_RATE_EMPLOYEE

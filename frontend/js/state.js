@@ -6,9 +6,26 @@
  * a lightweight store without any framework dependency.
  */
 
-/* ── API config ── */
-export const API     = 'http://localhost:5000';
-export const API_KEY = 'ICMJL54P0BZAs4UOS5c151tZG0xZOcsL04G';
+/* ── API config ──
+ *
+ * API_KEY must never be hardcoded here.
+ * Inject it at build time via your bundler (e.g. Vite: import.meta.env.VITE_API_KEY)
+ * or serve it from a server-side endpoint that is excluded from version control.
+ *
+ * For local development, create a .env file (git-ignored) with:
+ *   VITE_API_KEY=your-key-here
+ *
+ * For production, set the environment variable on your hosting platform and
+ * replace the fallback '' with however your build system exposes it.
+ */
+export const API = 'http://localhost:5000';
+
+// eslint-disable-next-line no-undef
+export const API_KEY = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_KEY)
+  ? import.meta.env.VITE_API_KEY
+  : (typeof process !== 'undefined' && process.env?.ICM_API_KEY)
+    ? process.env.ICM_API_KEY
+    : '';  // Fails open so missing config is immediately visible, not silently wrong
 
 /* ── Runtime state ── */
 export const state = {
@@ -73,11 +90,18 @@ export const STATIC_PROFESSIONS = [
 
 /* ── Country metadata ── */
 
-/** Countries with a fully implemented dedicated tax engine. */
-export const COUNTRIES_WITH_ENGINE = new Set(['BE', 'NL', 'DE', 'FR', 'LU', 'DK']);
+/**
+ * Countries with a fully implemented dedicated tax engine.
+ * Must stay in sync with the backend's supported-countries registry.
+ * Last verified: 2026-04 — backend supports BE, NL, DE, FR, LU, DK, GB, SE, NO, AT, CH.
+ */
+export const COUNTRIES_WITH_ENGINE = new Set(['BE', 'NL', 'DE', 'FR', 'LU', 'DK', 'GB', 'SE', 'NO', 'AT', 'CH']);
 
-/** Countries with empirical age-indexed profession income curves. */
-export const COUNTRIES_WITH_CURVES = new Set(['BE', 'NL', 'DE', 'FR', 'LU', 'DK']);
+/**
+ * Countries with empirical age-indexed profession income curves.
+ * Must stay in sync with the backend's supported-countries registry.
+ */
+export const COUNTRIES_WITH_CURVES = new Set(['BE', 'NL', 'DE', 'FR', 'LU', 'DK', 'GB', 'SE', 'NO', 'AT', 'CH']);
 
 /** Display names for supported country codes. */
 export const COUNTRY_NAMES = {

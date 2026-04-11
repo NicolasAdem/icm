@@ -72,9 +72,10 @@ from typing import Any, Optional
 # ── Locate fixtures relative to this file ─────────────────────────────────────
 _HERE        = Path(__file__).resolve().parent
 _ICM         = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists())
-_INPUT_PATH  = _ICM / "fixtures" / "input1.json"
-_OUTPUT_PATH = _ICM / "fixtures" / "output1.json"
-_PARAMS_PATH = _ICM / "config"   / "parameters.json"
+# FIX C14: fixtures live in icm/tests/fixtures/, not icm/fixtures/
+_INPUT_PATH  = _HERE / "fixtures" / "input1.json"
+_OUTPUT_PATH = _HERE / "fixtures" / "output1.json"
+_PARAMS_PATH = _ICM  / "config"   / "parameters.json"
 
 # ── Import the simulation stack ───────────────────────────────────────────────
 #

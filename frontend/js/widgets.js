@@ -300,7 +300,10 @@ export function renderCal() {
   const daysInPrev  = new Date(y, m, 0).getDate();
   const today       = new Date();
   const MIN_YEAR    = 1940;
-  const MAX_YEAR    = 2008;
+  // M39 fix: compute max birth year dynamically from the birthDate input's data-max-age
+  // so the calendar automatically stays correct each year without hardcoded constants.
+  const ageOfStart  = parseInt(document.getElementById('birthDate')?.dataset?.maxAge ?? '25', 10);
+  const MAX_YEAR    = today.getFullYear() - ageOfStart;
 
   let html = '';
   for (let d = startDow; d > 0; d--) {
@@ -381,11 +384,22 @@ export function initCalendar(onChangeCb = () => {}) {
   /* Expose calSelectDay to onclick attributes in dynamically rendered grid */
   window._calSelectDay = (y, m, d) => calSelectDay(y, m, d, onChangeCb);
 
+  // M39 fix: set the <input type="date"> max and the year-number-input max
+  // dynamically so they stay correct each year without hardcoded dates.
+  const birthDateInp = document.getElementById('birthDate');
+  const ageOfStart   = parseInt(birthDateInp?.dataset?.maxAge ?? '25', 10);
+  const maxBirthDate = new Date();
+  maxBirthDate.setFullYear(maxBirthDate.getFullYear() - ageOfStart);
+  const maxISO       = maxBirthDate.toISOString().slice(0, 10);
+  const maxYear      = maxBirthDate.getFullYear();
+  if (birthDateInp) birthDateInp.setAttribute('max', maxISO);
+
   const yi = document.getElementById('calYearInp');
   if (yi) {
+    yi.max = String(maxYear);
     yi.addEventListener('change', () => {
       const y = parseInt(yi.value, 10);
-      if (y >= 1940 && y <= 2008) { _calDate.setFullYear(y); renderCal(); }
+      if (y >= 1940 && y <= maxYear) { _calDate.setFullYear(y); renderCal(); }
     });
   }
 

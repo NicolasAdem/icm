@@ -15,11 +15,17 @@ import { API, API_KEY } from './state.js';
 export async function simulate(p) {
   const res  = await fetch(`${API}/simulate`, {
     method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
     body:    JSON.stringify(p),
   });
   const data = await res.json();
-  if (data.error) throw new Error(data.error);
+  // data.errors (plural) is the validation-error format; data.error is the general error format.
+  if (!res.ok || data.error || data.errors) {
+    const msg = data.error
+      || (Array.isArray(data.errors) ? data.errors.map(e => e.msg || e).join(' · ') : null)
+      || `Server returned ${res.status}`;
+    throw new Error(msg);
+  }
   return data;
 }
 

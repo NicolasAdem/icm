@@ -34,11 +34,15 @@ Assumption on situation_person
 Curve mode reads situation_person.age_in_years (float property).
 This must be provided by SimulatorLifeOfPerson.  If the attribute is absent
 (AttributeError), income falls back to flat growth for that tick and a
-one-time warning is printed.
+one-time warning is logged.
 """
+
+import logging
 
 from model.utils import Utils
 from engines.profession_curve_engine import ProfessionCurveEngine
+
+log = logging.getLogger("icm")
 
 
 class SimulatorIncome:
@@ -78,6 +82,7 @@ class SimulatorIncome:
         group_insurance_employer: float,
         profession_name: str | None = None,
         country_code: str = "BE",
+        income_at_career_start_gross: float | None = None,
     ) -> None:
         """
         Initialise the income stream.
@@ -98,6 +103,22 @@ class SimulatorIncome:
             ISO 3166-1 alpha-2 code (default "BE").  Selects which country's
             curve file the engine loads.  Callers that do not pass this parameter
             receive the Belgian engine — zero behaviour change.
+
+        income_at_career_start_gross : float | None
+            The client's declared gross income at the start of the simulation,
+            before any tax-engine or weight-based conversion.  Used exclusively
+            as the scaling baseline for ProfessionCurveEngine.evaluate_income().
+
+            Profession curve anchor points are expressed in gross monthly income.
+            Using the post-tax net amount as the scaling baseline would produce a
+            scale factor of net/gross rather than gross/gross, systematically
+            underestimating curve-derived income for all professions where
+            gross > net (i.e. all employed/SE types).
+
+            Pass the raw declared gross amount when curve mode may activate
+            (i.e. whenever profession_name is not None).  Passing None (default)
+            falls back to ``amount`` for full backward compatibility with callers
+            that do not pass profession_name.
         """
         self.name = name
         self.amount = amount
@@ -113,7 +134,16 @@ class SimulatorIncome:
         # --- curve mode setup ---
         self._use_curve = False
         self._profession_name = None
-        self._income_at_career_start = amount
+        # Profession curve anchor points are gross monthly figures.  Use the
+        # declared gross amount as the scaling baseline so the scale is
+        # gross/gross rather than net/gross (which would underestimate income
+        # by ~20% for employed/SE types).  Falls back to `amount` when no
+        # gross figure is provided, preserving backward compatibility.
+        self._income_at_career_start = (
+            income_at_career_start_gross
+            if income_at_career_start_gross is not None
+            else amount
+        )
         self._curve_mode_warning_issued = False
 
         if profession_name is not None:
@@ -160,10 +190,9 @@ class SimulatorIncome:
           for professions that have a retirement income component; otherwise
           set amount to 0.
         """
-        # M16 fix: replaced assert statements with explicit raises.
-        # assert is silently disabled under python -O (common in production
-        # Flask deployments), which would cause a confusing AttributeError
-        # later rather than a clear error here.
+        # Guard against a broken initialisation state: _use_curve should only
+        # be True when both _curve_engine and _profession_name are set.  Using
+        # assert would be silently disabled under python -O, so we raise explicitly.
         if self._curve_engine is None:
             raise ValueError(
                 "SimulatorIncome._move_to_next_month_curve: _curve_engine is None "
@@ -258,12 +287,11 @@ class SimulatorIncome:
             return float(situation_person.age_in_years)
         except AttributeError:
             if not self._curve_mode_warning_issued:
-                print(
-                    f"[SimulatorIncome] WARNING: situation_person has no "
-                    f"'age_in_years_decimal' or 'age_in_years' "
-                    f"attribute.  Curve mode for '{self._profession_name}' falling back "
-                    f"to flat growth rate for this tick.  Add age_in_years to "
-                    f"SimulatorLifeOfPerson to resolve."
+                log.warning(
+                    "situation_person has no 'age_in_years_decimal' or 'age_in_years' "
+                    "attribute.  Curve mode for '%s' falling back to flat growth for "
+                    "this tick.  Add age_in_years to SimulatorLifeOfPerson to resolve.",
+                    self._profession_name,
                 )
                 self._curve_mode_warning_issued = True
             return None

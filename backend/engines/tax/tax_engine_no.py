@@ -102,11 +102,19 @@ Reference
 # AND simulator_finances_of_person.py's _initialize_incomes() FX block together.
 # ─────────────────────────────────────────────────────────────────────────────
 _EUR_TO_NOK: float = 11.25
-# TODO: verify — use Norges Bank official annual average for the tax year in
-# production.  See module docstring for reasoning.
+# NOTE: This rate is a Q1-2026 Norges Bank representative rate.  The shared
+# CurrencyConverter singleton uses 11.62 as its April 2026 fallback, creating
+# a ~3 % systematic inconsistency (S28).  Production deployments should replace
+# this with the official Norges Bank annual average for the relevant tax year.
+# TODO: replace with CurrencyConverter.to_nok() once a per-engine FX injection
+# mechanism is added (see S28 in the Layer 4 audit).
 
 _NOK_TO_EUR: float = 1.0 / _EUR_TO_NOK
 _MONTHS: int = 12
+
+# Model-stability floor — mirrors all other ICM engines.  Norway has no
+# statutory minimum net income; this is an ICM internal guard only (S29).
+_NET_INCOME_FLOOR_RATE: float = 0.35
 
 # ── Trygdeavgift (national insurance contributions — employee/taxpayer side) ──
 
@@ -268,7 +276,7 @@ def _net_monthly_eur_from_annual_nok(
       5. Net = gross − trygdeavgift − trinnskatt − general_tax.
       6. Convert to EUR/month and round to 2 decimal places.
 
-    No floor rule is applied — Norway has none.
+    # A 35 % gross floor is applied for model stability — not a legal minimum.
     """
     if annual_gross_nok <= 0.0:
         return 0.0
@@ -298,7 +306,16 @@ def _net_monthly_eur_from_annual_nok(
     # ── Net income ────────────────────────────────────────────────────────────
     net_annual_nok = annual_gross_nok - trygdeavgift_annual - trinn_annual - general_tax
     net_monthly_eur = round(net_annual_nok / _MONTHS * _NOK_TO_EUR, 2)
-    return max(net_monthly_eur, 0.0)
+
+    # Model-stability floor: 35 % of gross monthly.
+    # Norway has no statutory minimum net income (unlike BE/NL/SE which have
+    # legal floors or near-floor conventions).  This floor is an ICM model
+    # guard ONLY — it prevents zero-income months from producing a 100 %
+    # "available fraction" in the sigmoid and cascading into unrealistic
+    # product trajectories for distressed clients.  It has no legal basis
+    # and should not be cited in client-facing output.
+    floor_eur = round(gross_monthly_eur * _NET_INCOME_FLOOR_RATE, 2)
+    return max(net_monthly_eur, floor_eur)
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
@@ -334,7 +351,7 @@ def compute_net_monthly(
     - Gross input is converted to NOK at _EUR_TO_NOK = 11.25.
     - No municipal tax surcharge is modelled.
     - The 18.5 % reduced rate for Troms/Finnmark is not modelled.
-    - No minimum net income floor is applied (Norway has none).
+    - A 35 % gross floor is applied for ICM model stability (not a legal minimum).
     """
     it = income_type.strip().lower().replace(" ", "")
     if it not in _ALL_SUPPORTED:

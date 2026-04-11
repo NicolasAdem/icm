@@ -27,6 +27,19 @@ from __future__ import annotations
 import datetime
 from typing import Any
 
+# Import the single source of truth for supported country codes.
+# A local fallback tuple is used only if the registry import fails (e.g. in
+# isolated unit-test environments where the engines package is not on the path).
+try:
+    from engines.tax.tax_engine_registry import SUPPORTED_COUNTRIES as _REGISTRY_COUNTRIES
+    _SUPPORTED_COUNTRIES_SET: tuple[str, ...] = tuple(_REGISTRY_COUNTRIES)
+except ImportError:  # pragma: no cover
+    _SUPPORTED_COUNTRIES_SET = (
+        "BE", "NL", "DE", "FR", "LU", "DK",
+        "GB", "SE", "NO", "AT", "CH",
+        "ES", "IT", "PL", "IE", "US",
+    )
+
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -172,6 +185,20 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
                     f"'birthDay' must be an integer between 1 and 31, "
                     f"got '{birth_day_raw}'."
                 )
+            elif birth_month_raw is not None and _is_numeric(birth_month_raw):
+                # Cross-validate day/month combinations to reject impossible dates
+                # (e.g. February 30, April 31).  Use a non-leap year for the check
+                # so that Feb 29 is also caught as generally invalid.  app.py
+                # silently clamps such dates; the validator should reject them.
+                month = _as_int(birth_month_raw)
+                day   = _as_int(birth_day_raw)
+                import calendar
+                _, days_in_month = calendar.monthrange(2001, month)  # 2001 = non-leap
+                if day > days_in_month:
+                    errors.append(
+                        f"'birthDay' {day} is not valid for month {month} "
+                        f"(month {month} has at most {days_in_month} days)."
+                    )
 
     # ── 1b. Minimum age — AgeOfStart ──────────────────────────────────────────
     # Mirrors the logic in app.py _validate_birth_date_age() so that malformed
@@ -196,21 +223,13 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
 
     # ── 2b. Country ───────────────────────────────────────────────────────────
     # Optional field — defaults to "BE" when absent (full backward compatibility).
-    # Accepted values mirror tax_engine_registry.SUPPORTED_COUNTRIES.
-    # Defined inline here to keep input_validator.py free of circular imports.
-    _SUPPORTED_COUNTRIES = (
-        # Phase 1 — Northwestern core
-        "BE", "NL", "DE", "FR", "LU", "DK",
-        # Phase 2 — Tier 1 expansion
-        "GB", "SE", "NO", "AT", "CH",
-        # Phase 3 — Tier 2 + US
-        "ES", "IT", "PL", "IE", "US",
-    )
+    # Accepted values are sourced from tax_engine_registry.SUPPORTED_COUNTRIES
+    # so that adding a new country to the registry is a one-line change.
     country_raw = data.get("country")
     if country_raw is not None:
-        if str(country_raw).upper().strip() not in _SUPPORTED_COUNTRIES:
+        if str(country_raw).upper().strip() not in _SUPPORTED_COUNTRIES_SET:
             errors.append(
-                f"'country' must be one of {', '.join(_SUPPORTED_COUNTRIES)} when supplied, "
+                f"'country' must be one of {', '.join(_SUPPORTED_COUNTRIES_SET)} when supplied, "
                 f"got '{country_raw}'."
             )
 
@@ -239,6 +258,21 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
                 f"'fractionOfTime' must be a number between 0.0 and 1.0, "
                 f"got '{fraction_raw}'."
             )
+
+    # ── 4a-ii. At least one income source required ────────────────────────────
+    # If neither incomeAmount nor incomeList is supplied, app.py silently
+    # defaults to €2,500.  Reject this at the boundary so the caller always
+    # receives an explicit error instead of a mystery default result.
+    _income_list_check = data.get("incomeList")
+    _has_income = (
+        data.get("incomeAmount") is not None
+        or (isinstance(_income_list_check, list) and len(_income_list_check) > 0)
+    )
+    if not _has_income:
+        errors.append(
+            "At least one income source is required: supply 'incomeAmount' "
+            "or a non-empty 'incomeList'."
+        )
 
     # ── 4b. Income — incomeList entries ──────────────────────────────────────
     income_list_raw = data.get("incomeList")
@@ -286,9 +320,11 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
                 )
 
     # ── 6. Rate fields — must be between 0.0 and 1.0 ─────────────────────────
+    # Note: projectRate is intentionally excluded here — it is validated with
+    # tighter mortgage-specific bounds (0.001–0.25) in the project block below.
+    # Including it here with 0.0–1.0 bounds would produce duplicate errors.
     rate_fields = [
         "primaryCreditRate", "elsCreditRate",
-        "projectRate",
         "assetRatePerYear",
     ]
     for field in rate_fields:

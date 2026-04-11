@@ -5,8 +5,9 @@
   "IncomeList": [
     {
       "Name": "EmployeeSalary",
-      "Weight": 1.08,
-      "TypeOfEuro": 1
+      "Weight": 1.0,
+      "TypeOfEuro": 1,
+      "_note": "Weight corrected from 1.08 to 1.0. The previous 1.08 factor inflated the acquired back-cast income 8% above the client's declared gross salary, creating a structural inconsistency with the forward-cast which uses the tax engine starting from gross. If employer total cost (gross + employer social contributions, typically +25-30%) is ever needed as a simulation input, introduce a dedicated TypeOfEuro or a separate income type rather than a silent weight adjustment."
     },
     {
       "Name": "MealVouchers",
@@ -23,6 +24,18 @@
       "Weight": 1,
       "TypeOfEuro": 4,
       "_note": "LEGACY: 'Independant' is a misspelling of 'Independent'. The canonical income type for self-employed persons is 'SelfEmployedIncome'. This entry is retained for backward compatibility with any existing data that may reference this name. Do not create new clients with this type. Rename to 'SelfEmployedIncome' in client data migration when possible."
+    },
+    {
+      "Name": "SelfEmployedIncome",
+      "Weight": 1.0,
+      "TypeOfEuro": 1,
+      "_note": "Canonical income type for self-employed (independent) persons. Weight=1.0: the declared net professional income is used as-is; no gross-up is applied because SE clients declare net-of-contributions income. TypeOfEuro=1: standard gross-equivalent euro."
+    },
+    {
+      "Name": "CivilServant",
+      "Weight": 1.0,
+      "TypeOfEuro": 1,
+      "_note": "Income type for civil servants (fonctionnaires / ambtenaren). Weight=1.0: declared gross salary used as-is. Civil servant salaries are statutory and already reflect total remuneration. TypeOfEuro=1."
     },
     {
       "Name": "BenefitsUnemployment",
@@ -257,37 +270,6 @@
   "MortgageEquityFraction": 0.017,
   "_MortgageEquityFraction_source": "Belgian IRB bank residential mortgage equity: RWA density ~10% x total CET1 requirement ~16.6% (incl. SyRB 6% + CCyB 1%) = ~1.66% of notional. Source: ESRB Opinion Jun 2017, NBB macroprudential measures Apr 2024, KBC/Belfius SREP 2024 disclosures. SA banks should use 0.037 (35% RWA x ~10.6% capital rate). Previous value of 0.15 (15%) had no empirical basis.",
   "ObservedValuesList": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0.05439525,
     0.21263968,
     0.46810892,
@@ -535,6 +517,126 @@
       "FractionInvestment": 0.43
     },
     {
+      "AgeInYears": 50,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.5,
+      "FractionInvestment": 0.35
+    },
+    {
+      "AgeInYears": 50,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.003,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.48,
+      "FractionInvestment": 0.37
+    },
+    {
+      "AgeInYears": 50,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.025,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.46,
+      "FractionInvestment": 0.39
+    },
+    {
+      "AgeInYears": 50,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.096,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.44,
+      "FractionInvestment": 0.41
+    },
+    {
+      "AgeInYears": 50,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.315,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.42,
+      "FractionInvestment": 0.43
+    },
+    {
+      "AgeInYears": 55,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.5,
+      "FractionInvestment": 0.35
+    },
+    {
+      "AgeInYears": 55,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.002,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.48,
+      "FractionInvestment": 0.37
+    },
+    {
+      "AgeInYears": 55,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.022,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.46,
+      "FractionInvestment": 0.39
+    },
+    {
+      "AgeInYears": 55,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.088,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.44,
+      "FractionInvestment": 0.41
+    },
+    {
+      "AgeInYears": 55,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.31,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.42,
+      "FractionInvestment": 0.43
+    },
+    {
+      "AgeInYears": 65,
+      "TotalIncome": 2100.0,
+      "FractionAvailable": 0.0,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.5,
+      "FractionInvestment": 0.35
+    },
+    {
+      "AgeInYears": 65,
+      "TotalIncome": 2400.0,
+      "FractionAvailable": 0.001,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.48,
+      "FractionInvestment": 0.37
+    },
+    {
+      "AgeInYears": 65,
+      "TotalIncome": 3300.0,
+      "FractionAvailable": 0.019,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.46,
+      "FractionInvestment": 0.39
+    },
+    {
+      "AgeInYears": 65,
+      "TotalIncome": 5000.0,
+      "FractionAvailable": 0.08,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.44,
+      "FractionInvestment": 0.41
+    },
+    {
+      "AgeInYears": 65,
+      "TotalIncome": 999999999.99,
+      "FractionAvailable": 0.305,
+      "FractionCurrent": 0.15,
+      "FractionSavings": 0.42,
+      "FractionInvestment": 0.43
+    },
+    {
       "AgeInYears": 999,
       "TotalIncome": 2100.0,
       "FractionAvailable": 0.0,
@@ -575,12 +677,13 @@
       "FractionInvestment": 0.43
     }
   ],
-  "_ProfileList_note": "Universal scaffold — NBB/ECB household balance sheet calibration 2024. BE values identical (be.json may override with locally recalibrated fractions). Other countries inherit this until country-specific data is sourced.",
+  "_ProfileList_note": "Universal scaffold — NBB/ECB household balance sheet calibration 2024. Age brackets 50, 55, 65 added (interpolated from 45 and 999 anchor rows) to reduce miscalibration for clients aged 46+. The 999 catch-all now represents 66+ (post-retirement). Country-specific files may override with locally calibrated fractions.",
   "RentalPropertyMultiplier": 350.0,
   "_RentalPropertyMultiplier_note": "Monthly rent × this factor = estimated property value. Derived from gross rental yield: multiplier = 1200 / yield_pct. 350 = Belgian ~3.4% yield (StatBel/NBB 2024). Override per country: NL=340 (3.5%), DE=300 (4.0%), FR=333 (3.6%), GB=267 (4.5%), DK=320 (3.75%), LU=400 (3.0%).",
   "_CurrentAccountLiabilityRatePerYear_note": "Fallback overdraft penalty rate for countries without a dedicated country file. 5% is a conservative floor — real rates are typically 7-9% in Western Europe. Override per country: BE=0.07, NL=0.08, DE~0.075, FR~0.07. See config/countries/{cc}.json.",
   "_IncomeRetirementFraction_note": "Fallback second-pillar pension replacement fraction for countries without calibration. 20% is conservative (Belgian reference). Override per country: NL=0.40, DE~0.35, FR~0.25.",
   "_IncomeRetirementMinimum_note": "Fallback minimum second-pillar pension. €800 is Belgian reference. Override per country: NL=600, DE~500, FR~400.",
   "CostToLiveIncomeReference": 2000.0,
-  "_CostToLiveIncomeReference_note": "Monthly gross income (EUR) at which the cost-to-live savings-fraction sigmoid is anchored. The sigmoid was fitted against Belgian household data where €2 000/month approximates the 2024 minimum wage. Countries with structurally higher income levels must override this so the sigmoid evaluates in the correct region of its curve — without the override their clients are assigned an inflated cost-to-live fraction. Calibration guidance: set to approximately the country's statutory minimum monthly gross wage (or P25 gross income if minimum wage is not applicable). Reference values: BE=2000, NL=2200, DE=2100, FR=1800, LU=2900, DK=3200, GB=2000, SE=2400, NO=3400, AT=2000, CH=4000."
+  "_CostToLiveIncomeReference_note": "Monthly gross income (EUR) at which the cost-to-live savings-fraction sigmoid is anchored. The sigmoid was fitted against Belgian household data where €2 000/month approximates the 2024 minimum wage. Countries with structurally higher income levels must override this so the sigmoid evaluates in the correct region of its curve — without the override their clients are assigned an inflated cost-to-live fraction. Calibration guidance: set to approximately the country's statutory minimum monthly gross wage (or P25 gross income if minimum wage is not applicable). Reference values: BE=2000, NL=2200, DE=2100, FR=1800, LU=2900, DK=3200, GB=2000, SE=2400, NO=3400, AT=2000, CH=4000.",
+  "_ObservedValuesList_note": "31 leading zero entries removed (were causing a hard floor at the 30th percentile for all clients). This list represents the empirical raw-score distribution from the ICM development dataset. Each institution must replace this list with their own back-tested score distribution before go-live (see ScoreRescaleDivisor_calibration_note)."
 }

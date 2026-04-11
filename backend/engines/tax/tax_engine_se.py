@@ -98,8 +98,15 @@ _MONTHS: int = 12
 # ─────────────────────────────────────────────────────────────────────────────
 # Currency conversion — all public API amounts in EUR; internal calc in SEK
 _SEK_PER_EUR: float = 11.07
-# ECB annual average reference rate 2025 (Bundesbank publication, 2026-03-27)
-# Alternative: 11.43 (2024 average); use 11.07 for income-year 2025 consistency
+# ECB annual average reference rate for income year 2025 (Bundesbank, 2026-03-27).
+# NOTE: The shared CurrencyConverter singleton uses 11.62 as its April 2026 spot
+# fallback, creating an apparent ~5 % inconsistency (S28).  This is intentional:
+# the profession curve data was calibrated against 2025 income levels in SEK, so
+# the same 2025 annual average should be used here for bracket-lookup consistency.
+# The CurrencyConverter rate is only used for EUR↔SEK on profession curve monetary
+# fields; the tax engine uses its own rate for the tax bracket calculation.
+# If the architecture is ever unified, ensure both layers use the same rate for
+# the same tax year — do NOT simply adopt the CurrencyConverter spot rate here.
 
 # Municipal + county (region) income tax
 _KOMMUNALSKATT: float = 0.3241
@@ -194,7 +201,12 @@ def _grundavdrag_sek(ffi_annual_sek: float) -> float:
     Rounding: IL 63 kap. 2 § requires rounding UP to nearest 100 SEK.
 
     Note: The enhanced grundavdrag for persons 66+ (63 kap. 3a § IL, as amended
-    by SFS 2024:1131) is not implemented — the ICM does not receive age data.
+    by SFS 2024:1131) is not implemented in this engine.  The simulator does pass
+    age_in_years_decimal and the ICM therefore has the data needed to support it
+    (M29).  Implementing it requires the engine to accept an optional age parameter
+    and branch between the standard (under-66) and enhanced (66+) schedules.
+    Until then, Swedish clients over 66 receive a systematically lower net income
+    estimate than the tax law provides — typically EUR 50–150/month underestimate.
 
     Parameters
     ----------
@@ -237,8 +249,8 @@ def _jobbskatteavdrag_sek(ai_annual_sek: float, ga_sek: float) -> float:
     self-employed (on FFI = gross minus egenavgifter), as both constitute
     "arbetsinkomst" per IL 67 kap. 6 §.
 
-    Note: The higher credit for persons 66+ (67 kap. 8 § IL) is not implemented —
-    the ICM does not receive age data.
+    Note: The higher credit for persons 66+ (67 kap. 8 § IL) is not implemented
+    in this version (M29 — see _grundavdrag_sek docstring for context).
 
     Parameters
     ----------
@@ -361,6 +373,13 @@ def _net_monthly_from_annual(
     net_annual_sek      = annual_gross_sek - pension_fee_sek - social_annual_sek - net_tax
     net_monthly_sek_raw = round(net_annual_sek / _MONTHS, 2)
     floor_sek           = round(gross_monthly_sek * _NET_INCOME_FLOOR_RATE, 2)
+    # The floor in SEK is equivalent to gross_eur × 0.35 because the same
+    # _SEK_PER_EUR is used for both the incoming EUR→SEK conversion and the
+    # outgoing division.  This holds ONLY as long as a single rate is used
+    # consistently within one compute call (S31).  If a refactor ever applies
+    # different rates for the two conversions, move the floor to EUR instead:
+    #   floor_eur = round(gross_monthly_eur * _NET_INCOME_FLOOR_RATE, 2)
+    #   return max(round(net_monthly_sek_raw / _SEK_PER_EUR, 2), floor_eur)
     return max(net_monthly_sek_raw, floor_sek)
 
 
@@ -402,7 +421,9 @@ def compute_net_monthly(
     the jobbskatteavdrag and the pension-fee skattereduktion.
 
     The förhöjt grundavdrag for persons 66+ and the higher jobbskatteavdrag for
-    persons 66+ are not applied — the ICM does not receive birth-year data.
+    persons 66+ are not applied in this version (M29 — see _grundavdrag_sek
+    docstring). Age is available in the simulator; a future enhancement should
+    pass it through to enable the age-differentiated schedules.
     """
     it = income_type.strip().lower().replace(" ", "")
     if it not in _ALL_SUPPORTED:
