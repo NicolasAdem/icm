@@ -1,0 +1,184 @@
+[
+  {
+    "case_name": "young_employee_typical",
+    "case_description": "Male, 28yo, private-sector employee, €3,500/mth gross, no liabilities",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 76247.84,
+      "before_score": 11.8110361,
+      "before_assets": 1181103.61
+    },
+    "timeline_length": 26,
+    "error": null
+  },
+  {
+    "case_name": "high_income_professional",
+    "case_description": "Female, 35yo, private-sector employee, €7,000/mth gross, no liabilities",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 335369.65,
+      "before_score": 38.6914438,
+      "before_assets": 3869144.38
+    },
+    "timeline_length": 19,
+    "error": null
+  },
+  {
+    "case_name": "civil_servant_near_retirement",
+    "case_description": "Male, 62yo, civil servant, €4,200/mth gross, no liabilities",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 1715909.08,
+      "before_score": 19.1581518,
+      "before_assets": 1915815.18
+    },
+    "timeline_length": 22,
+    "error": null
+  },
+  {
+    "case_name": "self_employed_minimal",
+    "case_description": "Male, 32yo, self-employed, €3,000/mth gross, minimal savings",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 142942.86,
+      "before_score": -4.4154954,
+      "before_assets": -441549.54
+    },
+    "timeline_length": 25,
+    "error": null
+  },
+  {
+    "case_name": "young_mortgage_heavy",
+    "case_description": "Male, 30yo, employee, €3,500/mth gross, €240k mortgage",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 126080.42,
+      "before_score": 3.9145581,
+      "before_assets": 391455.81
+    },
+    "timeline_length": 49,
+    "error": null
+  },
+  {
+    "case_name": "minimum_wage",
+    "case_description": "Female, 26yo, employee, €1,955/mth gross (Belgian min. wage 2024), no savings",
+    "anomalies": [
+      {
+        "test_name": "zero_pension_trajectory",
+        "case_description": "Female, 26yo, employee, €1,955/mth gross (Belgian min. wage 2024), no savings",
+        "anomaly_description": "Savings collapses to €0 post-retirement for EMPLOYEE PRIVATE SECTOR. Expected pension income (IncomeRetirementFraction × pre-retirement income) is not sustaining the cost-to-live.",
+        "snapshot_values": {
+          "post_retirement_snapshots": [
+            {
+              "label": "BeforeAtAge75",
+              "assets": -392368.56,
+              "liabilities": 0.0,
+              "net": -392368.56,
+              "savings": 0.0,
+              "investments": 0.0,
+              "group_ins": 0.0,
+              "score": -3.9236855999999998
+            }
+          ]
+        },
+        "responsible_parameter": "IncomeRetirementFraction in parameters.json — or profession's IncomeWhenRetired minimum floor is set too low.",
+        "proposed_fix": "Verify IncomeRetirementFraction ≥ 0.55 (Belgian first-pillar ~60%). Check that the profession entry in ProfessionList carries IncomeWhenRetired > 0 as an absolute floor.",
+        "severity": "WARNING"
+      }
+    ],
+    "summary": {
+      "acquired_assets": 6627.76,
+      "before_score": -8.6287032,
+      "before_assets": -862870.32
+    },
+    "timeline_length": 30,
+    "error": null
+  },
+  {
+    "case_name": "near_retirement_no_savings",
+    "case_description": "Male, 64yo, employee, €3,800/mth gross, very low savings",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 1203745.38,
+      "before_score": 13.165078300000001,
+      "before_assets": 1316507.83
+    },
+    "timeline_length": 26,
+    "error": null
+  },
+  {
+    "case_name": "high_group_insurance_profession",
+    "case_description": "Male, 40yo, employee, €5,000/mth gross, testing GI growth trajectory",
+    "anomalies": [],
+    "summary": {
+      "acquired_assets": 578918.27,
+      "before_score": 22.279919500000002,
+      "before_assets": 2227991.95
+    },
+    "timeline_length": 26,
+    "error": null
+  },
+  {
+    "case_name": "part_time_low_income",
+    "case_description": "Female, 29yo, employee, €1,200/mth gross (part-time), no savings",
+    "anomalies": [
+      {
+        "test_name": "negative_assets_young",
+        "case_description": "Female, 29yo, employee, €1,200/mth gross (part-time), no savings",
+        "anomaly_description": "Total assets = €-5,316 at age 30 for EMPLOYEE PRIVATE SECTOR earning €1200/mth gross. Sustained negative assets at this age indicate the CTL or income net conversion is miscalibrated.",
+        "snapshot_values": {
+          "label": "BeforeAtAge30",
+          "age": 30.0,
+          "assets": -5316.5,
+          "net": -5316.5
+        },
+        "responsible_parameter": "CostToLiveInMonthMinimumGrowthPerYear or IncomeList[...].Weight — cost-to-live likely exceeds net income; check CTL base amount vs. income weight.",
+        "proposed_fix": "Increase IncomeList weight by ~5% OR reduce CostToLiveInMonthBase. Alternatively verify that the profession's net income is computed correctly by the tax engine or weight fallback.",
+        "severity": "CRITICAL"
+      },
+      {
+        "test_name": "negative_assets_young",
+        "case_description": "Female, 29yo, employee, €1,200/mth gross (part-time), no savings",
+        "anomaly_description": "Total assets = €-70,242 at age 40 for EMPLOYEE PRIVATE SECTOR earning €1200/mth gross. Sustained negative assets at this age indicate the CTL or income net conversion is miscalibrated.",
+        "snapshot_values": {
+          "label": "BeforeAtAge40",
+          "age": 40.0,
+          "assets": -70241.93,
+          "net": -70241.93
+        },
+        "responsible_parameter": "CostToLiveInMonthMinimumGrowthPerYear or IncomeList[...].Weight — cost-to-live likely exceeds net income; check CTL base amount vs. income weight.",
+        "proposed_fix": "Increase IncomeList weight by ~5% OR reduce CostToLiveInMonthBase. Alternatively verify that the profession's net income is computed correctly by the tax engine or weight fallback.",
+        "severity": "CRITICAL"
+      },
+      {
+        "test_name": "zero_pension_trajectory",
+        "case_description": "Female, 29yo, employee, €1,200/mth gross (part-time), no savings",
+        "anomaly_description": "Savings collapses to €0 post-retirement for EMPLOYEE PRIVATE SECTOR. Expected pension income (IncomeRetirementFraction × pre-retirement income) is not sustaining the cost-to-live.",
+        "snapshot_values": {
+          "post_retirement_snapshots": [
+            {
+              "label": "BeforeAtAge75",
+              "assets": -767155.52,
+              "liabilities": 0.0,
+              "net": -767155.52,
+              "savings": 0.0,
+              "investments": 0.0,
+              "group_ins": 0.0,
+              "score": -7.6715552
+            }
+          ]
+        },
+        "responsible_parameter": "IncomeRetirementFraction in parameters.json — or profession's IncomeWhenRetired minimum floor is set too low.",
+        "proposed_fix": "Verify IncomeRetirementFraction ≥ 0.55 (Belgian first-pillar ~60%). Check that the profession entry in ProfessionList carries IncomeWhenRetired > 0 as an absolute floor.",
+        "severity": "WARNING"
+      }
+    ],
+    "summary": {
+      "acquired_assets": -12251.41,
+      "before_score": -12.624957199999999,
+      "before_assets": -1262495.72
+    },
+    "timeline_length": 31,
+    "error": null
+  }
+]

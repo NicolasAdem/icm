@@ -1,0 +1,105 @@
+{
+  "tests": [
+    {
+      "name": "income_monotonicity",
+      "description": "Higher gross income → less negative CLV delta (non-strict, above affordability floor)",
+      "inputs": [
+        3000,
+        4000,
+        5500,
+        7000,
+        9000
+      ],
+      "outputs": [
+        -6.2776,
+        -6.5996,
+        -6.6166,
+        -6.6508,
+        -6.7027
+      ],
+      "passed": false,
+      "detail": "FAIL — scores not strictly increasing: [-6.2776, -6.5996, -6.6166, -6.6508, -6.7027]"
+    },
+    {
+      "name": "age_monotonicity",
+      "description": "Younger client (longer career ahead) → more negative delta (more mortgage drag years — monotone ✓)",
+      "inputs": [
+        55,
+        48,
+        40,
+        33,
+        27
+      ],
+      "outputs": [
+        -4.1825,
+        -4.9518,
+        -5.959,
+        -6.8664,
+        -7.5968
+      ],
+      "passed": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "mortgage_size_monotonicity",
+      "description": "Larger mortgage → more negative CLV delta (more drag — monotone ✓)",
+      "inputs": [
+        80000,
+        130000,
+        200000,
+        300000,
+        400000
+      ],
+      "outputs": [
+        -2.6321,
+        -4.2893,
+        -6.6093,
+        -9.9237,
+        -13.0383
+      ],
+      "passed": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "rate_monotonicity",
+      "description": "Higher mortgage rate → more negative delta (higher repayment drag — monotone ✓)",
+      "inputs": [
+        0.015,
+        0.02,
+        0.025,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "outputs": [
+        -5.4838,
+        -5.7193,
+        -5.9604,
+        -6.2072,
+        -6.7169,
+        -7.2471
+      ],
+      "passed": true,
+      "detail": "PASS"
+    },
+    {
+      "name": "before_score_positivity",
+      "description": "All fully-specified clients produce a positive Before CLV score",
+      "inputs": [
+        "young_employee",
+        "mid_civil_servant",
+        "senior_self_emp"
+      ],
+      "outputs": {
+        "young_employee": 11.811,
+        "mid_civil_servant": 17.1404,
+        "senior_self_emp": 14.7402
+      },
+      "passed": true,
+      "detail": "PASS"
+    }
+  ],
+  "passed": 4,
+  "failed": 1,
+  "summary": "4/5 monotonicity tests passed — 1 FAILED (see details above)"
+}

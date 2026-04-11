@@ -1,0 +1,202 @@
+{
+  "country": "BE",
+  "params_file": "icm\\config\\parameters.json",
+  "residual_signals": {
+    "overall_bias_pct": 1032.34,
+    "bias_pct_EMPLOYEE PRIVATE SECTOR": 1057.52
+  },
+  "findings": [
+    {
+      "parameter": "DiscountRatePerYear",
+      "description": "Bank's internal discount / cost-of-capital rate",
+      "current": 0.08,
+      "benchmark": 0.08,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.08,
+      "source": "ECB long-run average ROE for Belgian banks 6.5–9%; WACC with 12% CET1 cost of equity ≈ 8%. ECB Statistical Data Warehouse, 2024.",
+      "range": [
+        0.07,
+        0.1
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "IncomeOtherGrowthPerYear",
+      "description": "Annual growth rate for non-professional income streams",
+      "current": 0.025,
+      "benchmark": 0.025,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.025,
+      "source": "Eurostat HICP Belgium 2024: 3.8% headline; core 3.1%. SPF Economie wage growth index 2023-24 avg: 4.1% nominal, 0.3% real. Conservative forward 2025 estimate: 2.5%.",
+      "range": [
+        0.02,
+        0.03
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "ProfessionList[EMPLOYEE PRIVATE SECTOR].IncomeGrowthPerYear",
+      "description": "Annual gross income growth for private-sector employees",
+      "current": 0.02,
+      "benchmark": 0.028,
+      "deviation_pct": -28.6,
+      "flagged": true,
+      "flag_reason": "Current (0.0200) deviates -28.6% from benchmark (0.0280)",
+      "proposed": 0.028,
+      "source": "FOD Economie / Statbel wage survey 2023: +3.8% nominal. CCE (Conseil Central de l'Économie) 2024 norm: 0% real. Long-run OECD Belgium real wage growth 0.6%/yr + CPI 2.2% = 2.8%. Statbel 'Enquête sur les forces de travail' 2024.",
+      "range": [
+        0.022,
+        0.035
+      ],
+      "residual_note": "Back-test overall bias: +1032.3% → implied income growth adjustment ≈ -0.2065"
+    },
+    {
+      "parameter": "ProfessionList[CIVIL SERVANT].IncomeGrowthPerYear",
+      "description": "Annual gross income growth for civil servants",
+      "current": null,
+      "benchmark": 0.022,
+      "deviation_pct": null,
+      "flagged": true,
+      "flag_reason": "Parameter not found in parameters.json",
+      "proposed": 0.022,
+      "source": "FPS Finance / BFPG index adjustment: automatic indexation tied to health index. 2024 Belgian health-index increase: 2.17%. OECD Government at a Glance 2023: Belgium public sector nominal wage +2.3%.",
+      "range": [
+        0.018,
+        0.028
+      ]
+    },
+    {
+      "parameter": "ProfessionList[SELF-EMPLOYED].IncomeGrowthPerYear",
+      "description": "Annual gross income growth for self-employed",
+      "current": null,
+      "benchmark": 0.031,
+      "deviation_pct": null,
+      "flagged": true,
+      "flag_reason": "Parameter not found in parameters.json",
+      "proposed": 0.031,
+      "source": "UNIZO/NIZO survey 2024: self-employed revenue growth +3.5% nominal. ITAA (Institute of Tax Advisors) sector report 2023: +2.8%. Average of two surveys ≈ 3.15%.",
+      "range": [
+        0.02,
+        0.045
+      ]
+    },
+    {
+      "parameter": "CostToLiveInMonthMinimumGrowthPerYear",
+      "description": "Minimum annual growth rate for cost-of-living",
+      "current": 0.028,
+      "benchmark": 0.028,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.028,
+      "source": "NBB Quarterly Bulletin 2024 Q4: Belgian core HICP 3.1% (2024), forecast 2.6% (2025). Health index 2024: +2.17%. Conservative blended 2025 estimate: 2.8%.",
+      "range": [
+        0.02,
+        0.04
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "IncomeList[EmployeeSalary].Weight",
+      "description": "Gross-to-net multiplier for employee salary (weight-based fallback)",
+      "current": 1.0,
+      "benchmark": 0.675,
+      "deviation_pct": 48.1,
+      "flagged": true,
+      "flag_reason": "Current (1.0000) deviates +48.1% from benchmark (0.6750)",
+      "proposed": 0.675,
+      "source": "SPF Finances 2024 tax simulator: at €3,500/mth gross, NSSO employee contribution 13.07% = €457, PIT+municipal ≈ €710. Net ≈ €2,333 = 66.7%. At €4,500 gross: net ≈ €2,950 = 65.6%. Blended middle-income estimate: 67.5%.",
+      "range": [
+        0.6,
+        0.72
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "IncomeList[SelfEmployedIncome].Weight",
+      "description": "Gross-to-net multiplier for self-employed income (weight-based fallback)",
+      "current": 1.0,
+      "benchmark": 0.62,
+      "deviation_pct": 61.3,
+      "flagged": true,
+      "flag_reason": "Current (1.0000) deviates +61.3% from benchmark (0.6200)",
+      "proposed": 0.62,
+      "source": "INASTI/RSVZ 2024 guide: SE principal contribution ≈ 20.5% on net taxable, applied to gross ≈ 13-16% effective on gross + PIT 30-45%. ITAA simulation for €60k/yr gross: net ≈ €37,200 = 62.0%.",
+      "range": [
+        0.55,
+        0.68
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "MortgageEquityFraction",
+      "description": "CET1 equity fraction allocated per mortgage euro (IRB)",
+      "current": 0.017,
+      "benchmark": 0.017,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.017,
+      "source": "NBB Macroprudential Framework Note April 2024: RWA density for Belgian mortgage portfolios ≈ 10-12% under IRB. CET1 ratio requirement incl. SyRB (1.5%) + CCyB (0.5%) = ~15-16.6%. Equity fraction = 10.5% × 16% = 1.68% → rounded to 1.7%. ESRB Opinion June 2017 for IRB banks.",
+      "range": [
+        0.014,
+        0.022
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "MortgageOperationalExpenseFraction",
+      "description": "Operational cost fraction of mortgage notional",
+      "current": 0.001,
+      "benchmark": 0.001,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.001,
+      "source": "BBA / Febelfin cost benchmarking 2023: origination + servicing cost for standard Belgian residential mortgage ≈ €1,500-€2,000 on a €200k loan = 0.75-1.0%. Using 0.1% as annual rate is consistent with an 8-10 year average duration assumption.",
+      "range": [
+        0.0005,
+        0.002
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "IncomeRetirementFraction",
+      "description": "Fraction of pre-retirement professional income received as pension",
+      "current": 0.6,
+      "benchmark": 0.6,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.6,
+      "source": "OECD Pensions at a Glance 2023: Belgian net pension replacement rate = 66%. Pensioenbarometer FPS Social Security 2024: legal pension ≈ 56% gross, 66% net at median career. Using 60% as conservative gross fraction.",
+      "range": [
+        0.5,
+        0.7
+      ],
+      "residual_note": null
+    },
+    {
+      "parameter": "ProfessionList[EMPLOYEE PRIVATE SECTOR].GroupInsuranceEmployerFraction",
+      "description": "Employer group-insurance contribution as fraction of gross salary",
+      "current": 0.05,
+      "benchmark": 0.05,
+      "deviation_pct": 0.0,
+      "flagged": false,
+      "flag_reason": null,
+      "proposed": 0.05,
+      "source": "Agoria sector CLA 2023-24: employer group-insurance contribution typically 3-7% of gross salary depending on sector and scale. HRSE/SD Worx benchmark 2024: median = 5.0%. ING / Belfius standard benefit package ≈ 5% employer contribution.",
+      "range": [
+        0.03,
+        0.08
+      ],
+      "residual_note": null
+    }
+  ],
+  "flagged_count": 5,
+  "total_reviewed": 12
+}

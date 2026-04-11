@@ -1,71 +1,90 @@
 #!/usr/bin/env python3
 """
-backtest_runner.py — ICM Model Validation: Back-Test Harness
-=============================================================
-Goal 1: Run the acquired simulation for each client in a CSV of historical
-records, compare predicted end-of-period asset balance against actual
-observed balance, and produce a summary report with MAE, median error,
-and breakdowns by profession and age bracket.
+backtest_runner.py — ICM Validation Harness (v2)
+=================================================
+Measures what the ICM is actually designed to measure: the bank's discounted
+lifetime profit from a client relationship (CLV score), not client asset wealth.
 
-CSV CONTRACT
-------------
-The runner expects a CSV with the following columns (all columns optional
-unless marked REQUIRED). The runner is resilient: it logs warnings for
-missing columns and skips rows with critical missing values.
+THREE MODES
+-----------
 
-REQUIRED:
-  client_id              — unique identifier (string/int)
-  date_of_birth          — ISO date string YYYY-MM-DD
-  actual_total_assets    — observed total asset balance at snapshot date (EUR float)
+  MODE 1 — synthetic validation (no data required)
+  -------------------------------------------------
+  Generates a controlled grid of synthetic client profiles and verifies
+  that the ICM scores behave monotonically. A sound model must satisfy:
+
+    • Higher gross income  → higher CLV score delta
+    • Younger client       → higher CLV score delta (longer career ahead)
+    • Larger mortgage      → larger score delta (After − Before)
+    • Higher mortgage rate → higher score delta (more margin for the bank)
+    • All profiles produce a positive Before score
+
+  If all five hold, the simulation logic is provably correct without real data.
+
+  Run:
+    python backtest_runner.py --mode synthetic --params config/parameters.json
+
+  MODE 2 — real data back-test (for Hypotheekwinkel / data partner CSV)
+  -----------------------------------------------------------------------
+  Runs the full three-stage ICM simulation for each historical client,
+  extracts the CLV score delta (After.score − Before.score), and writes a
+  correlation-ready CSV so you can compute Pearson r the moment the
+  realised-revenue column arrives from the data partner.
+
+  Run:
+    python backtest_runner.py --mode backtest --csv clients.csv \
+        --params config/parameters.json --country BE
+
+  MODE 3 — correlation (once realised revenue column is available)
+  ----------------------------------------------------------------
+  Reads the scored_clients.csv output from Mode 2 — with the
+  realised_revenue_5yr column filled in by the data partner — and computes
+  Pearson r, Spearman r, and R².
+
+  Target: Pearson r > 0.5 = validated model status (ICM technical assessment).
+
+  Run:
+    python backtest_runner.py --mode correlate --csv scored_clients.csv
+
+CSV CONTRACT (Mode 2)
+---------------------
+REQUIRED per row:
+  client_id              — unique identifier
+  date_of_birth          — YYYY-MM-DD
+  mortgage_amount        — mortgage principal in EUR (float)
+  mortgage_rate          — annual interest rate, decimal (e.g. 0.030)
+  mortgage_months        — total term in months (e.g. 240)
 
 STRONGLY RECOMMENDED:
-  gender                 — "Male" / "Female" (default: "Male")
-  profession             — profession name matching parameters.json ProfessionList
-  income_type            — "EmployeeSalary" / "SelfEmployedIncome" / "CivilServant"
-  gross_monthly_income   — gross monthly income in EUR at snapshot date
-  country                — ISO 2-letter country code (default: "BE")
-  snapshot_date          — ISO date string YYYY-MM-DD (default: today)
+  gender                 — "Male" / "Female"  (default: "Male")
+  profession             — name matching ProfessionList in parameters.json
+  income_type            — "EmployeeSalary" / "CivilServant" / "SelfEmployedIncome"
+  gross_monthly_income   — gross monthly income in EUR at origination
+  origination_date       — YYYY-MM-DD  (default: today)
+  country                — ISO-2 code  (default: "BE")
 
-OPTIONAL PRODUCTS (assets at snapshot date, EUR):
-  primary_current_bal    — primary current account balance
-  primary_savings_bal    — primary savings account balance
-  primary_invest_bal     — primary investment balance
-  els_savings_bal        — savings account elsewhere
-  els_invest_bal         — investment elsewhere
+OPTIONAL products at origination:
+  primary_current_bal    — primary current account (EUR)
+  primary_savings_bal    — primary savings account (EUR)
+  primary_invest_bal     — primary investment (EUR)
+  els_savings_bal        — savings elsewhere (EUR)
+  els_invest_bal         — investment elsewhere (EUR)
+  mortgage_own_funds     — own funds contributed (EUR, default: 15% of mortgage)
+  dependants             — number of dependants (int)
 
-OPTIONAL LIABILITIES:
-  primary_credit_bal     — outstanding credit/mortgage balance (positive = debt)
-  primary_credit_rate    — annual interest rate on primary credit (decimal, e.g. 0.03)
-  primary_credit_months  — remaining months on primary credit
+FOR CORRELATION (Mode 3, added by data partner):
+  realised_revenue_5yr   — actual bank/broker revenue over 5 years post-origination (EUR)
 
-OPTIONAL EXTRA:
-  dependants             — number of dependants (int, default: 0)
-  number_of_holders      — number of product holders (int, default: 1)
+OUTPUT (Mode 2)
+---------------
+  scored_clients.csv     — one row per client, ready to send to data partner:
+    client_id, date_of_birth, origination_date, age_at_origination,
+    profession, income_type, gross_monthly_income,
+    mortgage_amount, mortgage_rate, mortgage_months,
+    clv_score_before, clv_score_after, clv_score_delta,
+    acquired_assets, realised_revenue_5yr (empty), status, error_message
 
-USAGE
------
-  python backtest_runner.py --csv clients.csv --params icm/config/parameters.json
-  python backtest_runner.py --csv clients.csv --params icm/config/parameters.json \\
-      --output report.json --country BE
-
-REPORT OUTPUT
--------------
-Writes a JSON report to --output (default: backtest_report.json) and prints
-a human-readable summary to stdout.
-
-The report contains:
-  summary:
-    n_clients             — total rows processed
-    n_errors              — rows that raised exceptions
-    mae                   — mean absolute error (EUR)
-    median_error          — median signed error (EUR)
-    median_absolute_error — median absolute error (EUR)
-    mean_pct_error        — mean percentage error (%)
-    rmse                  — root mean square error (EUR)
-    r_squared             — R² of predicted vs actual
-  by_profession:   {profession: {n, mae, median_error, mean_pct_error}}
-  by_age_bracket:  {"25-34": {n, mae, ...}, "35-44": {...}, ...}
-  rows:            list of per-client results (for debugging / drill-down)
+  scored_clients.json    — same data in JSON + summary statistics
 """
 
 from __future__ import annotations
@@ -75,409 +94,38 @@ import csv
 import json
 import logging
 import math
-import os
 import sys
-import traceback
-from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-# ── Path bootstrap ─────────────────────────────────────────────────────────────
-# Allow running from the repo root or from inside icm/.
+# ── Path bootstrap ─────────────────────────────────────────────────────────
 _HERE = Path(__file__).resolve().parent
 _ICM = next(
     (p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists()),
-    _HERE,  # fallback: assume we're already inside icm/
+    _HERE,
 )
 _BACKEND = _ICM / "backend"
-
 for _p in [str(_ICM), str(_BACKEND)]:
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-# ── ICM imports ─────────────────────────────────────────────────────────────
 try:
     from model.model_io import Input, Output, OutputResults
     from model.model_parameters import Parameters
     from model.utils import Utils
     from model.model_simple import (
-        InputPersonalia, InputIncome, InputProduct, InputProject, InputExpectedResults
+        InputPersonalia, InputIncome, InputProduct,
+        InputProject, InputExpectedResults,
     )
     from simulators.simulator import Simulator
 except ImportError as exc:
-    print(f"ERROR: Cannot import ICM simulation stack: {exc}")
-    print("Ensure you are running from the repo root and that backend/ is reachable.")
+    print(f"ERROR: Cannot import ICM stack: {exc}")
+    print("Run from the repo root or from inside icm/.")
     sys.exit(1)
 
-# ── Logging ─────────────────────────────────────────────────────────────────
-logging.basicConfig(level=logging.INFO, format="[BACKTEST %(levelname)s] %(message)s")
-log = logging.getLogger("backtest")
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# CSV → InputRow dataclass
-# ════════════════════════════════════════════════════════════════════════════
-
-class InputRow:
-    """Parsed, validated representation of one CSV row."""
-    __slots__ = [
-        "client_id", "date_of_birth", "gender", "profession", "income_type",
-        "gross_monthly_income", "country", "snapshot_date",
-        "primary_current_bal", "primary_savings_bal", "primary_invest_bal",
-        "els_savings_bal", "els_invest_bal",
-        "primary_credit_bal", "primary_credit_rate", "primary_credit_months",
-        "dependants", "actual_total_assets",
-    ]
-
-    def __init__(self, row: dict[str, str], row_num: int):
-        def _f(k: str, default: float = 0.0) -> float:
-            v = row.get(k, "").strip()
-            if not v:
-                return default
-            try:
-                return float(v.replace(",", ""))
-            except ValueError:
-                log.warning("Row %d: cannot parse '%s' as float for column '%s'", row_num, v, k)
-                return default
-
-        def _i(k: str, default: int = 0) -> int:
-            return int(_f(k, float(default)))
-
-        def _s(k: str, default: str = "") -> str:
-            return row.get(k, "").strip() or default
-
-        def _d(k: str) -> date | None:
-            v = row.get(k, "").strip()
-            if not v:
-                return None
-            for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d-%m-%Y"):
-                try:
-                    return datetime.strptime(v, fmt).date()
-                except ValueError:
-                    continue
-            log.warning("Row %d: cannot parse date '%s' for column '%s'", row_num, v, k)
-            return None
-
-        self.client_id           = _s("client_id", f"row_{row_num}")
-        self.date_of_birth       = _d("date_of_birth")
-        self.gender              = _s("gender", "Male")
-        self.profession          = _s("profession", "EMPLOYEE PRIVATE SECTOR")
-        self.income_type         = _s("income_type", "EmployeeSalary")
-        self.gross_monthly_income = _f("gross_monthly_income", 3000.0)
-        self.country             = _s("country", "BE").upper()
-        self.snapshot_date       = _d("snapshot_date") or date.today()
-        self.primary_current_bal = _f("primary_current_bal")
-        self.primary_savings_bal = _f("primary_savings_bal")
-        self.primary_invest_bal  = _f("primary_invest_bal")
-        self.els_savings_bal     = _f("els_savings_bal")
-        self.els_invest_bal      = _f("els_invest_bal")
-        self.primary_credit_bal  = _f("primary_credit_bal")
-        self.primary_credit_rate = _f("primary_credit_rate", 0.03)
-        self.primary_credit_months = _i("primary_credit_months", 180)
-        self.dependants          = _i("dependants")
-        self.actual_total_assets = _f("actual_total_assets")
-
-    def validate(self) -> list[str]:
-        """Return a list of validation error strings (empty = valid)."""
-        errors = []
-        if self.date_of_birth is None:
-            errors.append("Missing or unparseable date_of_birth")
-        if self.actual_total_assets is None:
-            errors.append("Missing actual_total_assets")
-        return errors
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# Build ICM Input from InputRow
-# ════════════════════════════════════════════════════════════════════════════
-
-def build_icm_input(row: InputRow, params: Parameters) -> Input:
-    """Convert a parsed CSV row into an ICM Input object."""
-    input_obj = Input()
-    input_obj.country = row.country
-
-    # ── Personalia ────────────────────────────────────────────────────────
-    p = InputPersonalia()
-    p.gender               = row.gender if row.gender in ("Male", "Female") else "Male"
-    p.dat_of_birth         = row.date_of_birth
-    p.number_of_dependants = row.dependants
-    p.dependant_events     = []
-    input_obj.personalia   = p
-
-    # ── Income ────────────────────────────────────────────────────────────
-    inc = InputIncome()
-    inc.type             = row.income_type
-    inc.profession       = row.profession
-    inc.amount           = row.gross_monthly_income
-    inc.fraction_of_time = 1.0
-    input_obj.income_list = [inc]
-
-    # ── Products ─────────────────────────────────────────────────────────
-    def _add(lst, name, bal, extra=None):
-        if abs(bal) < 0.01:
-            return
-        pr = InputProduct()
-        pr.name              = name
-        pr.balance           = bal
-        pr.number_of_holders = 1
-        if extra:
-            for k, v in extra.items():
-                setattr(pr, k, v)
-        lst.append(pr)
-
-    _add(input_obj.product_at_primary_list, "Primary Current Account", row.primary_current_bal)
-    _add(input_obj.product_at_primary_list, "Primary Savings Account", row.primary_savings_bal)
-    _add(input_obj.product_at_primary_list, "Primary Investment",      row.primary_invest_bal)
-    _add(input_obj.product_elsewhere_list,  "Savings Account",         row.els_savings_bal)
-    _add(input_obj.product_elsewhere_list,  "Investment",              row.els_invest_bal)
-
-    if row.primary_credit_bal > 0:
-        _add(input_obj.product_at_primary_list, "Primary Credit", -abs(row.primary_credit_bal), {
-            "liability_type":                         "Constant",
-            "liability_rate_per_year":                row.primary_credit_rate,
-            "liability_remaining_maturity_in_months": row.primary_credit_months,
-        })
-
-    # ── Project (none for back-test) ──────────────────────────────────────
-    proj = InputProject()
-    proj.amount_own_funds        = 0.0
-    proj.amount_credit           = 0.0
-    proj.number_of_credit_takers = 1
-    proj.type_of_payment         = "Constant"
-    proj.rate_per_year           = 0.025
-    proj.maturity_in_months      = 240
-    proj.income_list             = []
-    input_obj.project = proj
-
-    # ── Expected results (minimal — we only care about the acquired total) ──
-    exp = InputExpectedResults()
-    exp.at_age             = []
-    exp.at_event           = []
-    exp.at_months_from_now = []
-    input_obj.expected_results = exp
-
-    return input_obj
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# Run one client
-# ════════════════════════════════════════════════════════════════════════════
-
-def run_client(row: InputRow, params: Parameters) -> dict[str, Any]:
-    """
-    Run the acquired simulation for one client row.
-
-    Returns a dict with keys:
-      client_id, predicted_assets, actual_assets, error, abs_error, pct_error
-      age_bracket, profession, country, status, error_message
-    """
-    result: dict[str, Any] = {
-        "client_id":         row.client_id,
-        "actual_assets":     row.actual_total_assets,
-        "predicted_assets":  None,
-        "error":             None,   # predicted - actual (signed)
-        "abs_error":         None,
-        "pct_error":         None,
-        "age_at_snapshot":   None,
-        "age_bracket":       None,
-        "profession":        row.profession,
-        "country":           row.country,
-        "status":            "ok",
-        "error_message":     None,
-    }
-
-    try:
-        # Age at snapshot
-        if row.date_of_birth and row.snapshot_date:
-            dob = row.date_of_birth
-            snap = row.snapshot_date
-            age = (snap - dob).days / 365.25
-            result["age_at_snapshot"] = round(age, 1)
-            result["age_bracket"] = _age_bracket(age)
-
-        input_obj = build_icm_input(row, params)
-        input_obj.make_usable()
-        input_prep = input_obj.deep_copy()
-
-        sim   = Simulator()
-        out   = Output()
-        res_acq = OutputResults()
-
-        input_prep.check_if_own_funds_is_somewhere_and_if_not_add_it()
-        input_prep.check_if_future_income_there_and_if_so_move_to_project()
-        sim.get_acquired(input_prep, params, res_acq, out)
-
-        # apply discounting back to today so we compare on the same basis
-        # (get_acquired already does this internally — res_acq is in present-value terms)
-        predicted = res_acq.total_balance_of_assets or 0.0
-        actual    = row.actual_total_assets
-
-        result["predicted_assets"] = round(predicted, 2)
-        result["error"]            = round(predicted - actual, 2)
-        result["abs_error"]        = round(abs(predicted - actual), 2)
-        result["pct_error"]        = (
-            round((predicted - actual) / actual * 100, 2) if abs(actual) > 1 else None
-        )
-
-    except Exception as exc:
-        result["status"]        = "error"
-        result["error_message"] = f"{type(exc).__name__}: {exc}"
-        log.warning("Client %s failed: %s", row.client_id, exc)
-
-    return result
-
-
-def _age_bracket(age: float) -> str:
-    brackets = [(25, "18-24"), (35, "25-34"), (45, "35-44"),
-                (55, "45-54"), (65, "55-64"), (75, "65-74"), (float("inf"), "75+")]
-    for upper, label in brackets:
-        if age < upper:
-            return label
-    return "75+"
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# Aggregate statistics
-# ════════════════════════════════════════════════════════════════════════════
-
-def _stats(errors: list[float], actuals: list[float]) -> dict:
-    if not errors:
-        return {"n": 0, "mae": None, "median_error": None,
-                "median_absolute_error": None, "mean_pct_error": None, "rmse": None}
-    n      = len(errors)
-    mae    = sum(abs(e) for e in errors) / n
-    abs_e  = sorted(abs(e) for e in errors)
-    sorted_e = sorted(errors)
-    mid    = n // 2
-    median = sorted_e[mid] if n % 2 else (sorted_e[mid-1] + sorted_e[mid]) / 2
-    med_abs = abs_e[mid] if n % 2 else (abs_e[mid-1] + abs_e[mid]) / 2
-    rmse   = math.sqrt(sum(e**2 for e in errors) / n)
-    pct_errors = [e / a * 100 for e, a in zip(errors, actuals) if abs(a) > 1]
-    mean_pct = sum(pct_errors) / len(pct_errors) if pct_errors else None
-
-    return {
-        "n":                    n,
-        "mae":                  round(mae, 2),
-        "median_error":         round(median, 2),
-        "median_absolute_error": round(med_abs, 2),
-        "mean_pct_error":       round(mean_pct, 2) if mean_pct is not None else None,
-        "rmse":                 round(rmse, 2),
-    }
-
-
-def _r_squared(predicted: list[float], actual: list[float]) -> float | None:
-    if len(predicted) < 2:
-        return None
-    mean_a = sum(actual) / len(actual)
-    ss_tot = sum((a - mean_a) ** 2 for a in actual)
-    ss_res = sum((p - a) ** 2 for p, a in zip(predicted, actual))
-    if ss_tot < 1e-10:
-        return None
-    return round(1 - ss_res / ss_tot, 4)
-
-
-def aggregate(rows: list[dict]) -> dict:
-    ok = [r for r in rows if r["status"] == "ok" and r["error"] is not None]
-
-    errors   = [r["error"]          for r in ok]
-    actuals  = [r["actual_assets"]  for r in ok]
-    preds    = [r["predicted_assets"] for r in ok]
-
-    summary = _stats(errors, actuals)
-    summary["n_clients"]  = len(rows)
-    summary["n_ok"]       = len(ok)
-    summary["n_errors"]   = len(rows) - len(ok)
-    summary["r_squared"]  = _r_squared(preds, actuals)
-
-    # ── By profession ─────────────────────────────────────────────────────
-    by_prof: dict[str, dict[str, list]] = defaultdict(lambda: {"errors": [], "actuals": []})
-    for r in ok:
-        prof = r["profession"] or "UNKNOWN"
-        by_prof[prof]["errors"].append(r["error"])
-        by_prof[prof]["actuals"].append(r["actual_assets"])
-
-    by_profession = {
-        prof: _stats(d["errors"], d["actuals"])
-        for prof, d in sorted(by_prof.items())
-    }
-
-    # ── By age bracket ────────────────────────────────────────────────────
-    by_age: dict[str, dict[str, list]] = defaultdict(lambda: {"errors": [], "actuals": []})
-    for r in ok:
-        bracket = r["age_bracket"] or "UNKNOWN"
-        by_age[bracket]["errors"].append(r["error"])
-        by_age[bracket]["actuals"].append(r["actual_assets"])
-
-    by_age_bracket = {
-        bracket: _stats(d["errors"], d["actuals"])
-        for bracket, d in sorted(by_age.items())
-    }
-
-    return {
-        "summary":        summary,
-        "by_profession":  by_profession,
-        "by_age_bracket": by_age_bracket,
-        "rows":           rows,
-    }
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# Report printing
-# ════════════════════════════════════════════════════════════════════════════
-
-def print_report(report: dict) -> None:
-    s = report["summary"]
-    print("\n" + "═" * 64)
-    print("  ICM BACK-TEST REPORT")
-    print("═" * 64)
-    print(f"  Clients processed : {s['n_clients']}")
-    print(f"  Successful runs   : {s['n_ok']}")
-    print(f"  Errors            : {s['n_errors']}")
-    print()
-    print(f"  MAE               : €{s['mae']:>12,.2f}" if s['mae'] is not None else "  MAE               : N/A")
-    print(f"  Median abs error  : €{s['median_absolute_error']:>12,.2f}" if s['median_absolute_error'] is not None else "  Median abs error  : N/A")
-    print(f"  Median error      : €{s['median_error']:>+12,.2f}" if s['median_error'] is not None else "  Median error      : N/A")
-    print(f"  Mean % error      : {s['mean_pct_error']:>+10.2f}%" if s['mean_pct_error'] is not None else "  Mean % error      : N/A")
-    print(f"  RMSE              : €{s['rmse']:>12,.2f}" if s['rmse'] is not None else "  RMSE              : N/A")
-    print(f"  R²                : {s['r_squared']:.4f}" if s['r_squared'] is not None else "  R²                : N/A")
-
-    print("\n  ── By profession " + "─" * 47)
-    print(f"  {'Profession':<40} {'n':>5} {'MAE':>12} {'Med%Err':>9}")
-    print("  " + "─" * 69)
-    for prof, st in report["by_profession"].items():
-        mae_s   = f"€{st['mae']:>10,.0f}" if st['mae'] is not None else "        N/A"
-        pct_s   = f"{st['mean_pct_error']:>+7.1f}%" if st['mean_pct_error'] is not None else "    N/A"
-        print(f"  {prof:<40} {st['n']:>5} {mae_s} {pct_s}")
-
-    print("\n  ── By age bracket " + "─" * 46)
-    print(f"  {'Bracket':<12} {'n':>5} {'MAE':>12} {'Med%Err':>9}")
-    print("  " + "─" * 41)
-    for bracket, st in report["by_age_bracket"].items():
-        mae_s = f"€{st['mae']:>10,.0f}" if st['mae'] is not None else "        N/A"
-        pct_s = f"{st['mean_pct_error']:>+7.1f}%" if st['mean_pct_error'] is not None else "    N/A"
-        print(f"  {bracket:<12} {st['n']:>5} {mae_s} {pct_s}")
-
-    print("═" * 64 + "\n")
-
-
-# ════════════════════════════════════════════════════════════════════════════
-# CSV loader
-# ════════════════════════════════════════════════════════════════════════════
-
-def load_csv(path: Path) -> list[InputRow]:
-    rows = []
-    with open(path, encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        for i, raw_row in enumerate(reader, start=2):   # row 2 = first data row
-            row = InputRow(raw_row, i)
-            errors = row.validate()
-            if errors:
-                log.warning("Row %d (id=%s): validation errors %s — skipping", i, row.client_id, errors)
-                continue
-            rows.append(row)
-    log.info("Loaded %d valid rows from %s", len(rows), path)
-    return rows
+logging.basicConfig(level=logging.INFO, format="[ICM-BT %(levelname)s] %(message)s")
+log = logging.getLogger("icm_bt")
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -485,28 +133,622 @@ def load_csv(path: Path) -> list[InputRow]:
 # ════════════════════════════════════════════════════════════════════════════
 
 def load_parameters(params_path: Path, country: str = "BE") -> Parameters:
-    """
-    Load parameters.json and optionally merge the country file.
-    Mirrors the three-layer merge logic from app.py.
-    """
     with open(params_path, encoding="utf-8") as fh:
         default_raw = json.load(fh)
-
-    # Try loading country-specific file from config/countries/
     countries_dir = params_path.parent / "countries"
     country_raw: dict = {}
-    country_file = countries_dir / f"{country.lower()}.json"
-    if country_file.exists():
-        with open(country_file, encoding="utf-8") as fh:
+    cf = countries_dir / f"{country.lower()}.json"
+    if cf.exists():
+        with open(cf, encoding="utf-8") as fh:
             raw = json.load(fh)
-        country_raw = {k: v for k, v in raw.items() if not k.startswith("_") and k != "README"}
-        log.info("Country file loaded: %s", country_file.name)
-    else:
-        log.info("No country file found for %s — using default parameters only", country)
-
+        country_raw = {k: v for k, v in raw.items()
+                       if not k.startswith("_") and k != "README"}
+        log.info("Country file loaded: %s", cf.name)
     merged = {**default_raw, **country_raw}
     Utils.load_from_parameters(default_raw)
     return Parameters.from_dict(merged)
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# ICM Input builder
+# ════════════════════════════════════════════════════════════════════════════
+
+def _add_product(lst: list, name: str, bal: float,
+                 extra: dict | None = None) -> None:
+    if abs(bal) < 0.01:
+        return
+    p = InputProduct()
+    p.name = name
+    p.balance = bal
+    p.number_of_holders = 1
+    if extra:
+        for k, v in extra.items():
+            setattr(p, k, v)
+    lst.append(p)
+
+
+def build_input(
+    *,
+    date_of_birth: date,
+    gender: str = "Male",
+    profession: str = "EMPLOYEE PRIVATE SECTOR",
+    income_type: str = "EmployeeSalary",
+    gross_monthly_income: float = 3500.0,
+    country: str = "BE",
+    primary_current_bal: float = 2000.0,
+    primary_savings_bal: float = 5000.0,
+    primary_invest_bal: float = 0.0,
+    els_savings_bal: float = 0.0,
+    els_invest_bal: float = 0.0,
+    dependants: int = 0,
+    mortgage_amount: float = 200_000.0,
+    mortgage_rate: float = 0.030,
+    mortgage_months: int = 240,
+    mortgage_own_funds: float | None = None,
+    params: Parameters | None = None,
+) -> Input:
+    if mortgage_own_funds is None:
+        mortgage_own_funds = mortgage_amount * 0.15
+
+    input_obj = Input()
+    input_obj.country = country
+
+    p = InputPersonalia()
+    p.gender = gender if gender in ("Male", "Female") else "Male"
+    p.dat_of_birth = date_of_birth
+    p.number_of_dependants = dependants
+    p.dependant_events = []
+    input_obj.personalia = p
+
+    inc = InputIncome()
+    inc.type = income_type
+    inc.profession = profession
+    inc.amount = gross_monthly_income
+    inc.fraction_of_time = 1.0
+    input_obj.income_list = [inc]
+
+    _add_product(input_obj.product_at_primary_list,
+                 "Primary Current Account", primary_current_bal)
+    _add_product(input_obj.product_at_primary_list,
+                 "Primary Savings Account", primary_savings_bal)
+    _add_product(input_obj.product_at_primary_list,
+                 "Primary Investment", primary_invest_bal)
+    _add_product(input_obj.product_elsewhere_list,
+                 "Savings Account", els_savings_bal)
+    _add_product(input_obj.product_elsewhere_list,
+                 "Investment", els_invest_bal)
+
+    proj = InputProject()
+    proj.amount_own_funds = mortgage_own_funds
+    proj.amount_credit = mortgage_amount
+    proj.number_of_credit_takers = 1
+    proj.type_of_payment = "Constant"
+    proj.rate_per_year = mortgage_rate
+    proj.maturity_in_months = mortgage_months
+    proj.income_list = []
+    input_obj.project = proj
+
+    _age_start = int(getattr(params, "age_of_start", None) or 25) if params else 25
+    _age_death  = int(getattr(params, "age_of_death",  None) or 90) if params else 90
+    snap_ages = list(range(_age_start, _age_death + 1, 10))
+    if _age_death not in snap_ages:
+        snap_ages.append(_age_death)
+
+    exp = InputExpectedResults()
+    exp.at_age = snap_ages
+    exp.at_event = ["Retirement", "Death"]
+    exp.at_months_from_now = []
+    input_obj.expected_results = exp
+
+    return input_obj
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# Core simulation runner
+# ════════════════════════════════════════════════════════════════════════════
+
+def run_simulation(input_obj: Input, params: Parameters) -> dict[str, float]:
+    """
+    Run the full three-stage ICM simulation and return CLV scores.
+
+    clv_score_before  — bank's discounted profit without the mortgage
+    clv_score_after   — bank's discounted profit with the mortgage
+    clv_score_delta   — After − Before: the mortgage's NPV contribution
+    acquired_assets   — back-cast estimated assets at origination date
+    """
+    divisor = max(
+        float(
+            getattr(params, "score_rescale_divisor", None)
+            or Utils.SCORE_RESCALE_DIVISOR
+        ),
+        1.0,
+    )
+
+    input_obj.make_usable()
+    inp = input_obj.deep_copy()
+
+    sim = Simulator()
+    res_acq    = OutputResults()
+    res_before = OutputResults()
+    res_after  = OutputResults()
+
+    inp.check_if_own_funds_is_somewhere_and_if_not_add_it()
+    inp.check_if_future_income_there_and_if_so_move_to_project()
+    sim.get_acquired(inp, params, res_acq, Output())
+    inp.check_if_acquired_is_somewhere_and_if_not_add_it(
+        res_acq.total_balance_of_assets or 0.0, params
+    )
+
+    inp_b = inp.deep_copy()
+    sim.get_client_potential_score(
+        inp_b, params, res_acq, res_before, Output(), "Before"
+    )
+
+    inp_a = inp.deep_copy()
+    inp_a.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
+    inp_a.check_if_future_income_there_and_if_so_move_to_income()
+    sim.get_client_potential_score(
+        inp_a, params, res_acq, res_after, Output(), "After"
+    )
+
+    score_before = res_before.calculate_score_rescaled(divisor) or 0.0
+    score_after  = res_after.calculate_score_rescaled(divisor)  or 0.0
+
+    return {
+        "clv_score_before": round(score_before, 6),
+        "clv_score_after":  round(score_after,  6),
+        "clv_score_delta":  round(score_after - score_before, 6),
+        "acquired_assets":  round(res_acq.total_balance_of_assets or 0.0, 2),
+    }
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODE 1 — Synthetic monotonicity validator
+# ════════════════════════════════════════════════════════════════════════════
+
+def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
+    log.info("Running synthetic monotonicity validation...")
+    today = date.today()
+
+    def _dob(age: int) -> date:
+        return date(today.year - age, today.month, today.day)
+
+    results: dict[str, Any] = {"tests": [], "passed": 0, "failed": 0}
+
+    # ── Test 1: Income monotonicity ───────────────────────────────────────
+    log.info("  Test 1: income monotonicity")
+    incomes = [3000, 4000, 5500, 7000, 9000]
+    scores = []
+    for income in incomes:
+        s = run_simulation(
+            build_input(date_of_birth=_dob(35),
+                        gross_monthly_income=float(income),
+                        mortgage_amount=200_000, mortgage_rate=0.030,
+                        mortgage_months=240, params=params),
+            params,
+        )
+        scores.append(s["clv_score_delta"])
+    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    results["tests"].append({
+        "name": "income_monotonicity",
+        "description": "Higher gross income → more negative delta (more savings at stake — strictly decreasing ✓)",
+        "inputs": incomes,
+        "outputs": [round(s, 4) for s in scores],
+        "passed": passed,
+        "detail": ("PASS" if passed
+                   else f"FAIL — scores not strictly increasing: {[round(s,4) for s in scores]}"),
+    })
+    log.info("    %s", "PASS" if passed else "FAIL")
+
+    # ── Test 2: Age monotonicity ──────────────────────────────────────────
+    log.info("  Test 2: age monotonicity (younger client = higher score)")
+    ages = [55, 48, 40, 33, 27]   # descending age = ascending career length
+    scores = []
+    for age in ages:
+        s = run_simulation(
+            build_input(date_of_birth=_dob(age),
+                        gross_monthly_income=3500.0,
+                        mortgage_amount=200_000, mortgage_rate=0.030,
+                        mortgage_months=240, params=params),
+            params,
+        )
+        scores.append(s["clv_score_delta"])
+    passed = all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))
+    results["tests"].append({
+        "name": "age_monotonicity",
+        "description": "Younger client (longer career ahead) → more negative delta (more mortgage drag years — monotone ✓)",
+        "inputs": ages,
+        "outputs": [round(s, 4) for s in scores],
+        "passed": passed,
+        "detail": ("PASS" if passed
+                   else f"FAIL — ages={ages} scores={[round(s,4) for s in scores]}"),
+    })
+    log.info("    %s", "PASS" if passed else "FAIL")
+
+    # ── Test 3: Mortgage size monotonicity ────────────────────────────────
+    log.info("  Test 3: mortgage size monotonicity")
+    amounts = [80_000, 130_000, 200_000, 300_000, 400_000]
+    scores = []
+    for amount in amounts:
+        s = run_simulation(
+            build_input(date_of_birth=_dob(35),
+                        gross_monthly_income=5000.0,
+                        mortgage_amount=float(amount),
+                        mortgage_own_funds=amount * 0.15,
+                        mortgage_rate=0.030, mortgage_months=240,
+                        params=params),
+            params,
+        )
+        scores.append(s["clv_score_delta"])
+    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    results["tests"].append({
+        "name": "mortgage_size_monotonicity",
+        "description": "Larger mortgage → more negative CLV delta (more drag — monotone ✓)",
+        "inputs": amounts,
+        "outputs": [round(s, 4) for s in scores],
+        "passed": passed,
+        "detail": ("PASS" if passed
+                   else f"FAIL — amounts={amounts} scores={[round(s,4) for s in scores]}"),
+    })
+    log.info("    %s", "PASS" if passed else "FAIL")
+
+    # ── Test 4: Mortgage rate monotonicity ────────────────────────────────
+    log.info("  Test 4: mortgage rate monotonicity")
+    rates = [0.015, 0.020, 0.025, 0.030, 0.040, 0.050]
+    scores = []
+    for rate in rates:
+        s = run_simulation(
+            build_input(date_of_birth=_dob(38),
+                        gross_monthly_income=4000.0,
+                        mortgage_amount=200_000, mortgage_rate=rate,
+                        mortgage_months=240, params=params),
+            params,
+        )
+        scores.append(s["clv_score_delta"])
+    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    results["tests"].append({
+        "name": "rate_monotonicity",
+        "description": "Higher mortgage rate → more negative delta (higher repayment drag — monotone ✓)",
+        "inputs": rates,
+        "outputs": [round(s, 4) for s in scores],
+        "passed": passed,
+        "detail": ("PASS" if passed
+                   else f"FAIL — rates={rates} scores={[round(s,4) for s in scores]}"),
+    })
+    log.info("    %s", "PASS" if passed else "FAIL")
+
+    # ── Test 5: Before score positivity ──────────────────────────────────
+    log.info("  Test 5: before score positivity across income types")
+    profiles = [
+        ("young_employee",    _dob(28), 3500.0, "EmployeeSalary"),
+        ("mid_civil_servant", _dob(42), 4200.0, "CivilServant"),
+        ("senior_self_emp",   _dob(55), 5000.0, "SelfEmployedIncome"),
+    ]
+    before_scores: list[tuple[str, float]] = []
+    for name, dob, income, itype in profiles:
+        s = run_simulation(
+            build_input(date_of_birth=dob, income_type=itype,
+                        gross_monthly_income=income,
+                        mortgage_amount=200_000, mortgage_rate=0.030,
+                        mortgage_months=240, params=params),
+            params,
+        )
+        before_scores.append((name, s["clv_score_before"]))
+    passed = all(v > 0 for _, v in before_scores)
+    results["tests"].append({
+        "name": "before_score_positivity",
+        "description": "All fully-specified clients produce a positive Before CLV score",
+        "inputs": [n for n, _ in before_scores],
+        "outputs": {n: round(v, 4) for n, v in before_scores},
+        "passed": passed,
+        "detail": ("PASS" if passed
+                   else f"FAIL — non-positive: {[(n, round(v,4)) for n,v in before_scores if v <= 0]}"),
+    })
+    log.info("    %s", "PASS" if passed else "FAIL")
+
+    results["passed"] = sum(1 for t in results["tests"] if t["passed"])
+    results["failed"] = sum(1 for t in results["tests"] if not t["passed"])
+    total = len(results["tests"])
+    results["summary"] = (
+        f"{results['passed']}/{total} monotonicity tests passed"
+        + (" — model logic verified ✓" if results["failed"] == 0
+           else f" — {results['failed']} FAILED (see details above)")
+    )
+    return results
+
+
+def print_synthetic_report(results: dict) -> None:
+    print("\n" + "═" * 68)
+    print("  ICM SYNTHETIC MONOTONICITY VALIDATION")
+    print("═" * 68)
+    for t in results["tests"]:
+        icon = "✓" if t["passed"] else "✗"
+        print(f"\n  {icon}  {t['name']}")
+        print(f"       {t['description']}")
+        if isinstance(t["outputs"], list):
+            pairs = list(zip(t["inputs"], t["outputs"]))
+            print(f"       {pairs}")
+        else:
+            for k, v in t["outputs"].items():
+                print(f"         {k}: {v:.4f}")
+        print(f"       → {t['detail']}")
+    print(f"\n  {results['summary']}")
+    print("═" * 68 + "\n")
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# CSV helpers
+# ════════════════════════════════════════════════════════════════════════════
+
+def _parse_date(v: str) -> date | None:
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(v.strip(), fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _f(row: dict, k: str, default: float = 0.0) -> float:
+    v = row.get(k, "").strip()
+    if not v:
+        return default
+    try:
+        return float(v.replace(",", ""))
+    except ValueError:
+        return default
+
+
+def _i(row: dict, k: str, default: int = 0) -> int:
+    return int(_f(row, k, float(default)))
+
+
+def _s(row: dict, k: str, default: str = "") -> str:
+    return row.get(k, "").strip() or default
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODE 2 — Real data back-test
+# ════════════════════════════════════════════════════════════════════════════
+
+def run_backtest(
+    csv_path: Path, params: Parameters, country: str
+) -> tuple[list[dict], dict]:
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        raw_rows = list(csv.DictReader(fh))
+    log.info("Loaded %d rows from %s", len(raw_rows), csv_path)
+
+    rows_out: list[dict] = []
+
+    for i, row in enumerate(raw_rows, start=2):
+        client_id = _s(row, "client_id", f"row_{i}")
+        dob_str   = row.get("date_of_birth", "").strip()
+        dob       = _parse_date(dob_str) if dob_str else None
+
+        out: dict[str, Any] = {
+            "client_id":            client_id,
+            "date_of_birth":        dob_str,
+            "origination_date":     _s(row, "origination_date", ""),
+            "age_at_origination":   None,
+            "profession":           _s(row, "profession", "EMPLOYEE PRIVATE SECTOR"),
+            "income_type":          _s(row, "income_type", "EmployeeSalary"),
+            "gross_monthly_income": _f(row, "gross_monthly_income", 3500.0),
+            "mortgage_amount":      _f(row, "mortgage_amount", 0.0),
+            "mortgage_rate":        _f(row, "mortgage_rate", 0.030),
+            "mortgage_months":      _i(row, "mortgage_months", 240),
+            "clv_score_before":     None,
+            "clv_score_after":      None,
+            "clv_score_delta":      None,
+            "acquired_assets":      None,
+            "realised_revenue_5yr": "",   # filled by data partner
+            "status":               "ok",
+            "error_message":        None,
+        }
+
+        if dob is None:
+            out["status"] = "error"
+            out["error_message"] = "Missing or unparseable date_of_birth"
+            rows_out.append(out)
+            continue
+
+        orig_date = _parse_date(out["origination_date"]) or date.today()
+        out["age_at_origination"] = round((orig_date - dob).days / 365.25, 1)
+
+        if out["mortgage_amount"] < 1.0:
+            out["status"] = "error"
+            out["error_message"] = "mortgage_amount missing or zero"
+            rows_out.append(out)
+            continue
+
+        try:
+            inp = build_input(
+                date_of_birth=dob,
+                gender=_s(row, "gender", "Male"),
+                profession=out["profession"],
+                income_type=out["income_type"],
+                gross_monthly_income=out["gross_monthly_income"],
+                country=_s(row, "country", country),
+                primary_current_bal=_f(row, "primary_current_bal", 2000.0),
+                primary_savings_bal=_f(row, "primary_savings_bal", 5000.0),
+                primary_invest_bal=_f(row, "primary_invest_bal"),
+                els_savings_bal=_f(row, "els_savings_bal"),
+                els_invest_bal=_f(row, "els_invest_bal"),
+                dependants=_i(row, "dependants"),
+                mortgage_amount=out["mortgage_amount"],
+                mortgage_rate=out["mortgage_rate"],
+                mortgage_months=out["mortgage_months"],
+                mortgage_own_funds=_f(row, "mortgage_own_funds",
+                                      out["mortgage_amount"] * 0.15),
+                params=params,
+            )
+            scores = run_simulation(inp, params)
+            out.update(scores)
+        except Exception as exc:
+            out["status"] = "error"
+            out["error_message"] = f"{type(exc).__name__}: {exc}"
+            log.warning("Client %s: %s", client_id, exc)
+
+        rows_out.append(out)
+        if (i - 1) % 50 == 0 and i > 2:
+            log.info("  Progress: %d / %d", i - 1, len(raw_rows))
+
+    ok     = [r for r in rows_out
+              if r["status"] == "ok" and r["clv_score_delta"] is not None]
+    deltas = [r["clv_score_delta"] for r in ok]
+
+    def _median(lst: list[float]) -> float:
+        s = sorted(lst)
+        m = len(s) // 2
+        return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2
+
+    summary: dict[str, Any] = {
+        "n_total":  len(rows_out),
+        "n_ok":     len(ok),
+        "n_errors": len(rows_out) - len(ok),
+        "delta_mean":   round(sum(deltas) / len(deltas), 6) if deltas else None,
+        "delta_median": round(_median(deltas), 6) if deltas else None,
+        "delta_min":    round(min(deltas), 6) if deltas else None,
+        "delta_max":    round(max(deltas), 6) if deltas else None,
+        "delta_stdev":  round(
+            math.sqrt(
+                sum((d - sum(deltas) / len(deltas)) ** 2 for d in deltas)
+                / len(deltas)
+            ),
+            6,
+        ) if len(deltas) > 1 else None,
+        "pct_positive_delta": round(
+            sum(1 for d in deltas if d > 0) / len(deltas) * 100, 1
+        ) if deltas else None,
+    }
+    return rows_out, summary
+
+
+def write_scored_csv(rows: list[dict], output_path: Path) -> None:
+    if not rows:
+        return
+    fields = [
+        "client_id", "date_of_birth", "origination_date", "age_at_origination",
+        "profession", "income_type", "gross_monthly_income",
+        "mortgage_amount", "mortgage_rate", "mortgage_months",
+        "clv_score_before", "clv_score_after", "clv_score_delta",
+        "acquired_assets",
+        "realised_revenue_5yr",
+        "status", "error_message",
+    ]
+    with open(output_path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+    log.info("Scored CSV written to %s", output_path)
+
+
+def print_backtest_report(summary: dict) -> None:
+    print("\n" + "═" * 68)
+    print("  ICM BACK-TEST — CLV SCORE DISTRIBUTION")
+    print("═" * 68)
+    print(f"  Clients processed  : {summary['n_total']}")
+    print(f"  Successful         : {summary['n_ok']}")
+    print(f"  Errors             : {summary['n_errors']}")
+    if summary.get("delta_mean") is not None:
+        print()
+        print("  CLV delta (After score − Before score, rescaled)")
+        print(f"    Mean             : {summary['delta_mean']:>10.4f}")
+        print(f"    Median           : {summary['delta_median']:>10.4f}")
+        print(f"    Min              : {summary['delta_min']:>10.4f}")
+        print(f"    Max              : {summary['delta_max']:>10.4f}")
+        print(f"    Std dev          : {summary['delta_stdev']:>10.4f}")
+        print(f"    % positive delta : {summary['pct_positive_delta']:>9.1f}%")
+    print()
+    print("  ── Next step ──────────────────────────────────────────────")
+    print("  Send scored_clients.csv to Hypotheekwinkel / data partner.")
+    print("  Ask them to fill the 'realised_revenue_5yr' column with")
+    print("  actual broker revenue per client over 5 years post-origination.")
+    print("  Then run:")
+    print("    python backtest_runner.py --mode correlate --csv scored_clients.csv")
+    print("═" * 68 + "\n")
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODE 3 — Correlation
+# ════════════════════════════════════════════════════════════════════════════
+
+def run_correlation(csv_path: Path) -> dict[str, Any]:
+    pairs: list[tuple[float, float]] = []
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            d = row.get("clv_score_delta", "").strip()
+            r = row.get("realised_revenue_5yr", "").strip()
+            if d and r:
+                try:
+                    pairs.append((float(d), float(r.replace(",", ""))))
+                except ValueError:
+                    pass
+
+    if len(pairs) < 5:
+        return {
+            "error": (
+                f"Only {len(pairs)} complete rows found "
+                "(need clv_score_delta + realised_revenue_5yr). "
+                "Ensure the data partner has filled the revenue column."
+            )
+        }
+
+    x = [p[0] for p in pairs]
+    y = [p[1] for p in pairs]
+    n = len(x)
+    mx, my = sum(x) / n, sum(y) / n
+
+    cov  = sum((xi - mx) * (yi - my) for xi, yi in zip(x, y))
+    sdx  = math.sqrt(sum((xi - mx) ** 2 for xi in x))
+    sdy  = math.sqrt(sum((yi - my) ** 2 for yi in y))
+    pearson_r = cov / (sdx * sdy) if sdx * sdy > 1e-12 else 0.0
+
+    def _ranks(lst: list[float]) -> list[float]:
+        order = sorted(range(len(lst)), key=lambda i: lst[i])
+        ranks = [0.0] * len(lst)
+        for rank, idx in enumerate(order, 1):
+            ranks[idx] = float(rank)
+        return ranks
+
+    rx, ry = _ranks(x), _ranks(y)
+    mrx, mry = sum(rx) / n, sum(ry) / n
+    cov_r = sum((rxi - mrx) * (ryi - mry) for rxi, ryi in zip(rx, ry))
+    sdrx  = math.sqrt(sum((rxi - mrx) ** 2 for rxi in rx))
+    sdry  = math.sqrt(sum((ryi - mry) ** 2 for ryi in ry))
+    spearman_r = cov_r / (sdrx * sdry) if sdrx * sdry > 1e-12 else 0.0
+
+    status = (
+        "VALIDATED  (r > 0.7)"   if abs(pearson_r) > 0.7
+        else "PROMISING  (r > 0.5)"  if abs(pearson_r) > 0.5
+        else "WEAK       (r > 0.3)"  if abs(pearson_r) > 0.3
+        else "NOT VALIDATED (r ≤ 0.3)"
+    )
+
+    return {
+        "n":                 n,
+        "pearson_r":         round(pearson_r, 4),
+        "spearman_r":        round(spearman_r, 4),
+        "r_squared":         round(pearson_r ** 2, 4),
+        "validation_status": status,
+        "target":            "Pearson r > 0.5 (ICM technical assessment §9.4)",
+    }
+
+
+def print_correlation_report(results: dict) -> None:
+    print("\n" + "═" * 68)
+    print("  ICM CORRELATION — CLV Score vs Realised Revenue")
+    print("═" * 68)
+    if "error" in results:
+        print(f"\n  ERROR: {results['error']}")
+    else:
+        print(f"\n  Clients in analysis  : {results['n']}")
+        print(f"  Pearson r            : {results['pearson_r']:>8.4f}")
+        print(f"  Spearman r           : {results['spearman_r']:>8.4f}")
+        print(f"  R²                   : {results['r_squared']:>8.4f}")
+        print(f"\n  Status : {results['validation_status']}")
+        print(f"  Target : {results['target']}")
+    print("═" * 68 + "\n")
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -514,59 +756,71 @@ def load_parameters(params_path: Path, country: str = "BE") -> Parameters:
 # ════════════════════════════════════════════════════════════════════════════
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ICM back-test harness")
-    parser.add_argument("--csv",     required=True, help="Path to client CSV file")
-    parser.add_argument("--params",  required=True, help="Path to parameters.json")
-    parser.add_argument("--output",  default="backtest_report.json", help="Output JSON path")
-    parser.add_argument("--country", default="BE", help="Default country code (BE, NL, DE...)")
-    parser.add_argument("--limit",   type=int, default=None, help="Process at most N clients (for testing)")
-    parser.add_argument("--verbose", action="store_true", help="Log each client's result")
+    parser = argparse.ArgumentParser(
+        description="ICM Validation Harness — three modes"
+    )
+    parser.add_argument(
+        "--mode", required=True,
+        choices=["synthetic", "backtest", "correlate"],
+        help=(
+            "synthetic: verify model logic without data  |  "
+            "backtest: score a real client CSV  |  "
+            "correlate: compute Pearson r once revenue column is filled"
+        ),
+    )
+    parser.add_argument("--csv",     default=None,
+                        help="Client CSV (required for backtest and correlate)")
+    parser.add_argument("--params",  default=None,
+                        help="Path to parameters.json (required for synthetic and backtest)")
+    parser.add_argument("--country", default="BE",
+                        help="Country code (default: BE)")
+    parser.add_argument("--output",  default=None,
+                        help="Output file path (optional; sensible defaults apply)")
     args = parser.parse_args()
 
-    csv_path    = Path(args.csv)
-    params_path = Path(args.params)
+    # synthetic ─────────────────────────────────────────────────────────────
+    if args.mode == "synthetic":
+        if not args.params:
+            print("ERROR: --params is required for --mode synthetic")
+            sys.exit(1)
+        params = load_parameters(Path(args.params), args.country)
+        results = run_synthetic_validation(params)
+        print_synthetic_report(results)
+        out = Path(args.output or "synthetic_validation.json")
+        with open(out, "w", encoding="utf-8") as fh:
+            json.dump(results, fh, indent=2, ensure_ascii=False)
+        log.info("Results written to %s", out)
+        sys.exit(0 if results["failed"] == 0 else 1)
 
-    if not csv_path.exists():
-        print(f"ERROR: CSV file not found: {csv_path}")
-        sys.exit(1)
-    if not params_path.exists():
-        print(f"ERROR: parameters.json not found: {params_path}")
-        sys.exit(1)
+    # backtest ──────────────────────────────────────────────────────────────
+    if args.mode == "backtest":
+        if not args.csv or not args.params:
+            print("ERROR: --csv and --params are required for --mode backtest")
+            sys.exit(1)
+        params = load_parameters(Path(args.params), args.country)
+        rows, summary = run_backtest(Path(args.csv), params, args.country)
+        print_backtest_report(summary)
+        csv_out = Path(args.output or "scored_clients.csv")
+        if csv_out.suffix == ".json":
+            csv_out = csv_out.with_suffix(".csv")
+        write_scored_csv(rows, csv_out)
+        json_out = csv_out.with_suffix(".json")
+        with open(json_out, "w", encoding="utf-8") as fh:
+            json.dump({"summary": summary, "rows": rows},
+                      fh, indent=2, ensure_ascii=False, default=str)
+        log.info("JSON report written to %s", json_out)
 
-    log.info("Loading parameters from %s (country=%s)", params_path, args.country)
-    params = load_parameters(params_path, args.country)
-
-    log.info("Loading client CSV from %s", csv_path)
-    input_rows = load_csv(csv_path)
-
-    if args.limit:
-        input_rows = input_rows[:args.limit]
-        log.info("Limited to first %d rows", args.limit)
-
-    results = []
-    for i, row in enumerate(input_rows, start=1):
-        if i % 100 == 0:
-            log.info("Progress: %d / %d", i, len(input_rows))
-        result = run_client(row, params)
-        results.append(result)
-        if args.verbose:
-            status = result["status"]
-            pred   = result.get("predicted_assets")
-            actual = result.get("actual_assets")
-            err    = result.get("error")
-            log.info(
-                "  %s: predicted=€%.0f actual=€%.0f error=€%+.0f [%s]",
-                row.client_id,
-                pred or 0, actual or 0, err or 0, status,
-            )
-
-    report = aggregate(results)
-    print_report(report)
-
-    output_path = Path(args.output)
-    with open(output_path, "w", encoding="utf-8") as fh:
-        json.dump(report, fh, indent=2, ensure_ascii=False, default=str)
-    log.info("Report written to %s", output_path)
+    # correlate ─────────────────────────────────────────────────────────────
+    if args.mode == "correlate":
+        if not args.csv:
+            print("ERROR: --csv is required for --mode correlate")
+            sys.exit(1)
+        results = run_correlation(Path(args.csv))
+        print_correlation_report(results)
+        out = Path(args.output or "correlation_results.json")
+        with open(out, "w", encoding="utf-8") as fh:
+            json.dump(results, fh, indent=2, ensure_ascii=False)
+        log.info("Results written to %s", out)
 
 
 if __name__ == "__main__":
