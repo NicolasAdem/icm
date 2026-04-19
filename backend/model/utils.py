@@ -10,10 +10,13 @@ Adjust the name sets if your parameters.json uses different names.
 """
 
 from __future__ import annotations
+import logging
 import math
 import re
 from datetime import date, datetime
 from typing import Optional
+
+log = logging.getLogger(__name__)
 
 
 class Utils:
@@ -372,6 +375,31 @@ class Utils:
         }
         return income_type.upper().replace(" ", "") in types_with_retirement
 
+    @staticmethod
+    def derive_age_of_death(parameters, fallback: int = 90) -> int:
+        """
+        Return the simulation's effective age-of-death, derived from the
+        life-expectancy table (age_list) rather than from a non-existent
+        Parameters.age_of_death field.
+
+        Callers previously did ``getattr(parameters, "age_of_death", fallback)``,
+        which always fell through to the fallback because no such attribute
+        exists — so the snapshot grid in /simulate and the backtest runner
+        both silently used 90 regardless of the actual modelled death age.
+
+        The highest age_in_years entry in age_list is the point at which the
+        life table ends, which is the correct upper bound for the decade-
+        snapshot grid. If age_list is empty or all entries are None, the
+        fallback is used.
+        """
+        age_list = getattr(parameters, "age_list", None) or []
+        ages = [
+            int(a.age_in_years)
+            for a in age_list
+            if getattr(a, "age_in_years", None) is not None
+        ]
+        return max(ages) if ages else int(fallback)
+
     # ------------------------------------------------------------------ #
     # External service stubs (implement when integrating with your backend)
     # ------------------------------------------------------------------ #
@@ -380,6 +408,7 @@ class Utils:
         self,
         parameters_path: str = "resources/parameters.json",
         country_code: str = "BE",
+        strict: bool = True,
     ):
         """
         Load and return the Parameters object from a JSON file.
@@ -395,6 +424,20 @@ class Utils:
         ----------
         parameters_path : str
             Path to the parameters JSON file.
+        country_code : str
+            ISO 3166-1 alpha-2 code used to locate the country overlay file.
+        strict : bool, default True
+            When True (production default), a country file that exists but
+            cannot be read or parsed raises ValueError. When False, the
+            error is logged and the base parameters are used.
+
+            The default used to be a silent fall-through to Belgian defaults,
+            which meant a broken country JSON would run the model on the wrong
+            tax engine, wrong life table, and wrong calibration with no signal
+            at all — a back-test could complete successfully on entirely
+            inappropriate parameters. Callers that genuinely want the old
+            behaviour (offline tooling, repair scripts) must opt in with
+            strict=False; all production paths should keep the default.
 
         Returns
         -------
@@ -404,9 +447,10 @@ class Utils:
         Raises
         ------
         FileNotFoundError
-            If the parameters file does not exist.
+            If the base parameters file does not exist.
         ValueError
-            If the file cannot be parsed as valid JSON.
+            If the base parameters file or (in strict mode) the country file
+            cannot be parsed as valid JSON.
         """
         import json
         from pathlib import Path
@@ -425,8 +469,9 @@ class Utils:
             raise ValueError(f"Invalid JSON in parameters file '{parameters_path}': {e}")
 
         # Auto-merge the requested country file if it exists next to parameters.json.
-        # Falls back cleanly to the base parameters if the file is absent — no crash,
-        # no change in behaviour for callers that don't have the country files yet.
+        # A missing file is a supported soft failure (the base already covers BE),
+        # but a PRESENT file that fails to parse is a hard error unless the
+        # caller explicitly opted in to non-strict mode.
         resolved_country = str(country_code or "BE").lower()
         country_path = path.parent / "countries" / f"{resolved_country}.json"
         if country_path.exists():
@@ -439,8 +484,17 @@ class Utils:
                     if not k.startswith("_") and k != "README"
                 }
                 base = {**base, **country_clean}
-            except Exception:
-                pass  # Country file unreadable — silently use base only
+            except Exception as exc:
+                msg = (
+                    f"Country parameter file '{country_path}' exists but could "
+                    f"not be loaded: {type(exc).__name__}: {exc}. "
+                    f"A silent fallback to the base (Belgian) scaffold here would "
+                    f"produce a simulation run on the wrong calibration without "
+                    f"any indication in the output."
+                )
+                if strict:
+                    raise ValueError(msg) from exc
+                log.error(msg)
 
         return Parameters.from_dict(base)
 

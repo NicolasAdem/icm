@@ -79,6 +79,14 @@ References
 
 from __future__ import annotations
 
+# Module-level currency declaration consumed by the tax-engine dispatcher in
+# backend/simulators/simulator_finances_of_person.py. The dispatcher reads
+# getattr(engine_module, "ENGINE_CURRENCY", "EUR") and converts EUR ↔ CHF
+# around the compute_net_monthly call. Without this constant the dispatcher
+# would pass EUR amounts into an engine that expects CHF, producing wrong
+# net-income figures for every Swiss client.
+ENGINE_CURRENCY: str = "CHF"
+
 # ── Constants: social contributions ──────────────────────────────────────────
 
 # AHV/IV/EO — no salary ceiling (AHVG Art. 5; IVG Art. 3; EOG Art. 27; BSV 2.01)

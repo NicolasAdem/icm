@@ -113,22 +113,25 @@ class Simulator:
         if simulator_life_of_person is None:
             return False
 
-        # Age-based snapshots: one per birthday year, guarded so the same age
-        # is never recorded twice even if the loop passes through it again.
-        if input_data.expected_results.is_age_in_scope(simulator_life_of_person.age_in_years):
-            if simulator_life_of_person.has_anniversary_in_month():
-                help_label.add("AtAge" + str(simulator_life_of_person.age_in_years))
-                return True
-
-        # Event-based snapshots (Retirement, Death): the anniversary guard is
-        # intentionally absent.  These are threshold events that fire at a specific
-        # month which is almost never the person's birthday month.  Requiring an
-        # anniversary would silently drop event snapshots for most clients.
-        # Age snapshots above still require an anniversary (correct: one per year);
-        # event snapshots fire on the exact month the event occurs.
+        # Event-based snapshots are checked FIRST so that Retirement and Death
+        # are never silently swallowed by the age-snapshot branch.
+        # Retirement always falls on a birthday month (age_of_retirement * 12),
+        # so if age snapshots were checked first, the age branch would fire and
+        # return before the Retirement event was recorded — producing a
+        # "BeforeAtAge65" snapshot instead of "BeforeAtEventRetirement", which
+        # causes the retirement wealth display to show "—".
         for event in simulator_life_of_person.get_events_that_have_occurred_in_month():
             if input_data.expected_results.is_event_in_scope(event):
                 help_label.add("AtEvent" + event)
+                return True
+
+        # Age-based snapshots: one per birthday year, guarded so the same age
+        # is never recorded twice even if the loop passes through it again.
+        # Checked after events so that the retirement birthday is labelled as
+        # AtEventRetirement rather than AtAge<N>.
+        if input_data.expected_results.is_age_in_scope(simulator_life_of_person.age_in_years):
+            if simulator_life_of_person.has_anniversary_in_month():
+                help_label.add("AtAge" + str(simulator_life_of_person.age_in_years))
                 return True
 
         # Month-based snapshots

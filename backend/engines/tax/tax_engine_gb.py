@@ -73,6 +73,14 @@ Sources
              https://www.gov.scot/publications/scottish-income-tax-2025-2026-factsheet
 """
 
+# Module-level currency declaration consumed by the tax-engine dispatcher in
+# backend/simulators/simulator_finances_of_person.py. The dispatcher reads
+# getattr(engine_module, "ENGINE_CURRENCY", "EUR") and converts EUR ↔ GBP
+# around the compute_net_monthly call. Without this constant the dispatcher
+# would pass EUR amounts into an engine that expects GBP, producing wrong
+# net-income figures for every UK client.
+ENGINE_CURRENCY: str = "GBP"
+
 # ── 2025/26 UK tax constants ──────────────────────────────────────────────────
 
 # Income Tax — England, Wales & Northern Ireland

@@ -27,9 +27,20 @@ const C = {
 
 /**
  * Return the y-value for a timeline point given the current view mode.
+ *
+ * When the view is "score", `t.score` is the server-computed CLV score
+ * pre-divided by the institution's ScoreRescaleDivisor (exposed in
+ * data.modelMeta.scoreRescaleDivisor). To plot in absolute-euro units we
+ * must multiply back by the same divisor. Hardcoding a multiplier (the
+ * previous `* 100000`) silently produced wrong vertical scales for any
+ * institution whose divisor was not exactly 100,000, which made the
+ * "Score" view chart incomparable across institutions.
+ *
+ * The 100000 fallback matches Utils.SCORE_RESCALE_DIVISOR in model/utils.py
+ * and is only used when modelMeta is absent (e.g. unit-tested in isolation).
  */
-function getVal(t) {
-  if (state.view === 'score')  return (t.score || 0) * 100000;
+function getVal(t, scoreRescaleDivisor) {
+  if (state.view === 'score')  return (t.score || 0) * (scoreRescaleDivisor || 100000);
   if (state.view === 'net')    return (t.assets || 0) + (t.liabilities || 0);
   return t.assets || 0;
 }
@@ -68,6 +79,12 @@ function renderFrame(data, progress) {
   const tl = data.timeline || [];
   if (tl.length < 2) return;
 
+  // Pull the institution-configured divisor off modelMeta so the "Score" view
+  // scales correctly for every institution. The 100000 fallback matches
+  // Utils.SCORE_RESCALE_DIVISOR when modelMeta is unavailable (defensive only —
+  // the server always emits modelMeta on /simulate).
+  const scoreRescaleDivisor = (data.modelMeta && data.modelMeta.scoreRescaleDivisor) || 100000;
+
   const P = { t: 18, r: 14, b: 36, l: 72 };
   const W = CW - P.l - P.r;
   const H = CH - P.t - P.b;
@@ -84,7 +101,7 @@ function renderFrame(data, progress) {
   }
 
   const allPts  = [...before, ...after];
-  const allVals = usingSeparateSeries ? allPts.map(t => t.assets) : allPts.map(getVal);
+  const allVals = usingSeparateSeries ? allPts.map(t => t.assets) : allPts.map(t => getVal(t, scoreRescaleDivisor));
   const minV    = Math.min(0, ...allVals);
   const maxV    = (Math.max(...allVals) * 1.12) || 1;
 
@@ -151,7 +168,7 @@ function renderFrame(data, progress) {
     if (pts.length < 2) return;
     const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
     const getX = pt => xOf(tl.indexOf(pt));
-    const getY = pt => yOf(getVal(pt));
+    const getY = pt => yOf(getVal(pt, scoreRescaleDivisor));
 
     const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
     grad.addColorStop(0, color + '22');

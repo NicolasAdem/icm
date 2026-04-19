@@ -233,6 +233,20 @@ class Parameters:
         # Must be a proper field so to_dict()/from_dict() preserve it across the
         # scenario-analysis JSON round-trip (_apply_scenario_overrides in app.py).
         self.rental_property_multiplier: Optional[float] = None
+        # Country-calibrated monthly income anchor for the cost-to-live sigmoid
+        # in simulator_cost_to_live.py. Default €2,000 (BE minimum-wage
+        # reference) is applied by the simulator when this is None. Must be a
+        # proper field so country overrides survive the JSON round-trip used
+        # for scenario deep-copying (_apply_scenario_overrides in app.py);
+        # otherwise non-BE countries silently revert to the Belgian anchor on
+        # every scenario call.
+        self.cost_to_live_income_reference: Optional[float] = None
+        # Mortgage operational-expense fraction used in the ROE calculation
+        # (backend/simulators/simulator.py). Default 0.001 is applied by the
+        # simulator when this is None. Must be a proper field so country- or
+        # institution-level overrides survive the JSON round-trip used for
+        # scenario deep-copying (_apply_scenario_overrides in app.py).
+        self.mortgage_operational_expense_fraction: Optional[float] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Parameters":
@@ -262,6 +276,8 @@ class Parameters:
         obj.effective_from = d.get("effective_from")
         obj.mortgage_equity_fraction = d.get("MortgageEquityFraction")
         obj.rental_property_multiplier = d.get("RentalPropertyMultiplier")
+        obj.cost_to_live_income_reference = d.get("CostToLiveIncomeReference")
+        obj.mortgage_operational_expense_fraction = d.get("MortgageOperationalExpenseFraction")
         return obj
 
     def to_dict(self) -> dict:
@@ -291,6 +307,8 @@ class Parameters:
             "effective_from": self.effective_from,
             "MortgageEquityFraction": self.mortgage_equity_fraction,
             "RentalPropertyMultiplier": self.rental_property_multiplier,
+            "CostToLiveIncomeReference": self.cost_to_live_income_reference,
+            "MortgageOperationalExpenseFraction": self.mortgage_operational_expense_fraction,
         }
 
     # ------------------------------------------------------------------ #

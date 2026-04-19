@@ -8,6 +8,27 @@
 import { API, API_KEY } from './state.js';
 
 /**
+ * Throw a unified Error if a backend response indicates failure.
+ *
+ * The Flask API returns failures in one of two shapes:
+ *   {"error":  "..."}              — single error string (general errors)
+ *   {"errors": [{msg: "..."}, ...]} — structured validation errors (input_validator)
+ *
+ * Previously only simulate() parsed the structured array; /price and
+ * /scenarios fell back to a generic "Server returned 400" message whenever
+ * input_validator produced errors[], hiding the real reason from the user.
+ * This helper centralises the parsing so all three endpoints behave the same way.
+ */
+function _throwIfError(res, data) {
+  if (!res.ok || data.error || data.errors) {
+    const msg = data.error
+      || (Array.isArray(data.errors) ? data.errors.map(e => e.msg || e).join(' · ') : null)
+      || `Server returned ${res.status}`;
+    throw new Error(msg);
+  }
+}
+
+/**
  * POST /simulate — run the main simulation.
  * @param {Object} p  Payload from payload.js
  * @returns {Object}  Simulation result
@@ -19,13 +40,7 @@ export async function simulate(p) {
     body:    JSON.stringify(p),
   });
   const data = await res.json();
-  // data.errors (plural) is the validation-error format; data.error is the general error format.
-  if (!res.ok || data.error || data.errors) {
-    const msg = data.error
-      || (Array.isArray(data.errors) ? data.errors.map(e => e.msg || e).join(' · ') : null)
-      || `Server returned ${res.status}`;
-    throw new Error(msg);
-  }
+  _throwIfError(res, data);
   return data;
 }
 
@@ -41,7 +56,7 @@ export async function price(p) {
     body:    JSON.stringify(p),
   });
   const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.error || `Server returned ${res.status}`);
+  _throwIfError(res, data);
   return data;
 }
 
@@ -57,7 +72,7 @@ export async function scenarios(p) {
     body:    JSON.stringify(p),
   });
   const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.error || `Server returned ${res.status}`);
+  _throwIfError(res, data);
   return data;
 }
 

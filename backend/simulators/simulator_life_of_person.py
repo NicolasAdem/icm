@@ -154,9 +154,15 @@ class SimulatorLifeOfPerson:
         # exactly once — on the first month of work.
         if self.has_started_working() and self.age_in_months - self.age_of_start * 12 == 0:
             events.append("StartedWorking")
-        if self.has_retired_for_how_many_years() == 0:
+        # M17-equivalent fix for Retirement and Death:
+        # has_retired_for_how_many_years() == 0 is true for all 12 months of
+        # the first retirement year, producing up to 12 consecutive Retirement
+        # snapshots.  The correct check is whether the person retired THIS month
+        # specifically (months-since-retirement == 0), which fires exactly once.
+        # Same logic applies to Death.
+        if self.has_retired_for_how_many_months() == 0:
             events.append("Retirement")
-        if self.has_died_for_how_many_years() == 0:
+        if self.has_died_for_how_many_months() == 0:
             events.append("Death")
         return events
 

@@ -150,18 +150,29 @@ export function buildMilestoneRows(wb, wa) {
   const bMap = {};
   wb.forEach(e => {
     const key = (e.label || '').replace(/^Before/, '');
-    bMap[key] = e.net;
+    if (!(key in bMap)) bMap[key] = e.net;
   });
-  const rows = [];
+
+  // Deduplicate wealthAfter by key suffix, keeping the FIRST entry per key.
+  // Multiple After snapshots with the same label suffix can appear (e.g. from
+  // bisection iterations or duplicate retirement-month events). The first entry
+  // is the one that corresponds to the actual event month.
+  const aMap = {};
   wa.forEach(e => {
     const key = (e.label || '').replace(/^After/, '');
-    if (key in bMap) {
+    if (!(key in aMap)) aMap[key] = e.net;
+  });
+
+  const rows = [];
+  wb.forEach(e => {
+    const key = (e.label || '').replace(/^Before/, '');
+    if (key in aMap) {
       rows.push({
         key,
         milestone: labelToMilestone('Before' + key),
         netBefore: bMap[key],
-        netAfter:  e.net,
-        diff:      (e.net || 0) - (bMap[key] || 0),
+        netAfter:  aMap[key],
+        diff:      (aMap[key] || 0) - (bMap[key] || 0),
       });
     }
   });
@@ -251,10 +262,10 @@ export function renderAll(data) {
 
   const scoreB = document.getElementById('sScoreBefore');
   if (scoreB) {
-    scoreB.textContent = fmtScore(b.score);
-    const diff = (af.score || 0) - (b.score || 0);
+    scoreB.textContent = fmtScore(b.clvScore);
+    const diff = (af.clvScore || 0) - (b.clvScore || 0);
     const dEl  = document.getElementById('scoreDelta');
-    if (dEl && state.projOn && af.score != null) {
+    if (dEl && state.projOn && af.clvScore != null) {
       dEl.textContent = (diff >= 0 ? ' +' : ' ') + diff.toFixed(2);
       dEl.className   = 'delta ' + (diff >= 0 ? 'up' : 'dn');
     } else if (dEl) {
@@ -367,11 +378,11 @@ export function renderWealthPane(data, b, af, wb, wa) {
     const el = document.getElementById(id);
     if (el) el.textContent = fmtFn ? fmtFn(val) : (val ?? '—');
   };
-  set('wBScoreBef',  b.score,       fmtScore);
+  set('wBScoreBef',  b.clvScore,    fmtScore);
   set('wBAssetsBef', b.assets,      fmtEuro);
   set('wBLiabsBef',  b.liabilities, fmtEuro);
   set('wBNetBef',    (b.assets||0)+(b.liabilities||0), fmtEuro);
-  set('wBScoreAft',  af.score,      fmtScore);
+  set('wBScoreAft',  af.clvScore,   fmtScore);
   set('wBAssetsAft', af.assets,     fmtEuro);
   set('wBLiabsAft',  af.liabilities,fmtEuro);
   set('wBNetAft',    (af.assets||0)+(af.liabilities||0), fmtEuro);
@@ -457,7 +468,13 @@ export function renderPriceResult(data) {
   const net    = (!infeasible && sim.net        != null) ? fmtEuro(sim.net)        : '—';
   const assets = (!infeasible && sim.assets     != null) ? fmtEuro(sim.assets)     : '—';
   const liabs  = (!infeasible && sim.liabilities!= null) ? fmtEuro(sim.liabilities): '—';
-  const score  = (!infeasible && sim.score      != null) ? sim.score.toFixed(2)    : '—';
+  // sim.score is net-worth rescaled; sim.clvScore is the bank's SumOfPotentialProfit
+  // rescaled. The UI label below reads "CLV Score", so we must display clvScore —
+  // not score, which would show a net-worth figure under a CLV heading.
+  // Fall back to sim.score for backwards compatibility with older server builds
+  // that did not yet expose clvScore on /price.
+  const clvRaw = (sim.clvScore != null) ? sim.clvScore : sim.score;
+  const score  = (!infeasible && clvRaw != null) ? clvRaw.toFixed(2) : '—';
 
   const alwaysProfitable = infeasible && (roe != null && roe <= (data.roe_target || 0.14));
   const roeTarget        = ((data.roe_target || 0.14) * 100).toFixed(0);

@@ -1192,9 +1192,10 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
     # ── Expected results snapshots ────────────────────────────────────────
     # Derive snapshot ages from the parameter set rather than hardcoding a fixed list.
     # Age 0 is meaningless for any real client and clutters the timeline; we start at
-    # age_of_start (typically 18 or 25) and step in 10-year increments up to age_of_death.
+    # age_of_start (typically 18 or 25) and step in 10-year increments up to the
+    # modelled death age (the highest entry in the life-expectancy table).
     _age_start = int(getattr(params, "age_of_start", None) or 25)
-    _age_death  = int(getattr(params, "age_of_death",  None) or 90)
+    _age_death = Utils.derive_age_of_death(params, fallback=90)
     # Build the decade list, ensuring it includes the death age itself.
     _snapshot_ages = list(range(_age_start, _age_death + 1, 10))
     if _age_death not in _snapshot_ages:
@@ -1319,8 +1320,17 @@ def _run_simulation(
             return None
         assets = r.total_balance_of_assets or 0.0
         liabs  = r.total_balance_of_liabilities or 0.0
+        # score (net worth rescaled) — kept for backward compatibility.
+        # clvScore is the bank's SumOfPotentialProfit accumulator rescaled.
+        # For Before/After results, potential_score holds the profit accumulator
+        # (set unconditionally in set_from regardless of use_net_balance).
+        # For the Acquired result, potential_score holds the pre-amplification
+        # Potential accumulator — not meaningful as a CLV index, so we show 0.
+        clv_raw = r.potential_score if r.potential_score is not None else 0.0
+        clv_score = round(clv_raw / score_divisor, 4) if abs(score_divisor) > 1e-8 else 0.0
         return {
             "score":       round(r.calculate_score_rescaled(score_divisor) or 0.0, 4),
+            "clvScore":    clv_score,
             "assets":      assets,
             "liabilities": liabs,
             "net":         round(assets + liabs, 2),
@@ -1595,9 +1605,18 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
             ),
             "taxEngineFallbacks": (last_results.audit_info or {}).get("taxEngineFallbacks", []),
         },
-        # Full After snapshot at the optimal rate — same shape as /simulate's 'after' field
+        # Full After snapshot at the optimal rate — same shape as /simulate's 'after' field.
+        # `score`    = net-worth rescaled (kept for backward compatibility).
+        # `clvScore` = bank's SumOfPotentialProfit accumulator rescaled. This is the
+        #              field the pricing UI should label as "CLV Score" — `score`
+        #              contains net worth, not CLV, and labelling it as CLV produced
+        #              a wrong user-facing value for every /price call.
         "simulation_after": {
             "score":       round((last_results.calculate_score_rescaled(score_divisor) or 0.0), 4),
+            "clvScore":    round(
+                ((last_results.potential_score or 0.0) / score_divisor),
+                4,
+            ) if abs(score_divisor) > 1e-8 else 0.0,
             "assets":      assets,
             "liabilities": liabs,
             "net":         round(assets + liabs, 2),

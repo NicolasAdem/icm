@@ -229,7 +229,9 @@ def build_input(
     input_obj.project = proj
 
     _age_start = int(getattr(params, "age_of_start", None) or 25) if params else 25
-    _age_death  = int(getattr(params, "age_of_death",  None) or 90) if params else 90
+    # age_of_death is derived from the life-expectancy table, not from a
+    # non-existent Parameters.age_of_death attribute.
+    _age_death = Utils.derive_age_of_death(params, fallback=90) if params else 90
     snap_ages = list(range(_age_start, _age_death + 1, 10))
     if _age_death not in snap_ages:
         snap_ages.append(_age_death)
