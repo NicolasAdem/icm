@@ -1,0 +1,5685 @@
+{
+  "$schema": "icm_professions_pl/v2.0",
+  "metadata": {
+    "title": "ICM Polish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 64 Polish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2024,
+    "currency": "PLN",
+    "country": "PL",
+    "country_name": "Poland",
+    "generated_date": "2026-05-05",
+    "generator": "convert_profession_income_pl.py",
+    "total_professions": 64,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee (umowa o pracę) gross salary before personal income tax (PIT) and before the employee share of ZUS contributions, but after employer ZUS contributions ('wynagrodzenie brutto'). Civil servants on uposażenie (mundurowi/judges) are reported on the directly comparable uposażenie brutto (subject to PIT and 9% zdrowotna but not standard ZUS). Self-employed (JDG/B2B): gross professional income after professional expenses, before PIT and ZUS, expressed as a monthly stream.",
+    "data_sources": [
+      "GUS Struktura Wynagrodzeń October 2022 (released Oct 2023) and headline October 2024",
+      "GUS Przeciętne Wynagrodzenie w Gospodarce Narodowej Q1–Q4 2024 (8181.72 zł avg 2024)",
+      "Sedlak & Sedlak / wynagrodzenia.pl — Ogólnopolskie Badanie Wynagrodzeń (~410k respondents) and Kompleksowy Raport Płacowy 2025",
+      "Hays Poland Salary Guide 2024/2025",
+      "Antal Salary Report 2024",
+      "No Fluff Jobs Rynek Pracy IT 2024; Bulldogjob; Just Join IT",
+      "Polski Instytut Transportu Drogowego (PITD) 2024 driver report",
+      "Karta Nauczyciela; Rozporządzenie MEN z 19.02.2024 (Dz.U. 2024 poz. 234)",
+      "Rozporządzenie MSWiA z 24.03.2024 (Dz.U. 2024 poz. 446) — police pay",
+      "Rozporządzenie MON z 16.02.2024 (Dz.U. 2024 poz. 222) and update 21.03.2025 (Dz.U. 2025 poz. 369)",
+      "Prawo o ustroju sądów powszechnych art. 91 — judge salaries",
+      "Ustawa o sposobie ustalania najniższego wynagrodzenia zasadniczego niektórych pracowników podmiotów leczniczych",
+      "Rozporządzenie MZ z 24.06.2024 (Dz.U. 2024 poz. 957) — resident doctors",
+      "Rozporządzenie Prezesa RM stanowiskowo-płacowe (służba cywilna)",
+      "KRUS / Obwieszczenie Prezesa GUS z 20.09.2024 — average income per ha przeliczeniowy",
+      "Naczelna Izba Lekarska (NIL/NRL); Rynek Zdrowia; Puls Medycyny; Prawo.pl"
+    ]
+  },
+  "polish_parameters": {
+    "indexation": {
+      "mechanism": "no_universal_automatic_indexation",
+      "description": "Poland has no universal automatic wage indexation. Healthcare minimums are mechanically tied to GUS przeciętne wynagrodzenie y-1; judges/prosecutors to GUS Q2 prev-year; mundurowi/służba cywilna/teachers via annual budget law (2024 one-off catch-up: +20% mundurowi/SC, +30% nauczyciele; +5% in 2025; ~+3% projected 2026); private sector wages are firm-by-firm, hot-labour-market driven (collective-bargaining coverage ~13%).",
+      "pension_valorization_2024": 0.1212,
+      "pension_valorization_2025": 0.0582,
+      "note": "The income curves already include current indexation. Forward projection should layer GUS/NBP forecast nominal growth (5-8%/yr central path 2026-2028) on top."
+    },
+    "retirement": {
+      "legal_pension_age_zus_women": 60,
+      "legal_pension_age_zus_men": 65,
+      "mundurowa_pension_after_years_of_service": 25,
+      "effective_average_mundurowi": 47.0,
+      "effective_average_zus_women": 60.5,
+      "effective_average_zus_men": 64.5,
+      "stan_spoczynku_judges_prosecutors": 65,
+      "krus_pension_age_women": 60,
+      "krus_pension_age_men": 65,
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement, not legal age. Mundurowi (police, fire, military) retire at 25 lat służby; sędziowie/prokuratorzy at stan spoczynku 65; teachers via emerytura kompensacyjna ~55-60."
+    },
+    "minimum_wage_pln_monthly": {
+      "from_2024_01_01": 4242,
+      "from_2024_07_01": 4300,
+      "from_2025_01_01": 4666,
+      "projected_2026_01_01": 4940,
+      "note": "Płaca minimalna brutto. Polish minimum has risen ~55% nominal in 3 years (2022-2025), compressing the bottom of the wage distribution."
+    },
+    "average_gross_monthly_pln_2024": {
+      "gospodarka_narodowa": 8181.72,
+      "sektor_przedsiebiorstw": 8500,
+      "public_sector": 9330.02,
+      "private_sector": 7715.71,
+      "best_paid_section_information_communication": 13432,
+      "note": "Source: GUS, full-year 2024."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 13.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Employee (umowa o pracę): no statutory 13th month. ~30-40% of medium/large employers pay a discretionary premia roczna ~1 month tied to KPIs but it is not modelled at the base curve level. Civil servant: mandatory trzynastka (DWR, dodatkowe wynagrodzenie roczne) ~one uposażenie, paid by 31 March of the following year. Self-employed: no 13th month."
+    },
+    "regional_wage_multipliers": {
+      "mazowieckie_warsaw_white_collar": 1.4,
+      "mazowieckie_warsaw_blue_collar": 1.2,
+      "dolnoslaskie_wroclaw": 1.15,
+      "malopolskie_krakow": 1.15,
+      "pomorskie_gdansk": 1.12,
+      "wielkopolskie_poznan": 1.07,
+      "slaskie": 1.0,
+      "eastern_voivodeships": 0.8,
+      "rural_villages": 0.75,
+      "note": "Multipliers relative to national average. Strongest white-collar premium in Warsaw; eastern voivodeships (Świętokrzyskie, Podkarpackie, Lubelskie, Podlaskie, Warmińsko-Mazurskie) are -15 to -25% below average."
+    },
+    "tax_and_contribution_regimes": {
+      "EMPLOYEESALARY_uop": {
+        "employee_zus_share_of_gross": 0.1371,
+        "zdrowotna_share_of_taxable": 0.09,
+        "pit_first_threshold_rate": 0.12,
+        "pit_second_threshold_rate": 0.32,
+        "pit_first_threshold_pln": 120000,
+        "kwota_wolna_pln": 30000,
+        "note": "Employee ZUS = emerytalne 9.76% + rentowe 1.5% + chorobowe 2.45% = 13.71% of gross."
+      },
+      "CIVILSERVANT_mundurowi_sedziowie": {
+        "employee_zus_share_of_gross": 0.0,
+        "zdrowotna_share_of_taxable": 0.09,
+        "pit_first_threshold_rate": 0.12,
+        "pit_second_threshold_rate": 0.32,
+        "note": "Mundurowi (police, military, fire, prison, border guard) and judges/prosecutors do NOT pay standard ZUS. They have separate pension regimes (mundurowa / stan spoczynku). Critical: same brutto figure → very different netto vs. UoP."
+      },
+      "CIVILSERVANT_sluzba_cywilna_samorzadowi_nauczyciele": {
+        "employee_zus_share_of_gross": 0.1371,
+        "zdrowotna_share_of_taxable": 0.09,
+        "pit_first_threshold_rate": 0.12,
+        "pit_second_threshold_rate": 0.32,
+        "note": "Civil service members (służba cywilna, pracownicy samorządowi, nauczyciele) pay full ZUS as employees but receive trzynastka."
+      },
+      "SELFEMPLOYEDINCOME_jdg_b2b": {
+        "ulga_na_start_months": 6,
+        "maly_zus_months": 24,
+        "duzy_zus_pln_monthly_2024": 1700,
+        "zdrowotna_share_liniowy": 0.049,
+        "zdrowotna_share_skala": 0.09,
+        "pit_options": [
+          "skala 12/32%",
+          "liniowy 19%",
+          "ryczałt 8.5/12/15% by PKD"
+        ],
+        "note": "ZUS preferential first ~2.5y (ulga na start 6m + mały ZUS 24m → ~360-1200 zł/m), then duży ZUS ~1700 zł/m + zdrowotna scaling with income."
+      },
+      "SELFEMPLOYEDINCOME_krus_rolnicy": {
+        "skladka_pln_quarterly_small_farm": 600,
+        "skladka_pln_quarterly_large_farm": 1500,
+        "podatek_rolny": "calculated per hektar przeliczeniowy",
+        "note": "Fixed quarterly KRUS contribution based on hektary, not income; no income tax on farm income (special podatek rolny). Effective tax+contribution wedge < 10% of declared income."
+      }
+    },
+    "thirteenth_salary": {
+      "trzynastka_dwr_civil_servant_share_of_annual": 0.085,
+      "note": "Mandatory dodatkowe wynagrodzenie roczne (DWR) for państwowa sfera budżetowa: civil servants, teachers, mundurowi, judges, prosecutors. Calculated as 8.5% of annual gross uposażenia; effectively a ~one-month bonus paid by 31 March of following year."
+    },
+    "ppk": {
+      "employee_default_share_of_gross": 0.02,
+      "employer_default_share_of_gross": 0.015,
+      "employer_max_share_of_gross": 0.04,
+      "opt_out_rate_estimate": 0.7,
+      "note": "Pracownicze Plany Kapitałowe — auto-enrolled for employees age <55 since 2021. Employee 2% (can be reduced to 0.5% for low earners) + employer 1.5% mandatory (up to 4% voluntary). High opt-out rate; only ~30% of eligible employees actually participate."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Pharmacist, electrician, HVAC technician, train driver, bank employee"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Accountant, financial analyst, civil engineer, software developer, project manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48-55, gradual decline. Common for self-employed.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "GP, specialist doctor, dentist, lawyer, notary, tax advisor, architect"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Plumber, carpenter, bricklayer, welder, truck driver, farmer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of barema-regulated public sector roles (Karta Nauczyciela, mundurowi, sędziowski stan spoczynku, ustawa o najniższym wynagrodzeniu w podmiotach leczniczych).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Nurse, midwife, teacher (all grades), police officer, firefighter, soldier, judge, prosecutor, civil servant"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant PLN/month increase per year of service. Flattest trajectory; tightly bounded by płaca minimalna growth (~7-10%/yr nominal 2023-2025) plus small experience premium.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Care aide, factory worker, warehouse worker, retail salesperson, hairdresser, waiter"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_pl": "Pielęgniarka",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 6470.0,
+      "income_at_peak": 11200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11200.0,
+      "income_when_retired": 2844.3,
+      "income_growth_per_year": 0.015802,
+      "average_gross_monthly": 9287.5,
+      "total_growth_percent": 73.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6470.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9230.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 6470.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9230.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10100.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10700.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11100.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11200.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 11200.0,
+          "logarithmic_approximation": {
+            "y_max": 13722.19,
+            "c": 7412.75,
+            "k": 0.033504
+          },
+          "logarithmic_r_squared": 0.9902,
+          "parameters": {
+            "y_max": 13722.19,
+            "c": 7412.75,
+            "k": 0.033504
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ustawa o najniższym wynagrodzeniu w podmiotach leczniczych (groups 2/5/6); Pielęgniarki.info.pl 2024/2025; Polityka Zdrowotna 2025",
+      "confidence": "high",
+      "notes": "Strong post-2022 ustawowa siatka. Group 6→5→2 progression with staż dodatek. Add-ons (dyżury nocne, świąteczne) included. Female retirement 60; emerytura pomostowa from 55 for OR/ICU/oncology nurses.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 2,
+      "name": "Care Aide / Orderly",
+      "name_pl": "Opiekun medyczny / Sanitariusz",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4700.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 1887.86,
+      "income_growth_per_year": 0.008158,
+      "average_gross_monthly": 5677.78,
+      "total_growth_percent": 36.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6350.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4825.98,
+            "b": 46.7452
+          },
+          "r_squared": 0.9659
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ustawa o najniższym wynagrodzeniu (group 9, współczynnik 0.71); płaca minimalna anchor",
+      "confidence": "medium",
+      "notes": "Heavy reliance on dyżury nocne and weekendy. Many aides are 50+ women with limited upward mobility. Statutory floor high-confidence; staż uplift medium.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 3,
+      "name": "Doctor (GP)",
+      "name_pl": "Lekarz rodzinny POZ",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 8516.0,
+      "income_at_peak": 25000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.045894,
+      "average_gross_monthly": 20112.89,
+      "total_growth_percent": 193.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 8516.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 40510.49,
+            "shape": 1.4785,
+            "scale": 16.786,
+            "baseline": 8559.52
+          },
+          "r_squared": 0.9987
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NRL/NIL data; Prawo.pl June 2024; Sedlak medians; rezydent base Rozporządzenie MZ 24.06.2024",
+      "confidence": "medium",
+      "notes": "Fast climb from rezydent base to mid-career plateau, stagnation 50+. Predominantly B2B kontrakt z NFZ via JDG/spółka. Highly variable by region (rural POZ owners can clear 30–40k via kapitacja).",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor",
+      "name_pl": "Lekarz specjalista",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 8516.0,
+      "income_at_peak": 45000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 40000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.061257,
+      "average_gross_monthly": 30720.1,
+      "total_growth_percent": 428.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 8516.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11685.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 40000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 32497.66,
+            "shape": 2.8132,
+            "scale": 10.6491,
+            "baseline": 8856.15
+          },
+          "r_squared": 0.9968
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rozporządzenie MZ 24.06.2024 (rezydent base); Prawo.pl June 2024; Sedlak; NRL surveys",
+      "confidence": "medium",
+      "notes": "Mixed UoP+B2B (60–70% on kontrakt). Peak ~50–55. Real-world combination etat + 2–3 kontraktów + dyżury easily 30–60k by 45 in deficit specialties (urolog, anestezjolog). Confidence medium-low for upper tail, high for floor.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Dentist",
+      "name_pl": "Lekarz dentysta",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 8516.0,
+      "income_at_peak": 32000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 24000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.059245,
+      "average_gross_monthly": 23251.6,
+      "total_growth_percent": 275.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 8516.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 24000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 34359.83,
+            "shape": 2.2337,
+            "scale": 10.3994,
+            "baseline": 9297.13
+          },
+          "r_squared": 0.9904
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak (UoP median 9000–11000); NIL; dental industry reports",
+      "confidence": "medium",
+      "notes": "Steep early growth via private fee scaling, plateau 50+. Many own gabinet → income includes business profit.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Pharmacist",
+      "name_pl": "Farmaceuta",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 6800.0,
+      "income_at_peak": 11100.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 11100.0,
+      "income_when_retired": 3139.5,
+      "income_growth_per_year": 0.017041,
+      "average_gross_monthly": 9966.67,
+      "total_growth_percent": 63.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 10700.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11290.53,
+            "c": 4535.15,
+            "k": 0.102893
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ustawa o najniższym wynagrodzeniu (group 2, współczynnik 1.29); Sedlak apteki ogólnodostępne",
+      "confidence": "high",
+      "notes": "Pharmacy owners (kierownik własnej apteki) earn substantially more (15–25k) but classified separately. Female retirement 60 (legal).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 7,
+      "name": "Physiotherapist",
+      "name_pl": "Fizjoterapeuta",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 5600.0,
+      "income_at_peak": 10100.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 2866.99,
+      "income_growth_per_year": 0.023871,
+      "average_gross_monthly": 8855.56,
+      "total_growth_percent": 80.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 10100.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 10100.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10449.74,
+            "c": 5041.7,
+            "k": 0.084551
+          },
+          "r_squared": 0.9794
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ustawa o najniższym wynagrodzeniu (group 2 mgr+spec, group 5 lic w/o spec)",
+      "confidence": "medium",
+      "notes": "Many young physios moonlight private (300–500 zł/h) raising effective income substantially. Headline is statutory-minimum-anchored estimate.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 8,
+      "name": "Midwife",
+      "name_pl": "Położna",
+      "sector": "Healthcare",
+      "isco_08": "2222",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 57,
+      "career_span_years": 34,
+      "income_at_start": 6200.0,
+      "income_at_peak": 10800.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 10800.0,
+      "income_when_retired": 2614.28,
+      "income_growth_per_year": 0.016457,
+      "average_gross_monthly": 8787.5,
+      "total_growth_percent": 74.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 10100.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 10600.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 10800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 8600.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 9400.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 10100.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 10600.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 10800.0
+            }
+          ],
+          "ceiling_age": 57,
+          "ceiling_income": 10800.0,
+          "logarithmic_approximation": {
+            "y_max": 13987.23,
+            "c": 7903.66,
+            "k": 0.028172
+          },
+          "logarithmic_r_squared": 0.9957,
+          "parameters": {
+            "y_max": 13987.23,
+            "c": 7903.66,
+            "k": 0.028172
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Same statutory groups as nurses; MZ 2024 group-2 average ~12241 zł incl. all add-ons",
+      "confidence": "high",
+      "notes": "UoP zasadnicze track lower than the 12k all-in MZ figure. Emerytura pomostowa from ~55 for delivery-room work.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 9,
+      "name": "Primary School Teacher",
+      "name_pl": "Nauczyciel szkoły podstawowej",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 5100.0,
+      "income_at_peak": 9200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 4968.0,
+      "income_growth_per_year": 0.016523,
+      "average_gross_monthly": 7644.44,
+      "total_growth_percent": 80.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5100.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6600.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8600.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8900.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9100.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9200.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 9200.0,
+          "logarithmic_approximation": {
+            "y_max": 9556.19,
+            "c": 4689.69,
+            "k": 0.07572
+          },
+          "logarithmic_r_squared": 0.9865,
+          "parameters": {
+            "y_max": 9556.19,
+            "c": 4689.69,
+            "k": 0.07572
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Karta Nauczyciela; Rozporządzenie MEN z 19.02.2024 (Dz.U. 2024 poz. 234); kwota bazowa 5176.02 zł (2024)",
+      "confidence": "high",
+      "notes": "Three career grades: początkujący → mianowany (~age 27–30) → dyplomowany (~33–37). Wysługa +1%/yr cap 20%. Nauczycielska emerytura kompensacyjna from ~55 (W) at 30y service.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 10,
+      "name": "Secondary School Teacher",
+      "name_pl": "Nauczyciel liceum / technikum",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 5200.0,
+      "income_at_peak": 9700.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 9700.0,
+      "income_when_retired": 5238.0,
+      "income_growth_per_year": 0.020315,
+      "average_gross_monthly": 8088.89,
+      "total_growth_percent": 86.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 5600.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6900.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9700.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9700.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 9700.0,
+          "logarithmic_approximation": {
+            "y_max": 10087.93,
+            "c": 5163.51,
+            "k": 0.082476
+          },
+          "logarithmic_r_squared": 0.986,
+          "parameters": {
+            "y_max": 10087.93,
+            "c": 5163.51,
+            "k": 0.082476
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Karta Nauczyciela; MEN rozporządzenie 19.02.2024",
+      "confidence": "high",
+      "notes": "Mgr more universal at secondary level; dyplomowanie reached earlier (~32–35). More nadgodziny. Side income from korepetycje 2000–4000 zł/m not included.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 11,
+      "name": "University Professor",
+      "name_pl": "Profesor uczelni",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 10260.0,
+      "income_growth_per_year": 0.033216,
+      "average_gross_monthly": 12333.33,
+      "total_growth_percent": 246.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 13000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 15000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 16500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 17500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 18000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 18000.0,
+          "logarithmic_approximation": {
+            "y_max": 27634.74,
+            "c": 22614.87,
+            "k": 0.023872
+          },
+          "logarithmic_r_squared": 0.9931,
+          "parameters": {
+            "y_max": 27634.74,
+            "c": 22614.87,
+            "k": 0.023872
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Ustawa Prawo o szkolnictwie wyższym; rozporządzenie MNiSW 2024 (asystent 4685, adiunkt 6840, prof. uczelni 7776, profesor 9370)",
+      "confidence": "medium",
+      "notes": "Asystent → adiunkt-doktor → profesor uczelni → profesor. Tytuł profesora typically reached at 50+. Many senior academics hold dodatkowe etaty + grant income (not modelled).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 12,
+      "name": "Kindergarten Teacher",
+      "name_pl": "Nauczyciel przedszkola",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 5000.0,
+      "income_at_peak": 8400.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 8400.0,
+      "income_when_retired": 4662.0,
+      "income_growth_per_year": 0.015376,
+      "average_gross_monthly": 7133.33,
+      "total_growth_percent": 68.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 5300.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 7100.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 7600.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 8400.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8400.0
+            }
+          ],
+          "ceiling_age": 57,
+          "ceiling_income": 8400.0,
+          "logarithmic_approximation": {
+            "y_max": 9301.24,
+            "c": 4513.29,
+            "k": 0.047871
+          },
+          "logarithmic_r_squared": 0.9852,
+          "parameters": {
+            "y_max": 9301.24,
+            "c": 4513.29,
+            "k": 0.047871
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Karta Nauczyciela; mgr edukacji wczesnoszkolnej",
+      "confidence": "high",
+      "notes": "Same Karta Nauczyciela regime as primary teachers; no nadgodziny.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 13,
+      "name": "Vocational School Teacher",
+      "name_pl": "Nauczyciel zawodu",
+      "sector": "Education",
+      "isco_08": "2320",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 5000.0,
+      "income_at_peak": 8800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8800.0,
+      "income_when_retired": 4620.0,
+      "income_growth_per_year": 0.016283,
+      "average_gross_monthly": 7550.0,
+      "total_growth_percent": 76.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8700.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8800.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 8800.0,
+          "logarithmic_approximation": {
+            "y_max": 9125.68,
+            "c": 4153.25,
+            "k": 0.075132
+          },
+          "logarithmic_r_squared": 0.9993,
+          "parameters": {
+            "y_max": 9125.68,
+            "c": 4153.25,
+            "k": 0.075132
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Karta Nauczyciela ('pozostali nauczyciele' minimums 4788/4910/5148 in 2024)",
+      "confidence": "high",
+      "notes": "Often inżynier with industry side-income (not modelled). 'Pozostali nauczyciele' rate slightly below mgr+pp.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 14,
+      "name": "Municipal Clerk",
+      "name_pl": "Urzędnik gminny / Pracownik samorządowy",
+      "sector": "Public Sector",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 4800.0,
+      "income_at_peak": 8100.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 8100.0,
+      "income_when_retired": 4374.0,
+      "income_growth_per_year": 0.015509,
+      "average_gross_monthly": 6877.78,
+      "total_growth_percent": 68.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 6100.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 6700.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 7600.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 8100.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8100.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 8100.0,
+          "logarithmic_approximation": {
+            "y_max": 9112.94,
+            "c": 4357.34,
+            "k": 0.04269
+          },
+          "logarithmic_r_squared": 0.9985,
+          "parameters": {
+            "y_max": 9112.94,
+            "c": 4357.34,
+            "k": 0.04269
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Rozporządzenie RM ws. wynagradzania pracowników samorządowych; samorządowa kwota bazowa + kategoria XIII–XX",
+      "confidence": "medium",
+      "notes": "Strong regional variance (Warsaw +30% vs. wiejska gmina). Wysługa +1%/yr cap 20%. Female pension age 60.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 15,
+      "name": "Police Officer",
+      "name_pl": "Policjant",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 50,
+      "career_span_years": 28,
+      "income_at_start": 6200.0,
+      "income_at_peak": 11200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11200.0,
+      "income_when_retired": 4704.0,
+      "income_growth_per_year": 0.021345,
+      "average_gross_monthly": 8828.57,
+      "total_growth_percent": 80.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10600.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11200.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 11200.0,
+          "logarithmic_approximation": {
+            "y_max": 15919.19,
+            "c": 9693.67,
+            "k": 0.025806
+          },
+          "logarithmic_r_squared": 0.9997,
+          "parameters": {
+            "y_max": 15919.19,
+            "c": 9693.67,
+            "k": 0.025806
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Rozporządzenie MSWiA z 24.03.2024 (Dz.U. 2024 poz. 446); kwota bazowa mundurowa 2088.77 zł (2024)",
+      "confidence": "high",
+      "notes": "Mundurowa emerytura after 25 lat (no min age pre-2013, ≥55 post-2013). Pension ~75% of last uposażenie. Many take a second civilian career; not modelled. NO standard ZUS — separate mundurowa pension regime.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 16,
+      "name": "Firefighter",
+      "name_pl": "Strażak PSP",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 46,
+      "career_span_years": 25,
+      "income_at_start": 5700.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 3562.5,
+      "income_growth_per_year": 0.021513,
+      "average_gross_monthly": 7928.57,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 5700.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 6500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8100.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 9500.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 9500.0,
+          "logarithmic_approximation": {
+            "y_max": 14172.68,
+            "c": 8460.12,
+            "k": 0.024119
+          },
+          "logarithmic_r_squared": 0.9992,
+          "parameters": {
+            "y_max": 14172.68,
+            "c": 8460.12,
+            "k": 0.024119
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Rozporządzenie MSWiA z 13.09.2021; kwota bazowa mundurowa 2088.77 zł; mediana 2024 ~7380 zł",
+      "confidence": "high",
+      "notes": "Mundurowa emerytura after 25 lat służby. Trzynastka ~one uposażenie. Dodatek mieszkaniowy 900–1800 zł zwolniony z PIT (Jul 2025). NO standard ZUS.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 17,
+      "name": "Professional Soldier",
+      "name_pl": "Zawodowy żołnierz",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 47,
+      "career_span_years": 25,
+      "income_at_start": 6400.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 5625.0,
+      "income_growth_per_year": 0.037727,
+      "average_gross_monthly": 10914.29,
+      "total_growth_percent": 134.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 13000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 15000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 15000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 15000.0,
+          "logarithmic_approximation": {
+            "y_max": 30000.0,
+            "c": 24054.17,
+            "k": 0.019128
+          },
+          "logarithmic_r_squared": 0.989,
+          "parameters": {
+            "y_max": 30000.0,
+            "c": 24054.17,
+            "k": 0.019128
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Rozporządzenie MON 16.02.2024 (Dz.U. 2024 poz. 222) + 21.03.2025 update (Dz.U. 2025 poz. 369)",
+      "confidence": "high",
+      "notes": "Najniższe uposażenie szeregowego: 6000 zł (Jan 2024) → 6400 zł (Jan 2025). Officer track climbs faster than NCO. Świadczenie mieszkaniowe ~1600 zł zwolnione z PIT. NO standard ZUS.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 18,
+      "name": "Judge",
+      "name_pl": "Sędzia",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 14400.0,
+      "income_at_peak": 25800.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 25800.0,
+      "income_when_retired": 13545.0,
+      "income_growth_per_year": 0.016801,
+      "average_gross_monthly": 19200.0,
+      "total_growth_percent": 79.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 14400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 21500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 25800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 14400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 15200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 16200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 17500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 19200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 21500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 23800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 25800.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 25800.0,
+          "logarithmic_approximation": {
+            "y_max": 51600.0,
+            "c": 38420.8,
+            "k": 0.010114
+          },
+          "logarithmic_r_squared": 0.951,
+          "parameters": {
+            "y_max": 51600.0,
+            "c": 38420.8,
+            "k": 0.010114
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Prawo o ustroju sądów powszechnych art. 91; base = przeciętne wynagrodzenie Q2 prev year × mnożnik 2.05–3.23",
+      "confidence": "high",
+      "notes": "Sędziowski stan spoczynku: 75% of last wynagrodzenie zasadnicze for life. NO ZUS — only PIT and 9% zdrowotna. 5-year automatic stage advancement; +1%/yr wysługa cap 20% from 6th year.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 19,
+      "name": "Prosecutor",
+      "name_pl": "Prokurator",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 14000.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 23000.0,
+      "income_when_retired": 12075.0,
+      "income_growth_per_year": 0.016686,
+      "average_gross_monthly": 18450.0,
+      "total_growth_percent": 64.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 23000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 14900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 16000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 17200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 18700.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 20800.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 23000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 23000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 23000.0,
+          "logarithmic_approximation": {
+            "y_max": 46000.0,
+            "c": 32726.82,
+            "k": 0.010227
+          },
+          "logarithmic_r_squared": 0.9671,
+          "parameters": {
+            "y_max": 46000.0,
+            "c": 32726.82,
+            "k": 0.010227
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Prawo o prokuraturze; mnożniki 2.17–3.12 across grades rejonowy → krajowy",
+      "confidence": "high",
+      "notes": "Same regime as judges: stan spoczynku, no ZUS, only PIT + 9% zdrowotna.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 20,
+      "name": "Civil Servant (Central Administration)",
+      "name_pl": "Urzędnik służby cywilnej",
+      "sector": "Public Sector",
+      "isco_08": "2422",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 5800.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 6480.0,
+      "income_growth_per_year": 0.021614,
+      "average_gross_monthly": 9644.44,
+      "total_growth_percent": 106.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 11700.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 11100.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 11700.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 12000.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 12000.0,
+          "logarithmic_approximation": {
+            "y_max": 14555.96,
+            "c": 8892.45,
+            "k": 0.037011
+          },
+          "logarithmic_r_squared": 0.9958,
+          "parameters": {
+            "y_max": 14555.96,
+            "c": 8892.45,
+            "k": 0.037011
+          }
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 13.0
+      },
+      "data_source": "Kwota bazowa służby cywilnej 2628.54 zł (2024) × mnożnik 1.8 minimum + dodatki",
+      "confidence": "medium",
+      "notes": "Senior dyrektor departamentu / wyższe stanowiska SC reach 18–25k. Wieloletnia praca +1%/yr cap 20% from year 5. Standard ZUS regime.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 21,
+      "name": "Electrician",
+      "name_pl": "Elektryk",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 9700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 2763.44,
+      "income_growth_per_year": 0.027478,
+      "average_gross_monthly": 8311.11,
+      "total_growth_percent": 86.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9760.69,
+            "c": 4695.99,
+            "k": 0.103936
+          },
+          "r_squared": 0.977
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak elektryk mediana ~7500 zł brutto (2024); SEP G1/G2/G3 uplift",
+      "confidence": "medium",
+      "notes": "~30% transition to JDG age 35–45. JDG branch (post-uprawnienia SEP): equivalent earnings 12000–18000 zł.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 22,
+      "name": "Plumber",
+      "name_pl": "Hydraulik",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4700.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7600.0,
+      "income_when_retired": 2416.17,
+      "income_growth_per_year": 0.026096,
+      "average_gross_monthly": 7266.67,
+      "total_growth_percent": 80.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5347.59,
+            "alpha": 0.5545,
+            "beta": 0.1,
+            "baseline": 4587.38,
+            "span": 38
+          },
+          "r_squared": 0.9532
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak/Bliskopracy — mediana 5800–7500 zł brutto (employed); JDG owner 8–15k",
+      "confidence": "medium",
+      "notes": "Physical decline late career visible in self-reported data. Many transition to JDG.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 23,
+      "name": "Carpenter",
+      "name_pl": "Stolarz / Cieśla",
+      "sector": "Construction & Trades",
+      "isco_08": "7522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4600.0,
+      "income_at_peak": 7400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6600.0,
+      "income_when_retired": 2150.17,
+      "income_growth_per_year": 0.020886,
+      "average_gross_monthly": 6466.67,
+      "total_growth_percent": 60.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3939.21,
+            "alpha": 0.515,
+            "beta": 0.1,
+            "baseline": 4437.47,
+            "span": 38
+          },
+          "r_squared": 0.9415
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; OBW",
+      "confidence": "medium",
+      "notes": "Physical decline late career.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 24,
+      "name": "Painter / Decorator",
+      "name_pl": "Malarz / Tapeciarz",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4500.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 1939.58,
+      "income_growth_per_year": 0.016117,
+      "average_gross_monthly": 5833.33,
+      "total_growth_percent": 44.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2819.5,
+            "alpha": 0.4689,
+            "beta": 0.1044,
+            "baseline": 4341.46,
+            "span": 38
+          },
+          "r_squared": 0.9457
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; OBW",
+      "confidence": "medium",
+      "notes": "Physical decline late career.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 25,
+      "name": "HVAC Technician",
+      "name_pl": "Technik / Monter HVAC",
+      "sector": "Construction & Trades",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4800.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 2563.94,
+      "income_growth_per_year": 0.027708,
+      "average_gross_monthly": 7711.11,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8846.96,
+            "c": 4200.04,
+            "k": 0.127863
+          },
+          "r_squared": 0.9566
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — mediana ~7800 zł; growing demand",
+      "confidence": "medium",
+      "notes": "Logarithmic saturation with mild late-career decline. Knelpuntberoep equivalent.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 26,
+      "name": "Bricklayer / Mason",
+      "name_pl": "Murarz / Tynkarz",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4700.0,
+      "income_at_peak": 7400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6200.0,
+      "income_when_retired": 2142.78,
+      "income_growth_per_year": 0.019932,
+      "average_gross_monthly": 6444.44,
+      "total_growth_percent": 57.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3895.49,
+            "alpha": 0.4821,
+            "beta": 0.1351,
+            "baseline": 4495.3,
+            "span": 38
+          },
+          "r_squared": 0.9206
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; GUS Struktura wynagrodzeń; budownictwo strong post-2022",
+      "confidence": "medium",
+      "notes": "Physical wear. Average dochód on B2B brygada kontraktorska much higher (10–14k); not modelled.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 27,
+      "name": "Welder",
+      "name_pl": "Spawacz",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 2726.5,
+      "income_growth_per_year": 0.026548,
+      "average_gross_monthly": 8200.0,
+      "total_growth_percent": 82.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6053.48,
+            "alpha": 0.5037,
+            "beta": 0.1,
+            "baseline": 5056.09,
+            "span": 38
+          },
+          "r_squared": 0.9528
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; certificates (TIG, MIG/MAG, EN ISO 9606) push wages above GUS median",
+      "confidence": "medium",
+      "notes": "Highly demanded. Certificates significantly increase pay.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 28,
+      "name": "Auto Mechanic",
+      "name_pl": "Mechanik samochodowy",
+      "sector": "Construction & Trades",
+      "isco_08": "7231",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4700.0,
+      "income_at_peak": 7400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2168.64,
+      "income_growth_per_year": 0.019932,
+      "average_gross_monthly": 6522.22,
+      "total_growth_percent": 57.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3812.89,
+            "alpha": 0.4566,
+            "beta": 0.1003,
+            "baseline": 4472.68,
+            "span": 38
+          },
+          "r_squared": 0.9435
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — mediana ~5800 zł brutto employed; ASO branded service tier 7–10k",
+      "confidence": "medium",
+      "notes": "Physical decline late career. ASO (Toyota/BMW) tier higher.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 29,
+      "name": "Construction Site Foreman",
+      "name_pl": "Kierownik budowy / Brygadzista",
+      "sector": "Construction & Trades",
+      "isco_08": "3123",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 60,
+      "career_span_years": 32,
+      "income_at_start": 7500.0,
+      "income_at_peak": 13500.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 13200.0,
+      "income_when_retired": 3258.5,
+      "income_growth_per_year": 0.024793,
+      "average_gross_monthly": 11637.5,
+      "total_growth_percent": 80.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 13776.43,
+            "c": 6517.96,
+            "k": 0.101967
+          },
+          "r_squared": 0.9794
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; entered after technik + 5y experience",
+      "confidence": "medium",
+      "notes": "Logarithmic saturation with very mild late decline.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 30,
+      "name": "Factory Worker",
+      "name_pl": "Pracownik produkcji",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 7100.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2157.56,
+      "income_growth_per_year": 0.011185,
+      "average_gross_monthly": 6488.89,
+      "total_growth_percent": 36.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5613.05,
+            "b": 48.0643
+          },
+          "r_squared": 0.8286
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak wiosna/lato 2025: początkujący 5614, doświadczony 6117, starszy 6858, lider 7698",
+      "confidence": "medium",
+      "notes": "Female retirement 60.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 31,
+      "name": "Machine Operator",
+      "name_pl": "Operator maszyn / Operator CNC",
+      "sector": "Manufacturing",
+      "isco_08": "8211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5100.0,
+      "income_at_peak": 8200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7400.0,
+      "income_when_retired": 2386.61,
+      "income_growth_per_year": 0.020862,
+      "average_gross_monthly": 7177.78,
+      "total_growth_percent": 60.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7965.2,
+            "c": 2998.89,
+            "k": 0.134041
+          },
+          "r_squared": 0.9276
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; specialized CNC operators 9–11k",
+      "confidence": "medium",
+      "notes": "Specialized CNC operators earn substantially more.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 32,
+      "name": "Warehouse Worker",
+      "name_pl": "Magazynier",
+      "sector": "Manufacturing",
+      "isco_08": "4321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5000.0,
+      "income_at_peak": 6700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 2050.42,
+      "income_growth_per_year": 0.012806,
+      "average_gross_monthly": 6166.67,
+      "total_growth_percent": 34.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5479.71,
+            "b": 37.699
+          },
+          "r_squared": 0.6835
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak/Pracuj 2025 — mediana ~6050 zł brutto (5290–6960 IQR); Indeed 5585 zł",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 33,
+      "name": "Truck Driver",
+      "name_pl": "Kierowca C+E / TIR",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6000.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7400.0,
+      "income_when_retired": 2674.78,
+      "income_growth_per_year": 0.017785,
+      "average_gross_monthly": 8044.44,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4434.32,
+            "alpha": 0.3123,
+            "beta": 0.1378,
+            "baseline": 5494.14,
+            "span": 38
+          },
+          "r_squared": 0.9393
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — kierowca C+E mediana 7750 zł brutto (6240–10270); PITD 2024",
+      "confidence": "medium",
+      "notes": "Long-haul drivers wear out by 55. Polish drivers receive large untaxed dieta (50–60 €/day in trasy międzynarodowe) — not in figures.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 34,
+      "name": "Bus Driver",
+      "name_pl": "Kierowca autobusu",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 6200.0,
+      "income_at_peak": 7800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7400.0,
+      "income_when_retired": 2243.28,
+      "income_growth_per_year": 0.011545,
+      "average_gross_monthly": 7325.0,
+      "total_growth_percent": 25.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7711.78,
+            "c": 1562.41,
+            "k": 0.13986
+          },
+          "r_squared": 0.9232
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; GUS Transport sekcja",
+      "confidence": "medium",
+      "notes": "MPK Warszawa/Kraków pay higher; small-town PKS lower. Lower than truck-driver national.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 35,
+      "name": "Train Driver",
+      "name_pl": "Maszynista pociągu",
+      "sector": "Transport",
+      "isco_08": "8311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6800.0,
+      "income_at_peak": 10900.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 10500.0,
+      "income_when_retired": 3206.78,
+      "income_growth_per_year": 0.016994,
+      "average_gross_monthly": 9644.44,
+      "total_growth_percent": 60.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10927.68,
+            "c": 4206.05,
+            "k": 0.105839
+          },
+          "r_squared": 0.9852
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PKP CBA reports; GUS sekcja Transport. Mediana ~9500 zł brutto incl. dodatki",
+      "confidence": "medium",
+      "notes": "PKP Cargo, PKP Intercity, Pol-Regio. Kolejarska emerytura pomostowa option.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 36,
+      "name": "Hairdresser",
+      "name_pl": "Fryzjer / Fryzjerka",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 4700.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5900.0,
+      "income_when_retired": 2065.0,
+      "income_growth_per_year": 0.013054,
+      "average_gross_monthly": 5900.0,
+      "total_growth_percent": 38.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5260.0,
+            "b": 32.0
+          },
+          "r_squared": 0.5189
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GoWork — średnia ~5000 zł brutto, Warszawa 4–6k; Magiaplytek mediana 4950 zł",
+      "confidence": "medium",
+      "notes": "JDG branch (chair-rental / own salon): 7–10k przy stałych klientach (not modelled here).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 37,
+      "name": "Cook / Chef",
+      "name_pl": "Kucharz",
+      "sector": "Services",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 4700.0,
+      "income_at_peak": 8400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 2539.45,
+      "income_growth_per_year": 0.019544,
+      "average_gross_monthly": 7255.56,
+      "total_growth_percent": 78.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8560.55,
+            "c": 4035.21,
+            "k": 0.081536
+          },
+          "r_squared": 0.9677
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — kucharz mediana 6540 zł brutto (5470–7860); szef kuchni 7700+ zł",
+      "confidence": "medium",
+      "notes": "Peaks with szef-kuchni promocja.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 38,
+      "name": "Retail Salesperson",
+      "name_pl": "Sprzedawca / Ekspedient",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 4700.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5400.0,
+      "income_when_retired": 1839.45,
+      "income_growth_per_year": 0.006307,
+      "average_gross_monthly": 5255.56,
+      "total_growth_percent": 17.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4882.22,
+            "b": 18.6667
+          },
+          "r_squared": 0.7661
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Pracuj — mediana 5300 zł brutto kasjer; Sedlak sprzedawca ~4800–5500 zł",
+      "confidence": "high",
+      "notes": "Heavily anchored to płaca minimalna (4666 zł in 2025). Compressed wage distribution.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 39,
+      "name": "Hotel Receptionist",
+      "name_pl": "Recepcjonista hotelu",
+      "sector": "Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 1786.64,
+      "income_growth_per_year": 0.015259,
+      "average_gross_monthly": 6187.5,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6724.37,
+            "c": 1970.62,
+            "k": 0.152623
+          },
+          "r_squared": 0.9766
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak mediana ~5800 zł brutto",
+      "confidence": "medium",
+      "notes": "MD shows anchor table to age 55 only; modelled as effective retirement at 55 (high turnover service role).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 40,
+      "name": "Waiter",
+      "name_pl": "Kelner",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 50,
+      "career_span_years": 30,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 1627.5,
+      "income_growth_per_year": 0.017568,
+      "average_gross_monthly": 6200.0,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5364.29,
+            "b": 55.7143
+          },
+          "r_squared": 0.6625
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — mediana 5890 zł brutto (5150–6910)",
+      "confidence": "medium",
+      "notes": "Modal age 20–35 — high turnover. Tips (napiwki) ~500–1500 zł/m not included. MD shows anchors only to age 50.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 41,
+      "name": "Accountant",
+      "name_pl": "Księgowy / Księgowa",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 5500.0,
+      "income_at_peak": 15200.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 15200.0,
+      "income_when_retired": 3699.5,
+      "income_growth_per_year": 0.035675,
+      "average_gross_monthly": 11744.44,
+      "total_growth_percent": 176.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 14800.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 15200.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 15200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4987.05,
+            "b": 1047.7585,
+            "c": 0.6615
+          },
+          "r_squared": 0.9488
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays SG 2024; Sedlak — samodzielny księgowy ~6580, główny księgowy 12–20k, kontroler finansowy 13–18k",
+      "confidence": "medium",
+      "notes": "Strong promotional jump from samodzielny → główny księgowy at ~age 35.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 42,
+      "name": "Financial Analyst",
+      "name_pl": "Analityk finansowy",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 6500.0,
+      "income_at_peak": 17800.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 17800.0,
+      "income_when_retired": 4315.5,
+      "income_growth_per_year": 0.035348,
+      "average_gross_monthly": 13700.0,
+      "total_growth_percent": 173.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 17200.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 17800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6013.84,
+            "b": 1733.6816,
+            "c": 0.5624
+          },
+          "r_squared": 0.9656
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — mediana 10180 zł brutto. Analityk biznesowy 11540 zł",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 43,
+      "name": "HR Manager",
+      "name_pl": "Kierownik HR / HR Business Partner",
+      "sector": "Management",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 60,
+      "career_span_years": 34,
+      "income_at_start": 6500.0,
+      "income_at_peak": 17500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 17500.0,
+      "income_when_retired": 4090.62,
+      "income_growth_per_year": 0.04213,
+      "average_gross_monthly": 13750.0,
+      "total_growth_percent": 169.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5931.14,
+            "b": 1795.4055,
+            "c": 0.5586
+          },
+          "r_squared": 0.9477
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak K1 wiosna/lato 2025: kierownik dolnośląskie 15164, mazowieckie 15000; kierownik kadr i płac K1 ~12000 (small) → 16500 (large)",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 44,
+      "name": "Project Manager",
+      "name_pl": "Kierownik projektu",
+      "sector": "Management",
+      "isco_08": "2421",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 60,
+      "career_span_years": 34,
+      "income_at_start": 7500.0,
+      "income_at_peak": 18800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 18800.0,
+      "income_when_retired": 4421.59,
+      "income_growth_per_year": 0.032195,
+      "average_gross_monthly": 14862.5,
+      "total_growth_percent": 150.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6995.36,
+            "b": 1768.4964,
+            "c": 0.5658
+          },
+          "r_squared": 0.9597
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak mediana 10080 zł brutto. IT PM 15000. Antal junior 10–14k, mid 14–25k, senior 24–35k",
+      "confidence": "medium",
+      "notes": "Very steep in IT branch.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 45,
+      "name": "Bank Employee",
+      "name_pl": "Pracownik bankowy / Doradca klienta",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 11200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11200.0,
+      "income_when_retired": 3062.69,
+      "income_growth_per_year": 0.023523,
+      "average_gross_monthly": 9211.11,
+      "total_growth_percent": 115.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11866.8,
+            "c": 6851.09,
+            "k": 0.072886
+          },
+          "r_squared": 0.9936
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Antal banking & finance 2024",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 46,
+      "name": "Insurance Agent",
+      "name_pl": "Agent ubezpieczeniowy",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4800.0,
+      "income_at_peak": 10200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9800.0,
+      "income_when_retired": 2804.08,
+      "income_growth_per_year": 0.027286,
+      "average_gross_monthly": 8433.33,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10478.62,
+            "c": 5873.63,
+            "k": 0.086248
+          },
+          "r_squared": 0.9811
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; market reports",
+      "confidence": "medium",
+      "notes": "Predominantly SELFEMPLOYEDINCOME (multi-agencja JDG) but modelled as EMPLOYEESALARY-equivalent. High commission variance.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 47,
+      "name": "Journalist",
+      "name_pl": "Dziennikarz",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 4800.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 2509.06,
+      "income_growth_per_year": 0.02382,
+      "average_gross_monthly": 7750.0,
+      "total_growth_percent": 97.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10452.32,
+            "c": 5763.48,
+            "k": 0.057003
+          },
+          "r_squared": 0.9909
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Pracuj/Sedlak medians 5500–7500 zł, senior reporter or redaktor 9–12k",
+      "confidence": "medium",
+      "notes": "Declining industry.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 48,
+      "name": "Marketing Specialist",
+      "name_pl": "Specjalista ds. marketingu",
+      "sector": "Creative",
+      "isco_08": "2431",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 5800.0,
+      "income_at_peak": 13800.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 13800.0,
+      "income_when_retired": 3378.37,
+      "income_growth_per_year": 0.030341,
+      "average_gross_monthly": 10725.0,
+      "total_growth_percent": 137.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5471.62,
+            "b": 1008.7099,
+            "c": 0.6163
+          },
+          "r_squared": 0.9686
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak 2025 — doświadczony specjalista 7500–9200 zł, kierownik marketingu 14–18k",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 49,
+      "name": "Software Developer",
+      "name_pl": "Programista",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 8000.0,
+      "income_at_peak": 25500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 22500.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.059675,
+      "average_gross_monthly": 20350.0,
+      "total_growth_percent": 218.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8224.66,
+            "b": 5000.0,
+            "c": 0.3446
+          },
+          "r_squared": 0.8279
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "No Fluff Jobs Rynek pracy IT 2024; Money.pl/Bujok 2023",
+      "confidence": "medium",
+      "notes": "~30% UoP, ~60% B2B, ~10% other. Modelled as SELFEMPLOYEDINCOME because B2B dominates senior+. Confidence high at junior/mid, medium at senior (age-discrimination effects beyond 50).",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Data Analyst",
+      "name_pl": "Analityk danych",
+      "sector": "Engineering & Tech",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 8500.0,
+      "income_at_peak": 20800.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 20800.0,
+      "income_when_retired": 5260.5,
+      "income_growth_per_year": 0.032476,
+      "average_gross_monthly": 16700.0,
+      "total_growth_percent": 144.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 20800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 20800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7762.95,
+            "b": 2944.1691,
+            "c": 0.4433
+          },
+          "r_squared": 0.9612
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak (analityk biznesowy 11540 zł mediana); NFJ 2024 (Data 12–22k B2B)",
+      "confidence": "medium",
+      "notes": "~50/50 UoP/B2B; modelled as EMPLOYEESALARY.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 51,
+      "name": "IT Support / System Administrator",
+      "name_pl": "Specjalista wsparcia IT / Administrator",
+      "sector": "Engineering & Tech",
+      "isco_08": "3511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6200.0,
+      "income_at_peak": 13800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 13800.0,
+      "income_when_retired": 3782.19,
+      "income_growth_per_year": 0.0354,
+      "average_gross_monthly": 11375.0,
+      "total_growth_percent": 122.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 14365.46,
+            "c": 8328.28,
+            "k": 0.096539
+          },
+          "r_squared": 0.9922
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NFJ — admin 8–13k",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 52,
+      "name": "Graphic Designer",
+      "name_pl": "Grafik / Projektant graficzny",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 2709.88,
+      "income_growth_per_year": 0.026548,
+      "average_gross_monthly": 8150.0,
+      "total_growth_percent": 82.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9799.78,
+            "c": 4712.34,
+            "k": 0.100622
+          },
+          "r_squared": 0.9917
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak; market data",
+      "confidence": "medium",
+      "notes": "50/50 UoP/B2B (freelance + agency).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 53,
+      "name": "Civil Engineer",
+      "name_pl": "Inżynier budownictwa",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 6500.0,
+      "income_at_peak": 15800.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 15500.0,
+      "income_when_retired": 4129.61,
+      "income_growth_per_year": 0.031102,
+      "average_gross_monthly": 12755.56,
+      "total_growth_percent": 143.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 12800.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 15800.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5972.76,
+            "b": 1646.0883,
+            "c": 0.5153
+          },
+          "r_squared": 0.9417
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak inżynier budownictwa mediana 9120 zł; PIIB ankieta n=10764 — wykonawcy mostowi/kolejowi ~9700–9900 zł netto (~14k brutto)",
+      "confidence": "medium",
+      "notes": "Peaks ~50 with kierownik budowy / projektant z uprawnieniami.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 54,
+      "name": "Mechanical Engineer",
+      "name_pl": "Inżynier mechanik",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 6200.0,
+      "income_at_peak": 14800.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 14800.0,
+      "income_when_retired": 3771.69,
+      "income_growth_per_year": 0.030457,
+      "average_gross_monthly": 11650.0,
+      "total_growth_percent": 138.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 14800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5782.07,
+            "b": 1297.5642,
+            "c": 0.5679
+          },
+          "r_squared": 0.9542
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — mediana ~8500 zł brutto specialist; senior 12–15k",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 55,
+      "name": "Electrical Engineer",
+      "name_pl": "Inżynier elektryk",
+      "sector": "Engineering & Tech",
+      "isco_08": "2151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 6300.0,
+      "income_at_peak": 15600.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 15600.0,
+      "income_when_retired": 3921.42,
+      "income_growth_per_year": 0.03176,
+      "average_gross_monthly": 12112.5,
+      "total_growth_percent": 147.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 15200.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 15600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5869.24,
+            "b": 1298.9112,
+            "c": 0.5883
+          },
+          "r_squared": 0.9568
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zaxonsem/Sedlak — mediana 8000–9300 zł brutto; SEP G1+G2+G3 → 8–12k; senior z OZE focus 15+k",
+      "confidence": "medium",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 56,
+      "name": "Lawyer",
+      "name_pl": "Adwokat / Radca prawny",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 8500.0,
+      "income_at_peak": 24500.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 21500.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.045096,
+      "average_gross_monthly": 19111.11,
+      "total_growth_percent": 188.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 21500.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 21500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 33529.32,
+            "shape": 1.7205,
+            "scale": 14.228,
+            "baseline": 8689.32
+          },
+          "r_squared": 0.9917
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak — radca prawny mediana 13540 zł (10480–18210); adwokat 8180 (6410–12440); Hays 2023 junior 6500–10k, senior 40k+",
+      "confidence": "low",
+      "notes": "Top-tier Big-Law partnerzy w Warszawie 50–100+k miesięcznie; not in median.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Notary",
+      "name_pl": "Notariusz",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 12000.0,
+      "income_at_peak": 31000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 27000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.042128,
+      "average_gross_monthly": 24666.67,
+      "total_growth_percent": 158.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 27000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 45762.96,
+            "shape": 1.4247,
+            "scale": 16.132,
+            "baseline": 12156.59
+          },
+          "r_squared": 0.9886
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak mediana 10680 zł brutto OBW (low — survey under-samples ownership profits); industry estimates 15–30k typical, Warsaw 30–50k",
+      "confidence": "low",
+      "notes": "Notariusz powołany przez Min. Sprawiedliwości; kancelaria własna. KRN does not publish income statistics. Statutory retirement limit 70.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Architect",
+      "name_pl": "Architekt",
+      "sector": "Creative",
+      "isco_08": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 5500.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 16500.0,
+      "income_when_retired": 2480.0,
+      "income_growth_per_year": 0.048567,
+      "average_gross_monthly": 13777.78,
+      "total_growth_percent": 227.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 16500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 21685.6,
+            "shape": 2.0741,
+            "scale": 13.2577,
+            "baseline": 5493.69
+          },
+          "r_squared": 0.9951
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak/Jak-zostac — mediana 6290 zł junior; senior pracownia 10–15k; własna pracownia z uprawnieniami 15–25k",
+      "confidence": "low",
+      "notes": "Default SELFEMPLOYEDINCOME because most senior architects own their pracownia.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "Real Estate Agent",
+      "name_pl": "Pośrednik nieruchomości",
+      "sector": "Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 5500.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 10500.0,
+      "income_when_retired": 1900.0,
+      "income_growth_per_year": 0.037568,
+      "average_gross_monthly": 9650.0,
+      "total_growth_percent": 109.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11109.59,
+            "c": 5855.77,
+            "k": 0.138026
+          },
+          "r_squared": 0.9292
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Pracuj/Sedlak — bardzo zmienne; mediana ~7000 zł brutto, top performers 30k+",
+      "confidence": "low",
+      "notes": "Umowa B2B z agencją + JDG. Strongly cyclical with rynek nieruchomości. High variance.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 60,
+      "name": "Tax Advisor",
+      "name_pl": "Doradca podatkowy",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 9000.0,
+      "income_at_peak": 24500.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 24000.0,
+      "income_when_retired": 3000.0,
+      "income_growth_per_year": 0.04261,
+      "average_gross_monthly": 19500.0,
+      "total_growth_percent": 172.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 24000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 41036.8,
+            "shape": 1.2692,
+            "scale": 23.0761,
+            "baseline": 9040.67
+          },
+          "r_squared": 0.9962
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "KIDP, Sedlak, Hays — junior 8–12k, senior 18–25k, partner 40k+",
+      "confidence": "low",
+      "notes": "",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 61,
+      "name": "Farmer",
+      "name_pl": "Rolnik indywidualny",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4200.0,
+      "income_at_peak": 6100.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 1900.0,
+      "income_growth_per_year": 0.013418,
+      "average_gross_monthly": 5490.0,
+      "total_growth_percent": 45.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2548.53,
+            "alpha": 0.4587,
+            "beta": 0.1,
+            "baseline": 4102.79,
+            "span": 43
+          },
+          "r_squared": 0.9643
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GUS Obwieszczenie 20.09.2024 — średni dochód 5451 zł rocznie z 1 ha przeliczeniowego (modal 11ha gospodarstwo)",
+      "confidence": "low",
+      "notes": "Special KRUS regime: fixed quarterly contribution ~600–1500 zł based on hektary, NOT deducted as ZUS. Vastly understates real cash flow for towarowe gospodarstwa (50+ ha sadownictwo / mleczne ~15–25k/m equivalent). KRIR disputes GUS methodology.",
+      "ppk_employer_fraction": 0.0
+    },
+    {
+      "id": 62,
+      "name": "SME CEO",
+      "name_pl": "Prezes spółki MŚP / Dyrektor zarządzający",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 18000.0,
+      "income_at_peak": 43000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 5775.0,
+      "income_growth_per_year": 0.035447,
+      "average_gross_monthly": 34285.71,
+      "total_growth_percent": 138.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17081.89,
+            "b": 4338.3352,
+            "c": 0.5464
+          },
+          "r_squared": 0.9536
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak K2/D2 wiosna/lato 2025: dyrektor pionu D2 in pol-capital firm 38959 zł; CEO MŚP typowy 25–50k",
+      "confidence": "low",
+      "notes": "Often supplemented by kontrakt managerski B2B and dividend stream (not modelled).",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 63,
+      "name": "SME CFO",
+      "name_pl": "Dyrektor finansowy MŚP",
+      "sector": "Management",
+      "isco_08": "1211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 30,
+      "age_of_retirement": 60,
+      "career_span_years": 30,
+      "income_at_start": 14000.0,
+      "income_at_peak": 36000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 36000.0,
+      "income_when_retired": 5775.0,
+      "income_growth_per_year": 0.038501,
+      "average_gross_monthly": 28571.43,
+      "total_growth_percent": 157.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 36000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 13185.65,
+            "b": 3831.9308,
+            "c": 0.5507
+          },
+          "r_squared": 0.9608
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Michael Page Talent Trends 2024; Sedlak D1/D2; Magazyn Teraz Polska — Warszawa 29k (small) to 38–45k (large)",
+      "confidence": "low",
+      "notes": "Główny Księgowy 12–20k mid-cap, 34k extreme cases.",
+      "ppk_employer_fraction": 0.015
+    },
+    {
+      "id": 64,
+      "name": "Sales Director",
+      "name_pl": "Dyrektor sprzedaży",
+      "sector": "Management",
+      "isco_08": "1221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 32,
+      "age_of_retirement": 60,
+      "career_span_years": 28,
+      "income_at_start": 15000.0,
+      "income_at_peak": 34000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 34000.0,
+      "income_when_retired": 5390.0,
+      "income_growth_per_year": 0.041764,
+      "average_gross_monthly": 28428.57,
+      "total_growth_percent": 126.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 34000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 14120.98,
+            "b": 4747.2659,
+            "c": 0.4521
+          },
+          "r_squared": 0.9639
+        },
+        "currency": "PLN",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sedlak K2 ~25k mediana mid-cap; large 35–45k",
+      "confidence": "low",
+      "notes": "",
+      "ppk_employer_fraction": 0.015
+    }
+  ]
+}

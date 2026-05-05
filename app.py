@@ -976,8 +976,14 @@ def _parse_income_list(data: dict, country_code: str = "BE", params: "Parameters
             result.append(inc)
         if result:
             return result, []
-        log.warning(
-            "incomeList was present but contained no valid entries — falling back to legacy fields."
+        # Defense in depth: input_validator now rejects malformed incomeList
+        # entries at the API boundary, so this branch should be unreachable
+        # in practice.  If it does fire (e.g. a non-HTTP caller bypasses the
+        # validator), refuse to silently fabricate a default salary — raise
+        # a ValueError that route handlers convert into a 400.
+        raise ValueError(
+            "incomeList was supplied but contained no usable entries. "
+            "Each entry must include a positive 'amount'."
         )
 
     # ── Legacy flat-field path (backward compatible) ──────────────────────
@@ -1528,23 +1534,51 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
         input_after = _make_after_input(input_preprocessed)
 
     # ── Best feasible rate ────────────────────────────────────────────────
-    best_rate_decimal = bi_section.get_highest_x_that_is_ok()
-    optimal_rate = (
-        float(best_rate_decimal)
-        if best_rate_decimal is not None
-        else input_after.project.rate_per_year
-    )
+    # Distinguish three terminal states:
+    #   (a) converged                  — bracketed and tightened to precision
+    #   (b) max_iterations_reached     — bracketed but did not tighten in time
+    #   (c) unbounded_above            — never found an infeasible rate; the
+    #                                    bisection upper bound was open and
+    #                                    has been walking up via repeated
+    #                                    doubling.  In this case the highest
+    #                                    "ok" rate is just the last (huge)
+    #                                    probe and is NOT a meaningful answer.
+    #   (d) no_feasible_rate_found     — never found a feasible rate either
+    best_rate_decimal      = bi_section.get_highest_x_that_is_ok()
+    bracketed_above        = lowest_not_ok_rate is not None
+    bracketed_below        = best_rate_decimal is not None
+    is_unbounded_above     = bracketed_below and not bracketed_above and not converged
+
+    if is_unbounded_above:
+        # Refuse to surface the doubling probe as the optimum.  Re-run the
+        # simulation at the original seed rate so the response still carries
+        # a coherent assets/liabilities snapshot for diagnostic purposes,
+        # but the optimal_rate_per_year field is reported as null.
+        optimal_rate = None
+        log.warning(
+            "Pricing: unbounded above — no infeasible rate found within %d "
+            "iterations (last probe: %.6f). Returning null optimal rate.",
+            MAX_ITERATIONS,
+            float(best_rate_decimal) if best_rate_decimal is not None else 0.0,
+        )
+    else:
+        optimal_rate = (
+            float(best_rate_decimal)
+            if best_rate_decimal is not None
+            else input_after.project.rate_per_year
+        )
 
     # Recover the simulation snapshot that corresponds to the optimal rate.
     # If it's already cached (common case), use it directly.
     # Otherwise re-run the simulation at the exact optimal rate (rare: only when
-    # the feasible_results cache is empty, i.e. no iteration was ever feasible).
+    # the feasible_results cache is empty, i.e. no iteration was ever feasible,
+    # OR when we are in the unbounded_above branch and want a coherent snapshot).
     # Decimal-normalised keys guarantee the lookup matches the key stored in the loop.
     optimal_key = _rate_cache_key(optimal_rate) if optimal_rate is not None else None
     if optimal_key is not None and optimal_key in feasible_results:
         last_results = feasible_results[optimal_key]
         log.info("Pricing: using cached snapshot for optimal rate %.6f.", optimal_rate)
-    else:
+    elif optimal_rate is not None:
         log.info(
             "Pricing: re-running simulation at optimal rate %.6f to get accurate snapshot.",
             optimal_rate,
@@ -1557,28 +1591,39 @@ def _run_pricing(input_obj: Input, roe_target: float = 0.14, params: "Parameters
             last_results, Output(), "After",
         )
         input_after = input_optimal
+    else:
+        # is_unbounded_above branch: keep last_results as the empty
+        # OutputResults() initialised above; the response carries
+        # optimal_rate_per_year=null and assets/liabs default to 0.0.
+        log.info("Pricing: unbounded_above outcome — no rate-specific snapshot recorded.")
 
     # ── Final ROE at the confirmed optimal rate ───────────────────────────
-    final_roe = simulator.get_return_on_equity(input_after, params, last_results, before_potential)
+    if optimal_rate is not None:
+        final_roe = simulator.get_return_on_equity(input_after, params, last_results, before_potential)
+    else:
+        final_roe = 0.0
 
     assets = last_results.total_balance_of_assets or 0.0
     liabs  = last_results.total_balance_of_liabilities or 0.0
 
-    # Ensure optimal_rate is always a plain float (input_after.project.rate_per_year
-    # is Optional[float], so the ternary above could theoretically yield None).
-    optimal_rate_f: float = float(optimal_rate) if optimal_rate is not None else 0.0
-    pricing_outcome = (
-        "converged"
-        if converged
-        else "no_feasible_rate_found"
-        if best_rate_decimal is None
-        else "max_iterations_reached"
+    if is_unbounded_above:
+        pricing_outcome = "unbounded_above"
+    elif converged:
+        pricing_outcome = "converged"
+    elif best_rate_decimal is None:
+        pricing_outcome = "no_feasible_rate_found"
+    else:
+        pricing_outcome = "max_iterations_reached"
+
+    optimal_rate_out = round(optimal_rate, 6) if optimal_rate is not None else None
+    optimal_rate_display = (
+        f"{optimal_rate * 100:.4f} %" if optimal_rate is not None else "N/A"
     )
 
     return {
-        "optimal_rate_per_year": round(optimal_rate_f, 6),
-        "optimal_rate_display":  f"{optimal_rate_f * 100:.4f} %",
-        "roe_at_optimal_rate":   round(final_roe, 6),
+        "optimal_rate_per_year": optimal_rate_out,
+        "optimal_rate_display":  optimal_rate_display,
+        "roe_at_optimal_rate":   round(final_roe, 6) if optimal_rate is not None else None,
         "roe_target":            roe_target,
         "iterations":            iterations,
         "converged":             converged,

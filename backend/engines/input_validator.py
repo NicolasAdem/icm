@@ -275,6 +275,12 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
         )
 
     # ── 4b. Income — incomeList entries ──────────────────────────────────────
+    # Strict contract: when an incomeList is supplied, every entry must carry
+    # a positive 'amount'.  Previously a missing/zero amount silently slipped
+    # through here and was then "rescued" by the legacy fallback path in
+    # _parse_income_list(), which fabricated a default salary — a silent
+    # wrong-input correction that produced misleading simulation/pricing
+    # output.  Reject malformed entries at the boundary instead.
     income_list_raw = data.get("incomeList")
     if income_list_raw is not None:
         if not isinstance(income_list_raw, list):
@@ -287,12 +293,16 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
                     )
                     continue
                 entry_amount = entry.get("amount")
-                if entry_amount is not None:
-                    if not _is_numeric(entry_amount) or _as_float(entry_amount) <= 0:
-                        errors.append(
-                            f"'incomeList[{idx}].amount' must be a positive number, "
-                            f"got '{entry_amount}'."
-                        )
+                if entry_amount is None:
+                    errors.append(
+                        f"'incomeList[{idx}].amount' is required and must be a "
+                        f"positive number."
+                    )
+                elif not _is_numeric(entry_amount) or _as_float(entry_amount) <= 0:
+                    errors.append(
+                        f"'incomeList[{idx}].amount' must be a positive number, "
+                        f"got '{entry_amount}'."
+                    )
                 entry_fot = entry.get("fractionOfTime")
                 if entry_fot is not None:
                     ef = _as_float(entry_fot, -1.0)

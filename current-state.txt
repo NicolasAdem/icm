@@ -1,47 +1,58 @@
-Current state — post-validation sprint (April 2026)
+ICM — Current State
+====================
 
-VALIDATION STATUS
-- Full test suite: 805 passed, 2 skipped, 0 failed.
-- 5/5 synthetic monotonicity tests passed — model logic verified.
-- Golden files regenerated against calibrated parameters.
-- Back-test pipeline (backend/data/back-test/backtest_runner.py) built and verified in three
-  modes: synthetic validation, real-data scoring, and Pearson r correlation.
+THE GATE
+--------
+Back-test against Hypotheekwinkel cohort. Contact established with Charis Casier
+(hypotheek.winkel); Teams meeting agreed. Required: 2016-2019 mortgage originations
+with client profile + 5-year realised revenue. Target: Pearson r > 0.5 between
+predicted CLV score and realised revenue. Everything below is secondary to this.
 
-WHAT THE MODEL PRODUCES
-- The ICM produces a SumOfPotentialProfit CLV score: the bank's discounted lifetime margin
-  from a client relationship, expressed as a net present value.
-- It does NOT predict a client's asset wealth. This distinction was clarified and corrected
-  during the validation sprint. The scoring formula, tax engine, bisection pricing loop,
-  and three-stage simulation pipeline are all correct and verified.
 
-PARAMETER CHANGES (this sprint)
-- config/parameters.json: TransferRatePerYear on liability products (Primary Credit,
-  Primary Credit Card, Credit Card, Credit) corrected from 0.0275 to 0.01. This is the
-  cost-of-funds rate (Belgian deposit rate), not the ECB deployment rate. Asset products
-  retain 0.0275. This was the root cause of negative CLV deltas on mortgage clients.
-- config/countries/be.json: DiscountRatePerYear 0.10 → 0.08; IncomeRetirementFraction
-  0.20 → 0.60; CostToLiveInMonthMinimumGrowthPerYear remains 0.01 (2.8% compounded over
-  45 years already produces extreme CTL floors at higher values); IncomeOtherGrowthPerYear
-  0.01 → 0.025; MortgageOperationalExpenseFraction added at 0.001.
+REMAINING ISSUES
+----------------
+Modelling
+- Cost-to-live sigmoid: replace with Statbel HBS microdata (largest source of
+  score uncertainty; structural fix, not a recalibration)
+- ScoreRescaleDivisor: 100,000 is a placeholder; recalibrate per institution
+  once back-test data is in
+- Acquired stage tax-engine suppression: deliberate (replaying today's tax law
+  backward is wrong without year-specific historical logic) — leave as-is
 
-KNOWN REMAINING ITEMS
-- The historical Acquired stage deliberately disables the tax engine and uses the older
-  weight-based approximation. This is a modelling choice, not a coding oversight: replaying
-  today's tax law backward would be wrong without year-specific historical tax logic.
-- The cost-of-living subsystem still relies on the hand-fitted sigmoid. It is now fed a
-  month-precise age, but the underlying empirical calibration issue remains a larger
-  data/modelling project rather than a same-session code fix.
-- Tax-engine coverage is strong for the Northwestern core (BE, NL, DE, FR, LU, DK, GB, SE,
-  NO, AT, CH). ES, IT, PL, IE, and US still fall back to the Belgian proxy engine. Scaling
-  to these markets requires a tax engine, country config, and profession curves per country.
-  Deferred until after a licensing deal is in place.
-- Profession-curve coverage is fully aligned with the eleven dedicated tax-engine countries.
-  All eleven have dedicated curve files and _STUB_COUNTRIES is empty.
-- ScoreRescaleDivisor is configurable via the three-layer parameter system and covered by
-  tests/test_score_rescale_divisor.py and tests/test_score_rescale_divisor_flask.py.
-  The value of 100,000 is a placeholder. It must be recalibrated per institution against
-  actual bank revenue data from the back-test. This cannot be set correctly without real data.
-- Back-test against historical outcomes is the single most important remaining step. Contact
-  established with Charis Casier at Hypotheekwinkel (hypotheek.winkel); Teams meeting agreed.
-  Required data: historical mortgage originations 2016–2019 with client profile and 5-year
-  realised revenue. Target: Pearson r > 0.5 between predicted CLV score and realised revenue.
+Coverage
+- Phase 3 tax engines: ES, IT, PL, IE, US still use BE proxy. Defer until a
+  licensing deal is in place.
+- Second-jurisdiction back-test (NL or DE specialist lender) — doubles
+  strategic value if the BE back-test lands
+
+Engineering
+- Add persistence layer (required for regulated production)
+- Write MODEL_THEORY.md — single document explaining the math for buyers and
+  validators
+- Refactor move_to_next_month (130+ lines; extract steps 4 and 5 into named
+  helpers)
+- Whitelist scoring-mode strings in _calculate_present_value (silent-fallthrough
+  risk on typos)
+- Replace substring-match exclusion in _merge_products("redit") with explicit list
+
+
+REVENUE METHODS
+---------------
+Best scaling path
+- OEM / white-label into core banking platforms (Temenos, Mambu, nCino, Finastra):
+  €500K-€1.5M upfront + €20K-€80K per downstream bank
+
+Highest single-event upside
+- Outright sale to strategic acquirer (Earnix, Crisil, S&P, Moody's):
+  €1.5M-€4M expected, €6M+ with bidding war
+
+Recurring licence revenue
+- Specialist mortgage lenders (Hypotheekwinkel, Munt, Aegon Hypotheken):
+  €40K-€120K/year per deal — fastest to close
+- Tier-2 European retail banks (Argenta, Crelan, Triodos):
+  €100K-€300K/year per deal, 12-18 month sales cycle
+- Tier-1 retail banks (KBC, ING, BNP, Belfius):
+  €200K-€600K/year per deal, 24-36 month sales cycle — not the first target
+
+
+PROBABILITY-WEIGHTED EV (after fixes + back-test): ~€600K-€1.2M

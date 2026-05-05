@@ -1,0 +1,5842 @@
+{
+  "$schema": "icm_professions_ie/v2.0",
+  "metadata": {
+    "title": "ICM Irish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 65 Irish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "IE",
+    "country_name": "Ireland",
+    "generated_date": "2026-05-05",
+    "generator": "generate_professions_json.py",
+    "total_professions": 65,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary before income tax, USC and PRSI, after employer PRSI. Self-employed: gross professional income before income tax and Class S PRSI, after business expenses (where the source pre-nets them), divided by 12.",
+    "data_sources": [
+      "INTO Circular 0050/2025 / 0051/2025",
+      "ASTI Post-2011 Common Basic Scale",
+      "Department of Education Circulars 0015/2025, 0005/2026",
+      "HSE Consolidated Salary Scales 1 March 2025 / 1 August 2025",
+      "INMO Nursing/Midwifery Salary Scales 1 March 2025",
+      "IMO Consultant Salary Scales March 2025 (POCC23)",
+      "DPER Circular 16/2025 (Civil Service pay scales)",
+      "Garda Pay Scales August 2025 (garda.ie)",
+      "Defence Forces Rates of Pay 2025 (military.ie)",
+      "Dublin City Council Firefighter-Paramedic 2025",
+      "Aer Lingus Direct Entry Pilot scales 2025",
+      "Iarnród Éireann recruitment 2024/25",
+      "WRC Employment Regulation Order Early Years 2025",
+      "Sectoral Employment Order (Construction Sector) 2024",
+      "Connect Trade Union Electrical / Mechanical Industry Rates 2025-2026",
+      "Morgan McKinley Salary Guide Ireland 2026",
+      "Brightwater Salary Survey 2025",
+      "Engineers Ireland Salary Survey 2024",
+      "CIF Construction Salary Survey 2024",
+      "Hays Construction Ireland 2025",
+      "Sigmar / Vickerstock Salary Surveys 2024-2025",
+      "Teagasc National Farm Survey 2024",
+      "BIM Ireland Fishing Vessel Surveys 2024",
+      "RIAI Salary Survey 2024",
+      "Glassdoor / Indeed Ireland 2025-2026 (cross-checks)",
+      "Levels.fyi Dublin tech compensation 2025"
+    ],
+    "schema_compatibility": "icm_professions_be/v2.0 — identical record shape to the Belgian dataset, with the Irish-specific irish_parameters block in place of belgian_parameters."
+  },
+  "irish_parameters": {
+    "indexation": {
+      "mechanism": "public_service_agreement",
+      "description": "No automatic CPI-linked indexation. Public-sector pay rises are negotiated under successive Public Service Agreements: PSA 2024-2026 applied +2.25% (Jan 2024), +1% (Jun 2024), +1% (Oct 2024), +2% or €1,000 (Mar 2025), +1% (Aug 2025), +1% or €500 (Feb 2026). Private-sector pay tracks CPI loosely but is set individually.",
+      "current_psa": "PSA 2024-2026",
+      "psa_expires": "2026-06-30",
+      "note": "Income curves below are anchored to the 1 Aug 2025 / 1 March 2025 public-pay scales and 2025/2026 private-sector recruiter guides (Morgan McKinley 2026, Brightwater 2025)."
+    },
+    "retirement": {
+      "state_pension_age": 66,
+      "deferral_to_age_70_permitted": true,
+      "effective_average_private_sector": 64.0,
+      "effective_average_civil_servant_pre_2013": 65.0,
+      "effective_average_civil_servant_post_2013": 66.0,
+      "uniformed_services_mandatory_retirement": 62,
+      "minimum_career_years_for_full_state_pension": 40,
+      "note": "Previously legislated state-pension-age increases to 67 (2021) and 68 (2028) were scrapped in 2021. From 2024 individuals can defer the State Pension up to age 70 for a higher rate. Mandatory retirement was raised from 60 to 62 in Sept 2024 for Gardaí, Defence Forces enlisted, firefighters, and prison officers."
+    },
+    "minimum_wage_2025_hourly": 13.5,
+    "minimum_wage_2026_hourly": 14.15,
+    "state_pension_contributory_2025_monthly": 1253.0,
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Ireland has no statutory 13th-month equivalent. Public sector increments are absorbed within the pay scale; private-sector bonuses, where present, are typically performance-based and not part of basic. Multiply gross monthly by 12 for gross annual basic."
+    },
+    "regional_wage_multipliers": {
+      "dublin": 1.13,
+      "cork": 1.02,
+      "galway": 0.98,
+      "rest_of_ireland": 0.93,
+      "note": "Indicative private-sector multipliers relative to the national average; public-sector pay is uniform nationwide except for the Dublin Garda rent allowance (€4,655/yr) and city-of-Dublin teacher allowance. Source: CSO Earnings, Hours and Employment Costs Survey 2024 + Indeed/Glassdoor regional data."
+    },
+    "social_charges_summary": {
+      "employee_prsi_class_a1_pct": 4.1,
+      "employer_prsi_class_a1_pct_below_threshold": 8.9,
+      "employer_prsi_class_a1_pct_above_threshold": 11.15,
+      "usc_brackets_2025": {
+        "0_to_12012": 0.005,
+        "12012_to_27382": 0.02,
+        "27382_to_70044": 0.03,
+        "above_70044": 0.08
+      },
+      "note": "Indicative 2025 rates. Employer PRSI threshold 2025 is €496/week. Self-employed Class S PRSI is 4.1% on income over €5,000."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Nurse, software developer, electrician, factory worker"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Civil engineer, financial analyst, journalist, project manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48-55, gradual decline. Common for self-employed.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Doctor, lawyer, dentist, independent consultant"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer, chef, farmer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of pay-scale-regulated public sector roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Teacher, garda, judge, civil servant"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant EUR/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Warehouse operative, retail assistant, cleaner, security guard"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Primary School Teacher",
+      "name_ga": "Múinteoir Bunscoile",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 66,
+      "career_span_years": 43,
+      "income_at_start": 3271.25,
+      "income_at_peak": 6508.75,
+      "age_at_peak": 49,
+      "income_at_retirement": 6508.75,
+      "income_when_retired": 3420.71,
+      "income_growth_per_year": 0.026814,
+      "average_gross_monthly": 5056.33,
+      "total_growth_percent": 99.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3271.25
+          },
+          {
+            "age": 24,
+            "gross_monthly": 3456.5
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3753.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4321.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4908.83
+          },
+          {
+            "age": 38,
+            "gross_monthly": 5421.67
+          },
+          {
+            "age": 44,
+            "gross_monthly": 6076.25
+          },
+          {
+            "age": 47,
+            "gross_monthly": 6337.33
+          },
+          {
+            "age": 49,
+            "gross_monthly": 6508.75
+          },
+          {
+            "age": 66,
+            "gross_monthly": 6508.75
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 3271.25
+            },
+            {
+              "age": 24,
+              "gross_monthly": 3456.5
+            },
+            {
+              "age": 26,
+              "gross_monthly": 3753.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4321.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4908.83
+            },
+            {
+              "age": 38,
+              "gross_monthly": 5421.67
+            },
+            {
+              "age": 44,
+              "gross_monthly": 6076.25
+            },
+            {
+              "age": 47,
+              "gross_monthly": 6337.33
+            },
+            {
+              "age": 49,
+              "gross_monthly": 6508.75
+            },
+            {
+              "age": 66,
+              "gross_monthly": 6508.75
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 6508.75,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 7045.74,
+            "c": 3885.03,
+            "k": 0.061088
+          },
+          "logarithmic_r_squared": 0.9825,
+          "parameters": {
+            "y_max": 7045.74,
+            "c": 3885.03,
+            "k": 0.061088
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "INTO Circular 0050/2025 (1 Aug 2025), Department of Education Circular 0015/2025 (1 March 2025), gov.ie pay scales",
+      "confidence": "high",
+      "notes": "Post-2012 entrant common basic scale, includes PME allowance. Excludes principal/post-of-responsibility allowances.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Secondary School Teacher",
+      "name_ga": "Múinteoir Iar-bhunscoile",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 66,
+      "career_span_years": 43,
+      "income_at_start": 3271.25,
+      "income_at_peak": 6508.75,
+      "age_at_peak": 49,
+      "income_at_retirement": 6508.75,
+      "income_when_retired": 3420.71,
+      "income_growth_per_year": 0.026814,
+      "average_gross_monthly": 5291.02,
+      "total_growth_percent": 99.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3271.25
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3940.5
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4667.17
+          },
+          {
+            "age": 37,
+            "gross_monthly": 5254.92
+          },
+          {
+            "age": 42,
+            "gross_monthly": 5839.5
+          },
+          {
+            "age": 47,
+            "gross_monthly": 6337.33
+          },
+          {
+            "age": 49,
+            "gross_monthly": 6508.75
+          },
+          {
+            "age": 66,
+            "gross_monthly": 6508.75
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 3271.25
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3940.5
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4667.17
+            },
+            {
+              "age": 37,
+              "gross_monthly": 5254.92
+            },
+            {
+              "age": 42,
+              "gross_monthly": 5839.5
+            },
+            {
+              "age": 47,
+              "gross_monthly": 6337.33
+            },
+            {
+              "age": 49,
+              "gross_monthly": 6508.75
+            },
+            {
+              "age": 66,
+              "gross_monthly": 6508.75
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 6508.75,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 6993.02,
+            "c": 3834.78,
+            "k": 0.062737
+          },
+          "logarithmic_r_squared": 0.9794,
+          "parameters": {
+            "y_max": 6993.02,
+            "c": 3834.78,
+            "k": 0.062737
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ASTI Post-2011 Common Basic Scale, Circular 0015/2025 and 0051/2025, Circular 0005/2026 (Feb 2026)",
+      "confidence": "high",
+      "notes": "Identical common basic scale to primary post-2012. Most enter age 23-24 after 4-year subject degree + 2-year PME.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Early Childhood Educator",
+      "name_ga": "Oideachasóir Luath-Óige",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 66,
+      "career_span_years": 47,
+      "income_at_start": 2535.0,
+      "income_at_peak": 3038.26,
+      "age_at_peak": 66,
+      "income_at_retirement": 3038.26,
+      "income_when_retired": 1519.13,
+      "income_growth_per_year": 0.00386,
+      "average_gross_monthly": 2898.71,
+      "total_growth_percent": 19.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2535.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2715.22
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2787.97
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2858.04
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2903.32
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2936.84
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2963.46
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2985.55
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3004.42
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3020.9
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3035.52
+          },
+          {
+            "age": 66,
+            "gross_monthly": 3038.26
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3023.93,
+            "c": 455.69,
+            "k": 0.092463
+          },
+          "r_squared": 0.9799
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "WRC Employment Regulation Order (Early Learning and Childcare Sector) 2025, effective 13 Oct 2025, SIPTU 2025",
+      "confidence": "high",
+      "notes": "Statutory minimum hourly rates. Limited career ceiling at room-leader/manager levels.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 4,
+      "name": "University Lecturer",
+      "name_ga": "Léachtóir Ollscoile",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 66,
+      "career_span_years": 36,
+      "income_at_start": 3996.25,
+      "income_at_peak": 8455.08,
+      "age_at_peak": 66,
+      "income_at_retirement": 8455.08,
+      "income_when_retired": 3720.24,
+      "income_growth_per_year": 0.021035,
+      "average_gross_monthly": 5834.44,
+      "total_growth_percent": 111.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 3996.25
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4733.58
+          },
+          {
+            "age": 39,
+            "gross_monthly": 5437.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 5275.83
+          },
+          {
+            "age": 53,
+            "gross_monthly": 7108.92
+          },
+          {
+            "age": 66,
+            "gross_monthly": 8455.08
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 3996.25
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4733.58
+            },
+            {
+              "age": 39,
+              "gross_monthly": 5437.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 5275.83
+            },
+            {
+              "age": 53,
+              "gross_monthly": 7108.92
+            },
+            {
+              "age": 66,
+              "gross_monthly": 8455.08
+            }
+          ],
+          "ceiling_age": 66,
+          "ceiling_income": 8455.08,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 16910.16,
+            "c": 12924.26,
+            "k": 0.011414
+          },
+          "logarithmic_r_squared": 0.9646,
+          "parameters": {
+            "y_max": 16910.16,
+            "c": 12924.26,
+            "k": 0.011414
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "University of Limerick HR salary scales 1 March 2025, TCD academic pay scales 1 Feb 2026, IFUT/TUI third level",
+      "confidence": "high",
+      "notes": "PhD typically required. Promotion above 'bar' requires committee review.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Staff Nurse",
+      "name_ga": "Banaltra Foirne",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 66,
+      "career_span_years": 43,
+      "income_at_start": 3076.58,
+      "income_at_peak": 4445.0,
+      "age_at_peak": 34,
+      "income_at_retirement": 4445.0,
+      "income_when_retired": 2336.09,
+      "income_growth_per_year": 0.034017,
+      "average_gross_monthly": 3787.08,
+      "total_growth_percent": 44.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3076.58
+          },
+          {
+            "age": 24,
+            "gross_monthly": 3239.25
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3916.67
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4445.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 4445.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 3076.58
+            },
+            {
+              "age": 24,
+              "gross_monthly": 3239.25
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3916.67
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4445.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 4445.0
+            }
+          ],
+          "ceiling_age": 34,
+          "ceiling_income": 4445.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4515.23,
+            "c": 1485.12,
+            "k": 0.151478
+          },
+          "logarithmic_r_squared": 0.9598,
+          "parameters": {
+            "y_max": 4515.23,
+            "c": 1485.12,
+            "k": 0.151478
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "INMO Nursing/Midwifery Salary Scales 1 March 2025 and 1 Aug 2025 (+1%), HSE Consolidated Salary Scales 1 Aug 2025",
+      "confidence": "high",
+      "notes": "Excludes night/weekend premia, on-call, location allowances. CNM 1/2 €60-72k; ANP €85k+.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Hospital Consultant Doctor",
+      "name_ga": "Comhairleoir Ospidéil",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 36,
+      "age_of_retirement": 66,
+      "career_span_years": 30,
+      "income_at_start": 19460.58,
+      "income_at_peak": 23376.08,
+      "age_at_peak": 41,
+      "income_at_retirement": 23376.08,
+      "income_when_retired": 8571.23,
+      "income_growth_per_year": 0.037345,
+      "average_gross_monthly": 21906.76,
+      "total_growth_percent": 20.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 36,
+            "gross_monthly": 19460.58
+          },
+          {
+            "age": 37,
+            "gross_monthly": 20512.5
+          },
+          {
+            "age": 38,
+            "gross_monthly": 21622.92
+          },
+          {
+            "age": 39,
+            "gross_monthly": 22207.42
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22791.75
+          },
+          {
+            "age": 41,
+            "gross_monthly": 23376.08
+          },
+          {
+            "age": 66,
+            "gross_monthly": 23376.08
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 36,
+              "gross_monthly": 19460.58
+            },
+            {
+              "age": 37,
+              "gross_monthly": 20512.5
+            },
+            {
+              "age": 38,
+              "gross_monthly": 21622.92
+            },
+            {
+              "age": 39,
+              "gross_monthly": 22207.42
+            },
+            {
+              "age": 40,
+              "gross_monthly": 22791.75
+            },
+            {
+              "age": 41,
+              "gross_monthly": 23376.08
+            },
+            {
+              "age": 66,
+              "gross_monthly": 23376.08
+            }
+          ],
+          "ceiling_age": 41,
+          "ceiling_income": 23376.08,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 23566.84,
+            "c": 4249.92,
+            "k": 0.406066
+          },
+          "logarithmic_r_squared": 0.9804,
+          "parameters": {
+            "y_max": 23566.84,
+            "c": 4249.92,
+            "k": 0.406066
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025 (Grade 1101), IMO Consultant Salary Scales March 2025, HSE HR Circular 008/2023 (POCC23)",
+      "confidence": "high",
+      "notes": "Public-Only Consultant Contract 2023 (POCC23) is a 6-point scale. Entry typically age 35-40 after 5-year medical degree + intern + 3 BST + 5-6 HST + fellowships.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Intern Doctor",
+      "name_ga": "Dochtúir Intéirneach",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 66,
+      "career_span_years": 42,
+      "income_at_start": 3846.67,
+      "income_at_peak": 3846.67,
+      "age_at_peak": 24,
+      "income_at_retirement": 3846.67,
+      "income_when_retired": 1974.62,
+      "income_growth_per_year": 0.0,
+      "average_gross_monthly": 3846.67,
+      "total_growth_percent": 0.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3846.67
+          },
+          {
+            "age": 66,
+            "gross_monthly": 3846.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 45,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 50,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 55,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 60,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3846.67
+            },
+            {
+              "age": 66,
+              "gross_monthly": 3846.67
+            }
+          ],
+          "ceiling_age": 66,
+          "ceiling_income": 3846.67,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 3846.67,
+            "c": 0.0,
+            "k": 0.001
+          },
+          "logarithmic_r_squared": -3927072784140861.0,
+          "parameters": {
+            "y_max": 3846.67,
+            "c": 0.0,
+            "k": 0.001
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025 (Grade 1554)",
+      "confidence": "high",
+      "notes": "Single intern year before SHO. Excludes overtime/on-call (often 30-50% on top).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Registrar Doctor",
+      "name_ga": "Cláraitheoir Speisialtóireachta",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 66,
+      "career_span_years": 39,
+      "income_at_start": 5740.92,
+      "income_at_peak": 8013.17,
+      "age_at_peak": 56,
+      "income_at_retirement": 8013.17,
+      "income_when_retired": 3819.61,
+      "income_growth_per_year": 0.011565,
+      "average_gross_monthly": 6995.27,
+      "total_growth_percent": 39.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5740.92
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6760.5
+          },
+          {
+            "age": 37,
+            "gross_monthly": 6436.17
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7007.67
+          },
+          {
+            "age": 56,
+            "gross_monthly": 8013.17
+          },
+          {
+            "age": 66,
+            "gross_monthly": 8013.17
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 5740.92
+            },
+            {
+              "age": 32,
+              "gross_monthly": 6760.5
+            },
+            {
+              "age": 37,
+              "gross_monthly": 6436.17
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7007.67
+            },
+            {
+              "age": 56,
+              "gross_monthly": 8013.17
+            },
+            {
+              "age": 66,
+              "gross_monthly": 8013.17
+            }
+          ],
+          "ceiling_age": 56,
+          "ceiling_income": 8013.17,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 9375.21,
+            "c": 3478.73,
+            "k": 0.026074
+          },
+          "logarithmic_r_squared": 0.8991,
+          "parameters": {
+            "y_max": 9375.21,
+            "c": 3478.73,
+            "k": 0.026074
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025 (Grade 1538 Registrar, 1628 Specialist Registrar)",
+      "confidence": "high",
+      "notes": "Combined trajectory through Registrar then Specialist Registrar grades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "General Practitioner",
+      "name_ga": "Dochtúir Teaghlaigh",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 66,
+      "career_span_years": 36,
+      "income_at_start": 7000.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.025132,
+      "average_gross_monthly": 10074.69,
+      "total_growth_percent": 64.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9079.44
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9687.64
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10596.84
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11158.88
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11500.2,
+            "c": 4437.81,
+            "k": 0.180303
+          },
+          "r_squared": 0.9952
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IMG Connect HSE pay 2025, Superprof Doctor Salary Ireland 2025",
+      "confidence": "medium",
+      "notes": "Salaried GPs €76-91k; principals/partners can exceed €130k. Self-employed GMS contractors often work past 66.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Dentist",
+      "name_ga": "Fiaclóir",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 5500.0,
+      "income_at_peak": 10358.97,
+      "age_at_peak": 65,
+      "income_at_retirement": 10358.97,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.015561,
+      "average_gross_monthly": 8637.1,
+      "total_growth_percent": 88.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6401.09
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7302.18
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8029.68
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8730.38
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9183.18
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9518.36
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9784.59
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10005.46
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10194.19
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10358.97
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10189.15,
+            "c": 4352.61,
+            "k": 0.104595
+          },
+          "r_squared": 0.985
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Dentistry Jobs Ireland 2025, HSE Dental Surgeon scale",
+      "confidence": "medium",
+      "notes": "Private associates often commission-based (35-45% of billings).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Pharmacist",
+      "name_ga": "Cógaiseoir",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 66,
+      "career_span_years": 43,
+      "income_at_start": 3700.0,
+      "income_at_peak": 7862.61,
+      "age_at_peak": 66,
+      "income_at_retirement": 7862.61,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.017684,
+      "average_gross_monthly": 6556.96,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4908.47
+          },
+          {
+            "age": 26,
+            "gross_monthly": 5224.92
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5987.39
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6521.44
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6879.41
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7149.04
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7365.42
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7546.16
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7701.34
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7837.32
+          },
+          {
+            "age": 66,
+            "gross_monthly": 7862.61
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7762.37,
+            "c": 3721.95,
+            "k": 0.096676
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobted Ireland 2025, Glassdoor Pharmacist Ireland Mar 2026 (€74,000 avg), HSE pharmacist scales",
+      "confidence": "high",
+      "notes": "Supervising/Chief Pharmacist tops €100-120k. PSI registration required.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 12,
+      "name": "Physiotherapist",
+      "name_ga": "Fisiteiripeoir",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 66,
+      "career_span_years": 44,
+      "income_at_start": 3755.25,
+      "income_at_peak": 5368.67,
+      "age_at_peak": 35,
+      "income_at_retirement": 5368.67,
+      "income_when_retired": 2887.15,
+      "income_growth_per_year": 0.027876,
+      "average_gross_monthly": 4814.95,
+      "total_growth_percent": 43.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3755.25
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4443.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 5139.17
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5368.67
+          },
+          {
+            "age": 66,
+            "gross_monthly": 5368.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3755.25
+            },
+            {
+              "age": 27,
+              "gross_monthly": 4443.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 5139.17
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5368.67
+            },
+            {
+              "age": 66,
+              "gross_monthly": 5368.67
+            }
+          ],
+          "ceiling_age": 35,
+          "ceiling_income": 5368.67,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5458.75,
+            "c": 1752.47,
+            "k": 0.145588
+          },
+          "logarithmic_r_squared": 0.9646,
+          "parameters": {
+            "y_max": 5458.75,
+            "c": 1752.47,
+            "k": 0.145588
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025",
+      "confidence": "high",
+      "notes": "Senior Physiotherapist scale begins at €64,551.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Paramedic",
+      "name_ga": "Paraimhíochaineoir",
+      "sector": "Healthcare",
+      "isco_08": "3258",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 3050.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 32,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 2493.33,
+      "income_growth_per_year": 0.052754,
+      "average_gross_monthly": 4412.5,
+      "total_growth_percent": 67.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3050.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 5100.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 5100.0
+            }
+          ],
+          "ceiling_age": 32,
+          "ceiling_income": 5100.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5168.41,
+            "c": 2133.02,
+            "k": 0.229791
+          },
+          "logarithmic_r_squared": 0.9876,
+          "parameters": {
+            "y_max": 5168.41,
+            "c": 2133.02,
+            "k": 0.229791
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025 (NAS grades)",
+      "confidence": "medium",
+      "notes": "Pension fast-accrual to age 62. Significant shift premia and overtime.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Garda (Police Officer)",
+      "name_ga": "Garda Síochána",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 1534.0,
+      "income_at_peak": 5166.67,
+      "age_at_peak": 48,
+      "income_at_retirement": 5166.67,
+      "income_when_retired": 2525.93,
+      "income_growth_per_year": 0.047814,
+      "average_gross_monthly": 3969.97,
+      "total_growth_percent": 236.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1534.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3224.5
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4978.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5166.67
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5166.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 1534.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 3224.5
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3750.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 4978.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 5166.67
+            },
+            {
+              "age": 62,
+              "gross_monthly": 5166.67
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 5166.67,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5148.06,
+            "c": 3434.63,
+            "k": 0.38743
+          },
+          "logarithmic_r_squared": 0.9705,
+          "parameters": {
+            "y_max": 5148.06,
+            "c": 3434.63,
+            "k": 0.38743
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Garda Pay Scales August 2025 (garda.ie), Courts, Civil Law, Criminal Law and Superannuation (Misc Provisions) Act 2024",
+      "confidence": "high",
+      "notes": "Mandatory retirement raised from 60 to 62 in Sept 2024; extensions to 64 now granted (Irish Times, Mar 2026). Sergeants/Inspectors/Superintendents have separate higher scales.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Defence Forces Private",
+      "name_ga": "Saighdiúir Singil",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 19,
+      "age_of_retirement": 50,
+      "career_span_years": 31,
+      "income_at_start": 2625.0,
+      "income_at_peak": 4250.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 4250.0,
+      "income_when_retired": 1610.28,
+      "income_growth_per_year": 0.044777,
+      "average_gross_monthly": 3699.42,
+      "total_growth_percent": 61.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2625.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 3455.42
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3916.67
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 2625.0
+            },
+            {
+              "age": 21,
+              "gross_monthly": 3455.42
+            },
+            {
+              "age": 23,
+              "gross_monthly": 3916.67
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4250.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4250.0
+            }
+          ],
+          "ceiling_age": 30,
+          "ceiling_income": 4250.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4266.7,
+            "c": 1648.13,
+            "k": 0.37042
+          },
+          "logarithmic_r_squared": 0.9991,
+          "parameters": {
+            "y_max": 4266.7,
+            "c": 1648.13,
+            "k": 0.37042
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "military.ie Defence Forces Rates of Pay 2025, Oireachtas Parliamentary Questions 8 May 2025",
+      "confidence": "high",
+      "notes": "Mandatory retirement for enlisted ranks 50 (private/corporal). Officers/cadets retire at 60. Maximum recruit age increased to 39.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Defence Forces Officer",
+      "name_ga": "Oifigeach Cosanta",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 3778.42,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 3483.33,
+      "income_growth_per_year": 0.034874,
+      "average_gross_monthly": 5775.3,
+      "total_growth_percent": 98.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3778.42
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4223.08
+          },
+          {
+            "age": 37,
+            "gross_monthly": 5875.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3778.42
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4223.08
+            },
+            {
+              "age": 37,
+              "gross_monthly": 5875.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 7500.0
+            }
+          ],
+          "ceiling_age": 42,
+          "ceiling_income": 7500.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 9230.4,
+            "c": 5743.67,
+            "k": 0.036402
+          },
+          "logarithmic_r_squared": 0.8146,
+          "parameters": {
+            "y_max": 9230.4,
+            "c": 5743.67,
+            "k": 0.036402
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Oireachtas PQ 8 May 2025, Glassdoor Defence Forces Ireland 2026",
+      "confidence": "high",
+      "notes": "Cadet pay rose from €30,884 (2019) to €45,341 (Mar 2025). Officer mandatory retirement now 60 (rising to 62).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Firefighter",
+      "name_ga": "Comhraiceoir Dóiteáin",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 3094.42,
+      "income_at_peak": 4760.83,
+      "age_at_peak": 60,
+      "income_at_retirement": 4760.83,
+      "income_when_retired": 2327.52,
+      "income_growth_per_year": 0.011402,
+      "average_gross_monthly": 4197.23,
+      "total_growth_percent": 53.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3094.42
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3921.42
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4448.67
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4760.83
+          },
+          {
+            "age": 62,
+            "gross_monthly": 4760.83
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3094.42
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3921.42
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4448.67
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4760.83
+            },
+            {
+              "age": 62,
+              "gross_monthly": 4760.83
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 4760.83,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4768.63,
+            "c": 1686.44,
+            "k": 0.25056
+          },
+          "logarithmic_r_squared": 0.997,
+          "parameters": {
+            "y_max": 4768.63,
+            "c": 1686.44,
+            "k": 0.25056
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Dublin City Council Firefighter-Paramedic 2025 booklet",
+      "confidence": "high",
+      "notes": "Mandatory retirement raised to 62 (Aug 2024). Shift, Sunday/PH premia ~25-50% uplift on top.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Civil Servant (Executive Officer)",
+      "name_ga": "Státseirbhíseach (EO)",
+      "sector": "Public Sector",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 66,
+      "career_span_years": 43,
+      "income_at_start": 2951.42,
+      "income_at_peak": 4970.83,
+      "age_at_peak": 49,
+      "income_at_retirement": 4970.83,
+      "income_when_retired": 2612.45,
+      "income_growth_per_year": 0.020252,
+      "average_gross_monthly": 4314.68,
+      "total_growth_percent": 68.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2951.42
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4570.83
+          },
+          {
+            "age": 47,
+            "gross_monthly": 4824.17
+          },
+          {
+            "age": 49,
+            "gross_monthly": 4970.83
+          },
+          {
+            "age": 66,
+            "gross_monthly": 4970.83
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 2951.42
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4570.83
+            },
+            {
+              "age": 47,
+              "gross_monthly": 4824.17
+            },
+            {
+              "age": 49,
+              "gross_monthly": 4970.83
+            },
+            {
+              "age": 66,
+              "gross_monthly": 4970.83
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 4970.83,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4985.12,
+            "c": 2090.05,
+            "k": 0.139018
+          },
+          "logarithmic_r_squared": 0.9772,
+          "parameters": {
+            "y_max": 4985.12,
+            "c": 2090.05,
+            "k": 0.139018
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DPER Circular 16/2025 (1 Aug 2025), Circular 03/2026 local-bargaining skip points (1 Sept 2025)",
+      "confidence": "high",
+      "notes": "PPC scale (post-1995). Local-bargaining skip-point at point 9 from Sept 2025.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Civil Servant (Higher Executive Officer)",
+      "name_ga": "Státseirbhíseach (HEO)",
+      "sector": "Public Sector",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 66,
+      "career_span_years": 38,
+      "income_at_start": 4629.75,
+      "income_at_peak": 6240.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 6240.0,
+      "income_when_retired": 2898.13,
+      "income_growth_per_year": 0.011546,
+      "average_gross_monthly": 5640.72,
+      "total_growth_percent": 34.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 4629.75
+          },
+          {
+            "age": 31,
+            "gross_monthly": 5206.5
+          },
+          {
+            "age": 34,
+            "gross_monthly": 5634.75
+          },
+          {
+            "age": 52,
+            "gross_monthly": 5893.33
+          },
+          {
+            "age": 54,
+            "gross_monthly": 6240.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 6240.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 4629.75
+            },
+            {
+              "age": 31,
+              "gross_monthly": 5206.5
+            },
+            {
+              "age": 34,
+              "gross_monthly": 5634.75
+            },
+            {
+              "age": 52,
+              "gross_monthly": 5893.33
+            },
+            {
+              "age": 54,
+              "gross_monthly": 6240.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 6240.0
+            }
+          ],
+          "ceiling_age": 54,
+          "ceiling_income": 6240.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 6148.04,
+            "c": 1518.4,
+            "k": 0.16727
+          },
+          "logarithmic_r_squared": 0.9621,
+          "parameters": {
+            "y_max": 6148.04,
+            "c": 1518.4,
+            "k": 0.16727
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DPER Circular 16/2025, Forsa Civil Service Salary Scales",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Civil Servant (Administrative Officer)",
+      "name_ga": "Státseirbhíseach (AO)",
+      "sector": "Public Sector",
+      "isco_08": "2422",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 66,
+      "career_span_years": 42,
+      "income_at_start": 3144.42,
+      "income_at_peak": 5893.33,
+      "age_at_peak": 48,
+      "income_at_retirement": 5893.33,
+      "income_when_retired": 3025.24,
+      "income_growth_per_year": 0.02652,
+      "average_gross_monthly": 4912.4,
+      "total_growth_percent": 87.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3144.42
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4227.5
+          },
+          {
+            "age": 33,
+            "gross_monthly": 5403.42
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5893.33
+          },
+          {
+            "age": 66,
+            "gross_monthly": 5893.33
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 3144.42
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4227.5
+            },
+            {
+              "age": 33,
+              "gross_monthly": 5403.42
+            },
+            {
+              "age": 48,
+              "gross_monthly": 5893.33
+            },
+            {
+              "age": 66,
+              "gross_monthly": 5893.33
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 5893.33,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5953.8,
+            "c": 2862.83,
+            "k": 0.153552
+          },
+          "logarithmic_r_squared": 0.9886,
+          "parameters": {
+            "y_max": 5953.8,
+            "c": 2862.83,
+            "k": 0.153552
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DPER Circular 16/2025, Forsa Civil Service AO Standard Scale",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Social Worker",
+      "name_ga": "Oibrí Sóisialta",
+      "sector": "Healthcare",
+      "isco_08": "2635",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 66,
+      "career_span_years": 42,
+      "income_at_start": 4069.17,
+      "income_at_peak": 6008.33,
+      "age_at_peak": 48,
+      "income_at_retirement": 6008.33,
+      "income_when_retired": 3084.28,
+      "income_growth_per_year": 0.01637,
+      "average_gross_monthly": 5360.17,
+      "total_growth_percent": 47.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4069.17
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4879.17
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5835.83
+          },
+          {
+            "age": 48,
+            "gross_monthly": 6008.33
+          },
+          {
+            "age": 66,
+            "gross_monthly": 6008.33
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 4069.17
+            },
+            {
+              "age": 29,
+              "gross_monthly": 4879.17
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5835.83
+            },
+            {
+              "age": 48,
+              "gross_monthly": 6008.33
+            },
+            {
+              "age": 66,
+              "gross_monthly": 6008.33
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 6008.33,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 6076.92,
+            "c": 2056.28,
+            "k": 0.140981
+          },
+          "logarithmic_r_squared": 0.9739,
+          "parameters": {
+            "y_max": 6076.92,
+            "c": 2056.28,
+            "k": 0.140981
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025 (Grade 3870)",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Clinical Psychologist",
+      "name_ga": "Síceolaí Cliniciúil",
+      "sector": "Healthcare",
+      "isco_08": "2634",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 66,
+      "career_span_years": 38,
+      "income_at_start": 5571.67,
+      "income_at_peak": 8425.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 8425.0,
+      "income_when_retired": 3912.94,
+      "income_growth_per_year": 0.017379,
+      "average_gross_monthly": 7404.83,
+      "total_growth_percent": 51.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 5571.67
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6629.17
+          },
+          {
+            "age": 37,
+            "gross_monthly": 7973.33
+          },
+          {
+            "age": 52,
+            "gross_monthly": 8425.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 8425.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 5571.67
+            },
+            {
+              "age": 32,
+              "gross_monthly": 6629.17
+            },
+            {
+              "age": 37,
+              "gross_monthly": 7973.33
+            },
+            {
+              "age": 52,
+              "gross_monthly": 8425.0
+            },
+            {
+              "age": 66,
+              "gross_monthly": 8425.0
+            }
+          ],
+          "ceiling_age": 52,
+          "ceiling_income": 8425.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 8499.91,
+            "c": 3000.51,
+            "k": 0.152651
+          },
+          "logarithmic_r_squared": 0.9808,
+          "parameters": {
+            "y_max": 8499.91,
+            "c": 3000.51,
+            "k": 0.152651
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HSE Consolidated Salary Scales 1 Aug 2025",
+      "confidence": "medium",
+      "notes": "Doctoral-level training (D.Clin.Psych.) so later starting age.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Solicitor",
+      "name_ga": "Aturnae",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 6000.0,
+      "income_at_peak": 14912.57,
+      "age_at_peak": 65,
+      "income_at_retirement": 14912.57,
+      "income_when_retired": 2853.0,
+      "income_growth_per_year": 0.023022,
+      "average_gross_monthly": 12091.74,
+      "total_growth_percent": 148.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9327.11
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10300.22
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11754.95
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12654.21
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13306.85
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13819.43
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14241.57
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14600.45
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14912.57
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 14563.29,
+            "c": 8091.67,
+            "k": 0.110666
+          },
+          "r_squared": 0.982
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Spencer Lennox Legal Salaries Report 2025, Morgan McKinley 2026 Solicitor, Glassdoor NQ Solicitor Dublin Aug 2025 €72,006",
+      "confidence": "high",
+      "notes": "Top-5 Dublin firms NQ rate €80k; mid-tier €60-65k; regional €45-55k.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 24,
+      "name": "Barrister",
+      "name_ga": "Abhcóide",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 70,
+      "career_span_years": 45,
+      "income_at_start": 1500.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 30000.0,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.161586,
+      "average_gross_monthly": 13561.28,
+      "total_growth_percent": 1900.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2497.94
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3509.47
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8210.92
+          },
+          {
+            "age": 40,
+            "gross_monthly": 19210.66
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 30000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 0.0,
+            "b": 2780.3595,
+            "c": 0.6576
+          },
+          "r_squared": 0.8179
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GradIreland Barrister 2025, Bar of Ireland",
+      "confidence": "low",
+      "notes": "Self-employed; first 3-5 years often very lean. Senior counsel €300k+.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Chartered Accountant",
+      "name_ga": "Cuntasóir Cairte",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2666.67,
+      "income_at_peak": 16666.67,
+      "age_at_peak": 38,
+      "income_at_retirement": 16666.67,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.121353,
+      "average_gross_monthly": 8675.93,
+      "total_growth_percent": 525.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2666.67
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4166.67
+          },
+          {
+            "age": 26,
+            "gross_monthly": 5416.67
+          },
+          {
+            "age": 27,
+            "gross_monthly": 5833.33
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 11666.67
+          },
+          {
+            "age": 38,
+            "gross_monthly": 16666.67
+          },
+          {
+            "age": 65,
+            "gross_monthly": 16666.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1380.16,
+            "b": 2310.078,
+            "c": 0.5302
+          },
+          "r_squared": 0.8251
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley 2026 NQ Accountant €60-65k, Barden NQ benchmark H1 2024 €65k",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 26,
+      "name": "Financial Analyst",
+      "name_ga": "Anailísí Airgeadais",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 3750.0,
+      "income_at_peak": 10896.28,
+      "age_at_peak": 65,
+      "income_at_retirement": 10896.28,
+      "income_when_retired": 2933.0,
+      "income_growth_per_year": 0.025722,
+      "average_gross_monthly": 8479.73,
+      "total_growth_percent": 190.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5837.36
+          },
+          {
+            "age": 26,
+            "gross_monthly": 6383.96
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7700.94
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8623.4
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9241.71
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9707.44
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10081.19
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10393.36
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10661.41
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10896.28
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10635.18,
+            "c": 6344.17,
+            "k": 0.102962
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley 2026 Accounting & Finance Ireland",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 27,
+      "name": "Investment Banker",
+      "name_ga": "Baincéir Infheistíochta",
+      "sector": "Finance",
+      "isco_08": "2412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 5800.0,
+      "income_at_peak": 31500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 31500.0,
+      "income_when_retired": 2733.0,
+      "income_growth_per_year": 0.104659,
+      "average_gross_monthly": 18128.42,
+      "total_growth_percent": 443.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7522.19
+          },
+          {
+            "age": 26,
+            "gross_monthly": 8566.49
+          },
+          {
+            "age": 30,
+            "gross_monthly": 14409.07
+          },
+          {
+            "age": 35,
+            "gross_monthly": 27601.16
+          },
+          {
+            "age": 40,
+            "gross_monthly": 31500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 31500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3479.78,
+            "b": 5000.0,
+            "c": 0.5185
+          },
+          "r_squared": 0.8401
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley 2026 Banking & Markets, Brightwater Salary Survey 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 28,
+      "name": "Data Scientist",
+      "name_ga": "Eolaí Sonraí",
+      "sector": "Engineering & Tech",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 4400.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 2893.0,
+      "income_growth_per_year": 0.031477,
+      "average_gross_monthly": 9123.37,
+      "total_growth_percent": 161.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5855.61
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7311.22
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8486.41
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9618.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10349.75
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10891.19
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11321.26
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11443.07,
+            "c": 6645.17,
+            "k": 0.130671
+          },
+          "r_squared": 0.9905
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley 2026 Data Scientist Dublin €65-80k mid, Glassdoor Senior Data Scientist Dublin €85-103k",
+      "confidence": "high",
+      "notes": "MNC tech employers (Google, Meta, AWS) push high end €100-150k+ TC.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 29,
+      "name": "Software Developer",
+      "name_ga": "Forbróir Bogearraí",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3750.0,
+      "income_at_peak": 10750.75,
+      "age_at_peak": 65,
+      "income_at_retirement": 10750.75,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.024796,
+      "average_gross_monthly": 8687.0,
+      "total_growth_percent": 186.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6314.64
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7814.87
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8632.26
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9197.21
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9629.4
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9979.5
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10273.77
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10527.59
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10750.75
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10518.64,
+            "c": 6401.93,
+            "k": 0.100042
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley 2026 Software Engineer Ireland €50-70k, Levels.fyi Dublin €81-141k",
+      "confidence": "high",
+      "notes": "Indigenous Irish SME pays €45-65k; US MNC base €75-110k + RSU.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 30,
+      "name": "IT Support Technician",
+      "name_ga": "Teicneoir Tacaíochta TF",
+      "sector": "Engineering & Tech",
+      "isco_08": "3512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2500.0,
+      "income_at_peak": 5562.91,
+      "age_at_peak": 65,
+      "income_at_retirement": 5562.91,
+      "income_when_retired": 2640.33,
+      "income_growth_per_year": 0.017933,
+      "average_gross_monthly": 4624.43,
+      "total_growth_percent": 122.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3609.04
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3933.41
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4418.32
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4718.07
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4935.62
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5106.48
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5247.19
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5366.82
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5470.86
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5562.91
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5436.68,
+            "c": 2746.28,
+            "k": 0.100568
+          },
+          "r_squared": 0.98
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley IT Support 2026, Indeed IT support Ireland",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 31,
+      "name": "Civil Engineer",
+      "name_ga": "Innealtóir Sibhialta",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3170.0,
+      "income_at_peak": 7332.61,
+      "age_at_peak": 65,
+      "income_at_retirement": 7332.61,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.019694,
+      "average_gross_monthly": 6105.51,
+      "total_growth_percent": 131.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3170.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4694.92
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5586.95
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6072.96
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6408.88
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6665.86
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6874.03
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7049.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7199.92
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7332.61
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7194.6,
+            "c": 3806.55,
+            "k": 0.100041
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Engineers Ireland Salary Survey, Morgan McKinley Civil Engineer €50-65k",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 32,
+      "name": "Mechanical Engineer",
+      "name_ga": "Innealtóir Meicniúil",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3300.0,
+      "income_at_peak": 8976.28,
+      "age_at_peak": 65,
+      "income_at_retirement": 8976.28,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.023544,
+      "average_gross_monthly": 7302.97,
+      "total_growth_percent": 172.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5379.44
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6595.84
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7258.59
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7716.66
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8067.08
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8350.94
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8589.54
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8795.34
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8976.28
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8788.08,
+            "c": 5190.75,
+            "k": 0.100042
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Vickerstock Engineering Salary Ireland 2025, Engineers Ireland, Breagh Recruitment 2025",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 33,
+      "name": "Architect",
+      "name_ga": "Ailtire",
+      "sector": "Engineering & Tech",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 3000.0,
+      "income_at_peak": 7858.97,
+      "age_at_peak": 65,
+      "income_at_retirement": 7858.97,
+      "income_when_retired": 2893.0,
+      "income_growth_per_year": 0.023767,
+      "average_gross_monthly": 6137.1,
+      "total_growth_percent": 162.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3901.09
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4802.18
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5529.68
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6230.38
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6683.18
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7018.36
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7284.59
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7505.46
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7694.19
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7858.97
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7689.15,
+            "c": 4352.61,
+            "k": 0.104595
+          },
+          "r_squared": 0.985
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "RIAI Salary Survey 2024, Morgan McKinley Architect Ireland",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 34,
+      "name": "Pharmaceutical Scientist",
+      "name_ga": "Eolaí Cógaisíochta",
+      "sector": "Engineering & Tech",
+      "isco_08": "2131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 3300.0,
+      "income_at_peak": 8941.8,
+      "age_at_peak": 65,
+      "income_at_retirement": 8941.8,
+      "income_when_retired": 2933.0,
+      "income_growth_per_year": 0.024018,
+      "average_gross_monthly": 7034.0,
+      "total_growth_percent": 171.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4947.92
+          },
+          {
+            "age": 26,
+            "gross_monthly": 5379.44
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6419.16
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7147.42
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7635.56
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8003.24
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8298.31
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8544.76
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8756.38
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8941.8
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8735.67,
+            "c": 5008.56,
+            "k": 0.102961
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley Life Sciences Ireland 2026, Sigmar Salary Survey 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 35,
+      "name": "Marketing Manager",
+      "name_ga": "Bainisteoir Margaíochta",
+      "sector": "Management",
+      "isco_08": "1221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2900.0,
+      "income_at_peak": 10089.96,
+      "age_at_peak": 65,
+      "income_at_retirement": 10089.96,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.029421,
+      "average_gross_monthly": 7970.43,
+      "total_growth_percent": 247.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5533.96
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7074.73
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7914.21
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8494.43
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8938.3
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9297.86
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9600.08
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9860.77
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10089.96
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9851.57,
+            "c": 6574.95,
+            "k": 0.100042
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley Marketing 2026",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 36,
+      "name": "Sales Representative",
+      "name_ga": "Ionadaí Díolacháin",
+      "sector": "Services",
+      "isco_08": "3322",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3000.0,
+      "income_at_peak": 9660.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 9660.0,
+      "income_when_retired": 2973.0,
+      "income_growth_per_year": 0.094122,
+      "average_gross_monthly": 6609.24,
+      "total_growth_percent": 222.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4049.58
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6676.62
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9660.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9660.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2218.9,
+            "b": 2291.0921,
+            "c": 0.3362
+          },
+          "r_squared": 0.8214
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Brightwater Sales Salary 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 37,
+      "name": "HR Specialist",
+      "name_ga": "Speisialtóir Acmhainní Daonna",
+      "sector": "Management",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2800.0,
+      "income_at_peak": 8441.8,
+      "age_at_peak": 65,
+      "income_at_retirement": 8441.8,
+      "income_when_retired": 2933.0,
+      "income_growth_per_year": 0.026624,
+      "average_gross_monthly": 6534.0,
+      "total_growth_percent": 201.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4447.92
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4879.44
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5919.16
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6647.42
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7135.56
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7503.24
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7798.31
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8044.76
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8256.38
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8441.8
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8235.67,
+            "c": 5008.56,
+            "k": 0.102961
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley HR 2026, CIPD Ireland survey",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 38,
+      "name": "Office Administrator",
+      "name_ga": "Riarthóir Oifige",
+      "sector": "Services",
+      "isco_08": "3343",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2400.0,
+      "income_at_peak": 4314.32,
+      "age_at_peak": 65,
+      "income_at_retirement": 4314.32,
+      "income_when_retired": 2157.16,
+      "income_growth_per_year": 0.013118,
+      "average_gross_monthly": 3727.77,
+      "total_growth_percent": 79.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3093.15
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3295.88
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3598.95
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3786.29
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3922.26
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4029.05
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4116.99
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4191.76
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4256.79
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4314.32
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4235.43,
+            "c": 1716.42,
+            "k": 0.100567
+          },
+          "r_squared": 0.98
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Morgan McKinley Office Support 2026",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 39,
+      "name": "Graphic Designer",
+      "name_ga": "Dearthóir Grafach",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2600.0,
+      "income_at_peak": 5816.56,
+      "age_at_peak": 65,
+      "income_at_retirement": 5816.56,
+      "income_when_retired": 2648.59,
+      "income_growth_per_year": 0.018902,
+      "average_gross_monthly": 4868.35,
+      "total_growth_percent": 123.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3778.35
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4467.64
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4843.2
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5102.77
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5301.35
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5462.2
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5597.41
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5714.03
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5816.56
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5709.92,
+            "c": 2941.43,
+            "k": 0.100041
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IADT salary outcomes survey, Indeed Graphic Designer Ireland 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 40,
+      "name": "Journalist",
+      "name_ga": "Iriseoir",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2700.0,
+      "income_at_peak": 6461.2,
+      "age_at_peak": 65,
+      "income_at_retirement": 6461.2,
+      "income_when_retired": 2706.01,
+      "income_growth_per_year": 0.020993,
+      "average_gross_monthly": 5189.33,
+      "total_growth_percent": 139.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3798.61
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4086.29
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4779.44
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5264.95
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5590.37
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5835.49
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6032.2
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6196.51
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6337.59
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6461.2
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6323.78,
+            "c": 3339.04,
+            "k": 0.102961
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NUJ Ireland rate guide 2024, Indeed Journalist Ireland",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 41,
+      "name": "Real Estate Agent",
+      "name_ga": "Gníomhaire Eastáit",
+      "sector": "Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2500.0,
+      "income_at_peak": 6300.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 6300.0,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.073685,
+      "average_gross_monthly": 4702.2,
+      "total_growth_percent": 152.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3274.91
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5136.08
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1877.31,
+            "b": 1711.9045,
+            "c": 0.2753
+          },
+          "r_squared": 0.8371
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IPAV/SCSI 2024 survey",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Electrician",
+      "name_ga": "Leictreoir",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1125.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 46,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 2199.44,
+      "income_growth_per_year": 0.064124,
+      "average_gross_monthly": 3301.54,
+      "total_growth_percent": 344.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1125.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1625.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2166.67
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2708.33
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4079.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 4708.33
+          },
+          {
+            "age": 46,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4958.15,
+            "c": 3710.75,
+            "k": 0.130198
+          },
+          "r_squared": 0.9821
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Connect Trade Union Electrical Contracting Rates 2025, SEO Construction Sector 2024, Jobted Electrician €49,524 avg",
+      "confidence": "high",
+      "notes": "4-year SOLAS apprenticeship. ESB / data-centre specialists €70-80k.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 43,
+      "name": "Plumber",
+      "name_ga": "Pluiméir",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1125.0,
+      "income_at_peak": 4666.67,
+      "age_at_peak": 30,
+      "income_at_retirement": 4666.67,
+      "income_when_retired": 2235.07,
+      "income_growth_per_year": 0.194626,
+      "average_gross_monthly": 3425.83,
+      "total_growth_percent": 314.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1125.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2708.33
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3962.5
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4666.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4825.27,
+            "c": 3778.02,
+            "k": 0.283617
+          },
+          "r_squared": 0.9496
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Connect Mechanical Industry Rates 2025-2026, SEO Construction Sector 2024",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 44,
+      "name": "Carpenter",
+      "name_ga": "Siúinéir",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1125.0,
+      "income_at_peak": 4583.33,
+      "age_at_peak": 30,
+      "income_at_retirement": 4583.33,
+      "income_when_retired": 2219.54,
+      "income_growth_per_year": 0.191938,
+      "average_gross_monthly": 3371.66,
+      "total_growth_percent": 307.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1125.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2708.33
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3858.33
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4583.33
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4583.33
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4735.33,
+            "c": 3682.48,
+            "k": 0.283767
+          },
+          "r_squared": 0.9559
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEO Construction Sector 2024 (€22.84/hr Craftsperson from 1 Aug 2025)",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 45,
+      "name": "Welder",
+      "name_ga": "Táthóir",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3550.0,
+      "income_at_peak": 4666.67,
+      "age_at_peak": 26,
+      "income_at_retirement": 4666.67,
+      "income_when_retired": 2333.34,
+      "income_growth_per_year": 0.070766,
+      "average_gross_monthly": 4539.78,
+      "total_growth_percent": 31.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4387.5
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4666.67
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4666.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4671.92,
+            "c": 1125.68,
+            "k": 0.572812
+          },
+          "r_squared": 0.9836
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Welder Ireland 2025, SOLAS apprenticeship rates",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 46,
+      "name": "Motor Mechanic",
+      "name_ga": "Meicneoir Mótar",
+      "sector": "Construction & Trades",
+      "isco_08": "7231",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3000.0,
+      "income_at_peak": 5648.93,
+      "age_at_peak": 65,
+      "income_at_retirement": 5648.93,
+      "income_when_retired": 2648.51,
+      "income_growth_per_year": 0.014826,
+      "average_gross_monthly": 4868.05,
+      "total_growth_percent": 88.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3970.41
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4538.06
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4847.34
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5061.11
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5224.64
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5357.11
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5468.45
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5564.49
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5648.93
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5561.1,
+            "c": 2422.35,
+            "k": 0.100042
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Motor Mechanic Ireland 2025, SIMI",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 47,
+      "name": "Construction Labourer",
+      "name_ga": "Oibrí Tógála",
+      "sector": "Construction & Trades",
+      "isco_08": "9313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 3200.0,
+      "income_at_peak": 4547.55,
+      "age_at_peak": 65,
+      "income_at_retirement": 4547.55,
+      "income_when_retired": 2273.78,
+      "income_growth_per_year": 0.007669,
+      "average_gross_monthly": 4145.05,
+      "total_growth_percent": 42.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3685.2
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3881.07
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4069.72
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4191.62
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4281.86
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4353.54
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4413.01
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4463.82
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4508.18
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4547.55
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4493.74,
+            "c": 1212.98,
+            "k": 0.09798
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEO Construction Sector 2024 effective 1 Aug 2025",
+      "confidence": "high",
+      "notes": "Statutory minimum hourly rate €19.96 (Category B operative). Earlier de facto retirement common.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 48,
+      "name": "Construction Site Manager",
+      "name_ga": "Bainisteoir Suímh Tógála",
+      "sector": "Construction & Trades",
+      "isco_08": "1323",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 4600.0,
+      "income_at_peak": 10871.1,
+      "age_at_peak": 65,
+      "income_at_retirement": 10871.1,
+      "income_when_retired": 2813.0,
+      "income_growth_per_year": 0.022298,
+      "average_gross_monthly": 8827.29,
+      "total_growth_percent": 136.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 6956.7
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7336.04
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8514.39
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9203.69
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9692.74
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10072.09
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10382.04
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10644.09
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10871.1
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10621.62,
+            "c": 5669.21,
+            "k": 0.113335
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CIF Construction Salary Survey 2024, Hays Construction Ireland 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 49,
+      "name": "Warehouse Operative",
+      "name_ga": "Oibrí Stórais",
+      "sector": "Manufacturing & Logistics",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2350.0,
+      "income_at_peak": 3312.54,
+      "age_at_peak": 65,
+      "income_at_retirement": 3312.54,
+      "income_when_retired": 1656.27,
+      "income_growth_per_year": 0.007491,
+      "average_gross_monthly": 3025.04,
+      "total_growth_percent": 41.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2696.57
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2836.48
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2971.23
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3058.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3122.76
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3173.96
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3216.43
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3252.73
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3284.42
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3312.54
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3274.1,
+            "c": 866.42,
+            "k": 0.097979
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "WRC NMW 2025, Indeed Warehouse Operative Ireland",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 50,
+      "name": "Retail Sales Assistant",
+      "name_ga": "Cúntóir Díolacháin Mhiondíola",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 66,
+      "career_span_years": 48,
+      "income_at_start": 2280.0,
+      "income_at_peak": 3058.36,
+      "age_at_peak": 66,
+      "income_at_retirement": 3058.36,
+      "income_when_retired": 1529.18,
+      "income_growth_per_year": 0.006138,
+      "average_gross_monthly": 2847.45,
+      "total_growth_percent": 34.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 2557.26
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2695.89
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2792.99
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2858.07
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2907.1
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2946.44
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2979.3
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3007.52
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3032.24
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3054.24
+          },
+          {
+            "age": 66,
+            "gross_monthly": 3058.36
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3037.3,
+            "c": 706.99,
+            "k": 0.089936
+          },
+          "r_squared": 0.9802
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Mandate Trade Union 2025, WRC NMW 2025",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 51,
+      "name": "Hairdresser",
+      "name_ga": "Gruagaire",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2400.0,
+      "income_at_peak": 4314.32,
+      "age_at_peak": 65,
+      "income_at_retirement": 4314.32,
+      "income_when_retired": 2157.16,
+      "income_growth_per_year": 0.013118,
+      "average_gross_monthly": 3727.77,
+      "total_growth_percent": 79.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3093.15
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3295.88
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3598.95
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3786.29
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3922.26
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4029.05
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4116.99
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4191.76
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4256.79
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4314.32
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4235.43,
+            "c": 1716.42,
+            "k": 0.100567
+          },
+          "r_squared": 0.98
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hairdressers Federation Ireland, PayScale Hairdresser Ireland",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 52,
+      "name": "Chef",
+      "name_ga": "Cócaire",
+      "sector": "Services",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2400.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 36,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2549.7,
+      "income_growth_per_year": 0.064251,
+      "average_gross_monthly": 4322.33,
+      "total_growth_percent": 170.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 3036.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2998.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7039.95,
+            "c": 5019.67,
+            "k": 0.064199
+          },
+          "r_squared": 0.8235
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GrabJobs Ireland 2025, Failte Ireland salary benchmarks",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 53,
+      "name": "Bartender",
+      "name_ga": "Beárthóir",
+      "sector": "Services",
+      "isco_08": "5132",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3555.04,
+      "age_at_peak": 65,
+      "income_at_retirement": 3555.04,
+      "income_when_retired": 1777.52,
+      "income_growth_per_year": 0.008578,
+      "average_gross_monthly": 3210.04,
+      "total_growth_percent": 48.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2815.89
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2983.77
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3145.47
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3249.96
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3327.31
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3388.75
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3439.72
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3483.28
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3521.3
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3555.04
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3508.93,
+            "c": 1039.7,
+            "k": 0.097978
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Ireland 2025, MyWage Bartenders €2,540-€3,944 monthly",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 54,
+      "name": "Waiter",
+      "name_ga": "Freastalaí",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2350.0,
+      "income_at_peak": 3312.54,
+      "age_at_peak": 65,
+      "income_at_retirement": 3312.54,
+      "income_when_retired": 1656.27,
+      "income_growth_per_year": 0.007491,
+      "average_gross_monthly": 3025.04,
+      "total_growth_percent": 41.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2696.57
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2836.48
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2971.23
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3058.3
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3122.76
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3173.96
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3216.43
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3252.73
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3284.42
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3312.54
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3274.1,
+            "c": 866.42,
+            "k": 0.097979
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Waiter Ireland 2025, ERI Salary Expert",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 55,
+      "name": "Farmer",
+      "name_ga": "Feirmeoir",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 70,
+      "career_span_years": 45,
+      "income_at_start": 1800.0,
+      "income_at_peak": 3000.0,
+      "age_at_peak": 70,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.011416,
+      "average_gross_monthly": 2352.73,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1880.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1933.33
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2066.67
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2333.33
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2466.67
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2733.33
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2866.67
+          },
+          {
+            "age": 70,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 1800.0,
+            "b": 26.6667
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Teagasc National Farm Survey 2024 (Oct 2025)",
+      "confidence": "high",
+      "notes": "Family farm income highly volatile. Avg age of Irish farmer = 59. Direct payments (BISS, ACRES) constitute 84-130% of income for tillage/sheep/suckler.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Fisherman",
+      "name_ga": "Iascaire",
+      "sector": "Agriculture",
+      "isco_08": "6222",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 2200.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2439.39,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.026859,
+      "average_gross_monthly": 3051.69,
+      "total_growth_percent": 104.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 2268.38
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2465.28
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2828.4
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3297.15
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3857.38
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3669.18
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2991.75
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2439.39
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 0.0,
+            "shape": 12.1214,
+            "scale": 2.0661,
+            "baseline": 2352.78
+          },
+          "r_squared": 0.9366
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BIM Ireland Fishing Vessel Surveys 2024, Marine Institute",
+      "confidence": "low",
+      "notes": "Crew share-based; sector in long-term decline post-Brexit.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Bus Driver",
+      "name_ga": "Tiománaí Bus",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 66,
+      "career_span_years": 41,
+      "income_at_start": 3490.75,
+      "income_at_peak": 4356.42,
+      "age_at_peak": 64,
+      "income_at_retirement": 4356.42,
+      "income_when_retired": 2183.05,
+      "income_growth_per_year": 0.005697,
+      "average_gross_monthly": 4061.27,
+      "total_growth_percent": 24.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3490.75
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4041.5
+          },
+          {
+            "age": 64,
+            "gross_monthly": 4356.42
+          },
+          {
+            "age": 66,
+            "gross_monthly": 4356.42
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3490.75
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4041.5
+            },
+            {
+              "age": 64,
+              "gross_monthly": 4356.42
+            },
+            {
+              "age": 66,
+              "gross_monthly": 4356.42
+            }
+          ],
+          "ceiling_age": 64,
+          "ceiling_income": 4356.42,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4356.69,
+            "c": 865.94,
+            "k": 0.202127
+          },
+          "logarithmic_r_squared": 1.0,
+          "parameters": {
+            "y_max": 4356.69,
+            "c": 865.94,
+            "k": 0.202127
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Dublin Bus Information Sheet 2025, Bus Éireann Careers 2025",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Truck Driver",
+      "name_ga": "Tiománaí Trucaile",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 3500.0,
+      "income_at_peak": 4816.42,
+      "age_at_peak": 65,
+      "income_at_retirement": 4816.42,
+      "income_when_retired": 2408.21,
+      "income_growth_per_year": 0.007631,
+      "average_gross_monthly": 4371.27,
+      "total_growth_percent": 37.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3884.51
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3985.2
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4227.8
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4397.73
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4511.63
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4597.42
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4666.27
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4723.78
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4773.16
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4816.42
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4768.33,
+            "c": 1168.67,
+            "k": 0.10296
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DriverJobs.ie 2026 rates, Glassdoor HGV Driver Ireland",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 59,
+      "name": "Taxi Driver",
+      "name_ga": "Tiománaí Tacsaí",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 66,
+      "career_span_years": 36,
+      "income_at_start": 2500.0,
+      "income_at_peak": 3944.37,
+      "age_at_peak": 66,
+      "income_at_retirement": 3944.37,
+      "income_when_retired": 1453.0,
+      "income_growth_per_year": 0.012747,
+      "average_gross_monthly": 3511.18,
+      "total_growth_percent": 57.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3054.52
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3216.7
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3459.16
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3609.04
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3717.81
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3803.24
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3873.59
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3933.41
+          },
+          {
+            "age": 66,
+            "gross_monthly": 3944.37
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3911.19,
+            "c": 1339.43,
+            "k": 0.115097
+          },
+          "r_squared": 0.9838
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NTA SPSV taxi sector report 2024",
+      "confidence": "low",
+      "notes": "Self-employed gross; significant fuel/insurance/lease costs reduce net.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 60,
+      "name": "Airline Pilot",
+      "name_ga": "Píolóta Aerlíne",
+      "sector": "Transport",
+      "isco_08": "3153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6029.58,
+      "income_at_peak": 19974.25,
+      "age_at_peak": 63,
+      "income_at_retirement": 19974.25,
+      "income_when_retired": 2933.0,
+      "income_growth_per_year": 0.030397,
+      "average_gross_monthly": 14154.28,
+      "total_growth_percent": 231.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6029.58
+          },
+          {
+            "age": 31,
+            "gross_monthly": 14372.17
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10421.17
+          },
+          {
+            "age": 63,
+            "gross_monthly": 19974.25
+          },
+          {
+            "age": 65,
+            "gross_monthly": 19974.25
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 6029.58
+            },
+            {
+              "age": 31,
+              "gross_monthly": 14372.17
+            },
+            {
+              "age": 36,
+              "gross_monthly": 10421.17
+            },
+            {
+              "age": 63,
+              "gross_monthly": 19974.25
+            },
+            {
+              "age": 65,
+              "gross_monthly": 19974.25
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 19974.25,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 23706.37,
+            "c": 16849.26,
+            "k": 0.035965
+          },
+          "logarithmic_r_squared": 0.8707,
+          "parameters": {
+            "y_max": 23706.37,
+            "c": 16849.26,
+            "k": 0.035965
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Aer Lingus Direct Entry Pilots 2025, Aviation A2Z Aer Lingus 2025",
+      "confidence": "high",
+      "notes": "EASA Class 1 medical mandates retirement at 65.",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 61,
+      "name": "Flight Attendant",
+      "name_ga": "Aeróstach",
+      "sector": "Transport",
+      "isco_08": "5111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2400.0,
+      "income_at_peak": 5048.93,
+      "age_at_peak": 65,
+      "income_at_retirement": 5048.93,
+      "income_when_retired": 2476.51,
+      "income_growth_per_year": 0.017446,
+      "average_gross_monthly": 4268.05,
+      "total_growth_percent": 110.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3370.41
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3938.06
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4247.34
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4461.11
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4624.64
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4757.11
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4868.45
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4964.49
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5048.93
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4961.1,
+            "c": 2422.35,
+            "k": 0.100042
+          },
+          "r_squared": 0.9828
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Flight Attendant Aer Lingus / Ryanair, Glassdoor Cabin Crew Ireland",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 62,
+      "name": "Train Driver",
+      "name_ga": "Tiománaí Traenach",
+      "sector": "Transport",
+      "isco_08": "8311",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 3750.0,
+      "income_at_peak": 5416.67,
+      "age_at_peak": 63,
+      "income_at_retirement": 5416.67,
+      "income_when_retired": 2648.15,
+      "income_growth_per_year": 0.009724,
+      "average_gross_monthly": 4720.0,
+      "total_growth_percent": 44.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4266.67
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 5416.67
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5416.67
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3750.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 4266.67
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4750.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 5416.67
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5416.67
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 5416.67,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5459.02,
+            "c": 1717.11,
+            "k": 0.095788
+          },
+          "logarithmic_r_squared": 0.9996,
+          "parameters": {
+            "y_max": 5459.02,
+            "c": 1717.11,
+            "k": 0.095788
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Iarnród Éireann recruitment 2024 (Irish Examiner), Jobted Train Driver Ireland",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 63,
+      "name": "Cleaner",
+      "name_ga": "Glantóir",
+      "sector": "Services",
+      "isco_08": "9112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 66,
+      "career_span_years": 41,
+      "income_at_start": 2280.0,
+      "income_at_peak": 2500.0,
+      "age_at_peak": 66,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 1250.0,
+      "income_growth_per_year": 0.002249,
+      "average_gross_monthly": 2389.27,
+      "total_growth_percent": 9.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2296.1
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2306.83
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2333.66
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2360.49
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2387.32
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2414.15
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2440.98
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2467.8
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2494.63
+          },
+          {
+            "age": 66,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2280.0,
+            "b": 5.3658
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Contract Cleaning JLC ERO 2024, WRC NMW 2025",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 64,
+      "name": "Security Guard",
+      "name_ga": "Garda Slándála",
+      "sector": "Services",
+      "isco_08": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 66,
+      "career_span_years": 44,
+      "income_at_start": 2530.0,
+      "income_at_peak": 2900.0,
+      "age_at_peak": 66,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 1450.0,
+      "income_growth_per_year": 0.003107,
+      "average_gross_monthly": 2721.88,
+      "total_growth_percent": 14.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2530.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2555.23
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2597.27
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2639.32
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2681.36
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2723.41
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2765.45
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2807.5
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2849.55
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2891.59
+          },
+          {
+            "age": 66,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2530.0,
+            "b": 8.4091
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Security Industry ERO 2024, PSA licensing",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    },
+    {
+      "id": 65,
+      "name": "Factory Operative",
+      "name_ga": "Oibrí Monarchan",
+      "sector": "Manufacturing & Logistics",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4422.89,
+      "age_at_peak": 65,
+      "income_at_retirement": 4422.89,
+      "income_when_retired": 2211.45,
+      "income_growth_per_year": 0.011028,
+      "average_gross_monthly": 3894.99,
+      "total_growth_percent": 63.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3323.83
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3506.29
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3779.05
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3947.66
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4070.04
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4166.14
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4245.29
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4312.58
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4371.11
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4422.89
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4351.89,
+            "c": 1544.78,
+            "k": 0.100567
+          },
+          "r_squared": 0.98
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed Production Operative Ireland, IDA labour cost survey",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.03
+    }
+  ]
+}

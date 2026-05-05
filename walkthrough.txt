@@ -1,0 +1,16 @@
+I'm the developer of the Intertemporal Capital Model (ICM), a multi-country lifetime wealth simulator for retail banking built in Python/Flask. It computes a Client Lifetime Value score, simulates a client's full financial life (assets, liabilities, income, cost-of-living, retirement), and finds optimal mortgage pricing via bisection. It supports 11 countries with dedicated tax engines and profession income curves. Architecture: app.py (Flask API) → backend/model/ → backend/simulators/ → backend/engines/ → config/ (parameters.json + country JSONs + institution JSONs) → frontend/.
+Context about me: I built this over many months with heavy Claude Pro assistance. The original CLV scoring logic was ported from my father's Java code (he worked at ING Belgium for 20 years); everything around it — tax engines, country layer, multi-tenancy, frontend, back-test infrastructure, parameter calibration — is my own work. I'm 17, headed to Columbia in August. I drove the architecture and product decisions but I do not deeply understand the internal math of the model. I want to fix that.
+Specific concepts I keep encountering in the strategy work that I want to fully understand by the end of this session: lifecycle NPV vs single-product price elasticity (and why this is the differentiation versus Earnix Lending Plus); how the bisection-rate output is structurally different from a binary accept/reject (this matters for GDPR Art 22 / SCHUFA compliance); what a SHAP-style explainability layer would actually decompose in my model; what the cost-of-life sigmoid is doing and why ±15-20% uncertainty is a model-risk problem; what ScoreRescaleDivisor does and why it can't be calibrated without per-institution back-test data.
+What I need from you: walk me through the ICM end to end, in plain language, as a conversation — not a lecture. I want to understand:
+
+What the model is actually computing and why (the conceptual frame before the math)
+How the simulator generates a lifetime trajectory (acquired stage vs projected stage, what each does and why they're separate)
+How the CLV score is derived from that trajectory, including what ScoreRescaleDivisor does and why it exists
+How the mortgage bisection finds an optimal rate, what ROE target it's solving for, and where the equity fraction comes in
+How parameters flow through the system: scaffold → country layer → institution overrides → per-request resolution
+The role of the tax engines and profession curves and how they plug into the simulator
+
+Go one section at a time. Pause after each so I can ask questions. Use concrete numerical examples (a 35-year-old Belgian software engineer earning €4,500/month gross, asking for a €250k mortgage over 20 years) so the abstractions stay grounded. When you reach a piece of math, show the formula and then show what the numbers actually look like for that example client.
+I'll upload the key source files at the start so you're working from the actual code, not assumptions: app.py, simulator.py, simulator_finances_of_person.py, simulator_life_of_person.py, model_parameters.py, parameters.json, and be.json. Tell me if you need anything else before starting.
+By the end of this session I should be able to explain to a broker, a bank's technical lead, or a lawyer what my model does and why, in my own words.
+
