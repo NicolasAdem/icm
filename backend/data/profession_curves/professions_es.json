@@ -1,0 +1,5193 @@
+{
+  "$schema": "icm_professions_es/v2.0",
+  "metadata": {
+    "title": "ICM Spanish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 55 Spanish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "ES",
+    "country_name": "Spain",
+    "generated_date": "2026-05-11",
+    "generator": "convert_profession_income_es.py",
+    "total_professions": 55,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary before IRPF withholding and the worker share of Seguridad Social, after employer SS contributions. Funcionarios: sueldo base + complemento de destino + complemento específico + trienios + sexenios where applicable, before IRPF/MUFACE deductions. Self-employed (autónomos): gross professional income (rendimiento íntegro) before IRPF and RETA cuota, divided by 12. For employees and funcionarios, monthly = annual / 14 (Spanish 14-pagas convention).",
+    "data_sources": [
+      "INE Encuesta Anual de Estructura Salarial 2023 (published 2025-05-28)",
+      "INE Decil de salarios EPA 2023",
+      "Ministerio de Hacienda — Tablas retributivas funcionarios 2024-2025",
+      "BOE Ley 15/2003 + RD 85/2025 (jueces y fiscales)",
+      "BOE RD 248/2025 (Fuerzas Armadas)",
+      "Estatuto Marco SAS / SNS 2024-2025",
+      "SIMEG / Sindicato Médico de Granada — Retribuciones Médicas 2024",
+      "Consejo General de Enfermería 2024",
+      "ANPE / UGT-SP — Retribuciones Docentes 2025",
+      "BOE convenios estatales (XXV banca, ALEH VI hostelería, VII construcción, metal Madrid, peluquerías, oficinas de farmacia, III notarios)",
+      "RD 87/2025 + RD 126/2026 (Salario Mínimo Interprofesional)",
+      "Hays Salary Guide Spain 2025",
+      "Adecco Guía Salarial 2025",
+      "Randstad Tendencias Salariales 2025",
+      "Jobted, Talent.com, Glassdoor Spain, Indeed Spain (2025-2026)",
+      "Tesorería General de la Seguridad Social — RETA tramos 2024-2025"
+    ],
+    "cleaned_date": "2026-05-11",
+    "cleaned_by": "clean_profession_curves.py v1.0",
+    "cleaning_notes": "career_span_years recalculated; total_growth_percent recalculated; terminal anchor points added where missing; post-retirement anchors removed; missing first anchors inserted."
+  },
+  "spanish_parameters": {
+    "sonderzahlungen": {
+      "count": 2,
+      "description": "Pagas extraordinarias paid in June and December under the Spanish 14-pagas convention. Each typically equals one full monthly gross salary, prorated across the semester. Total annual payments = 14 months.",
+      "note": "For employees and funcionarios. Autónomos do not receive pagas extraordinarias."
+    },
+    "social_security": {
+      "employee_contribution_rate": 0.0635,
+      "employer_contribution_rate": 0.302,
+      "base_maxima_monthly_2025": 4909.5,
+      "base_minima_monthly_2025": 1323.0,
+      "mei_rate_2025": 0.008,
+      "breakdown_employee": {
+        "common_contingencies": 0.047,
+        "unemployment": 0.0155,
+        "vocational_training": 0.001,
+        "mei_2025": 0.0008
+      },
+      "note": "Régimen General. Base máxima de cotización €4,909.50/mo in 2025. The Mecanismo de Equidad Intergeneracional (MEI) adds 0.8% in 2025, rising annually."
+    },
+    "retirement": {
+      "legal_pension_age_2025": 66.67,
+      "legal_pension_age_2026": 66.83,
+      "legal_pension_age_2027": 67,
+      "effective_average_retirement_age": 64.7,
+      "minimum_career_years_for_full_pension": 36.5,
+      "minimum_career_years_for_early_pension_at_65": 38.25,
+      "regimes": [
+        "Régimen General (employees)",
+        "Clases Pasivas / Régimen General (funcionarios, RG since 2011)",
+        "RETA (autónomos, since 2023 cotizing on real net earnings, 15 tramos)"
+      ],
+      "early_retirement_examples": {
+        "policia_nacional": 60,
+        "guardia_civil": 60,
+        "bomberos": 59,
+        "militares_tropa": 58
+      },
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual or convention) retirement, not the universal legal age. Statutory age 67 from 2027 for workers with <38.5 years contributed."
+    },
+    "pension_parameters": {
+      "regimen_general_replacement_rate_full": 0.8,
+      "regimen_general_full_years_threshold": 36.5,
+      "civilservant_replacement_rate": 0.85,
+      "reta_replacement_rate": 0.55,
+      "pension_maxima_monthly_2025": 3267.6,
+      "pension_minima_monthly_2025": 1127.6,
+      "base_maxima_cotizacion_monthly_2025": 4909.5,
+      "note": "Pension formulas mirror the BE/DE/AT three-branch shape. Régimen General: pct × min(avg, base_máxima) × 0.80. Clases Pasivas: pct × min(0.5·avg + 0.5·end, base_máxima) × 0.85. RETA: max(pensión_mínima, pct × min(avg, base_máxima) × 0.55). All capped at pensión_máxima €3,267.60/mo."
+    },
+    "indexation": {
+      "mechanism": "convenios_colectivos + AENC + IPC",
+      "description": "There is no automatic statutory wage indexation in Spain. Sectoral convenios colectivos (renewed every 1-3 years) set the nominal wage path. The V Acuerdo para el Empleo y la Negociación Colectiva (AENC) 2023-2025 recommended +4% (2023), +3% (2024), +3% (2025) plus an IPC revision clause. Public-sector wages follow the annual PGE law.",
+      "aenc_2023_pct": 4.0,
+      "aenc_2024_pct": 3.0,
+      "aenc_2025_pct": 3.0,
+      "public_sector_2024_pct": 2.5,
+      "public_sector_2024_25_extra_pct": 0.5,
+      "convenio_coverage_rate": 0.8,
+      "note": "Income curves are already stated in 2025 EUR. For forward projection, apply convenio increases or expected IPC on top of the real progression."
+    },
+    "minimum_wage": {
+      "smi_monthly_2025": 1184,
+      "smi_monthly_2026": 1221,
+      "smi_annual_2025": 16576,
+      "smi_annual_2026": 17094,
+      "pagas_per_year": 14,
+      "note": "Salario Mínimo Interprofesional (SMI) set by Real Decreto. RD 87/2025 for 2025; RD 126/2026 for 2026."
+    },
+    "national_benchmarks": {
+      "mean_gross_annual_2023": 28049.94,
+      "median_gross_annual_2023": 23249,
+      "modal_gross_annual_2023": 15575,
+      "mean_gross_monthly_2023_14pagas": 2003,
+      "mean_gross_monthly_2023_12pagas": 2337,
+      "median_gross_monthly_2023_14pagas": 1660,
+      "note": "Source: INE Encuesta Anual de Estructura Salarial 2023 (published 2025-05-28); Decil de salarios EPA 2023."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 14.0,
+      "gross_annual_from_monthly_civil_servant": 14.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "monthly_12_equivalent_from_14": 1.1667,
+      "note": "Employees and funcionarios: 14 payments/year (12 monthly + pagas extraordinarias June/December). Autónomos: 12 payments/year. To convert 14× monthly to 12-month equivalent: multiply by 14/12."
+    },
+    "regional_wage_multipliers": {
+      "pais_vasco": 1.19,
+      "navarra": 1.11,
+      "madrid": 1.15,
+      "cataluna": 1.05,
+      "aragon": 1.02,
+      "la_rioja": 0.99,
+      "cantabria": 0.97,
+      "asturias": 0.97,
+      "castilla_y_leon": 0.95,
+      "c_valenciana": 0.94,
+      "galicia": 0.93,
+      "murcia": 0.92,
+      "andalucia": 0.95,
+      "castilla_la_mancha": 0.93,
+      "canarias": 0.91,
+      "baleares": 1.0,
+      "extremadura": 0.85,
+      "ceuta_melilla": 1.05,
+      "note": "Relative to national average. País Vasco premium +19%; Extremadura lowest -15%. Source: INE EAES 2023."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Nurse, pharmacist, accountant, hotel receptionist"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers and skilled trades with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, data analyst, electrician (autónomo), bricklayer, factory worker"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak around 50-58, gradual decline. Used here for primary-care doctors with declining guardias.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "GP / Family Doctor (Médico de Familia)"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands, market forces or the autónomo lifecycle.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Lawyer, dentist, architect, journalist, SME owner"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete trienios/sexenios steps. Characteristic of funcionarios and convenio-regulated roles (banca, RENFE, FFAA).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Teacher, police officer, judge, soldier, civil-registry clerk, train driver"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant EUR/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Specialist doctor, university professor, judge, civil engineer"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_es": "Enfermero/a",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "cno_11": "2121",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2050.0,
+      "income_at_peak": 3270.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3270.0,
+      "income_when_retired": 2570.82,
+      "income_growth_per_year": 0.01118,
+      "average_gross_monthly": 2779.0,
+      "total_growth_percent": 59.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3220.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3270.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3508.82,
+            "c": 1443.0,
+            "k": 0.043007
+          },
+          "r_squared": 0.9995
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Consejo General de Enfermería 2024, SAS Resolución 0039/2025, Sanidad.gob.es informe enfermeras 2024",
+      "confidence": "high",
+      "notes": "Estatuto Marco A2; range €37k-50k bruto anual across CCAA; INGESA top, Castilla-La Mancha bottom",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Care Aide / TCAE",
+      "name_es": "Auxiliar de Enfermería (TCAE)",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "cno_11": "5611",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 1450.0,
+      "income_at_peak": 2110.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2110.0,
+      "income_when_retired": 1681.72,
+      "income_growth_per_year": 0.008562,
+      "average_gross_monthly": 1847.0,
+      "total_growth_percent": 45.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1680.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1780.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1860.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1930.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1990.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2040.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2110.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2285.31,
+            "c": 839.7,
+            "k": 0.035953
+          },
+          "r_squared": 0.9998
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "SAS R.0039/2025, Randstad Tendencias 2025, Estatuto Marco grupo C2",
+      "confidence": "high",
+      "notes": "€16k-24k bruto anual sociosanitario; complementos y guardias suben a 26-28k",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "GP / Family Doctor",
+      "name_es": "Médico de Familia",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "cno_11": "2111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 2900.0,
+      "income_at_peak": 4450.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 4400.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.01306,
+      "average_gross_monthly": 3903.33,
+      "total_growth_percent": 53.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 4280.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4450.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 4156.86,
+            "shape": 1.0988,
+            "scale": 35.2061,
+            "baseline": 2912.4
+          },
+          "r_squared": 0.9981
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "SIMEG Retribuciones Hospital 2024, Redacción Médica, Estatuto Marco A1",
+      "confidence": "high",
+      "notes": "Career start ~30y after MIR; €54.2k bruto anual media (Redacción Médica). Includes guardias atención continuada.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor",
+      "name_es": "Médico Especialista (FEA)",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "cno_11": "2112",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 3100.0,
+      "income_at_peak": 6300.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 6300.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.020468,
+      "average_gross_monthly": 4961.11,
+      "total_growth_percent": 103.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5950.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3329.3,
+            "b": 91.2195
+          },
+          "r_squared": 0.9772
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "SIMEG Retribuciones Hospital 2024, Randstad Salud 2025, isanidad.com 2025",
+      "confidence": "high",
+      "notes": "€67k entry to €130k peak (Randstad). Includes guardias, carrera profesional, sexenios",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "MIR Resident",
+      "name_es": "Médico Interno Residente",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "cno_11": "2112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 29,
+      "career_span_years": 5,
+      "income_at_start": 1430.0,
+      "income_at_peak": 1950.0,
+      "age_at_peak": 29,
+      "income_at_retirement": 1950.0,
+      "income_when_retired": 186.85,
+      "income_growth_per_year": 0.063995,
+      "average_gross_monthly": 1705.0,
+      "total_growth_percent": 36.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1430.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1530.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 1640.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1780.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 1950.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 1430.0,
+            "b": 110.0
+          },
+          "r_squared": 0.9888
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "SIMEG Retribuciones MIR 2024, CESM 2025",
+      "confidence": "high",
+      "notes": "R1-R5; with guardias 80h/mes ~€2,000-€2,700 brutos. Transitions to FEA at age ~30",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Pharmacist",
+      "name_es": "Farmacéutico/a",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "cno_11": "2122",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2050.0,
+      "income_at_peak": 3320.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3320.0,
+      "income_when_retired": 2232.0,
+      "income_growth_per_year": 0.011829,
+      "average_gross_monthly": 2790.0,
+      "total_growth_percent": 62.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3280.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3320.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3934.94,
+            "c": 1895.51,
+            "k": 0.028199
+          },
+          "r_squared": 0.9988
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "XXV Convenio Oficinas de Farmacia BOE 2026, Adecco Guía Sanitaria 2025",
+      "confidence": "high",
+      "notes": "Adjunto base €2,137 bruto/mes 14 pagas (2025). Bizkaia/Asturias 15-20% above national",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Physiotherapist",
+      "name_es": "Fisioterapeuta",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "cno_11": "2151",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 44,
+      "income_at_start": 1500.0,
+      "income_at_peak": 2620.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 2380.0,
+      "income_when_retired": 1250.15,
+      "income_growth_per_year": 0.019417,
+      "average_gross_monthly": 2273.0,
+      "total_growth_percent": 74.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2620.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2580.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 2380.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1605.28,
+            "alpha": 0.5922,
+            "beta": 0.1,
+            "baseline": 1464.17,
+            "span": 44
+          },
+          "r_squared": 0.9367
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor Spain Fisioterapeuta 2025, Colegio General Fisioterapeutas",
+      "confidence": "medium",
+      "notes": "Mix of clinic-employed and autónomo; SNS public route gives stable A2 wages",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Dentist",
+      "name_es": "Dentista",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "cno_11": "2123",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 1900.0,
+      "income_at_peak": 6200.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 2607.0,
+      "income_growth_per_year": 0.041626,
+      "average_gross_monthly": 4740.0,
+      "total_growth_percent": 226.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6224.35,
+            "alpha": 0.6,
+            "beta": 0.1118,
+            "baseline": 1658.55,
+            "span": 43
+          },
+          "r_squared": 0.9403
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Consejo General Dentistas, Jobted 2025, Talent.com",
+      "confidence": "medium",
+      "notes": "High variance; clinic owners earn substantially more than employed odontólogos",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Primary School Teacher",
+      "name_es": "Maestro de Primaria",
+      "sector": "Education",
+      "isco_08": "2341",
+      "cno_11": "2231",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2280.0,
+      "income_at_peak": 3030.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3030.0,
+      "income_when_retired": 2427.22,
+      "income_growth_per_year": 0.00696,
+      "average_gross_monthly": 2681.11,
+      "total_growth_percent": 32.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2430.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 2580.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2720.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2830.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 2920.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2990.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3030.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 2280.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 2350.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2430.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 2580.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 2720.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 2830.0
+            },
+            {
+              "age": 54,
+              "gross_monthly": 2920.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2990.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3030.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 3030.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 3403.51,
+            "c": 1137.9,
+            "k": 0.02793
+          },
+          "logarithmic_r_squared": 0.9988,
+          "parameters": {
+            "y_max": 3403.51,
+            "c": 1137.9,
+            "k": 0.02793
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "UGT-SP Retribuciones Docentes 2025, ANPE 2026, BOE PGE",
+      "confidence": "high",
+      "notes": "Cuerpo A2; sueldo €1,147 + destino (nivel 21) + específico + trienios (€41/mes ea) + sexenios",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Secondary Teacher",
+      "name_es": "Profesor de Secundaria",
+      "sector": "Education",
+      "isco_08": "2330",
+      "cno_11": "2210",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 2680.0,
+      "income_at_peak": 3660.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3660.0,
+      "income_when_retired": 2920.22,
+      "income_growth_per_year": 0.007822,
+      "average_gross_monthly": 3211.11,
+      "total_growth_percent": 36.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2680.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2780.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2880.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3080.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3410.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 3530.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3620.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3660.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 2680.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 2780.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 2880.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 3080.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 3260.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 3410.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 3530.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 3620.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3660.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 3660.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4405.17,
+            "c": 1739.9,
+            "k": 0.02165
+          },
+          "logarithmic_r_squared": 0.9981,
+          "parameters": {
+            "y_max": 4405.17,
+            "c": 1739.9,
+            "k": 0.02165
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "UGT-SP Retribuciones Docentes 2025, ANPE Murcia 2025",
+      "confidence": "high",
+      "notes": "Cuerpo A1; sueldo base €1,326 + destino nivel 24 + específico + trienios (€51) + sexenios",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "University Professor",
+      "name_es": "Profesor Universitario / Catedrático",
+      "sector": "Education",
+      "isco_08": "2310",
+      "cno_11": "2201",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 2600.0,
+      "income_at_peak": 4400.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 4400.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.015145,
+      "average_gross_monthly": 3688.89,
+      "total_growth_percent": 69.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 4400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2722.22,
+            "b": 48.3333
+          },
+          "r_squared": 0.9603
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "URJC Tabla PDI 2025, UCM/UNED transparencia",
+      "confidence": "high",
+      "notes": "Ayudante doctor → Titular → Catedrático. Catedrático TC ~€47.5k bruto/año. Mandatory retire 70.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Software Developer",
+      "name_es": "Desarrollador de Software",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "cno_11": "2712",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1750.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2916.0,
+      "income_growth_per_year": 0.029954,
+      "average_gross_monthly": 3645.0,
+      "total_growth_percent": 157.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1544.3,
+            "b": 629.5626,
+            "c": 0.4397
+          },
+          "r_squared": 0.9554
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays Salary Guide Spain 2025, CalcuTech 2025, KeepCoding 2026",
+      "confidence": "high",
+      "notes": "Junior 25k, mid 35-48k, senior 55-75k. Madrid/BCN +10-15%",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Civil Engineer",
+      "name_es": "Ingeniero de Caminos",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "cno_11": "2421",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2100.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 5300.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.024022,
+      "average_gross_monthly": 4150.0,
+      "total_growth_percent": 152.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2475.47,
+            "b": 78.6164
+          },
+          "r_squared": 0.9412
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays 2025, Convenio Ingeniería BOE, Colegio ICCP",
+      "confidence": "medium",
+      "notes": "Convenio oficinas técnicas mín €23.6k; mercado Madrid 35-70k según seniority",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Mechanical / Industrial Engineer",
+      "name_es": "Ingeniero Industrial / Mecánico",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "cno_11": "2422",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2050.0,
+      "income_at_peak": 4830.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 4830.0,
+      "income_when_retired": 3080.8,
+      "income_growth_per_year": 0.022218,
+      "average_gross_monthly": 3851.0,
+      "total_growth_percent": 135.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4830.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4830.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2403.45,
+            "b": 67.9599
+          },
+          "r_squared": 0.9338
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays 2025, Convenio Metal Madrid 2024-2026, Glassdoor",
+      "confidence": "medium",
+      "notes": "Industria suministro energía top sector (€54k/yr media INE 2023)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Electrical Engineer",
+      "name_es": "Ingeniero Eléctrico",
+      "sector": "Engineering & Tech",
+      "isco_08": "2151",
+      "cno_11": "2423",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2050.0,
+      "income_at_peak": 4870.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 4870.0,
+      "income_when_retired": 3089.6,
+      "income_growth_per_year": 0.022434,
+      "average_gross_monthly": 3862.0,
+      "total_growth_percent": 137.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4350.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4780.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4870.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4870.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2393.32,
+            "b": 68.952
+          },
+          "r_squared": 0.9398
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays 2025, INE EAES sec D",
+      "confidence": "medium",
+      "notes": "Energy sector premium; 30%+ in utilities/renewables",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Data Analyst",
+      "name_es": "Analista de Datos",
+      "sector": "Engineering & Tech",
+      "isco_08": "2521",
+      "cno_11": "2711",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1800.0,
+      "income_at_peak": 4300.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4300.0,
+      "income_when_retired": 2776.0,
+      "income_growth_per_year": 0.023815,
+      "average_gross_monthly": 3470.0,
+      "total_growth_percent": 138.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4150.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4250.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1630.24,
+            "b": 489.1628,
+            "c": 0.4787
+          },
+          "r_squared": 0.9613
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Indeed 2026, Adecco IA 2025, Pontia.tech 2026",
+      "confidence": "medium",
+      "notes": "€42.7k media (Indeed). Junior 25-35k, senior 60k+ con Python/ML",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Accountant",
+      "name_es": "Contable",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "cno_11": "2613",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1550.0,
+      "income_at_peak": 3200.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 2061.6,
+      "income_growth_per_year": 0.017001,
+      "average_gross_monthly": 2577.0,
+      "total_growth_percent": 106.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3170.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3515.32,
+            "c": 2000.99,
+            "k": 0.046263
+          },
+          "r_squared": 0.9978
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays Finance 2025, Adecco, Convenio oficinas y despachos",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Bank Employee",
+      "name_es": "Empleado de Banca",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "cno_11": "4310",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1900.0,
+      "income_at_peak": 4400.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 4400.0,
+      "income_when_retired": 2744.0,
+      "income_growth_per_year": 0.022345,
+      "average_gross_monthly": 3430.0,
+      "total_growth_percent": 131.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 2150.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 2600.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 3850.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 4100.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 4300.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4400.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 4400.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5233.25,
+            "c": 3412.04,
+            "k": 0.037368
+          },
+          "logarithmic_r_squared": 0.995,
+          "parameters": {
+            "y_max": 5233.25,
+            "c": 3412.04,
+            "k": 0.037368
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "XXV Convenio Banca BOE-A-2025-47, CCOO Servicios 2026",
+      "confidence": "high",
+      "notes": "14 niveles: nivel acceso → nivel 1. Tablas + 4.25% (2024), 4% (2025), 2.75% (2026)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Financial Analyst",
+      "name_es": "Analista Financiero",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "cno_11": "2814",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2200.0,
+      "income_at_peak": 5900.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 5900.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.02944,
+      "average_gross_monthly": 4780.0,
+      "total_growth_percent": 168.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1987.29,
+            "b": 680.341,
+            "c": 0.493
+          },
+          "r_squared": 0.9585
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Randstad Tendencias 2025, Educaweb Banca Seguros",
+      "confidence": "medium",
+      "notes": "6+ años: 52-82k Madrid. Director banca privada hasta 100k",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Insurance Agent",
+      "name_es": "Agente de Seguros",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "cno_11": "3522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1750.0,
+      "income_at_peak": 3050.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 2124.0,
+      "income_growth_per_year": 0.023417,
+      "average_gross_monthly": 2655.0,
+      "total_growth_percent": 74.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1782.5,
+            "alpha": 0.4525,
+            "beta": 0.1,
+            "baseline": 1656.45,
+            "span": 41
+          },
+          "r_squared": 0.9053
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Adecco Banca y Seguros 2025",
+      "confidence": "medium",
+      "notes": "Variable component significant; commission-driven",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Lawyer",
+      "name_es": "Abogado/a",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "cno_11": "2511",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 1900.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2590.5,
+      "income_growth_per_year": 0.036365,
+      "average_gross_monthly": 4710.0,
+      "total_growth_percent": 236.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6829.19,
+            "alpha": 0.9478,
+            "beta": 0.1,
+            "baseline": 1879.79,
+            "span": 43
+          },
+          "r_squared": 0.9669
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Signium-UFV XXI Análisis Retribuciones Despachos 2025, Jobted, Indeed",
+      "confidence": "medium",
+      "notes": "Junior €22-35k, senior €70-150k. Big firm partners >€150k",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Notary",
+      "name_es": "Notario/a",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "cno_11": "2519",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 70,
+      "career_span_years": 38,
+      "income_at_start": 3500.0,
+      "income_at_peak": 13500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 2700.23,
+      "income_growth_per_year": 0.049393,
+      "average_gross_monthly": 10166.67,
+      "total_growth_percent": 285.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5340.03,
+            "b": 263.2712
+          },
+          "r_squared": 0.8402
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "III Convenio Notarios BOE-A-2024-13556, Justito El Notario blog",
+      "confidence": "low",
+      "notes": "Highly variable by plaza category; ingreso medio neto antes IRPF ~€150k bruto/año estimated",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Judge",
+      "name_es": "Juez/Magistrado",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "cno_11": "2512",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 72,
+      "career_span_years": 44,
+      "income_at_start": 4200.0,
+      "income_at_peak": 8200.0,
+      "age_at_peak": 72,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.015322,
+      "average_gross_monthly": 6610.0,
+      "total_growth_percent": 95.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 8100.0
+          },
+          {
+            "age": 72,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4567.72,
+            "b": 94.5501
+          },
+          "r_squared": 0.9532
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Ley 15/2003 + RD 85/2025 BOE, CGPJ Transparencia",
+      "confidence": "high",
+      "notes": "Carrera judicial: Juez → Magistrado → TS. €65-85k entry, >€110k senior",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Electrician",
+      "name_es": "Electricista",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "cno_11": "7510",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1400.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 1493.25,
+      "income_growth_per_year": 0.031097,
+      "average_gross_monthly": 2715.0,
+      "total_growth_percent": 135.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1209.97,
+            "b": 524.4245,
+            "c": 0.3835
+          },
+          "r_squared": 0.9024
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Cronoshare/Infobae 2025, Convenio Metal Madrid 2024-2026, InfoJobs/Esade 2025",
+      "confidence": "medium",
+      "notes": "Autónomo €2.5-3.5k/mes; empleado oficial 1ª €1.7-2.4k netos",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Plumber",
+      "name_es": "Fontanero",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "cno_11": "7221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1350.0,
+      "income_at_peak": 3100.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 1405.25,
+      "income_growth_per_year": 0.030134,
+      "average_gross_monthly": 2555.0,
+      "total_growth_percent": 129.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1181.52,
+            "b": 478.7288,
+            "c": 0.3834
+          },
+          "r_squared": 0.9064
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Insertia 2025, Cronoshare 2025",
+      "confidence": "medium",
+      "notes": "Oficial 1ª €27-38k bruto/año; autónomo consolidado €2.3-4.5k netos",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Carpenter",
+      "name_es": "Carpintero",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "cno_11": "7121",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 2650.0,
+      "income_when_retired": 1808.0,
+      "income_growth_per_year": 0.022395,
+      "average_gross_monthly": 2260.0,
+      "total_growth_percent": 107.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1195.82,
+            "b": 323.6036,
+            "c": 0.4277
+          },
+          "r_squared": 0.9515
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "VII Convenio Construcción BOE, Cronoshare 2025",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Bricklayer / Mason",
+      "name_es": "Albañil",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "cno_11": "7122",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1320.0,
+      "income_at_peak": 2350.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 1595.2,
+      "income_growth_per_year": 0.015294,
+      "average_gross_monthly": 1994.0,
+      "total_growth_percent": 78.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1320.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 1480.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2330.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1252.72,
+            "b": 192.7389,
+            "c": 0.4774
+          },
+          "r_squared": 0.9524
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "VII Convenio General Construcción BOE-A-2025-25234, InfoJobs 2026",
+      "confidence": "high",
+      "notes": "Peón mín €18,457/año (convenio); oficial 1ª albañil ~€28-32k",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Painter",
+      "name_es": "Pintor",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "cno_11": "7231",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2270.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 2150.0,
+      "income_when_retired": 1127.6,
+      "income_growth_per_year": 0.017035,
+      "average_gross_monthly": 1972.0,
+      "total_growth_percent": 74.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2270.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1204.67,
+            "b": 288.1441,
+            "c": 0.359
+          },
+          "r_squared": 0.9179
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Cronoshare 2025",
+      "confidence": "medium",
+      "notes": "Autónomo €1.7-2.3k/mes",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "HVAC Technician",
+      "name_es": "Técnico de Climatización",
+      "sector": "Construction & Trades",
+      "isco_08": "7127",
+      "cno_11": "7222",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 1500.0,
+      "income_at_peak": 3350.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 2168.0,
+      "income_growth_per_year": 0.02137,
+      "average_gross_monthly": 2710.0,
+      "total_growth_percent": 123.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1397.96,
+            "b": 320.3909,
+            "c": 0.4985
+          },
+          "r_squared": 0.9689
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Metal Madrid 2024-2026 BOCM, APIEM",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Self-Employed Tradesperson",
+      "name_es": "Autónomo de Oficio",
+      "sector": "Construction & Trades",
+      "isco_08": "7119",
+      "cno_11": "7290",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1700.0,
+      "income_at_peak": 3250.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2800.0,
+      "income_when_retired": 1536.94,
+      "income_growth_per_year": 0.02626,
+      "average_gross_monthly": 2794.44,
+      "total_growth_percent": 91.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2179.02,
+            "alpha": 0.4842,
+            "beta": 0.1,
+            "baseline": 1609.43,
+            "span": 40
+          },
+          "r_squared": 0.9351
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "RETA Tesorería Seguridad Social, Cronoshare",
+      "confidence": "low",
+      "notes": "Generic skilled-trade autónomo composite",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Factory Worker",
+      "name_es": "Operario de Fábrica",
+      "sector": "Manufacturing",
+      "isco_08": "8211",
+      "cno_11": "8131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1280.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 1511.2,
+      "income_growth_per_year": 0.013984,
+      "average_gross_monthly": 1889.0,
+      "total_growth_percent": 71.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1280.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2120.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2170.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1234.1,
+            "b": 147.398,
+            "c": 0.5151
+          },
+          "r_squared": 0.9718
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Metal Madrid 2024-2026, Convenio Metal Sevilla 2025",
+      "confidence": "high",
+      "notes": "Peón ~€20.2k bruto/año; especialista €20.4k (convenio metal Madrid 2025)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Machine Operator",
+      "name_es": "Operario de Máquina",
+      "sector": "Manufacturing",
+      "isco_08": "8160",
+      "cno_11": "8120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1380.0,
+      "income_at_peak": 2420.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 2400.0,
+      "income_when_retired": 1664.0,
+      "income_growth_per_year": 0.014506,
+      "average_gross_monthly": 2080.0,
+      "total_growth_percent": 75.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1380.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 1580.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2020.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2160.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2270.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 2420.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1323.79,
+            "b": 184.5868,
+            "c": 0.4902
+          },
+          "r_squared": 0.9657
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Industria Metalgráfica BOE-A-2025-17343",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Quality Controller",
+      "name_es": "Controlador de Calidad",
+      "sector": "Manufacturing",
+      "isco_08": "3257",
+      "cno_11": "3061",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1600.0,
+      "income_at_peak": 2980.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2980.0,
+      "income_when_retired": 2004.8,
+      "income_growth_per_year": 0.014568,
+      "average_gross_monthly": 2506.0,
+      "total_growth_percent": 86.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 2920.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 2960.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2980.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3174.65,
+            "c": 1602.96,
+            "k": 0.052781
+          },
+          "r_squared": 0.9978
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Metalgráfica 2025, Adecco Industria",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Warehouse Worker",
+      "name_es": "Mozo de Almacén",
+      "sector": "Manufacturing",
+      "isco_08": "9333",
+      "cno_11": "9811",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1220.0,
+      "income_at_peak": 1920.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 1920.0,
+      "income_when_retired": 1344.0,
+      "income_growth_per_year": 0.012005,
+      "average_gross_monthly": 1680.0,
+      "total_growth_percent": 57.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1220.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 1340.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1620.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 1720.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 1860.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 1920.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1920.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1182.22,
+            "b": 125.3746,
+            "c": 0.4876
+          },
+          "r_squared": 0.9747
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Metal Madrid 2025, INE EAES Ocupaciones elementales",
+      "confidence": "high",
+      "notes": "Mozo almacén €15.9k convenio comercio metal",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Truck Driver",
+      "name_es": "Camionero",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "cno_11": "8420",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 1400.0,
+      "income_at_peak": 2750.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2740.0,
+      "income_when_retired": 1874.4,
+      "income_growth_per_year": 0.017462,
+      "average_gross_monthly": 2343.0,
+      "total_growth_percent": 96.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2480.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2680.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2730.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2740.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1318.86,
+            "b": 291.71,
+            "c": 0.4418
+          },
+          "r_squared": 0.9654
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Fenadismer 2025, Convenios provinciales transporte mercancías",
+      "confidence": "medium",
+      "notes": "55 convenios provinciales; Vizcaya €27.5k bruto/año a 10+ años",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Bus Driver",
+      "name_es": "Conductor de Autobús",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "cno_11": "8411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1450.0,
+      "income_at_peak": 2720.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 2720.0,
+      "income_when_retired": 1867.2,
+      "income_growth_per_year": 0.016261,
+      "average_gross_monthly": 2334.0,
+      "total_growth_percent": 87.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2570.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2720.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2720.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1385.38,
+            "b": 254.3244,
+            "c": 0.462
+          },
+          "r_squared": 0.9753
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "BOC Cantabria 2025 transporte viajeros, BOCM 2025 transporte",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Train Driver",
+      "name_es": "Maquinista RENFE",
+      "sector": "Transport",
+      "isco_08": "8311",
+      "cno_11": "8411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1880.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 2470.4,
+      "income_growth_per_year": 0.019055,
+      "average_gross_monthly": 3088.0,
+      "total_growth_percent": 112.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1880.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 1880.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 2100.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 2750.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 3050.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 3350.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 3950.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 4000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 5688.58,
+            "c": 3832.58,
+            "k": 0.020996
+          },
+          "logarithmic_r_squared": 0.9985,
+          "parameters": {
+            "y_max": 5688.58,
+            "c": 3832.58,
+            "k": 0.020996
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "III Convenio RENFE 2022-23 BOE, Infobae 2025",
+      "confidence": "high",
+      "notes": "Maquinista entrada €21k/año → maquinista jefe €48k base + complementos",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Police Officer",
+      "name_es": "Policía Nacional / Local",
+      "sector": "Public Services",
+      "isco_08": "5412",
+      "cno_11": "5891",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 1900.0,
+      "income_at_peak": 2800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2800.0,
+      "income_when_retired": 2214.25,
+      "income_growth_per_year": 0.010257,
+      "average_gross_monthly": 2410.0,
+      "total_growth_percent": 47.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2330.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2560.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2660.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2740.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2050.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2200.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 2330.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2450.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2560.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2660.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2740.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2800.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 2800.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 3225.68,
+            "c": 1308.88,
+            "k": 0.029691
+          },
+          "logarithmic_r_squared": 0.9988,
+          "parameters": {
+            "y_max": 3225.68,
+            "c": 1308.88,
+            "k": 0.029691
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Ministerio Hacienda tablas funcionarios 2025, Granapol 2026, Infobae 2025",
+      "confidence": "high",
+      "notes": "Escala básica C1; €25k bruto/año media. Mossos/Ertzaintza pagan más. Anticipated retirement 60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Firefighter",
+      "name_es": "Bombero",
+      "sector": "Public Services",
+      "isco_08": "5411",
+      "cno_11": "5892",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 59,
+      "career_span_years": 36,
+      "income_at_start": 2100.0,
+      "income_at_peak": 3350.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 3350.0,
+      "income_when_retired": 2553.73,
+      "income_growth_per_year": 0.013057,
+      "average_gross_monthly": 2742.22,
+      "total_growth_percent": 59.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 3350.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 2100.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 2280.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 2450.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 2600.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 2750.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 51,
+              "gross_monthly": 3050.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 3200.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 3350.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 3350.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 6700.0,
+            "c": 4568.46,
+            "k": 0.008303
+          },
+          "logarithmic_r_squared": 0.9957,
+          "parameters": {
+            "y_max": 6700.0,
+            "c": 4568.46,
+            "k": 0.008303
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Ilerna 2025, BOCM Bomberos Madrid, Convenios bomberos CCAA",
+      "confidence": "high",
+      "notes": "€34.6k bruto/año media. Madrid €42k, Valencia hasta €47k. Retiro 59-60 (coeficientes reductores)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Soldier (Tropa)",
+      "name_es": "Soldado/Marinero (Tropa y Marinería)",
+      "sector": "Public Services",
+      "isco_08": "0210",
+      "cno_11": "0030",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 39,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2650.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 2650.0,
+      "income_when_retired": 1945.56,
+      "income_growth_per_year": 0.022801,
+      "average_gross_monthly": 1927.78,
+      "total_growth_percent": 140.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 1100.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 1350.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 1950.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 2150.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 2350.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 2500.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 2650.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 2650.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4187.89,
+            "c": 3049.45,
+            "k": 0.017712
+          },
+          "logarithmic_r_squared": 0.9974,
+          "parameters": {
+            "y_max": 4187.89,
+            "c": 3049.45,
+            "k": 0.017712
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "RD 248/2025 BOE, Cronista 2025, Formaapp 2025",
+      "confidence": "high",
+      "notes": "FFAA C2; soldado €1.1-1.6k/mes; subida 2025 +€300 mensuales tropa",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Postal Worker",
+      "name_es": "Cartero (Correos)",
+      "sector": "Public Services",
+      "isco_08": "4412",
+      "cno_11": "4412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1280.0,
+      "income_at_peak": 1760.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 1760.0,
+      "income_when_retired": 1256.8,
+      "income_growth_per_year": 0.007797,
+      "average_gross_monthly": 1571.0,
+      "total_growth_percent": 37.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1280.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1340.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1430.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 1510.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1580.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 1640.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 1690.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 1730.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1760.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 1280.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 1340.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 1430.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 1510.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 1580.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 1640.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 1690.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 1730.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1760.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 1760.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 1912.41,
+            "c": 637.45,
+            "k": 0.036408
+          },
+          "logarithmic_r_squared": 0.9988,
+          "parameters": {
+            "y_max": 1912.41,
+            "c": 637.45,
+            "k": 0.036408
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "III Convenio Correos, Oposiciones.es 2026",
+      "confidence": "high",
+      "notes": "Personal operativo grupo IV. Reparto 1 €18k bruto/año; trienios €19/mes",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Civil Registry / Admin Functionary",
+      "name_es": "Administrativo Funcionario",
+      "sector": "Public Services",
+      "isco_08": "4110",
+      "cno_11": "4309",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1700.0,
+      "income_at_peak": 2450.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2450.0,
+      "income_when_retired": 1947.92,
+      "income_growth_per_year": 0.009178,
+      "average_gross_monthly": 2133.33,
+      "total_growth_percent": 44.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 1960.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2180.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2270.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2340.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 1820.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 1960.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 2080.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 2180.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 2270.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 2340.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2450.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 2450.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2652.32,
+            "c": 947.08,
+            "k": 0.039279
+          },
+          "logarithmic_r_squared": 0.9996,
+          "parameters": {
+            "y_max": 2652.32,
+            "c": 947.08,
+            "k": 0.039279
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "BOE Tablas Retributivas Funcionarios 2025, CSIT Justicia",
+      "confidence": "high",
+      "notes": "C1 administrativo; sueldo base €1,147 + destino N18-22 + específico",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Hairdresser",
+      "name_es": "Peluquero",
+      "sector": "Hospitality & Services",
+      "isco_08": "5141",
+      "cno_11": "5710",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 1200.0,
+      "income_at_peak": 1990.0,
+      "age_at_peak": 56,
+      "income_at_retirement": 1980.0,
+      "income_when_retired": 1393.6,
+      "income_growth_per_year": 0.0134,
+      "average_gross_monthly": 1742.0,
+      "total_growth_percent": 65.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1200.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 1980.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 1990.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1980.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1141.33,
+            "b": 187.8231,
+            "c": 0.4178
+          },
+          "r_squared": 0.9584
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Peluquerías BOE 2024, Jobted 2026",
+      "confidence": "medium",
+      "notes": "Convenio €18.5k anual; Jobted bruto €24.3k media; autónomo dueño €30k+",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Hotel Receptionist",
+      "name_es": "Recepcionista de Hotel",
+      "sector": "Hospitality & Services",
+      "isco_08": "4224",
+      "cno_11": "4421",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 1400.0,
+      "income_at_peak": 2340.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2340.0,
+      "income_when_retired": 1615.2,
+      "income_growth_per_year": 0.011743,
+      "average_gross_monthly": 2019.0,
+      "total_growth_percent": 67.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 1580.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 1780.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2080.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2180.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 2330.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2340.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2432.37,
+            "c": 1032.34,
+            "k": 0.059941
+          },
+          "r_squared": 0.999
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Hostelería Madrid 2023-2025 BOCM, ALEH VI",
+      "confidence": "high",
+      "notes": "Nivel III convenio Madrid €1,250 base + plus convenio €191 + manutención",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Chef / Cook",
+      "name_es": "Cocinero",
+      "sector": "Hospitality & Services",
+      "isco_08": "3434",
+      "cno_11": "5001",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1380.0,
+      "income_at_peak": 2520.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 2520.0,
+      "income_when_retired": 1674.4,
+      "income_growth_per_year": 0.015973,
+      "average_gross_monthly": 2093.0,
+      "total_growth_percent": 82.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1380.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 1530.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2120.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2280.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2480.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2520.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2520.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1326.72,
+            "b": 144.2216,
+            "c": 0.5803
+          },
+          "r_squared": 0.9762
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Hostelería Madrid 2025, Convenio Cataluña 2025",
+      "confidence": "high",
+      "notes": "Cocinero nivel III €1,250-1,277 + plus + manutención. Jefe cocina I €1,415",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Waiter",
+      "name_es": "Camarero",
+      "sector": "Hospitality & Services",
+      "isco_08": "5131",
+      "cno_11": "5020",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 1200.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 1880.0,
+      "income_when_retired": 1336.0,
+      "income_growth_per_year": 0.011853,
+      "average_gross_monthly": 1670.0,
+      "total_growth_percent": 58.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1200.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1620.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 1720.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 1880.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1880.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1161.58,
+            "b": 132.3658,
+            "c": 0.4688
+          },
+          "r_squared": 0.9638
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Convenio Hostelería Madrid 2025, INE EAES Hostelería €16,985 media",
+      "confidence": "high",
+      "notes": "Hostelería is lowest-paid sector by activity (INE 2023)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Retail Salesperson",
+      "name_es": "Dependiente de Comercio",
+      "sector": "Hospitality & Services",
+      "isco_08": "5223",
+      "cno_11": "5210",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1250.0,
+      "income_at_peak": 1890.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 1890.0,
+      "income_when_retired": 1346.4,
+      "income_growth_per_year": 0.010939,
+      "average_gross_monthly": 1683.0,
+      "total_growth_percent": 51.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1250.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 1380.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1520.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 1640.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 1730.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 1880.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 1890.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1890.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1211.99,
+            "b": 133.9975,
+            "c": 0.4486
+          },
+          "r_squared": 0.9714
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Indeed 2026 (€1,407/mes), Convenio comercio",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Journalist",
+      "name_es": "Periodista",
+      "sector": "Creative & Communications",
+      "isco_08": "2642",
+      "cno_11": "2921",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1500.0,
+      "income_at_peak": 3200.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 2950.0,
+      "income_when_retired": 2148.0,
+      "income_growth_per_year": 0.026471,
+      "average_gross_monthly": 2685.0,
+      "total_growth_percent": 113.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2950.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2438.4,
+            "alpha": 0.6524,
+            "beta": 0.1,
+            "baseline": 1485.6,
+            "span": 42
+          },
+          "r_squared": 0.9409
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "APM Informe Anual Profesión Periodística 2024, Convenio Prensa",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Graphic Designer",
+      "name_es": "Diseñador Gráfico",
+      "sector": "Creative & Communications",
+      "isco_08": "2166",
+      "cno_11": "2934",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1450.0,
+      "income_at_peak": 2920.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 2750.0,
+      "income_when_retired": 1367.85,
+      "income_growth_per_year": 0.024432,
+      "average_gross_monthly": 2487.0,
+      "total_growth_percent": 101.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2880.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 2920.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2820.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2750.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2129.17,
+            "alpha": 0.6706,
+            "beta": 0.1,
+            "baseline": 1450.84,
+            "span": 42
+          },
+          "r_squared": 0.9397
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays Creative 2025, Glassdoor",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Architect",
+      "name_es": "Arquitecto",
+      "sector": "Creative & Communications",
+      "isco_08": "2161",
+      "cno_11": "2451",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 1750.0,
+      "income_at_peak": 3850.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 1743.5,
+      "income_growth_per_year": 0.02418,
+      "average_gross_monthly": 3170.0,
+      "total_growth_percent": 120.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3650.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 3850.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3045.2,
+            "alpha": 0.7792,
+            "beta": 0.1,
+            "baseline": 1815.22,
+            "span": 42
+          },
+          "r_squared": 0.9548
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "XX Convenio Ingeniería oficinas técnicas BOE, Jobted 2026 (€29.7k media), Talent.com (€32.5k)",
+      "confidence": "medium",
+      "notes": "Convenio mín €1,869/mes 14 pagas; mercado libre €30-50k bruto/año",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Project Manager",
+      "name_es": "Jefe de Proyecto",
+      "sector": "Management & Professional Services",
+      "isco_08": "1219",
+      "cno_11": "1509",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 2350.0,
+      "income_at_peak": 4900.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 4900.0,
+      "income_when_retired": 3235.55,
+      "income_growth_per_year": 0.021848,
+      "average_gross_monthly": 4044.44,
+      "total_growth_percent": 108.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2764.47,
+            "b": 67.7632
+          },
+          "r_squared": 0.9075
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "EIGP 2025, Hays 2025",
+      "confidence": "medium",
+      "notes": "Junior 28-30k → senior 55-75k → director 85k+",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "HR Manager",
+      "name_es": "Director de RRHH",
+      "sector": "Management & Professional Services",
+      "isco_08": "1212",
+      "cno_11": "1311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 2700.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 64,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 3267.6,
+      "income_growth_per_year": 0.021147,
+      "average_gross_monthly": 4550.0,
+      "total_growth_percent": 103.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3112.41,
+            "b": 77.0137
+          },
+          "r_squared": 0.927
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 14,
+        "gross_annual_multiplier": 14.0
+      },
+      "data_source": "Hays HR 2025, Adecco Guía Salarial 2025",
+      "confidence": "medium",
+      "notes": "INE Directores y gerentes €4,657/mes media (2023)",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "SME Owner / CEO",
+      "name_es": "Director General PYME",
+      "sector": "Management & Professional Services",
+      "isco_08": "1120",
+      "cno_11": "1209",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 67,
+      "career_span_years": 32,
+      "income_at_start": 2800.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2367.32,
+      "income_growth_per_year": 0.030955,
+      "average_gross_monthly": 5012.5,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4572.34,
+            "alpha": 0.7219,
+            "beta": 0.1,
+            "baseline": 2833.73,
+            "span": 32
+          },
+          "r_squared": 0.9599
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "INE Directores y gerentes 2023, RETA societario",
+      "confidence": "low",
+      "notes": "Wide variance; PYME owner profile as proxy",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Independent Consultant",
+      "name_es": "Consultor Autónomo",
+      "sector": "Management & Professional Services",
+      "isco_08": "2421",
+      "cno_11": "2419",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 2500.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 2444.44,
+      "income_growth_per_year": 0.031804,
+      "average_gross_monthly": 4444.44,
+      "total_growth_percent": 112.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4028.49,
+            "alpha": 0.6452,
+            "beta": 0.1,
+            "baseline": 2473.15,
+            "span": 37
+          },
+          "r_squared": 0.9562
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays Consulting 2025, Adecco Banca y Seguros 2025",
+      "confidence": "medium",
+      "notes": "Senior consulting; RETA",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Farmer",
+      "name_es": "Agricultor (Autónomo Agrario)",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "cno_11": "6120",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2230.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 1127.6,
+      "income_growth_per_year": 0.020396,
+      "average_gross_monthly": 1846.67,
+      "total_growth_percent": 102.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2120.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2230.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 1053.02,
+            "b": 166.209,
+            "c": 0.5519
+          },
+          "r_squared": 0.9645
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SETA Seguridad Social, INE EAES sec A €30,567 media 2023, ASAJA",
+      "confidence": "low",
+      "notes": "INE Trabajadores agrícolas cualificados +14.8% en 2023; SETA tramos €960-€4,139 base cotización",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

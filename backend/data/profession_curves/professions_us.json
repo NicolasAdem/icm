@@ -1,0 +1,4784 @@
+{
+  "$schema": "icm_professions_us/v2.0",
+  "metadata": {
+    "title": "ICM US Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 52 US professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "USD",
+    "country": "US",
+    "country_name": "United States",
+    "generated_date": "2026-05-14",
+    "generator": "convert_profession_income_us.py",
+    "total_professions": 52,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross salary before federal/state income tax and the employee share of FICA (7.65%), after employer contributions. Civil servants: gross base pay before federal/state income tax and employee share of FICA/FERS contributions (FERS-FRAE 4.4%, military service members do not pay OASDI on combat zone pay, and members of the Uniformed Services Retirement System have separate withholding rules). Self-employed: gross professional income (Schedule C net or partnership K-1 ordinary income) after business expenses and before federal income tax and the 15.3% self-employment tax (12.4% OASDI on the first $168,600 in 2024 / $176,100 in 2025 + 2.9% Medicare + 0.9% additional Medicare over $200k). Annual is converted to monthly by dividing by 12 — US has no statutory 13th-month or holiday-pay convention.",
+    "data_sources": [
+      "BLS Occupational Employment and Wage Statistics (OEWS) May 2024",
+      "BLS Occupational Outlook Handbook 2024–34",
+      "BLS Current Population Survey (CPS) age-earnings cross-tabs",
+      "NEA Rankings & Estimates 2024 (teacher salaries by state)",
+      "AAUP Annual Faculty Compensation Survey 2024–25",
+      "NALP Associate Salary Survey 2024",
+      "NAR Member Profile 2024 (real estate agents)",
+      "USDA ERS Farm Household Income data 2023–24",
+      "MGMA Provider Compensation 2024",
+      "Medscape Physician Compensation Report 2024",
+      "ADA Health Policy Institute 2024 (dentists)",
+      "DFAS 2025 Military Basic Pay tables",
+      "OPM 2025 GS pay scale",
+      "USPS-NALC 2023–2026 Collective Bargaining Agreement",
+      "IBEW journeyman wage scales 2024–25",
+      "UA Plumbers Local pay scales",
+      "BAC Bricklayers and Allied Craftworkers wage data",
+      "IAFF Local pay scales (firefighters)",
+      "FOP wage data (police)",
+      "AIA Compensation Survey 2024 (architects)",
+      "PMI Project Management Salary Survey 2024",
+      "levels.fyi 2024–25 (software/data scientist total comp)",
+      "Robert Half / JobPricing US salary guides 2024",
+      "NSPE Engineering Income & Salary Survey",
+      "AICPA Salary Survey (accountants)",
+      "IEEE-USA Salary Survey 2024",
+      "Federal Judicial Compensation 2025",
+      "National Center for State Courts 2024 Salary Survey",
+      "Chief Executive Group 2024 compensation report",
+      "NFIB small business owner income surveys",
+      "PBA Professional Beauty Association",
+      "ATA driver compensation survey",
+      "ATU transit union agreements",
+      "UBC United Brotherhood of Carpenters wage data",
+      "Vanguard 'How America Saves 2024' (employer 401(k) match averages)"
+    ],
+    "cleaned_date": "2026-05-14",
+    "cleaned_by": "convert_profession_income_us.py v1.0",
+    "cleaning_notes": "Schema mirrors BE/DE/CH v2.0 with US-specific adjustments: (1) occupational classification field renamed from 'isco_08' to 'soc_2018' (US Standard Occupational Classification 2018); (2) per-profession trailing field renamed from 'group_insurance_employer_fraction' to 'employer_retirement_match_fraction' (W-2 employer 401(k) match averages ~4.5% per Vanguard 2024; CIVILSERVANT values normalise DB pension accrual; SELFEMPLOYEDINCOME = 0); (3) gross_annual_multiplier = 12.0 for all employment types (no statutory 13th-month/holiday-pay); (4) no name_nl/name_fr/name_de fields (US is monolingual for this dataset); (5) us_parameters block replaces belgian_parameters/german_parameters/swiss_parameters."
+  },
+  "us_parameters": {
+    "indexation": {
+      "mechanism": "none_automatic",
+      "description": "United States has NO automatic statutory wage indexation. Federal minimum wage has been static at $7.25/hr since July 2009. Federal civilian (GS) pay receives an annual COLA via executive order (~3.0% Jan 2024, ~2.0% Jan 2025); military pay receives the ECI-linked annual raise (~4.5% Jan 2024, 14.5% for junior enlisted Jan 2025, ~3.8% Jan 2026). Union contracts include negotiated multi-year raise schedules (NALC 2023–2026, UAW Big-3, IATSE, IBEW Locals). Social Security and federal pension benefits receive annual CPI-W COLA (2024: 3.2%; 2025: 2.5%). Private-sector wages adjust via market repricing only — no statutory mechanism.",
+      "nominal_annual_growth_rate": 0.035,
+      "note": "Encoded as the ~3.5% recent Q1 2025 ECI Total Compensation increase (BLS Employment Cost Index, Mar 2025 release). For forward projection, apply per-regime growth: GS pay ~3%, military ~3.5%, union (varies by contract), private non-union (~3.5% ECI baseline). DO NOT apply a flat 2% step as you would for Belgium's gezondheidsindex."
+    },
+    "retirement": {
+      "social_security_full_retirement_age_1960plus": 67,
+      "social_security_early_eligibility_age": 62,
+      "medicare_eligibility_age": 65,
+      "federal_leo_firefighter_mandatory_retirement": 57,
+      "military_minimum_retirement_years": 20,
+      "military_typical_retirement_age_enlisted": 40,
+      "effective_average_private_sector": 64.0,
+      "effective_average_civil_servant": 61.0,
+      "effective_average_self_employed": 67.0,
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement, not necessarily the legal Social Security Full Retirement Age. Federal LEO and firefighters face mandatory retirement at 57 (5 USC §8335). State public-safety typically 55–60. Military: 20-year retirement at ~39–42. Self-employed: no statutory retirement; physicians, lawyers, dentists, SMB owners frequently work into late 60s or 70s."
+    },
+    "social_security_2025": {
+      "max_taxable_earnings_annual": 176100,
+      "fica_employee_rate": 0.0765,
+      "fica_employer_rate": 0.0765,
+      "se_tax_total_rate": 0.153,
+      "max_monthly_benefit_at_fra": 4018,
+      "average_monthly_benefit": 1976,
+      "cola_2024": 0.032,
+      "cola_2025": 0.025,
+      "note": "FICA = OASDI 6.2% (employee + employer each) + Medicare 1.45% (no cap) + Additional Medicare 0.9% on wages over $200,000 single / $250,000 MFJ (employee only). Self-employed pay both halves (15.3%) but deduct 1/2 from AGI."
+    },
+    "federal_income_tax_2025": {
+      "standard_deduction_single": 15000,
+      "standard_deduction_mfj": 30000,
+      "brackets_mfj": [
+        {
+          "rate": 0.1,
+          "from": 0,
+          "to": 23850
+        },
+        {
+          "rate": 0.12,
+          "from": 23850,
+          "to": 96950
+        },
+        {
+          "rate": 0.22,
+          "from": 96950,
+          "to": 206700
+        },
+        {
+          "rate": 0.24,
+          "from": 206700,
+          "to": 394600
+        },
+        {
+          "rate": 0.32,
+          "from": 394600,
+          "to": 501050
+        },
+        {
+          "rate": 0.35,
+          "from": 501050,
+          "to": 751600
+        },
+        {
+          "rate": 0.37,
+          "from": 751600,
+          "to": null
+        }
+      ],
+      "note": "Federal only. State income tax varies $0 (TX, FL, WA, NV, SD, WY, TN, NH, AK) to 13.3% top (CA)."
+    },
+    "minimum_wage_2025": {
+      "federal_hourly": 7.25,
+      "federal_monthly_fulltime": 1257,
+      "state_max_hourly": 17.0,
+      "states_with_state_minimum_above_15": [
+        "CA",
+        "WA",
+        "NY",
+        "MA",
+        "CT",
+        "NJ",
+        "IL",
+        "MD",
+        "AZ"
+      ],
+      "note": "Federal minimum static since July 2009. 30 states + DC have minimums above federal floor."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_all": 12.0,
+      "note": "United States has NO statutory 13th-month or holiday-pay convention. All employment types: annual gross = monthly × 12. Bonus structures (banking, sales, tech RSUs) are separately disclosed in BLS OEWS as part of annual wages — already in the monthly figures where reported. Critical for ICM porting from Belgium (×13.92) / Germany / Italy (×13): do NOT apply European multipliers to US figures."
+    },
+    "regional_wage_multipliers": {
+      "san_francisco_bay_area": 1.4,
+      "new_york_metro": 1.3,
+      "boston_metro": 1.25,
+      "seattle_metro": 1.22,
+      "los_angeles_metro": 1.18,
+      "washington_dc_metro": 1.18,
+      "national_average": 1.0,
+      "south_midwest_low_cost": 0.85,
+      "mississippi_west_virginia_arkansas": 0.8,
+      "note": "Relative to national OEWS mean. Software developer Bay Area premium can reach +60% due to compensation tournaments at FAANG/MAANG. Low-cost states (MS, WV, AR, KY) ~15–20% below national. For ICM regional modeling, apply these multipliers as a separate exogenous layer."
+    },
+    "income_dispersion_oews_2024": {
+      "physicians_p90_p10_ratio": 1.7,
+      "lawyers_p90_p10_ratio": 3.3,
+      "software_developers_p90_p10_ratio": 2.6,
+      "accountants_p90_p10_ratio": 2.7,
+      "registered_nurses_p90_p10_ratio": 2.0,
+      "truck_drivers_p90_p10_ratio": 2.0,
+      "retail_salespersons_p90_p10_ratio": 1.9,
+      "oews_top_code_high_earners": 239200,
+      "note": "BLS OEWS top-codes very-high earners at $239,200 (2024 release), which artificially compresses the right tail for physicians, lawyers, executives, and senior software engineers. For ICM modeling of high-variance professions, apply a ±30–50% variance band around the median rather than treating the curve as deterministic."
+    },
+    "employer_401k_match_norms": {
+      "vanguard_2024_average_employer_match_pct": 4.5,
+      "median_plan_safe_harbor_pct": 3.0,
+      "common_match_formula": "50% of employee deferral up to 6% of pay (net 3%)",
+      "vesting_typical": "3-year cliff or 6-year graded",
+      "note": "Per Vanguard 'How America Saves 2024'. The employer_retirement_match_fraction per profession reflects (a) median 401(k) match for W-2 EMPLOYEESALARY, (b) normalised DB pension accrual for CIVILSERVANT (enhanced for police/fire/military), (c) zero for SELFEMPLOYEDINCOME."
+    },
+    "national_means_bls_oews_2024": {
+      "all_occupations_mean_annual": 67920,
+      "all_occupations_mean_monthly": 5660,
+      "all_occupations_median_annual": 49500,
+      "all_occupations_median_monthly": 4125,
+      "total_covered_workers_millions": 154.2,
+      "note": "BLS OEWS May 2024 release covers ~154.2M wage-and-salary workers but EXCLUDES self-employed."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling. About 60–70% of total lifetime wage growth occurs in the first 12 years.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Registered nurse, pharmacist, physical therapist, accountant, civil/mechanical/electrical engineer, insurance agent, paralegal, HVAC technician, machine operator, QC inspector, graphic designer"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating, without hard plateau through age 50. The US tech and finance ceiling is markedly higher than the European equivalent — FAANG L6+ total comp $400k+ is well outside what BLS OEWS captures (top-coded at $239,200).",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, data scientist, financial analyst, journalist, HR manager, project manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start as practice/reputation builds (or post-residency/post-bar/post-tenure), peak at age 48–55, gradual decline as workload reduces pre-retirement. US dispersion is wider than European equivalents — apply ±30–50% variance band.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Primary care physician, specialist doctor, dentist, lawyer, judge, university professor, architect, SMB CEO, independent consultant"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands (trades, kitchen work) or market forces (real estate referrals, commodity cycles). Decline phase is real and observable in BLS CPS age-earnings cross-tabs.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Carpenter, painter, bricklayer/mason, truck driver, hairdresser, chef, real estate agent, farmer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of union (IBEW/UA/BAC/NALC), federal GS, DFAS military pay tables, NEA step-and-lane teacher schedules. US sources are unusually clean for this archetype — all publicly published with exact dollar figures per step. Can include lane jumps (master's degree, certification) and rank jumps (sergeant, lieutenant, E-5 → E-6).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Elementary/high school teacher, electrician, plumber, police officer, firefighter, military enlisted, postal worker, municipal clerk, bus driver"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: roughly $25–50/month increase per year of service. Flattest trajectory. Many of these roles are entry positions from which workers either exit the SOC (promotion) or remain at near-static pay. Total lifetime growth typically 30–50%.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Nursing assistant (CNA), bank teller, factory/production worker, warehouse worker, hotel receptionist, retail salesperson"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Registered Nurse",
+      "sector": "Healthcare",
+      "soc_2018": "29-1141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5500.0,
+      "income_at_peak": 8650.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8650.0,
+      "income_when_retired": 2307.0,
+      "income_growth_per_year": 0.012313,
+      "average_gross_monthly": 7690.0,
+      "total_growth_percent": 57.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8650.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8778.41,
+            "c": 3245.48,
+            "k": 0.086217
+          },
+          "r_squared": 0.9992
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 (median $93,600; 10th $66,030; 90th $135,320), BLS OOH Registered Nurses 2024–34, Medscape RN Compensation Report 2024",
+      "confidence": "high",
+      "notes": "Specialty RNs (ICU, ER, OR) and travel nurses add 20–50% premium; modeled at national median trajectory.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 2,
+      "name": "Nursing Assistant (CNA)",
+      "sector": "Healthcare",
+      "soc_2018": "31-1131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2800.0,
+      "income_at_peak": 3750.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 3750.0,
+      "income_when_retired": 1782.98,
+      "income_growth_per_year": 0.007151,
+      "average_gross_monthly": 3411.11,
+      "total_growth_percent": 33.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3750.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3049.91,
+            "b": 18.5759
+          },
+          "r_squared": 0.8109
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 (annual mean $41,270; median ~$39,500), BLS OOH Nursing Assistants and Orderlies",
+      "confidence": "medium",
+      "notes": "Flat-slope hourly role; modest tenure/shift-differential growth. Top 10% ~$50k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 3,
+      "name": "Primary Care Physician (Family Doctor)",
+      "sector": "Healthcare",
+      "soc_2018": "29-1215",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 68,
+      "career_span_years": 38,
+      "income_at_start": 17000.0,
+      "income_at_peak": 25500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.02048,
+      "average_gross_monthly": 22200.0,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 16436.55,
+            "shape": 1.8258,
+            "scale": 9.803,
+            "baseline": 17484.61
+          },
+          "r_squared": 0.9142
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Family Medicine Physicians (mean $256,830), MGMA Provider Compensation 2024, AAMC Faculty Salary Report 2024, Medscape Physician Compensation Report 2024",
+      "confidence": "low",
+      "notes": "Employed (W-2) PCPs ~$240–280k; private-practice partners $300–400k. OEWS excludes self-employed partners. Sharp post-residency jump, peak 50–55.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor (Cardiologist)",
+      "sector": "Healthcare",
+      "soc_2018": "29-1212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 33,
+      "age_of_retirement": 68,
+      "career_span_years": 35,
+      "income_at_start": 28000.0,
+      "income_at_peak": 41500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 30000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.018047,
+      "average_gross_monthly": 35833.33,
+      "total_growth_percent": 48.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 33,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 41500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 30000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 10510.95,
+            "shape": 2.8887,
+            "scale": 5.6921,
+            "baseline": 29337.38
+          },
+          "r_squared": 0.8415
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Cardiologists (mean $432,490), MGMA Provider Compensation 2024, Medscape Cardiologist Compensation Report 2024",
+      "confidence": "low",
+      "notes": "Procedural cardiologists (interventional, EP) higher; non-invasive lower. OEWS top-coded at $239,200; private-practice partners can exceed $700k.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "sector": "Healthcare",
+      "soc_2018": "29-1051",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 10500.0,
+      "income_at_peak": 12200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12200.0,
+      "income_when_retired": 3516.67,
+      "income_growth_per_year": 0.005188,
+      "average_gross_monthly": 11722.22,
+      "total_growth_percent": 16.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12190.99,
+            "c": 1638.19,
+            "k": 0.13325
+          },
+          "r_squared": 0.9934
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Pharmacists (annual mean $137,210), BLS OOH Pharmacists",
+      "confidence": "high",
+      "notes": "Retail chains start ~$120–130k; hospital pharmacists similar; clinical specialty +10–20%. PharmD completes age 25–26; fast plateau by mid-30s.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 6,
+      "name": "Physical Therapist",
+      "sector": "Healthcare",
+      "soc_2018": "29-1123",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 6500.0,
+      "income_at_peak": 9150.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9150.0,
+      "income_when_retired": 2496.67,
+      "income_growth_per_year": 0.010108,
+      "average_gross_monthly": 8322.22,
+      "total_growth_percent": 40.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9150.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9215.72,
+            "c": 2710.49,
+            "k": 0.103054
+          },
+          "r_squared": 0.9994
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Physical Therapists (annual mean $102,400), BLS OOH Physical Therapists",
+      "confidence": "high",
+      "notes": "DPT required, start age ~25–26. Outpatient orthopedic typical; home health 15–25% premium.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 7,
+      "name": "Dentist",
+      "sector": "Healthcare",
+      "soc_2018": "29-1021",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 11000.0,
+      "income_at_peak": 21000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.028513,
+      "average_gross_monthly": 17444.44,
+      "total_growth_percent": 90.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 17115.43,
+            "shape": 2.0238,
+            "scale": 10.8252,
+            "baseline": 11400.18
+          },
+          "r_squared": 0.9749
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Dentists General (mean $194,930), ADA Health Policy Institute 2024, BLS OOH Dentists",
+      "confidence": "medium",
+      "notes": "Practice-owner income peaks in 50s when patient base mature and DDS debt cleared. Specialists (oral surgeon, endodontist) earn 50–100% more.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Elementary School Teacher",
+      "sector": "Education",
+      "soc_2018": "25-2021",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 4300.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 6375.0,
+      "income_growth_per_year": 0.018588,
+      "average_gross_monthly": 6780.0,
+      "total_growth_percent": 97.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 4300.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6700.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7400.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8400.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 8500.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 8500.0,
+          "logarithmic_approximation": {
+            "y_max": 10819.55,
+            "c": 6646.97,
+            "k": 0.029202
+          },
+          "logarithmic_r_squared": 0.9926,
+          "parameters": {
+            "y_max": 10819.55,
+            "c": 6646.97,
+            "k": 0.029202
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 (median $62,340; 10th $46,440; 90th $102,010), NEA Rankings & Estimates 2024, NYC DOE 2024–25 teacher salary schedule, LAUSD certificated salary schedule",
+      "confidence": "high",
+      "notes": "District step-and-lane schedules. NYC starts $66,733, top step $128,657. Effective retirement skews early due to teacher defined-benefit pensions.",
+      "employer_retirement_match_fraction": 0.12
+    },
+    {
+      "id": 9,
+      "name": "High School Teacher",
+      "sector": "Education",
+      "soc_2018": "25-2031",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 4400.0,
+      "income_at_peak": 8700.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 8700.0,
+      "income_when_retired": 6525.0,
+      "income_growth_per_year": 0.018596,
+      "average_gross_monthly": 6970.0,
+      "total_growth_percent": 97.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 8700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 4900.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6900.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7600.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8600.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8700.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 8700.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 8700.0,
+          "logarithmic_approximation": {
+            "y_max": 10830.53,
+            "c": 6518.19,
+            "k": 0.030984
+          },
+          "logarithmic_r_squared": 0.9936,
+          "parameters": {
+            "y_max": 10830.53,
+            "c": 6518.19,
+            "k": 0.030984
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 (median $64,580; 10th $47,330; 90th $104,670), NEA Rankings & Estimates 2024",
+      "confidence": "high",
+      "notes": "Same step-and-lane structure as elementary. STEM/special-ed differentials +5–10%; coaching/club stipends modest.",
+      "employer_retirement_match_fraction": 0.12
+    },
+    {
+      "id": 10,
+      "name": "University Professor (tenure-track)",
+      "sector": "Education",
+      "soc_2018": "25-1099",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 32,
+      "age_of_retirement": 68,
+      "career_span_years": 36,
+      "income_at_start": 7300.0,
+      "income_at_peak": 13800.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 13800.0,
+      "income_when_retired": 3363.33,
+      "income_growth_per_year": 0.019484,
+      "average_gross_monthly": 11211.11,
+      "total_growth_percent": 89.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 13800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 12123.44,
+            "shape": 1.9549,
+            "scale": 17.8665,
+            "baseline": 7451.78
+          },
+          "r_squared": 0.9981
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AAUP Annual Faculty Compensation Survey 2024–25 (assistant $87,300; associate $107,000; full $159,300 at doctoral institutions), BLS OEWS May 2024 postsecondary teachers (mean $102,410)",
+      "confidence": "high",
+      "notes": "PhD ~28–30, assistant ~32, tenure ~38, full ~45–50, plateau then maintained. Business/Law/Med faculty significantly higher; Humanities lower. Public-university faculty are CIVILSERVANT type.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 11,
+      "name": "Software Developer",
+      "sector": "Technology",
+      "soc_2018": "15-1252",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 7500.0,
+      "income_at_peak": 17500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.030723,
+      "average_gross_monthly": 14350.0,
+      "total_growth_percent": 133.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6673.24,
+            "b": 2639.7215,
+            "c": 0.3975
+          },
+          "r_squared": 0.9418
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Software Developers (median $133,080; 10th $79,850; 90th $211,450), levels.fyi 2024–25, Stack Overflow Developer Survey 2024",
+      "confidence": "medium",
+      "notes": "BLS captures W-2 base + bonus, not RSUs comprehensively. FAANG L5–L7 TC reaches $300–700k+. Effective retirement early due to FIRE patterns and industry ageism.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 12,
+      "name": "Civil Engineer",
+      "sector": "Engineering",
+      "soc_2018": "17-2051",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6000.0,
+      "income_at_peak": 12100.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 12100.0,
+      "income_when_retired": 3024.0,
+      "income_growth_per_year": 0.019139,
+      "average_gross_monthly": 10080.0,
+      "total_growth_percent": 101.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12616.52,
+            "c": 6726.72,
+            "k": 0.069655
+          },
+          "r_squared": 0.998
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Civil Engineers (mean $107,050; median ~$99,590), NSPE Engineering Income & Salary Survey",
+      "confidence": "high",
+      "notes": "PE licensure ~age 27–28 yields step bump, plateau by 50. Government civil engineers slower curve; private consulting higher. Project managers/principals reach $140–170k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 13,
+      "name": "Mechanical Engineer",
+      "sector": "Engineering",
+      "soc_2018": "17-2141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6100.0,
+      "income_at_peak": 12400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 12400.0,
+      "income_when_retired": 3099.0,
+      "income_growth_per_year": 0.019358,
+      "average_gross_monthly": 10330.0,
+      "total_growth_percent": 103.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12922.17,
+            "c": 6916.81,
+            "k": 0.070331
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Mechanical Engineers (median $102,320; 10th $68,740; 90th $161,240)",
+      "confidence": "high",
+      "notes": "Defense, aerospace, automotive pay highest. MS degree adds ~10–15%.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 14,
+      "name": "Electrical Engineer",
+      "sector": "Engineering",
+      "soc_2018": "17-2071",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6500.0,
+      "income_at_peak": 13400.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 13400.0,
+      "income_when_retired": 3354.0,
+      "income_growth_per_year": 0.019745,
+      "average_gross_monthly": 11180.0,
+      "total_growth_percent": 106.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 13915.43,
+            "c": 7523.93,
+            "k": 0.073737
+          },
+          "r_squared": 0.9984
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Electrical Engineers (median $111,910; 10th $74,670; 90th $175,460), IEEE-USA Salary Survey 2024",
+      "confidence": "high",
+      "notes": "Semiconductor industry (CA/TX/AZ) pays 20–30% premium. Power utility engineers slightly below median; chip design well above.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 15,
+      "name": "Data Scientist",
+      "sector": "Technology",
+      "soc_2018": "15-2051",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 8000.0,
+      "income_at_peak": 16700.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 16500.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.024025,
+      "average_gross_monthly": 14000.0,
+      "total_growth_percent": 108.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 16700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 16500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7354.57,
+            "b": 2171.8978,
+            "c": 0.4193
+          },
+          "r_squared": 0.9551
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Data Scientists (mean $124,590; median $112,590), levels.fyi data scientist 2024–25",
+      "confidence": "medium",
+      "notes": "MS often required (start age ~24). Big-tech ML engineers reach $400–600k+ TC by age 35. BLS captures W-2 base + bonus only.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 16,
+      "name": "Accountant",
+      "sector": "Finance",
+      "soc_2018": "13-2011",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4800.0,
+      "income_at_peak": 10600.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 10600.0,
+      "income_when_retired": 2571.0,
+      "income_growth_per_year": 0.021067,
+      "average_gross_monthly": 8570.0,
+      "total_growth_percent": 120.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11129.19,
+            "c": 6427.64,
+            "k": 0.06618
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Accountants and Auditors (median $81,680; 10th $52,780; 90th $141,420), AICPA salary survey",
+      "confidence": "high",
+      "notes": "CPA licensure ~age 24–25 yields step bump. Big-4 public accounting trajectory faster; corporate accounting steadier. Senior managers/controllers $120–160k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 17,
+      "name": "Bank Teller",
+      "sector": "Finance",
+      "soc_2018": "43-3071",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2700.0,
+      "income_at_peak": 3550.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3550.0,
+      "income_when_retired": 1682.29,
+      "income_growth_per_year": 0.007851,
+      "average_gross_monthly": 3200.0,
+      "total_growth_percent": 31.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3550.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2890.31,
+            "b": 18.084
+          },
+          "r_squared": 0.8435
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Tellers (annual mean ~$39,580; median $36,310)",
+      "confidence": "medium",
+      "notes": "Flat trajectory; promotion to personal banker/branch manager moves people out of this SOC. Many tellers part-time.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 18,
+      "name": "Financial Analyst",
+      "sector": "Finance",
+      "soc_2018": "13-2051",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6500.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 3672.0,
+      "income_growth_per_year": 0.026477,
+      "average_gross_monthly": 12240.0,
+      "total_growth_percent": 130.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5967.04,
+            "b": 1709.222,
+            "c": 0.4707
+          },
+          "r_squared": 0.9651
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Financial and Investment Analysts (median $101,910; mean $116,490)",
+      "confidence": "medium",
+      "notes": "Investment banking analyst start $100–130k base + bonus; corporate finance $70–85k start. Buy-side/hedge fund top earners far above OEWS top-coding.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 19,
+      "name": "Insurance Agent",
+      "sector": "Finance",
+      "soc_2018": "41-3021",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 67,
+      "career_span_years": 45,
+      "income_at_start": 4000.0,
+      "income_at_peak": 7900.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7900.0,
+      "income_when_retired": 1983.0,
+      "income_growth_per_year": 0.018071,
+      "average_gross_monthly": 6610.0,
+      "total_growth_percent": 97.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 7900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8293.59,
+            "c": 4372.08,
+            "k": 0.062363
+          },
+          "r_squared": 0.9973
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Insurance Sales Agents (median $63,140; mean $84,260)",
+      "confidence": "medium",
+      "notes": "Heavy commission component; renewals build book of business. Captive agents (State Farm/Allstate) are SELFEMPLOYEDINCOME; brokerage agents EMPLOYEESALARY. Modeled here as W-2.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 20,
+      "name": "Lawyer (Attorney)",
+      "sector": "Legal",
+      "soc_2018": "23-1011",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 68,
+      "career_span_years": 42,
+      "income_at_start": 10000.0,
+      "income_at_peak": 23500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.029901,
+      "average_gross_monthly": 17850.0,
+      "total_growth_percent": 135.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 15165.4,
+            "shape": 2.4826,
+            "scale": 10.9388,
+            "baseline": 10831.31
+          },
+          "r_squared": 0.9786
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Lawyers (median $151,160; 10th $72,780; 90th $239,200), NALP Associate Salary Survey 2024, ABA economic surveys",
+      "confidence": "low",
+      "notes": "Strongly bimodal entry: BigLaw 1st-year ~$225k (Cravath scale 2024); small-firm/government $70–90k. OEWS excludes self-employed partners; peak partner $500k–2M+. Modeled at composite median trajectory.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Paralegal",
+      "sector": "Legal",
+      "soc_2018": "23-2011",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6800.0,
+      "income_when_retired": 1698.0,
+      "income_growth_per_year": 0.017632,
+      "average_gross_monthly": 5660.0,
+      "total_growth_percent": 94.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7242.12,
+            "c": 3742.06,
+            "k": 0.055039
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Paralegals and Legal Assistants (median $61,010; 10th $39,710; 90th $98,990)",
+      "confidence": "high",
+      "notes": "Substituted for 'Notary Public' from the Belgian reference because US notary is not a profession-track role. Senior paralegals at large firms reach $90–110k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 22,
+      "name": "Judge",
+      "sector": "Legal",
+      "soc_2018": "23-1023",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 42,
+      "age_of_retirement": 72,
+      "career_span_years": 30,
+      "income_at_start": 13000.0,
+      "income_at_peak": 17000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 16150.0,
+      "income_growth_per_year": 0.011732,
+      "average_gross_monthly": 15500.0,
+      "total_growth_percent": 30.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 42,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 72,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 7888.18,
+            "shape": 1.8933,
+            "scale": 14.9003,
+            "baseline": 13075.46
+          },
+          "r_squared": 0.9975
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Judges, magistrate judges, and magistrates (annual mean $143,110), Federal Judicial Compensation 2025 (federal district judge $246,400), National Center for State Courts 2024 Salary Survey",
+      "confidence": "high",
+      "notes": "Late career entry, typically appointed/elected after 15+ years as a lawyer. Federal district judges $246,400 (2025); state-court judges median ~$170k. Federal judges have lifetime appointment, often serve into 70s/80s on senior status.",
+      "employer_retirement_match_fraction": 0.2
+    },
+    {
+      "id": 23,
+      "name": "Electrician",
+      "sector": "Construction",
+      "soc_2018": "47-2111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 3000.0,
+      "income_at_peak": 7600.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7600.0,
+      "income_when_retired": 1800.0,
+      "income_growth_per_year": 0.026914,
+      "average_gross_monthly": 6000.0,
+      "total_growth_percent": 153.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 7600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 3000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5600.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6300.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 7600.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 7600.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 7600.0,
+          "logarithmic_approximation": {
+            "y_max": 7870.9,
+            "c": 4848.15,
+            "k": 0.077796
+          },
+          "logarithmic_r_squared": 0.9984,
+          "parameters": {
+            "y_max": 7870.9,
+            "c": 4848.15,
+            "k": 0.077796
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Electricians (median $62,350; 10th $39,430; 90th $106,030), IBEW journeyman wage scales 2024–25",
+      "confidence": "high",
+      "notes": "4–5 year apprenticeship, journeyman age ~24–25, then union steps. IBEW shops in NYC/Chicago/SF exceed $100k. Master electrician with own shop SELFEMPLOYEDINCOME, $130–200k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 24,
+      "name": "Plumber",
+      "sector": "Construction",
+      "soc_2018": "47-2152",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 3100.0,
+      "income_at_peak": 7700.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7700.0,
+      "income_when_retired": 1830.0,
+      "income_growth_per_year": 0.026336,
+      "average_gross_monthly": 6100.0,
+      "total_growth_percent": 148.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 7700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5700.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6900.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7300.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 7600.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 7700.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 7700.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 7700.0,
+          "logarithmic_approximation": {
+            "y_max": 7970.9,
+            "c": 4848.15,
+            "k": 0.077796
+          },
+          "logarithmic_r_squared": 0.9984,
+          "parameters": {
+            "y_max": 7970.9,
+            "c": 4848.15,
+            "k": 0.077796
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Plumbers, Pipefitters, Steamfitters (median $62,970; 10th $40,670; 90th $105,150), UA Plumbers Local pay scales",
+      "confidence": "high",
+      "notes": "Similar apprenticeship structure to electricians. Steamfitters and industrial pipefitters earn 15–25% premium. Top states IL $92,460 median, NJ $80,950.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 25,
+      "name": "Carpenter",
+      "sector": "Construction",
+      "soc_2018": "47-2031",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 2800.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 2435.39,
+      "income_growth_per_year": 0.035286,
+      "average_gross_monthly": 4850.0,
+      "total_growth_percent": 107.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4225.58,
+            "alpha": 0.4552,
+            "beta": 0.1,
+            "baseline": 2585.67,
+            "span": 41
+          },
+          "r_squared": 0.9191
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Carpenters (median $59,310), UBC United Brotherhood of Carpenters wage data",
+      "confidence": "medium",
+      "notes": "Physical-demand trade; earnings peak in 40s and decline as body limits hours. Union commercial carpenters in major metros $90–110k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 26,
+      "name": "Painter (Construction)",
+      "sector": "Construction",
+      "soc_2018": "47-2141",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 2500.0,
+      "income_at_peak": 4700.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 4100.0,
+      "income_when_retired": 2061.71,
+      "income_growth_per_year": 0.030517,
+      "average_gross_monthly": 4010.0,
+      "total_growth_percent": 88.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3038.48,
+            "alpha": 0.4263,
+            "beta": 0.1,
+            "baseline": 2343.39,
+            "span": 41
+          },
+          "r_squared": 0.9164
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Painters, Construction and Maintenance (annual mean ~$50,210)",
+      "confidence": "medium",
+      "notes": "Low barrier to entry, many self-employed (1099), high construction-cycle variance. Peak in 40s, decline due to physical demands.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 27,
+      "name": "HVAC Technician",
+      "sector": "Construction",
+      "soc_2018": "49-9021",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 3000.0,
+      "income_at_peak": 6700.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6700.0,
+      "income_when_retired": 1635.0,
+      "income_growth_per_year": 0.023223,
+      "average_gross_monthly": 5450.0,
+      "total_growth_percent": 123.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 6700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6937.86,
+            "c": 3961.18,
+            "k": 0.077402
+          },
+          "r_squared": 0.9991
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 HVAC Mechanics and Installers (median $59,810; projected 8% growth 2024–34)",
+      "confidence": "high",
+      "notes": "Strong job growth; commercial refrigeration techs and controls specialists earn $80–100k. Top states AK $73,890, HI $71,830.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 28,
+      "name": "Bricklayer / Mason",
+      "sector": "Construction",
+      "soc_2018": "47-2021",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 39,
+      "income_at_start": 2800.0,
+      "income_at_peak": 5700.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 4900.0,
+      "income_when_retired": 2400.67,
+      "income_growth_per_year": 0.034429,
+      "average_gross_monthly": 4770.0,
+      "total_growth_percent": 103.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 4900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4010.28,
+            "alpha": 0.4331,
+            "beta": 0.1,
+            "baseline": 2564.9,
+            "span": 39
+          },
+          "r_squared": 0.9066
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Brickmasons and Blockmasons (annual mean ~$59,360), BAC Bricklayers and Allied Craftworkers",
+      "confidence": "medium",
+      "notes": "Highly physical, early retirement common. Union (BAC) shops in commercial work pay $70–95k.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 29,
+      "name": "Factory / Production Worker",
+      "sector": "Manufacturing",
+      "soc_2018": "51-9199",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2011.29,
+      "income_growth_per_year": 0.014291,
+      "average_gross_monthly": 3900.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 3227.97,
+            "b": 36.6563
+          },
+          "r_squared": 0.748
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Production occupations (annual mean $50,090)",
+      "confidence": "medium",
+      "notes": "Wide industry variance; modeled at all-industries production average. Petroleum refining $86,760 vs apparel ~$32,000.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 30,
+      "name": "Machine Operator (CNC)",
+      "sector": "Manufacturing",
+      "soc_2018": "51-4081",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2900.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 2178.03,
+      "income_growth_per_year": 0.015685,
+      "average_gross_monthly": 4266.67,
+      "total_growth_percent": 72.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5073.87,
+            "c": 2183.96,
+            "k": 0.090753
+          },
+          "r_squared": 0.9989
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Multiple Machine Tool Setters/Operators (annual mean ~$48,000–50,000)",
+      "confidence": "medium",
+      "notes": "Skilled CNC programmers/operators reach $70–85k. Apprenticeship pathways shorter than trades.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 31,
+      "name": "Quality Control Inspector",
+      "sector": "Manufacturing",
+      "soc_2018": "51-9061",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3200.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5300.0,
+      "income_when_retired": 2306.7,
+      "income_growth_per_year": 0.015407,
+      "average_gross_monthly": 4555.56,
+      "total_growth_percent": 65.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5514.58,
+            "c": 2331.88,
+            "k": 0.065591
+          },
+          "r_squared": 0.9971
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Inspectors, Testers, Sorters, Samplers, Weighers (median ~$48,690; 90th ~$80,920)",
+      "confidence": "high",
+      "notes": "Aerospace/medical device QC pays 30–50% above average; food/textile QC lower.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 32,
+      "name": "Truck Driver (Heavy/Tractor-Trailer)",
+      "sector": "Transport",
+      "soc_2018": "53-3032",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 62,
+      "career_span_years": 40,
+      "income_at_start": 3500.0,
+      "income_at_peak": 5300.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 4700.0,
+      "income_when_retired": 2399.22,
+      "income_growth_per_year": 0.02332,
+      "average_gross_monthly": 4766.67,
+      "total_growth_percent": 51.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 4700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2563.69,
+            "alpha": 0.3568,
+            "beta": 0.1,
+            "baseline": 3285.12,
+            "span": 40
+          },
+          "r_squared": 0.9251
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Heavy and Tractor-Trailer Truck Drivers (median $57,440; 10th $38,640; 90th $78,800), ATA driver compensation survey",
+      "confidence": "high",
+      "notes": "Per-mile pay; body wear leads to early retirement. Owner-operators 1099 with $80–150k gross but high expenses.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 33,
+      "name": "Bus Driver (Transit)",
+      "sector": "Transport",
+      "soc_2018": "53-3052",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 3800.0,
+      "income_at_peak": 5600.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 5600.0,
+      "income_when_retired": 3436.1,
+      "income_growth_per_year": 0.01182,
+      "average_gross_monthly": 4950.0,
+      "total_growth_percent": 47.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4600.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5300.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 5600.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 5600.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 5600.0,
+          "logarithmic_approximation": {
+            "y_max": 5743.68,
+            "c": 1939.56,
+            "k": 0.074806
+          },
+          "logarithmic_r_squared": 0.9996,
+          "parameters": {
+            "y_max": 5743.68,
+            "c": 1939.56,
+            "k": 0.074806
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Bus Drivers, Transit and Intercity (annual mean ~$59,810; median ~$56,000), ATU transit union agreements",
+      "confidence": "high",
+      "notes": "Public transit agency employee, unionized step scale. NYC MTA top scale exceeds $80k.",
+      "employer_retirement_match_fraction": 0.08
+    },
+    {
+      "id": 34,
+      "name": "Warehouse Worker",
+      "sector": "Transport",
+      "soc_2018": "53-7062",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 2700.0,
+      "income_at_peak": 3550.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 3550.0,
+      "income_when_retired": 1725.97,
+      "income_growth_per_year": 0.006385,
+      "average_gross_monthly": 3291.25,
+      "total_growth_percent": 31.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3450.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 3530.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3550.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2985.47,
+            "b": 16.9876
+          },
+          "r_squared": 0.7178
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Laborers and Freight, Stock, and Material Movers, Hand (median $37,680)",
+      "confidence": "medium",
+      "notes": "Amazon FC pay ~$38–42k; UPS unionized hub workers higher ($55–65k+). High turnover, physical role.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 35,
+      "name": "Police Officer",
+      "sector": "Public Safety",
+      "soc_2018": "33-3051",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 55,
+      "career_span_years": 32,
+      "income_at_start": 4500.0,
+      "income_at_peak": 9300.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 9300.0,
+      "income_when_retired": 7440.0,
+      "income_growth_per_year": 0.022945,
+      "average_gross_monthly": 7250.0,
+      "total_growth_percent": 106.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 5300.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9300.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 9300.0,
+          "logarithmic_approximation": {
+            "y_max": 10596.29,
+            "c": 6100.34,
+            "k": 0.048764
+          },
+          "logarithmic_r_squared": 0.9998,
+          "parameters": {
+            "y_max": 10596.29,
+            "c": 6100.34,
+            "k": 0.048764
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Police and Sheriff's Patrol Officers (median ~$74,810; mean $79,380; 90th $120,460), NYPD/LAPD/CPD pay scales 2024–25, FOP wage data",
+      "confidence": "high",
+      "notes": "Civil service step schedule; promotion to sergeant/lieutenant adds $15–30k. 20–25 year retirement common with full pension.",
+      "employer_retirement_match_fraction": 0.18
+    },
+    {
+      "id": 36,
+      "name": "Firefighter",
+      "sector": "Public Safety",
+      "soc_2018": "33-2011",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 55,
+      "career_span_years": 32,
+      "income_at_start": 4000.0,
+      "income_at_peak": 8200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 6560.0,
+      "income_growth_per_year": 0.022686,
+      "average_gross_monthly": 6412.5,
+      "total_growth_percent": 105.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5600.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 8200.0,
+          "logarithmic_approximation": {
+            "y_max": 9197.55,
+            "c": 5205.71,
+            "k": 0.051337
+          },
+          "logarithmic_r_squared": 0.9998,
+          "parameters": {
+            "y_max": 9197.55,
+            "c": 5205.71,
+            "k": 0.051337
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Firefighters (annual mean $63,890; 90th ~$101,420), IAFF Local pay scales, FDNY/LAFD/CFD salary schedules",
+      "confidence": "high",
+      "notes": "Major-metro firefighters earn far above national average — FDNY top-step $110k+ base before overtime. Mandatory retirement age 57 in federal service (5 USC §8335).",
+      "employer_retirement_match_fraction": 0.18
+    },
+    {
+      "id": 37,
+      "name": "Military Personnel (Enlisted, E-1 to E-7 track)",
+      "sector": "Public Safety",
+      "soc_2018": "55-3000",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 19,
+      "age_of_retirement": 40,
+      "career_span_years": 21,
+      "income_at_start": 1918.0,
+      "income_at_peak": 5178.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5178.0,
+      "income_when_retired": 2589.0,
+      "income_growth_per_year": 0.048428,
+      "average_gross_monthly": 3399.22,
+      "total_growth_percent": 170.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1918.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 2149.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2548.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2902.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3258.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3676.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4185.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4779.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5178.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 1918.0
+            },
+            {
+              "age": 20,
+              "gross_monthly": 2149.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 2548.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 2902.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3258.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3676.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4185.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 4779.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5178.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 5178.0,
+          "logarithmic_approximation": {
+            "y_max": 10356.0,
+            "c": 8398.6,
+            "k": 0.021766
+          },
+          "logarithmic_r_squared": 0.9952,
+          "parameters": {
+            "y_max": 10356.0,
+            "c": 8398.6,
+            "k": 0.021766
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DFAS 2025 Basic Pay tables, DoD 2025 Military Pay Tables (effective Jan 1, 2025; junior enlisted +14.5%)",
+      "confidence": "high",
+      "notes": "Base pay only, excludes BAH/BAS ($1,500–2,500/mo typical). Pension eligible after 20 years (age ~39–40). E-1 $1,917.60, E-5 with 8 yrs $3,538.20, E-7 with 16 yrs $5,177.40 monthly base.",
+      "employer_retirement_match_fraction": 0.18
+    },
+    {
+      "id": 38,
+      "name": "Postal Worker (USPS Mail Carrier)",
+      "sector": "Public Sector",
+      "soc_2018": "43-5052",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 4066.67,
+      "income_growth_per_year": 0.016467,
+      "average_gross_monthly": 5111.11,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5700.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 5900.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 6000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 6000.0,
+          "logarithmic_approximation": {
+            "y_max": 6305.15,
+            "c": 2825.54,
+            "k": 0.062697
+          },
+          "logarithmic_r_squared": 0.9941,
+          "parameters": {
+            "y_max": 6305.15,
+            "c": 2825.54,
+            "k": 0.062697
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Postal Service Mail Carriers (annual mean ~$59,160), USPS-NALC 2023–2026 Collective Bargaining Agreement",
+      "confidence": "high",
+      "notes": "NALC step schedule; CCAs convert to career carriers through 12 steps. Top step ~$72,000 base.",
+      "employer_retirement_match_fraction": 0.08
+    },
+    {
+      "id": 39,
+      "name": "Municipal / Government Clerk",
+      "sector": "Public Sector",
+      "soc_2018": "43-9061",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3100.0,
+      "income_at_peak": 4650.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4650.0,
+      "income_when_retired": 3182.5,
+      "income_growth_per_year": 0.012363,
+      "average_gross_monthly": 4166.67,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4650.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4600.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4650.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4650.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 4650.0,
+          "logarithmic_approximation": {
+            "y_max": 4715.08,
+            "c": 1610.57,
+            "k": 0.088743
+          },
+          "logarithmic_r_squared": 0.9989,
+          "parameters": {
+            "y_max": 4715.08,
+            "c": 1610.57,
+            "k": 0.088743
+          }
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Office Clerks, General — local government industry (annual mean ~$46,360), OPM GS-5/GS-7 pay scale 2025",
+      "confidence": "high",
+      "notes": "Federal GS-4 to GS-7 range typical. GS-5 step 1 = $37,696 (2025), GS-7 step 1 = $46,696, GS-9 step 1 = $57,118.",
+      "employer_retirement_match_fraction": 0.08
+    },
+    {
+      "id": 40,
+      "name": "Hairdresser / Barber",
+      "sector": "Services",
+      "soc_2018": "39-5012",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 2200.0,
+      "income_at_peak": 4400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 1200.0,
+      "income_growth_per_year": 0.028114,
+      "average_gross_monthly": 3666.67,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3106.11,
+            "alpha": 0.4736,
+            "beta": 0.1,
+            "baseline": 2063.74,
+            "span": 42
+          },
+          "r_squared": 0.9282
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Hairdressers, Hairstylists, Cosmetologists (annual mean $43,460; excludes tips), PBA Professional Beauty Association",
+      "confidence": "low",
+      "notes": "BLS heavily understates true take-home: booth-rental stylists earn 30–100% more in tips. Older stylists build clientele but lose stamina; wide variance.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Chef / Head Cook",
+      "sector": "Services",
+      "soc_2018": "35-1011",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5400.0,
+      "income_when_retired": 1556.67,
+      "income_growth_per_year": 0.025999,
+      "average_gross_monthly": 5188.89,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 5400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3497.48,
+            "alpha": 0.4835,
+            "beta": 0.1,
+            "baseline": 3407.76,
+            "span": 38
+          },
+          "r_squared": 0.9387
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Chefs and Head Cooks (median ~$58,920; 90th ~$99,800; mean ~$66,810)",
+      "confidence": "medium",
+      "notes": "Long apprenticeship via line cook (start ~age 20 at $30k) then head chef ~24–28. Fine dining/celebrity chefs $120k+; institutional/corporate dining ~$70k. Body wear leads to mid-50s peak then decline.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 42,
+      "name": "Hotel Receptionist",
+      "sector": "Services",
+      "soc_2018": "43-4081",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 1533.95,
+      "income_growth_per_year": 0.007218,
+      "average_gross_monthly": 2893.75,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2584.54,
+            "b": 16.2742
+          },
+          "r_squared": 0.8471
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Hotel, Motel, and Resort Desk Clerks (annual mean ~$33,540)",
+      "confidence": "medium",
+      "notes": "Flat hourly trajectory; promotion path is to front-office supervisor (different SOC). Modeled as transient-stage role.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 43,
+      "name": "Retail Salesperson",
+      "sector": "Services",
+      "soc_2018": "41-2031",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2300.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1564.44,
+      "income_growth_per_year": 0.008844,
+      "average_gross_monthly": 2956.25,
+      "total_growth_percent": 43.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2566.09,
+            "b": 19.2671
+          },
+          "r_squared": 0.8109
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Retail Salespersons (median ~$35,200; mean ~$37,460 for sales group)",
+      "confidence": "medium",
+      "notes": "High-end commission retail (luxury, auto, jewelry) earns 2–4× this. Modeled at general retail floor.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 44,
+      "name": "Real Estate Agent",
+      "sector": "Services",
+      "soc_2018": "41-9022",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 68,
+      "career_span_years": 42,
+      "income_at_start": 2800.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 1571.56,
+      "income_growth_per_year": 0.039072,
+      "average_gross_monthly": 4911.11,
+      "total_growth_percent": 107.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 12309.97,
+            "alpha": 1.4395,
+            "beta": 1.0946,
+            "baseline": 3719.69,
+            "span": 42
+          },
+          "r_squared": 0.74
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Real Estate Sales Agents (median $56,320; 10th $31,940; 90th $125,140), NAR Member Profile 2024 (median gross commission $56,400)",
+      "confidence": "low",
+      "notes": "Commission-only 1099; massive variance. Top NAR quartile earns >$160k, bottom quartile under $25k. Career often started as second career, hence later start age.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Graphic Designer",
+      "sector": "Creative",
+      "soc_2018": "27-1024",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 1623.33,
+      "income_growth_per_year": 0.018457,
+      "average_gross_monthly": 5411.11,
+      "total_growth_percent": 82.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6647.67,
+            "c": 3214.3,
+            "k": 0.073129
+          },
+          "r_squared": 0.9965
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Graphic Designers (annual mean ~$61,300; median ~$58,910)",
+      "confidence": "high",
+      "notes": "Low ceiling unless moving to art direction. In-house corporate designer trajectory; freelance/agency widely variable. Senior UI/UX designers branch into 27-1021 / 15-1255 with higher pay.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 46,
+      "name": "Architect",
+      "sector": "Creative",
+      "soc_2018": "17-1011",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 68,
+      "career_span_years": 41,
+      "income_at_start": 4800.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 2841.6,
+      "income_growth_per_year": 0.03006,
+      "average_gross_monthly": 8880.0,
+      "total_growth_percent": 129.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 12542.82,
+            "shape": 1.7434,
+            "scale": 17.2081,
+            "baseline": 5014.21
+          },
+          "r_squared": 0.9906
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Architects, Except Landscape and Naval (annual mean $103,390; median ~$98,640), AIA Compensation Survey 2024",
+      "confidence": "high",
+      "notes": "M.Arch + AXP + ARE licensure → licensed architect age ~28–30. Principals/partners $150–300k. Modest decline after 60.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Journalist / Reporter",
+      "sector": "Creative",
+      "soc_2018": "27-3023",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 3200.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 1686.67,
+      "income_growth_per_year": 0.024004,
+      "average_gross_monthly": 5622.22,
+      "total_growth_percent": 118.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2977.79,
+            "b": 682.5284,
+            "c": 0.4997
+          },
+          "r_squared": 0.9647
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 News Analysts, Reporters, Journalists (annual mean $80,110; median ~$60,280)",
+      "confidence": "high",
+      "notes": "Distribution skewed by top-tier broadcast anchors. Print/local reporters $40–55k entry. National desk reporters at major outlets $90–150k by mid-career.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 48,
+      "name": "HR Manager",
+      "sector": "Management",
+      "soc_2018": "11-3121",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 8500.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 3585.0,
+      "income_growth_per_year": 0.016772,
+      "average_gross_monthly": 11950.0,
+      "total_growth_percent": 64.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8246.82,
+            "b": 966.9634,
+            "c": 0.5238
+          },
+          "r_squared": 0.9762
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Human Resources Managers (annual mean $160,480; median ~$140,030)",
+      "confidence": "high",
+      "notes": "Promoted from HR specialist (13-1071) around age 28–32. VP HR / CHRO at large firms $250k+.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 49,
+      "name": "Project Manager",
+      "sector": "Management",
+      "soc_2018": "13-1082",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 5800.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 2780.0,
+      "income_growth_per_year": 0.019584,
+      "average_gross_monthly": 9266.67,
+      "total_growth_percent": 89.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5516.71,
+            "b": 1055.9859,
+            "c": 0.4745
+          },
+          "r_squared": 0.9741
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Project Management Specialists (annual mean $108,100; median ~$100,750), PMI Project Management Salary Survey 2024",
+      "confidence": "high",
+      "notes": "PMP certification adds 15–20% premium. IT/Tech PMs at top of distribution; construction PMs slightly below median.",
+      "employer_retirement_match_fraction": 0.045
+    },
+    {
+      "id": 50,
+      "name": "SMB CEO / Small Business Owner",
+      "sector": "Management",
+      "soc_2018": "11-1011",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 68,
+      "career_span_years": 33,
+      "income_at_start": 8000.0,
+      "income_at_peak": 19500.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 16000.0,
+      "income_when_retired": 4018.0,
+      "income_growth_per_year": 0.04133,
+      "average_gross_monthly": 15277.78,
+      "total_growth_percent": 143.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 16000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 18329.77,
+            "shape": 2.1114,
+            "scale": 9.8718,
+            "baseline": 8376.26
+          },
+          "r_squared": 0.9857
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Chief Executives (annual mean $262,930), Chief Executive Group 2024 compensation report, NFIB small business owner income surveys",
+      "confidence": "low",
+      "notes": "Massive variance; modeled at small/mid-cap owner-operator (10–100 employees) typical $150–300k draw. Lifestyle businesses can be much less; high-growth SMB founders much more.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Independent Consultant",
+      "sector": "Management",
+      "soc_2018": "13-1111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 68,
+      "career_span_years": 36,
+      "income_at_start": 7000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 3726.22,
+      "income_growth_per_year": 0.030596,
+      "average_gross_monthly": 11644.44,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 14254.34,
+            "shape": 1.767,
+            "scale": 12.4968,
+            "baseline": 7205.6
+          },
+          "r_squared": 0.9894
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Management Analysts (annual mean $114,710; median ~$99,410), MCA Management Consulted compensation data",
+      "confidence": "medium",
+      "notes": "Typically pivot from corporate role mid-career. Big-firm consultants (McKinsey/BCG/Bain) earn far more but are EMPLOYEESALARY; modeled here is the independent/boutique consultant.",
+      "employer_retirement_match_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Farmer (Sole Proprietor)",
+      "sector": "Agriculture",
+      "soc_2018": "11-9013",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 70,
+      "career_span_years": 45,
+      "income_at_start": 3500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 1964.8,
+      "income_growth_per_year": 0.030955,
+      "average_gross_monthly": 6140.0,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5691.1,
+            "alpha": 0.5277,
+            "beta": 0.1368,
+            "baseline": 3265.39,
+            "span": 45
+          },
+          "r_squared": 0.8939
+        },
+        "currency": "USD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BLS OEWS May 2024 Farmers, Ranchers, and Other Agricultural Managers (annual mean $86,930), USDA ERS Farm Household Income data 2023–24",
+      "confidence": "low",
+      "notes": "Income builds slowly, highly variable by commodity cycle, declines with age. USDA reports include off-farm income; pure net farm income median is much lower (often negative for small farms). Commodity price cycle drives high year-to-year variance.",
+      "employer_retirement_match_fraction": 0.0
+    }
+  ]
+}

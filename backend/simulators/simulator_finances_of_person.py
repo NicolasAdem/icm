@@ -34,6 +34,68 @@ _TAX_ENGINE_INCOME_TYPES: frozenset[str] = frozenset({
 log = logging.getLogger("icm")
 
 
+# ────────────────────────────────────────────────────────────────────────────
+# Cross-sell attach rate lookup (Hypotheekwinkel calibration, Pass A)
+# ────────────────────────────────────────────────────────────────────────────
+#
+# The cross-sell attach rate is the empirical probability that a mortgage
+# client also holds a given ancillary product at the primary bank.  Pass A
+# applies only the Current Account rate, weighting the Primary Current
+# Account's revenue-side fields (transfer_rate and fee) by the empirical
+# attach probability.  Balance is NOT weighted — that represents the
+# client's actual money, which doesn't shrink just because the model
+# acknowledges uncertainty about whether the account exists.
+#
+# Source: Belgian mortgage broker dataset (anonymised), 3,930 closed deals
+# across 18 lenders, vintage 2024-2026.  See config/countries/be.json →
+# CrossSellPriorsBE block.
+#
+# This function returns None when no calibration data is available for the
+# given country, so the call site can fall back to current model behaviour.
+# Per-country gating is intentional: Belgium has empirical data, other
+# countries do not.  See each non-Belgian country file's
+# _cross_sell_priors_status field for the documented gap.
+def _get_cross_sell_attach_rate(
+    parameters,
+    country_code: Optional[str],
+    rate_key: str,
+) -> Optional[float]:
+    """
+    Read CrossSellPriors{COUNTRY}.{rate_key} off the Parameters object.
+
+    Currently only Belgium ("BE") has empirical calibration data; for any
+    other country code the function returns None and the caller falls back
+    to current model behaviour.  When additional countries gain calibration
+    data, add the matching field to Parameters and extend this lookup.
+    """
+    if not country_code:
+        return None
+    cc = country_code.upper()
+
+    # Map country code -> attribute name on Parameters.  Belgium is the
+    # reference implementation; other countries are gated until empirical
+    # data exists for them.
+    block_attr = {
+        "BE": "cross_sell_priors_be",
+    }.get(cc)
+    if block_attr is None:
+        return None
+    block = getattr(parameters, block_attr, None)
+    if not isinstance(block, dict):
+        return None
+
+    value = block.get(rate_key)
+    if value is None:
+        return None
+    try:
+        rate = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not (0.0 <= rate <= 1.0):
+        return None
+    return rate
+
+
 class SimulatorFinancesOfPerson:
     """
     Manages the complete financial state of a person during a simulation:
@@ -81,14 +143,14 @@ class SimulatorFinancesOfPerson:
     def initialize_acquired(self, input_data, parameters) -> None:
         """Initialise for the 'acquired' (historical back-cast) simulation."""
         self._initialize_other(parameters)
-        self._initialize_products_dummy(parameters, None)
+        self._initialize_products_dummy(parameters, None, input_data)
         self._initialize_incomes_acquired(input_data, parameters)
         self._initialize_cost_to_live_acquired(input_data, parameters)
 
     def initialize(self, input_data, parameters, output_results_acquired) -> None:
         """Initialise for the main (forward-looking) simulation."""
         self._initialize_other(parameters)
-        self._initialize_products_dummy(parameters, output_results_acquired)
+        self._initialize_products_dummy(parameters, output_results_acquired, input_data)
         self._initialize_products_at_primary(input_data, parameters)
         self._initialize_products_elsewhere(input_data, parameters)
         self._initialize_incomes(input_data, parameters)
@@ -106,8 +168,37 @@ class SimulatorFinancesOfPerson:
             Utils.year_to_month(parameters.discount_rate_per_year), 0.0
         )
 
-    def _initialize_products_dummy(self, parameters, output_results_acquired) -> None:
-        """Create placeholder products for the three main primary bank accounts and group insurance."""
+    def _initialize_products_dummy(self, parameters, output_results_acquired, input_data=None) -> None:
+        """Create placeholder products for the three main primary bank accounts and group insurance.
+
+        Cross-sell attach-rate weighting (Pass A, Belgium only)
+        --------------------------------------------------------
+        For countries with empirical cross-sell calibration data (see
+        CrossSellPriors{XX} blocks in country JSON files), the Primary Current
+        Account's revenue-side fields (transfer_rate and fee) are scaled by the
+        empirical probability that a mortgage client actually holds this product
+        at the primary bank.  This replaces the implicit assumption that 100% of
+        mortgage clients hold a Primary Current Account.
+
+        Balance is NOT weighted — it represents the client's real money in the
+        model, which doesn't shrink because we acknowledge uncertainty.  Only
+        the bank's revenue from this product is scaled.
+
+        Countries without calibration data are unaffected (current behaviour
+        preserved).  Belgium uses 88.93% as of the 2024-2026 vintage; see
+        config/countries/be.json → CrossSellPriorsBE.
+        """
+
+        # Determine country code for cross-sell lookup.  Defaults to "BE"
+        # when input_data.country is missing — this matches the existing ICM
+        # convention documented in config/countries/be.json: "Belgian
+        # country-specific parameters. Merged on top of parameters.json at
+        # request time for any request with country=BE (the default)."
+        country_code: Optional[str] = "BE"
+        if input_data is not None:
+            explicit_country = getattr(input_data, "country", None)
+            if explicit_country:
+                country_code = explicit_country
 
         def _get_params(name, search_fn):
             p = search_fn(name)
@@ -126,6 +217,26 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_at_primary_using_name
         )
+
+        # Apply cross-sell attach-rate weighting to revenue-side fields only.
+        # When the country file provides a CrossSellPriors{XX} block (Belgium does;
+        # other countries don't yet), the empirical attach rate scales the Primary
+        # Current Account's transfer_rate and fee.  Balance is intentionally NOT
+        # scaled — it represents the client's real money, not a probability.
+        # Countries without calibration data are unaffected.
+        # See _get_cross_sell_attach_rate docstring for the full rationale.
+        ca_attach = _get_cross_sell_attach_rate(
+            parameters, country_code, "CurrentAccountAttachRate"
+        )
+        if ca_attach is not None:
+            transfer = transfer * ca_attach
+            fee = fee * ca_attach
+            log.debug(
+                "Applied CurrentAccount attach rate %.4f for country %s "
+                "(transfer and fee scaled).",
+                ca_attach, country_code,
+            )
+
         p = SimulatorProduct()
         p.initialize_asset_and_liability(
             name, Utils.to_euro_amount(0.0),

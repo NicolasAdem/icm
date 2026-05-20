@@ -1,0 +1,239 @@
+================================================================================
+HYPOTHEEKWINKEL DATASET — ACTION PLAN
+ICM v1.7 · Belgian mortgage broker data · 8,674 dossiers · 2014–2026 (94% from 2024–2026)
+================================================================================
+
+ESTIMATED OPEN-MARKET VALUE OF THIS DATASET
+-------------------------------------------
+One-off extract, 8,674 dossiers, 21 named lenders, full term + LTV + cross-sell:
+  €25,000 – €40,000  (one-time)
+Equivalent recurring quarterly feed:
+   €8,000 – €20,000 / year
+
+Cost paid: €0. Strategic posture: treat as a partnership asset, not free data.
+
+
+PRINCIPLE
+---------
+Don't force this dataset to be the back-test it isn't. Use it for what it
+genuinely is: a high-resolution snapshot of the Belgian mortgage market — pricing,
+product mix, cross-sell behaviour, and competitive structure — at the
+broker–lender interface. ICM is currently calibrated on hand-fit parameters and
+sigmoids. This data lets us replace several of those with empirical Belgian
+priors. That alone is licensable-quality evidence.
+
+
+================================================================================
+WORK PACKAGES
+================================================================================
+
+------------------------------------------------------------------------
+WP1 — BELGIAN MORTGAGE PRICING CALIBRATION TABLE      [HIGH PRIORITY]
+------------------------------------------------------------------------
+What: Build a reference table of actual Belgian mortgage rates as a function of
+LTV bucket × fixity profile × loan term × purpose, derived from the 3,942
+closed dossiers (Aktedatum present, status = Gerealiseerd or Commissieloon
+uitbetaald).
+
+Why it matters for ICM:
+  - ICM's bisection pricing loop outputs an "optimal rate" but has no empirical
+    Belgian anchor today. This table gives every output a market-distance
+    metric: "ICM proposed 3.42% — market median at this LTV/term/fixity is
+    3.38% (n=187, P25–P75: 3.20%–3.55%)."
+  - Turns ICM from "sophisticated estimate" into "calibrated against 3,942
+    real Belgian deals." That phrase belongs in the next investor / bank deck.
+
+Deliverable:
+  - Excel workbook with 4 pivot views (LTV×fixity, LTV×term, lender comparison,
+    FTB vs Other) — formulas, not hardcoded, so it refreshes if the broker
+    sends a new extract.
+  - JSON export ready for drop into backend/data/ as a calibration prior.
+
+Effort: ~1 day.
+Blockers: none — fully buildable from the file you sent.
+
+
+------------------------------------------------------------------------
+WP2 — CROSS-SELL ATTACH-RATE PRIORS                   [HIGH PRIORITY]
+------------------------------------------------------------------------
+What: Replace whatever attach-rate constants ICM currently uses for
+  - Zichtrekening (current account)        empirical: 88.4%
+  - Loondomiciliëring (salary domicil.)    empirical: 88.2%
+  - Schuldsaldoverzekering (mortgage life) empirical: 86.6%
+  - Woningverzekering (home insurance)     empirical: 90.2%
+with conditional probabilities segmented by lender, loan purpose, FTB status,
+and LTV band.
+
+Why it matters for ICM:
+  - These four products are core to the bank's lifetime NPV from a mortgage
+    client. The attach rates drive the BEFORE→AFTER NPV delta directly.
+  - A model validation reviewer (the audience for licensing) will ask
+    "where did your 85% home-insurance attach come from?" — "Belgian broker
+    n=8,674" is a defensible answer; a guess is not.
+
+Deliverable:
+  - JSON file: cross_sell_priors_be.json — bundle attach rates by segment.
+  - Documented in backend/data/ with provenance: file name, n, date range.
+
+Effort: ~half day.
+Blockers: none.
+
+
+------------------------------------------------------------------------
+WP3 — LENDER COMPETITIVE INTELLIGENCE LAYER           [MEDIUM PRIORITY]
+------------------------------------------------------------------------
+What: For each of the 21 lenders in the data, compute average rate at the
+same notional product (e.g. "5/5/5 +5%/5%, LTV 80–90%, 25y, Aankoop FTB").
+This becomes a "what would a competitor charge this client?" overlay on top
+of ICM's pricing output.
+
+Why it matters for ICM:
+  - Sales angle: ICM today says "the optimal rate is X". With this overlay it
+    says "the optimal rate is X; the median Belgian competitor would charge Y
+    for the same profile; your spread is Z bps." That is a meaningfully
+    different product.
+  - This is the differentiator that justifies the post-back-test valuation
+    bracket (€600K–€2.5M) even before back-test data arrives, because no other
+    CLV model on the market has lender-named competitive comparables built in.
+
+Deliverable:
+  - Lender comparison matrix as an Excel sheet + a /competitors API endpoint
+    spec (not implementation — just the spec for ICM team to build).
+
+Effort: ~1.5 days for analysis + spec. Implementation in ICM is separate.
+Blockers: none. Note: should think about whether lender names get
+anonymised in any externally-shown version. The raw analysis stays internal.
+
+
+------------------------------------------------------------------------
+WP4 — PROXY BACK-TEST: MARKET-FIT VALIDATION          [MEDIUM PRIORITY]
+------------------------------------------------------------------------
+What: This isn't the real back-test (we don't have realised revenue), but we
+*can* do a weaker, still-useful check: for each of the 3,942 closed dossiers,
+ask ICM "given a synthetic client profile consistent with this loan (LTV,
+amount, purpose, FTB status → infer plausible age, income, profession), what
+rate would you have proposed?" Then compare ICM's proposed rate distribution
+to the actual rate distribution.
+
+Why it matters for ICM:
+  - It's not "did ICM predict revenue correctly" (impossible from this data),
+    but it IS "does ICM's pricing live in the right neighbourhood as the
+    actual Belgian market?" That's a real, defensible v0 calibration test.
+  - It produces a number — e.g. "ICM's proposed rates fall within ±25 bps of
+    actual rates for 71% of comparable profiles" — that goes into the next
+    Model Risk doc.
+  - Crucially: this is honest about its limits. We label it "market-fit
+    validation," not "back-test." Different metric, different claim.
+
+Deliverable:
+  - Python script that runs ICM in batch over synthetic profiles seeded from
+    the dataset, outputs a calibration report (mean spread, P50 spread,
+    coverage at ±10/25/50 bps bands).
+  - One-page memo explaining what this proves and what it doesn't.
+
+Effort: ~2 days, contingent on inputs below.
+Blockers: needs the items in REQUIREMENTS section.
+
+
+------------------------------------------------------------------------
+WP5 — FORWARD SCORING PILOT FRAMING                   [LOW / STRATEGIC]
+------------------------------------------------------------------------
+What: 1,701 dossiers were created in 2026 and 2,778 have Aktedatum in 2026.
+Propose to Hypotheekwinkel that ICM scores their new pipeline as it comes in,
+with a 12–24 month follow-up loop to compare scored CLV to realised broker
+revenue (commission, recurring relationship value).
+
+Why it matters for ICM:
+  - Reframes the partnership: not "validate against historical data we don't
+    have" but "co-build a live validation cohort going forward."
+  - Slower payoff (~12–18 months for first real signal), but it directly
+    produces the back-test the README needs without depending on archive
+    extraction.
+
+Deliverable (this work package): a 1-page proposal document to send to the
+Hypotheekwinkel contact, NOT the technical work itself.
+
+Effort: ~half day to draft.
+Blockers: requires the demographic enrichment ask (see REQUIREMENTS).
+
+
+================================================================================
+WHAT I NEED FROM YOU TO EXECUTE EACH WP
+================================================================================
+
+For WP1 (Pricing Calibration Table) — ready to go, no blockers
+  - Confirm: is "Kredietbedrag" gross loan amount including fees, or net to
+    borrower? (Affects LTV interpretation slightly.)
+  - Confirm: any ICM-side parameter files you want the JSON export to slot
+    into directly, vs. me producing a standalone reference? Sharing
+    backend/data/parameters.json or equivalent would let me match schema.
+
+For WP2 (Cross-sell Priors) — ready to go, no blockers
+  - The current ICM file(s) where cross-sell attach rates live today. Could be
+    config/parameters.json, a product config, or hardcoded in
+    simulator_product.py. If you share these I can produce a drop-in
+    replacement JSON in the exact shape ICM expects.
+
+For WP3 (Lender Competitive Intelligence) — ready to go
+  - A decision: keep lender names un-redacted internally? (Recommended yes —
+    that's where the value is.) Anonymise only in externally-shown artefacts.
+
+For WP4 (Market-Fit Validation) — blocked, needs the following:
+  - REQUIRED: the ICM /price API endpoint spec or a Python function I can call
+    in batch (input schema + output schema). The README mentions input1.json /
+    output1.json fixtures — those would be perfect.
+  - REQUIRED: rules of inference for synthetic client profile from loan terms.
+    Specifically: how should I impute (a) age, (b) gross income, (c) profession
+    code, given only LTV, loan amount, purpose, FTB status, property type?
+      Options:
+        (i)  ICM team provides plausible distributions / lookup logic
+        (ii) Use Belgian census / Statbel priors (I'd document the assumption)
+        (iii) Stratified sampling — generate a distribution of synthetic clients
+              per loan rather than a point estimate, then compare distributions
+  - HELPFUL: ICM's current Belgian profession curve JSON (to ensure imputed
+    profiles match the model's expected input space).
+
+For WP5 (Forward Scoring Pilot) — blocked on a non-technical question
+  - Who is the Hypotheekwinkel contact, and what is their level of buy-in for
+    a longer-term arrangement? The proposal language should match their
+    incentive — are they motivated by (a) better client advice, (b) lender
+    revenue share, (c) co-development of a tool they'd license back?
+
+
+================================================================================
+SUGGESTED SEQUENCING
+================================================================================
+
+Week 1: WP1 + WP2.  Two fast wins. Concrete deliverables. Both go straight into
+        ICM and into the next version of the README's "calibrated on" sentence.
+
+Week 2: WP3 (analysis half) + WP4 (if /price API and inference rules arrive).
+
+Week 3: WP3 spec write-up + WP5 proposal draft + one-pager summary of what
+        this dataset has changed about ICM, suitable for the bank CRO audience.
+
+
+================================================================================
+WHAT TO TELL STAKEHOLDERS
+================================================================================
+
+The honest framing:
+  "Hypotheekwinkel didn't give us the 2016–2019 back-test cohort, but they
+   gave us something with independent value: a current snapshot of the
+   Belgian mortgage market deep enough to calibrate ICM's pricing realism
+   and cross-sell priors against 3,942 actual closed deals across 21 lenders.
+   The historical back-test remains pending. In the meantime, ICM is no
+   longer running on hand-fit Belgian priors — it's running on empirical
+   ones. That's a meaningful step up for any validation reviewer."
+
+Avoid:
+  - Calling this "the back-test data." It isn't.
+  - Calling WP4 a back-test. It's market-fit validation. Different metric.
+
+Lean into:
+  - "Calibrated against 3,942 Belgian mortgage originations from 21 lenders."
+    That is a true sentence ICM could not say before this file existed.
+
+================================================================================
+END OF PLAN
+================================================================================

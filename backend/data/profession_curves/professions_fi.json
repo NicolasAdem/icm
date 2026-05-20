@@ -1,0 +1,4897 @@
+{
+  "$schema": "icm_professions_fi/v2.0",
+  "metadata": {
+    "title": "ICM Finnish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 57 Finnish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2024,
+    "currency": "EUR",
+    "country": "FI",
+    "country_name": "Finland",
+    "generated_date": "2026-05-11",
+    "generator": "convert_profession_income_fi.py",
+    "total_professions": 57,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil servant gross salary before personal income tax, after employer social security contributions (saannollisen tyoajan ansio basis: base + regular supplements; excludes lomaraha, tulospalkkiot, one-off bonuses, in line with the Tilastokeskus Palkkarakenne 2024 definition). Self-employed: gross professional income / operating profit (yritystulo) before personal income tax and YEL contributions, divided by 12.",
+    "data_sources": [
+      "Statistics Finland / Tilastokeskus — Palkkarakenne 2024 (Incomes Register)",
+      "KT Kunta- ja hyvinvointialuetyonantajat — OVTES, SOTE-sopimus, KVTES, Laakarisopimus",
+      "Valtion virka- ja tyoehtosopimus 1.7.2025",
+      "SPJL Poliisitoimen palkkataulukko 1.3.2024–1.7.2025",
+      "SPAL palkat 3.12.2024 (firefighters/rescuers)",
+      "Sivista Yliopistojen palkkatilasto 2024",
+      "Apta/Farmasialiitto TES 1.5.2024",
+      "Tehy / SOTE-sopimus 1.6.2024",
+      "TEK tyomarkkinatutkimus 2024 (engineers, architects)",
+      "Tietoala ry / Insinooriliitto IT-palkkatutkimus 2024",
+      "Suomen Journalistiliitto palkkatutkimus 2024",
+      "Juristiliitto vahimmaispalkkasuositus 2024",
+      "Suomen Psykologiliitto palkkaselvitys 2023-2024",
+      "Professoriliitto palkkaselvitys 2024",
+      "Erto / Henry / Talentia palkkasuositukset 2024-2025",
+      "PAM TES (Kaupan TES, MaRa TES, Vartiointialan TES, Kiinteistopalvelualan TES, Hiusalan TES)",
+      "AKT TES (kuorma-auto, linja-auto)",
+      "Rakennusliitto / Talonrakennusalan TES 2025",
+      "Sahkoistys- ja sahkoasennusalan TES 1.4.2025–31.3.2028",
+      "Teknologiateollisuuden TES",
+      "Kirkon virka- ja tyoehtosopimus 1.4.2025",
+      "Nayttelijoiden teatteri-TES 2024-2025",
+      "Suomen Muusikkojen Liitto orkesteri-TES",
+      "Luonnonvarakeskus (Luke) maatalouden tulokehitys 2023-2024",
+      "Elaketurvakeskus (ETK) / tyoelake.fi — retirement parameters",
+      "Duunitori Palkkavertailu 2024",
+      "Oikotie Palkkavertailu / palkkavertailu.com / MediaaniPalkka 2024",
+      "WageIndicator Finland / Studentum"
+    ]
+  },
+  "finnish_parameters": {
+    "indexation": {
+      "mechanism": "TES-negotiated (no automatic indexation); tyoelakeindeksi & palkkakerroin for pensions",
+      "description": "Finland does NOT have automatic wage indexation. Wage levels are set by sector-specific collective agreements (TES) negotiated every 2-4 years. Pension benefits in payment are uprated annually by the elakeindeksi (80% CPI + 20% wage index); accruing pension rights are uprated by the palkkakerroin (20% CPI + 80% wage index).",
+      "tyoelakeindeksi_2024": 3037,
+      "palkkakerroin_2024": 1.637,
+      "note": "Income curves reflect 2024 wage levels. For forward projection, apply pension indices to in-payment pensions and palkkakerroin to accruing rights."
+    },
+    "retirement": {
+      "lowest_old_age_pension_age_2024": 64.5,
+      "lowest_old_age_pension_age_cohort_1962_1964": 65,
+      "lowest_old_age_pension_age_cohort_1965_plus": "life-expectancy-linked from 2027 onward",
+      "effective_average_retirement_age_2024": 63.1,
+      "minimum_pensionable_career_years": "no minimum; partial early pension (osittainen vanhuuselake) from age 61",
+      "occupational_early_retirement": "Defence Forces officers, pre-1.7.1989 entrant police, Border Guard retain transition-era early retirement rights. 2017 reform progressively raised lowest sotilaselakeika.",
+      "note": "Profession-specific retirement ages in this dataset reflect typical (effective) exit rather than statutory minimum where the two diverge significantly (firefighters, military officers, manual trades)."
+    },
+    "minimum_wage": {
+      "statutory_minimum_wage": null,
+      "note": "Finland has NO statutory minimum wage. Wage floors are set by sector-specific TES collective agreements. The lowest TES floors in 2024 were ~1,900-2,000/month (Kiinteistopalveluala, Kaupan ala perustaso)."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.5,
+      "gross_annual_from_monthly_civil_servant": 12.5,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Employees & civil servants: 12 monthly salaries + lomaraha (~0.5 month, paid June/July) → 12.5×. Self-employed: 12 months, no lomaraha. Tulospalkkiot and one-off bonuses excluded from base figures."
+    },
+    "pension_system": {
+      "name": "TyEL (private), JuEL (public), YEL (self-employed), MYEL (farmers)",
+      "accrual_rate_per_year": 0.015,
+      "harmonized_since": "2017 reform unified accrual at 1.5%/year for both TyEL and JuEL",
+      "self_employed_note": "YEL is based on voluntarily declared YEL-tyotulo, typically set well below actual income. Empirical median YEL pension is markedly lower than TyEL/JuEL pensions for similar gross income."
+    },
+    "regional_wage_multipliers": {
+      "helsinki_metropolitan_area": 1.1,
+      "other_large_cities": 1.02,
+      "rural_finland": 0.95,
+      "note": "Helsinki Metropolitan Area pays roughly 5-15% above the national mean for white-collar jobs; provincial wages run ~5% below. Public-sector TES pay is broadly uniform with small kalleusluokka adjustments. Profession data above represents national averages."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Postdoctoral researcher, accountant, bank adviser, insurance agent, graphic designer, marketing specialist, HR specialist, translator, musician"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement (used here for monotone non-decreasing piecewise tracks from the FI source).",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "University professor, software developer, mechanical/civil engineer, architect, lawyer, financial analyst, dentist, veterinarian, real estate agent"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48-55, gradual decline.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "(Not used in this Finnish dataset; the FI source's gamma curves were remapped to hump_shaped because the source's stated peak_age was inconsistent with the gamma's k/theta and produced unrealistically low late-career incomes.)"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Plumber, carpenter, construction worker, painter, welder, truck driver, cleaner, hairdresser, professional athlete"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of TES-regulated public-sector and many private-sector roles in Finland.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Teachers, nurses, doctors, police, firefighters, military officers, civil servants, pharmacists, journalists, actors, electricians, bus drivers, retail, cooks, waiters"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant EUR/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Factory worker, warehouse worker, taxi driver, security guard, farmer"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Primary School Teacher",
+      "name_fi": "Luokanopettaja",
+      "name_sv": "Klasslärare",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 2950.0,
+      "income_at_peak": 4400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4400.0,
+      "income_when_retired": 2280.0,
+      "income_growth_per_year": 0.020191,
+      "average_gross_monthly": 3800.0,
+      "total_growth_percent": 49.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 2950.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4050.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4400.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4400.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 4400.0,
+          "logarithmic_approximation": {
+            "y_max": 4571.18,
+            "c": 1693.23,
+            "k": 0.076272
+          },
+          "logarithmic_r_squared": 0.9589,
+          "parameters": {
+            "y_max": 4571.18,
+            "c": 1693.23,
+            "k": 0.076272
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "OAJ / KT OVTES 1.5.2024 wage tables; Duunitori 2024 (peruskoulun opettaja mean ~€3,760)",
+      "confidence": "high",
+      "notes": "Aineenopettaja with master's. OVTES uses hinnoittelutunnus base + vuosisidonnainen lisä (5/8/10/15/20 years).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Upper Secondary Teacher",
+      "name_fi": "Lukion lehtori",
+      "name_sv": "Gymnasielektor",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 3300.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 46,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 2564.25,
+      "income_growth_per_year": 0.022005,
+      "average_gross_monthly": 4383.33,
+      "total_growth_percent": 54.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 4300.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 46,
+              "gross_monthly": 5100.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5100.0
+            }
+          ],
+          "ceiling_age": 46,
+          "ceiling_income": 5100.0,
+          "logarithmic_approximation": {
+            "y_max": 5290.39,
+            "c": 2061.57,
+            "k": 0.081507
+          },
+          "logarithmic_r_squared": 0.969,
+          "parameters": {
+            "y_max": 5290.39,
+            "c": 2061.57,
+            "k": 0.081507
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "OAJ / KT OVTES 1.5.2024; ylituntipalkkiot included indirectly via mean",
+      "confidence": "high",
+      "notes": "Lukion lehtori; pay higher than peruskoulu thanks to ylituntipalkkiot.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Kindergarten Teacher",
+      "name_fi": "Varhaiskasvatuksen opettaja",
+      "name_sv": "Lärare inom småbarnspedagogik",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2700.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 44,
+      "income_at_retirement": 3400.0,
+      "income_when_retired": 1906.5,
+      "income_growth_per_year": 0.011593,
+      "average_gross_monthly": 3100.0,
+      "total_growth_percent": 25.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 3400.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3400.0
+            }
+          ],
+          "ceiling_age": 44,
+          "ceiling_income": 3400.0,
+          "logarithmic_approximation": {
+            "y_max": 3463.44,
+            "c": 789.86,
+            "k": 0.084511
+          },
+          "logarithmic_r_squared": 0.9693,
+          "parameters": {
+            "y_max": 3463.44,
+            "c": 789.86,
+            "k": 0.084511
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "OVTES osio G (varhaiskasvatus) 1.6.2024",
+      "confidence": "high",
+      "notes": "Varhaiskasvatuksen opettaja, AMK socionomi or kasvatustieteen kandidaatti.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "University Lecturer",
+      "name_fi": "Yliopistonlehtori",
+      "name_sv": "Universitetslektor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 3800.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2800.9,
+      "income_growth_per_year": 0.021368,
+      "average_gross_monthly": 5046.67,
+      "total_growth_percent": 52.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4980.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 4980.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5800.0
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 5800.0,
+          "logarithmic_approximation": {
+            "y_max": 5979.12,
+            "c": 2220.93,
+            "k": 0.089083
+          },
+          "logarithmic_r_squared": 0.9808,
+          "parameters": {
+            "y_max": 5979.12,
+            "c": 2220.93,
+            "k": 0.089083
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Sivista Yliopistojen palkkatilasto 2024 (yliopistonlehtori mean €4,980; vanhempi yliopistonlehtori €5,820)",
+      "confidence": "high",
+      "notes": "Yliopistonlehtori; YPJ system with vaativuustaso 5-7 plus henki-osa.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "University Professor",
+      "name_fi": "Professori",
+      "name_sv": "Professor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 38,
+      "age_of_retirement": 67,
+      "career_span_years": 29,
+      "income_at_start": 6000.0,
+      "income_at_peak": 9200.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 3349.5,
+      "income_growth_per_year": 0.014849,
+      "average_gross_monthly": 7700.0,
+      "total_growth_percent": 53.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 38,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5969.14,
+            "b": 453.0635,
+            "c": 0.5834
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Professoriliitto palkkaselvitys 2024 (mediaani €7,894; full-professor mean €7,894); Sivista 2024",
+      "confidence": "medium",
+      "notes": "Tenure track typical: assistant→associate→full. Many professors continue past 65.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Postdoctoral Researcher",
+      "name_fi": "Tutkijatohtori",
+      "name_sv": "Postdoktoral forskare",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 3300.0,
+      "income_at_peak": 4900.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 4900.0,
+      "income_when_retired": 2330.28,
+      "income_growth_per_year": 0.040323,
+      "average_gross_monthly": 4438.62,
+      "total_growth_percent": 48.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3785.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 4270.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4554.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4914.82,
+            "c": 1597.86,
+            "k": 0.313131
+          },
+          "r_squared": 0.9976
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Sivista 2024 (tutkijatohtori €3,984; yliopistotutkija €4,960; tutkija €3,178)",
+      "confidence": "medium",
+      "notes": "Career mostly fixed-term grants until tenure track.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Doctor (GP)",
+      "name_fi": "Yleislääkäri",
+      "name_sv": "Allmänläkare",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 4900.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 3500.0,
+      "income_growth_per_year": 0.027924,
+      "average_gross_monthly": 7066.67,
+      "total_growth_percent": 73.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 4900.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 7700.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 8500.0
+            }
+          ],
+          "ceiling_age": 47,
+          "ceiling_income": 8500.0,
+          "logarithmic_approximation": {
+            "y_max": 8674.39,
+            "c": 3861.25,
+            "k": 0.117027
+          },
+          "logarithmic_r_squared": 0.9918,
+          "parameters": {
+            "y_max": 8674.39,
+            "c": 3861.25,
+            "k": 0.117027
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Lääkäriliitto / Tilastokeskus Feb 2024 (terveyskeskuslääkäri säännöllinen €7,434, kokonais €7,930; erikoistuva €4,895)",
+      "confidence": "high",
+      "notes": "Uraporrasjärjestelmä since 1.6.2023. Excludes on-call (päivystys) which adds ~€1,500–2,500/month.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Specialist Doctor",
+      "name_fi": "Erikoislääkäri",
+      "name_sv": "Specialistläkare",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 33,
+      "age_of_retirement": 65,
+      "career_span_years": 32,
+      "income_at_start": 7000.0,
+      "income_at_peak": 9600.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 9600.0,
+      "income_when_retired": 3500.0,
+      "income_growth_per_year": 0.015918,
+      "average_gross_monthly": 8500.0,
+      "total_growth_percent": 37.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 33,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 33,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 9600.0
+            }
+          ],
+          "ceiling_age": 53,
+          "ceiling_income": 9600.0,
+          "logarithmic_approximation": {
+            "y_max": 10001.49,
+            "c": 3069.0,
+            "k": 0.076781
+          },
+          "logarithmic_r_squared": 0.9788,
+          "parameters": {
+            "y_max": 10001.49,
+            "c": 3069.0,
+            "k": 0.076781
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Lääkäriliitto Feb 2024 (erikoislääkäri €7,224; ylilääkäri €9,556; osastonylilääkäri €8,506)",
+      "confidence": "high",
+      "notes": "Säännöllisen työajan ansio. Total earnings with on-call ~€9,070 average across all hyvinvointialue physicians.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Dentist",
+      "name_fi": "Hammaslääkäri",
+      "name_sv": "Tandläkare",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 4500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.013184,
+      "average_gross_monthly": 6200.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4399.07,
+            "b": 670.8417,
+            "c": 0.4204
+          },
+          "r_squared": 0.9993
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Duunitori 2024 (hammaslääkäri mean €6,063); Tilastokeskus 2024 (€6,249); Studentum (€6,078)",
+      "confidence": "medium",
+      "notes": "Yksityispuolella ansio voi nousta toimenpidepalkkioilla huomattavasti.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Pharmacist (Bachelor)",
+      "name_fi": "Farmaseutti",
+      "name_sv": "Farmaceut",
+      "sector": "Healthcare",
+      "isco_08": "3213",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2750.0,
+      "income_at_peak": 3600.0,
+      "age_at_peak": 39,
+      "income_at_retirement": 3600.0,
+      "income_when_retired": 1993.63,
+      "income_growth_per_year": 0.018118,
+      "average_gross_monthly": 3241.67,
+      "total_growth_percent": 30.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 2750.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 2950.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 3150.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 3400.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3600.0
+            }
+          ],
+          "ceiling_age": 39,
+          "ceiling_income": 3600.0,
+          "logarithmic_approximation": {
+            "y_max": 3649.66,
+            "c": 942.88,
+            "k": 0.136345
+          },
+          "logarithmic_r_squared": 0.9743,
+          "parameters": {
+            "y_max": 3649.66,
+            "c": 942.88,
+            "k": 0.136345
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Apta/Farmasialiitto TES 1.5.2024; Tilastokeskus 2024 (mediaani €3,155, mean €3,256)",
+      "confidence": "high",
+      "notes": "Vähimmäispalkkataulukko portaittain palvelusvuosien mukaan.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Pharmacist (Master)",
+      "name_fi": "Proviisori",
+      "name_sv": "Provisor",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 3700.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 41,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 2628.87,
+      "income_growth_per_year": 0.020277,
+      "average_gross_monthly": 4493.8,
+      "total_growth_percent": 35.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4569.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4569.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5000.0
+            }
+          ],
+          "ceiling_age": 41,
+          "ceiling_income": 5000.0,
+          "logarithmic_approximation": {
+            "y_max": 5079.63,
+            "c": 1419.2,
+            "k": 0.119889
+          },
+          "logarithmic_r_squared": 0.9668,
+          "parameters": {
+            "y_max": 5079.63,
+            "c": 1419.2,
+            "k": 0.119889
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Apta TES 1.5.2024 (palkkaryhmä I, 9. v €4,569); Duunitori 2024 (€4,861)",
+      "confidence": "high",
+      "notes": "Master's-level pharmacist; can become apteekkari.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Veterinarian",
+      "name_fi": "Eläinlääkäri",
+      "name_sv": "Veterinär",
+      "sector": "Healthcare",
+      "isco_08": "2250",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 3700.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 3092.25,
+      "income_growth_per_year": 0.020328,
+      "average_gross_monthly": 5425.0,
+      "total_growth_percent": 75.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3622.49,
+            "b": 552.4878,
+            "c": 0.4691
+          },
+          "r_squared": 0.983
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Tilastokeskus 2024 mediaani €5,047; Duunitori 2024 (paikallishallinto €7,128 includes toimenpidepalkkiot, yksityinen €5,607)",
+      "confidence": "medium",
+      "notes": "Kunnaneläinlääkäri TES + toimenpidepalkkiot; pieneläinpraktiikka on yksityispuolella.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Registered Nurse",
+      "name_fi": "Sairaanhoitaja",
+      "name_sv": "Sjukskötare",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2761.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 2075.49,
+      "income_growth_per_year": 0.016099,
+      "average_gross_monthly": 3294.43,
+      "total_growth_percent": 37.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2761.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 2761.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 3050.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 3250.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3800.0
+            }
+          ],
+          "ceiling_age": 43,
+          "ceiling_income": 3800.0,
+          "logarithmic_approximation": {
+            "y_max": 3901.51,
+            "c": 1203.2,
+            "k": 0.079508
+          },
+          "logarithmic_r_squared": 0.9675,
+          "parameters": {
+            "y_max": 3901.51,
+            "c": 1203.2,
+            "k": 0.079508
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Tehy/SOTE-sopimus 1.6.2024 (S3TAT100 peruspalkka €2,761); Tilastokeskus 2024 (kokonaisansio mediaani €3,419)",
+      "confidence": "high",
+      "notes": "Sairaanhoitaja AMK; epämukavan työajan lisät nostavat kokonaisansiota merkittävästi (3–4 sh:sta saa).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Practical Nurse",
+      "name_fi": "Lähihoitaja",
+      "name_sv": "Närvårdare",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 41,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1919.5,
+      "income_growth_per_year": 0.01605,
+      "average_gross_monthly": 2908.33,
+      "total_growth_percent": 37.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 2600.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 2800.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 3050.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3300.0
+            }
+          ],
+          "ceiling_age": 41,
+          "ceiling_income": 3300.0,
+          "logarithmic_approximation": {
+            "y_max": 3342.18,
+            "c": 974.27,
+            "k": 0.117173
+          },
+          "logarithmic_r_squared": 0.988,
+          "parameters": {
+            "y_max": 3342.18,
+            "c": 974.27,
+            "k": 0.117173
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SOTE-sopimus + Tilastokeskus 2024 (mediaani €3,076; mean hyvinvointialue €3,210)",
+      "confidence": "high",
+      "notes": "Lähihoitaja, perustutkinto. Mediaaniin vaikuttavat vuorotyölisät.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Psychologist",
+      "name_fi": "Psykologi",
+      "name_sv": "Psykolog",
+      "sector": "Healthcare",
+      "isco_08": "2634",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 3500.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2612.5,
+      "income_growth_per_year": 0.022857,
+      "average_gross_monthly": 4583.33,
+      "total_growth_percent": 57.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 4300.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5500.0
+            }
+          ],
+          "ceiling_age": 47,
+          "ceiling_income": 5500.0,
+          "logarithmic_approximation": {
+            "y_max": 5640.22,
+            "c": 2210.27,
+            "k": 0.100313
+          },
+          "logarithmic_r_squared": 0.9856,
+          "parameters": {
+            "y_max": 5640.22,
+            "c": 2210.27,
+            "k": 0.100313
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Suomen Psykologiliitto 2023; Tilastokeskus / Duunitori 2024 (€4,468)",
+      "confidence": "high",
+      "notes": "PsM, 5.5-year program. Yksityisellä ~5–10 % korkeampi.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Social Worker",
+      "name_fi": "Sosiaalityöntekijä",
+      "name_sv": "Socialarbetare",
+      "sector": "Public Administration",
+      "isco_08": "2635",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 3100.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 2256.0,
+      "income_growth_per_year": 0.0153,
+      "average_gross_monthly": 3760.0,
+      "total_growth_percent": 35.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3100.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4200.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 4200.0,
+          "logarithmic_approximation": {
+            "y_max": 4272.88,
+            "c": 1195.9,
+            "k": 0.098415
+          },
+          "logarithmic_r_squared": 0.984,
+          "parameters": {
+            "y_max": 4272.88,
+            "c": 1195.9,
+            "k": 0.098415
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SOTE-sopimus + KVTES 2024; Talentia palkkasuositus",
+      "confidence": "high",
+      "notes": "Master-level (YTM). Sosionomi (AMK) eri rooli, ~€3,200/kk (Duunitori 2024).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Police Officer",
+      "name_fi": "Vanhempi konstaapeli",
+      "name_sv": "Äldre konstapel",
+      "sector": "Public Administration",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 2130.0,
+      "income_growth_per_year": 0.01783,
+      "average_gross_monthly": 3550.0,
+      "total_growth_percent": 55.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 3000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 3400.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4200.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 4200.0,
+          "logarithmic_approximation": {
+            "y_max": 4339.38,
+            "c": 1665.22,
+            "k": 0.076793
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 4339.38,
+            "c": 1665.22,
+            "k": 0.076793
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SPJL Poliisitoimen peruspalkkataulukko 1.3.2024–1.7.2025 (vanhempi konstaapeli €2,380–2,870 peruspalkka)",
+      "confidence": "high",
+      "notes": "Peruspalkka + suoritusosa (jopa 32 %), kokemusosa (max 14 %, 8v jälkeen), olosuhdeosa, vuorolisät. Officers whose service began before 1.7.1989 retain occupational retirement age (transition); for new entrants the standard 65 applies.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Firefighter",
+      "name_fi": "Pelastaja",
+      "name_sv": "Räddare",
+      "sector": "Public Administration",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 41,
+      "income_at_start": 2700.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 2029.5,
+      "income_growth_per_year": 0.012683,
+      "average_gross_monthly": 3300.0,
+      "total_growth_percent": 37.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2950.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3250.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 3700.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 3700.0
+            }
+          ],
+          "ceiling_age": 47,
+          "ceiling_income": 3700.0,
+          "logarithmic_approximation": {
+            "y_max": 3749.45,
+            "c": 1058.72,
+            "k": 0.097102
+          },
+          "logarithmic_r_squared": 0.9963,
+          "parameters": {
+            "y_max": 3749.45,
+            "c": 1058.72,
+            "k": 0.097102
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SPAL palkat 3.12.2024 (tehtäväkohtainen pelastaja 2,210–2,710 alueittain); Tilastokeskus 2024 (mean €3,294)",
+      "confidence": "high",
+      "notes": "Tehtäväkohtainen palkka + työaikalisät (jopa +40 %). De facto retirement around 60–63 due to physical demands and disability pension paths.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Military Officer",
+      "name_fi": "Upseeri",
+      "name_sv": "Officer",
+      "sector": "Public Administration",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 55,
+      "career_span_years": 31,
+      "income_at_start": 3300.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 54,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2332.75,
+      "income_growth_per_year": 0.022853,
+      "average_gross_monthly": 5016.67,
+      "total_growth_percent": 97.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 54,
+              "gross_monthly": 6500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6500.0
+            }
+          ],
+          "ceiling_age": 54,
+          "ceiling_income": 6500.0,
+          "logarithmic_approximation": {
+            "y_max": 13000.0,
+            "c": 9744.61,
+            "k": 0.013229
+          },
+          "logarithmic_r_squared": 0.9985,
+          "parameters": {
+            "y_max": 13000.0,
+            "c": 9744.61,
+            "k": 0.013229
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Valtion virka- ja työehtosopimus, puolustusvoimat; Duunitori (kapteeni, eversti)",
+      "confidence": "medium",
+      "notes": "Puolustusvoimat retains occupational retirement: officers can retire as early as 48 with 23 service years, but most exit between 55 and the new sotilas alin vanhuuseläkeikä (e.g. 55 for 1966-cohort, rising). Eroamisikä rises 3 months/year from 2018.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Civil Servant",
+      "name_fi": "Valtion virkamies",
+      "name_sv": "Statstjänsteman",
+      "sector": "Public Administration",
+      "isco_08": "2422",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 3000.0,
+      "income_at_peak": 5200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5200.0,
+      "income_when_retired": 2544.0,
+      "income_growth_per_year": 0.027884,
+      "average_gross_monthly": 4240.0,
+      "total_growth_percent": 73.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 5200.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 5200.0,
+          "logarithmic_approximation": {
+            "y_max": 5428.88,
+            "c": 2517.25,
+            "k": 0.080061
+          },
+          "logarithmic_r_squared": 0.9654,
+          "parameters": {
+            "y_max": 5428.88,
+            "c": 2517.25,
+            "k": 0.080061
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Valtion virka- ja työehtosopimus 1.7.2025 (+7.8 % over 3 years); Tilastokeskus valtio 2024",
+      "confidence": "medium",
+      "notes": "Generic ministry / agency asiantuntija role; YPJ vaativuustaso 5–8 typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Lawyer",
+      "name_fi": "Asianajaja",
+      "name_sv": "Advokat",
+      "sector": "Legal & Professional Services",
+      "isco_08": "2611",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 4720.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 3300.0,
+      "income_growth_per_year": 0.015198,
+      "average_gross_monthly": 6630.0,
+      "total_growth_percent": 80.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 4720.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4645.61,
+            "b": 476.9443,
+            "c": 0.5772
+          },
+          "r_squared": 0.9876
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Juristiliitto vähimmäispalkkasuositus 2024 €4,720; Duunitori 2024 (€5,665, yksityinen €6,084)",
+      "confidence": "medium",
+      "notes": "Tunnetuilla yritysjuristeilla ja partner-asianajajilla todelliset huipputulot ovat selvästi yli €10k/kk.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Accountant",
+      "name_fi": "Kirjanpitäjä",
+      "name_sv": "Bokförare",
+      "sector": "Business & Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 2056.08,
+      "income_growth_per_year": 0.029278,
+      "average_gross_monthly": 3263.62,
+      "total_growth_percent": 54.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2733.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3065.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3551.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3707.98,
+            "c": 1276.77,
+            "k": 0.223468
+          },
+          "r_squared": 0.9965
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Taloushallintoalan TES 1.4.2025; Erto/Taloushallinnon palkkakysely 2024 (€3,051); Duunitori 2024 (€3,346)",
+      "confidence": "high",
+      "notes": "KLT-tutkinto +10 %; pääkirjanpitäjä mediaani ~€3,800.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Financial Analyst",
+      "name_fi": "Rahoitusanalyytikko",
+      "name_sv": "Finansanalytiker",
+      "sector": "Business & Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 3075.0,
+      "income_growth_per_year": 0.015596,
+      "average_gross_monthly": 5125.0,
+      "total_growth_percent": 85.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3389.31,
+            "b": 617.5049,
+            "c": 0.4484
+          },
+          "r_squared": 0.9823
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Duunitori 2024 (rahoitusasiantuntija €3,210 yksityinen, controller-tason roolit €4,000–€5,500)",
+      "confidence": "medium",
+      "notes": "Generic finance role at corporate / bank.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Bank Adviser",
+      "name_fi": "Pankkitoimihenkilö",
+      "name_sv": "Banktjänsteman",
+      "sector": "Business & Finance",
+      "isco_08": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2600.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 37,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 2199.77,
+      "income_growth_per_year": 0.025622,
+      "average_gross_monthly": 3410.5,
+      "total_growth_percent": 46.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2919.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3238.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3424.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3703.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3807.65,
+            "c": 1183.07,
+            "k": 0.241875
+          },
+          "r_squared": 0.9974
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Finanssialan TES 2024–2025; Duunitori (pankkitoimihenkilö ~€2,800–3,300)",
+      "confidence": "medium",
+      "notes": "Career steps: teller → adviser → personal banker.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Insurance Agent",
+      "name_fi": "Vakuutusedustaja",
+      "name_sv": "Försäkringsagent",
+      "sector": "Business & Finance",
+      "isco_08": "3321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2800.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 2631.66,
+      "income_growth_per_year": 0.024275,
+      "average_gross_monthly": 4279.12,
+      "total_growth_percent": 82.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3355.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3909.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 4233.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4718.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 5018.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5098.77,
+            "c": 2228.03,
+            "k": 0.197669
+          },
+          "r_squared": 0.9958
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Vakuutusalan TES; palkkavertailu.com (vakuutusedustaja keskipalkka €5,100 incl. provisiot)",
+      "confidence": "medium",
+      "notes": "Mixed fixed + commission income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Real Estate Agent",
+      "name_fi": "Kiinteistönvälittäjä",
+      "name_sv": "Fastighetsmäklare",
+      "sector": "Business & Finance",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 2800.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 1629.0,
+      "income_growth_per_year": 0.019236,
+      "average_gross_monthly": 4525.0,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2683.21,
+            "b": 626.1614,
+            "c": 0.4636
+          },
+          "r_squared": 0.9761
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MediaaniPalkka 2024 (kiinteistönvälittäjä keskipalkka €3,954, mediaani €4,625, ylin desiili €8,650)",
+      "confidence": "low",
+      "notes": "Mostly commission; very high variance. LKV-tutkinto kasvattaa palkkaa.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Software Developer",
+      "name_fi": "Ohjelmistokehittäjä",
+      "name_sv": "Programutvecklare",
+      "sector": "Information Technology",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 3200.0,
+      "income_at_peak": 6200.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 6200.0,
+      "income_when_retired": 3008.25,
+      "income_growth_per_year": 0.015872,
+      "average_gross_monthly": 4775.0,
+      "total_growth_percent": 93.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2954.08,
+            "b": 962.4217,
+            "c": 0.3333
+          },
+          "r_squared": 0.9612
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Tietoala ry/Insinööriliitto IT-palkkatutkimus 2023–2024 (mediaani €4,680; ohjelmistokehittäjä €4,888); Duunitori 2024 (€4,445 yksityinen); Talented haitarit",
+      "confidence": "high",
+      "notes": "Junior €2,800–3,500; senior €4,200–5,500; lead/architect €5,000–6,500.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Mechanical Engineer",
+      "name_fi": "Koneinsinööri",
+      "name_sv": "Maskiningenjör",
+      "sector": "Engineering",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 3500.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 3044.25,
+      "income_growth_per_year": 0.013233,
+      "average_gross_monthly": 4950.0,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3365.72,
+            "b": 650.9745,
+            "c": 0.3908
+          },
+          "r_squared": 0.9661
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "TEK 2024 työmarkkinatutkimus (DI mediaani €5,915); Duunitori (insinööri €4,538 yksityinen, DI €5,550); Insinööriliitto palkkasuositus 2024 €4,260",
+      "confidence": "high",
+      "notes": "Konetekniikka DI; AMK-insinöörin urakaari ~€500/kk matalampi koko uran ajan.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Civil Engineer",
+      "name_fi": "Rakennusinsinööri",
+      "name_sv": "Byggnadsingenjör",
+      "sector": "Engineering",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 3400.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2936.62,
+      "income_growth_per_year": 0.013112,
+      "average_gross_monthly": 4775.0,
+      "total_growth_percent": 70.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3278.54,
+            "b": 619.0726,
+            "c": 0.3885
+          },
+          "r_squared": 0.982
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "TEK 2024; Vaskiri 2024 (rakennusinsinööri €3,500–4,500)",
+      "confidence": "high",
+      "notes": "Rakennusinsinööri / RI; rakennusmestari (AMK) starts lower (~€3,200).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Architect",
+      "name_fi": "Arkkitehti",
+      "name_sv": "Arkitekt",
+      "sector": "Engineering",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 3500.0,
+      "income_at_peak": 5600.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 5600.0,
+      "income_when_retired": 2679.0,
+      "income_growth_per_year": 0.012445,
+      "average_gross_monthly": 4700.0,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3355.66,
+            "b": 650.9341,
+            "c": 0.3492
+          },
+          "r_squared": 0.9851
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "SAFA / TEK työmarkkinatutkimus 2024 (mediaani €5,031, mean €5,378 by 2025); Duunitori (€4,963); Tilastokeskus 2023 mediaani €4,387",
+      "confidence": "high",
+      "notes": "Master's-level (TaM/TKM). Palkkakehitys hitaampi kuin DI:llä.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Graphic Designer",
+      "name_fi": "Graafinen suunnittelija",
+      "name_sv": "Grafisk formgivare",
+      "sector": "Media & Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3900.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 3900.0,
+      "income_when_retired": 2139.79,
+      "income_growth_per_year": 0.01961,
+      "average_gross_monthly": 3317.5,
+      "total_growth_percent": 62.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2733.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3065.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 3551.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3731.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3887.76,
+            "c": 1423.75,
+            "k": 0.163207
+          },
+          "r_squared": 0.9928
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Erto markkinoinnin ja luovien alojen palkkasuositus 2024–2025; Oikotie/Duunitori 2024 (~€3,200)",
+      "confidence": "medium",
+      "notes": "Range often 2,000–4,400.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Marketing Specialist",
+      "name_fi": "Markkinointisuunnittelija",
+      "name_sv": "Marknadsplanerare",
+      "sector": "Business & Finance",
+      "isco_08": "2431",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2800.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2358.76,
+      "income_growth_per_year": 0.01916,
+      "average_gross_monthly": 3835.38,
+      "total_growth_percent": 60.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3174.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3549.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3768.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 4095.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 4297.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4486.02,
+            "c": 1611.82,
+            "k": 0.160363
+          },
+          "r_squared": 0.9923
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Erto 2024–2025; Duunitori 2024 (markkinointisuunnittelija €3,589)",
+      "confidence": "medium",
+      "notes": "Markkinointijohtajalla taas selvästi korkeampi (~€6,000+).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "HR Specialist",
+      "name_fi": "HR-asiantuntija",
+      "name_sv": "HR-specialist",
+      "sector": "Business & Finance",
+      "isco_08": "2423",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 3000.0,
+      "income_at_peak": 4800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 2463.3,
+      "income_growth_per_year": 0.018978,
+      "average_gross_monthly": 4105.5,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3402.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3804.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4039.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4391.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4608.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4785.86,
+            "c": 1710.97,
+            "k": 0.165975
+          },
+          "r_squared": 0.9931
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Henry ry / YTN palkkasuositukset 2024; Duunitori (rekrytoija €3,549, HR-asiantuntija ~€3,900)",
+      "confidence": "medium",
+      "notes": "HR-päällikkö huomattavasti korkeammalla (€5,500+).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Journalist",
+      "name_fi": "Toimittaja",
+      "name_sv": "Journalist",
+      "sector": "Media & Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 2750.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2352.38,
+      "income_growth_per_year": 0.019894,
+      "average_gross_monthly": 3825.0,
+      "total_growth_percent": 63.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 2750.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 3200.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 4200.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4500.0
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 4500.0,
+          "logarithmic_approximation": {
+            "y_max": 4546.27,
+            "c": 1821.68,
+            "k": 0.117431
+          },
+          "logarithmic_r_squared": 0.9952,
+          "parameters": {
+            "y_max": 4546.27,
+            "c": 1821.68,
+            "k": 0.117431
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Suomen Journalistiliitto palkkatutkimus 2024 (lehdistö mediaani €3,838); Duunitori 2024 (toimittaja €4,188 yksityinen, valtio €4,417)",
+      "confidence": "high",
+      "notes": "Lehdistön TES vaativuusluokat IIA/IIB/IIC; korotukset 2.5 % 1.10.2024 ja 1.10.2025.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Translator",
+      "name_fi": "Kääntäjä",
+      "name_sv": "Översättare",
+      "sector": "Media & Creative",
+      "isco_08": "2643",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 2900.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 51,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 2190.75,
+      "income_growth_per_year": 0.014925,
+      "average_gross_monthly": 3744.88,
+      "total_growth_percent": 44.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 3219.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 3538.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 3724.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 4003.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 4175.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4203.28,
+            "c": 1266.27,
+            "k": 0.204874
+          },
+          "r_squared": 0.9959
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Av-käännösyritysten TES 1.4.2024 (vaativampi tehtävä €3,509); Duunitori 2024 (kääntäjä €3,836)",
+      "confidence": "medium",
+      "notes": "AI-käännösteknologia heikentää alan tulonäkymiä; freelance hinnoittelu erikseen.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Musician",
+      "name_fi": "Muusikko",
+      "name_sv": "Musiker",
+      "sector": "Media & Creative",
+      "isco_08": "2652",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 2074.27,
+      "income_growth_per_year": 0.018551,
+      "average_gross_monthly": 3292.5,
+      "total_growth_percent": 58.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2733.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 3065.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3551.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 3731.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3796.21,
+            "c": 1350.49,
+            "k": 0.191678
+          },
+          "r_squared": 0.9956
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Suomen Muusikkojen Liitto orkesteri-TES; Duunitori 2024 (€3,174); WageIndicator 2024 (€2,342–€5,098)",
+      "confidence": "low",
+      "notes": "Refers to salaried orchestra/teaching musicians; gigging incomes vary widely.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Theatre Actor",
+      "name_fi": "Näyttelijä",
+      "name_sv": "Skådespelare",
+      "sector": "Media & Creative",
+      "isco_08": "2655",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 63,
+      "career_span_years": 38,
+      "income_at_start": 2800.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 2154.6,
+      "income_growth_per_year": 0.024007,
+      "average_gross_monthly": 3780.0,
+      "total_growth_percent": 60.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 2800.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 4500.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 4500.0,
+          "logarithmic_approximation": {
+            "y_max": 4669.43,
+            "c": 1928.11,
+            "k": 0.084759
+          },
+          "logarithmic_r_squared": 0.9733,
+          "parameters": {
+            "y_max": 4669.43,
+            "c": 1928.11,
+            "k": 0.084759
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Näyttelijöiden teatteri-TES 2024–2025; Duunitori 2024 (yksityinen €5,050, paikallishallinto €3,492)",
+      "confidence": "low",
+      "notes": "Henkilökohtainen lisä +5 % at 5y, +10 % at 10y. Many actors leave full-time stage work mid-career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Professional Athlete",
+      "name_fi": "Urheilija",
+      "name_sv": "Idrottare",
+      "sector": "Sports & Entertainment",
+      "isco_08": "3421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 35,
+      "career_span_years": 16,
+      "income_at_start": 2500.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 28,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 1100.0,
+      "income_growth_per_year": 0.137962,
+      "average_gross_monthly": 5188.8,
+      "total_growth_percent": 220.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 3127.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 4778.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 5732.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7351.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7294.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 6446.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 4160.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 85273.81,
+            "alpha": 2.2499,
+            "beta": 1.7499,
+            "baseline": 2499.77,
+            "span": 16
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Duunitori 2024 (urheilija mean €6,901, n=61); SJL/Pelaajayhdistys",
+      "confidence": "low",
+      "notes": "Median salaried Finnish athlete (jääkiekko, jalkapallo Veikkausliiga, koripallo). Career typically 19–35; star outliers earn far more abroad. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Lutheran Priest",
+      "name_fi": "Pappi",
+      "name_sv": "Präst",
+      "sector": "Religion",
+      "isco_08": "2636",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 3500.0,
+      "income_at_peak": 4600.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 4600.0,
+      "income_when_retired": 2286.6,
+      "income_growth_per_year": 0.013758,
+      "average_gross_monthly": 4120.0,
+      "total_growth_percent": 31.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 4100.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 4600.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4600.0
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 4600.0,
+          "logarithmic_approximation": {
+            "y_max": 4737.37,
+            "c": 1279.45,
+            "k": 0.077215
+          },
+          "logarithmic_r_squared": 0.9673,
+          "parameters": {
+            "y_max": 4737.37,
+            "c": 1279.45,
+            "k": 0.077215
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Kirkon virka- ja työehtosopimus 1.4.2025; Duunitori 2024 (pappi €3,878 yksityinen)",
+      "confidence": "low",
+      "notes": "Evangelical Lutheran church; kappalainen / kirkkoherra korkeampia portaita.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Electrician",
+      "name_fi": "Sähköasentaja",
+      "name_sv": "Elinstallatör",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2300.0,
+      "income_at_peak": 3900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3900.0,
+      "income_when_retired": 2205.0,
+      "income_growth_per_year": 0.021347,
+      "average_gross_monthly": 3266.67,
+      "total_growth_percent": 69.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 2300.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 3200.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 3600.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3900.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 3900.0,
+          "logarithmic_approximation": {
+            "y_max": 3965.01,
+            "c": 1684.96,
+            "k": 0.101705
+          },
+          "logarithmic_r_squared": 0.9963,
+          "parameters": {
+            "y_max": 3965.01,
+            "c": 1684.96,
+            "k": 0.101705
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Sähköistys- ja sähköasennusalan TES 1.4.2025–31.3.2028; Duunitori 2024 (sähköasentaja €3,711 yksityinen, rakennusala €3,701)",
+      "confidence": "high",
+      "notes": "Tyypillisesti kuukausi-/tuntipalkka + kohdelisät.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Plumber",
+      "name_fi": "Putkiasentaja",
+      "name_sv": "Rörmontör",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 2300.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 1992.58,
+      "income_growth_per_year": 0.020287,
+      "average_gross_monthly": 3089.27,
+      "total_growth_percent": 65.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2424.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2791.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3166.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3583.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3793.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 3691.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3369.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2765.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 22753.89,
+            "alpha": 2.3253,
+            "beta": 1.6744,
+            "baseline": 2299.84,
+            "span": 43
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "LVI-toimialan TES 1.9.2025; Duunitori 2024 (putkiasentaja €3,731 yksityinen, mean ~€2,847)",
+      "confidence": "medium",
+      "notes": "Urakkatyössä huipputulot mahdollisia (€4,500+); fyysisesti raskas. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Carpenter",
+      "name_fi": "Kirvesmies",
+      "name_sv": "Snickare",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 2200.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 1911.3,
+      "income_growth_per_year": 0.020392,
+      "average_gross_monthly": 2895.91,
+      "total_growth_percent": 59.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2374.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2772.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3185.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3452.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3495.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3310.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2914.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2453.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 20716.37,
+            "alpha": 2.0908,
+            "beta": 1.9093,
+            "baseline": 2199.89,
+            "span": 44
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Talonrakennusalan TES 1.3.2025–29.2.2028; Duunitori 2024 (rakennustyöntekijä €3,327, kirvesmies ~€2,877)",
+      "confidence": "medium",
+      "notes": "Urakka- vs aikatyö, kts Mittaviiva-laskuri. Kovaa kulumista keholle → de facto eläkeikä alle 65. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Construction Worker",
+      "name_fi": "Rakennustyöntekijä",
+      "name_sv": "Byggnadsarbetare",
+      "sector": "Construction & Trades",
+      "isco_08": "9313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 2100.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2100.0,
+      "income_when_retired": 1810.02,
+      "income_growth_per_year": 0.021756,
+      "average_gross_monthly": 2742.45,
+      "total_growth_percent": 57.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2334.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2759.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3125.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3295.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3256.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3009.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2628.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2261.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 19102.49,
+            "alpha": 1.9085,
+            "beta": 2.0902,
+            "baseline": 2099.99,
+            "span": 44
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Talonrakennusalan TES 2025; Tilastokeskus 2024 (mean €3,200)",
+      "confidence": "medium",
+      "notes": "Generic rakennustyöntekijä; mediaani matalampi kuin ammattimiehillä. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Painter (Building)",
+      "name_fi": "Maalari",
+      "name_sv": "Målare",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 2200.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 1840.68,
+      "income_growth_per_year": 0.017785,
+      "average_gross_monthly": 2788.91,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2348.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2684.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3033.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3260.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 3295.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3140.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2804.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2414.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 17520.25,
+            "alpha": 2.0905,
+            "beta": 1.909,
+            "baseline": 2200.02,
+            "span": 44
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Maalausalan TES; MediaaniPalkka 2024 (€2,392–2,925); Financist (€2,623)",
+      "confidence": "medium",
+      "notes": "Sesonkivaihtelu suuri. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Welder",
+      "name_fi": "Hitsaaja",
+      "name_sv": "Svetsare",
+      "sector": "Manufacturing",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 2300.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 1963.32,
+      "income_growth_per_year": 0.021845,
+      "average_gross_monthly": 3043.91,
+      "total_growth_percent": 60.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2515.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2974.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 3343.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 3646.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 3676.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 3416.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 3053.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2560.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 22388.06,
+            "alpha": 2.047,
+            "beta": 1.9539,
+            "baseline": 2300.06,
+            "span": 43
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Teknologiateollisuuden TES; Duunitori 2024 (hitsaaja €3,341 yksityinen); MediaaniPalkka (€2,531)",
+      "confidence": "medium",
+      "notes": "TIG-hitsaaja korkeammalla (~€3,000 mediaani). [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Factory Worker",
+      "name_fi": "Tehdastyöntekijä",
+      "name_sv": "Fabriksarbetare",
+      "sector": "Manufacturing",
+      "isco_08": "8189",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2200.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3400.0,
+      "income_when_retired": 1835.03,
+      "income_growth_per_year": 0.009508,
+      "average_gross_monthly": 2718.57,
+      "total_growth_percent": 54.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2335.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2470.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2605.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2875.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 3145.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2206.95,
+            "b": 26.3332
+          },
+          "r_squared": 0.9993
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Teknologiateollisuuden TES; EK kuukausipalkkatilasto 2024",
+      "confidence": "medium",
+      "notes": "Vuorotyölisät nostavat kokonaisansiota. Prosessinhoitaja (paperi-/kemianteollisuus) ~€3,800.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Warehouse Worker",
+      "name_fi": "Varastotyöntekijä",
+      "name_sv": "Lagerarbetare",
+      "sector": "Logistics & Transport",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 2100.0,
+      "income_at_peak": 3000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 1695.22,
+      "income_growth_per_year": 0.007784,
+      "average_gross_monthly": 2511.43,
+      "total_growth_percent": 42.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2210.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2320.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 2430.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 2870.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2118.55,
+            "b": 20.2219
+          },
+          "r_squared": 0.9921
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Kaupan logistiikan TES (PAM); MediaaniPalkka 2024 (€2,375 mediaani)",
+      "confidence": "medium",
+      "notes": "Urakka- ja vuorotyölisät tuovat lisää.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Truck Driver",
+      "name_fi": "Kuorma-autonkuljettaja",
+      "name_sv": "Lastbilschaufför",
+      "sector": "Logistics & Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 41,
+      "income_at_start": 2400.0,
+      "income_at_peak": 3600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2400.0,
+      "income_when_retired": 1832.58,
+      "income_growth_per_year": 0.017785,
+      "average_gross_monthly": 2979.8,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2532.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 2801.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 3203.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3465.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 3506.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 3145.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 2746.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 18654.31,
+            "alpha": 2.2445,
+            "beta": 1.7567,
+            "baseline": 2399.97,
+            "span": 41
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "AKT kuorma-autoalan TES 1.2.2024; Duunitori 2024 (€3,498 yksityinen)",
+      "confidence": "medium",
+      "notes": "Yhdistelmä-/erikoiskuljetukset korkeampia palkkoja. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Bus Driver",
+      "name_fi": "Linja-autonkuljettaja",
+      "name_sv": "Busschaufför",
+      "sector": "Logistics & Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 2500.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 37,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 1776.0,
+      "income_growth_per_year": 0.023406,
+      "average_gross_monthly": 2960.0,
+      "total_growth_percent": 32.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 2500.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 3000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3300.0
+            }
+          ],
+          "ceiling_age": 37,
+          "ceiling_income": 3300.0,
+          "logarithmic_approximation": {
+            "y_max": 3352.76,
+            "c": 900.66,
+            "k": 0.127909
+          },
+          "logarithmic_r_squared": 0.9256,
+          "parameters": {
+            "y_max": 3352.76,
+            "c": 900.66,
+            "k": 0.127909
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "AKT linja-autohenkilökunnan TES 1.2.2024 (€15.59–€16.61/h)",
+      "confidence": "high",
+      "notes": "Step structure straight from TES bands (alle 4v / 4–8 / 8–12 / yli 12v).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Taxi Driver",
+      "name_fi": "Taksinkuljettaja",
+      "name_sv": "Taxichaufför",
+      "sector": "Logistics & Transport",
+      "isco_08": "8322",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 1900.0,
+      "income_at_peak": 2600.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2600.0,
+      "income_when_retired": 1245.58,
+      "income_growth_per_year": 0.008513,
+      "average_gross_monthly": 2244.29,
+      "total_growth_percent": 36.8,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 1995.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 2090.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 2185.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 2375.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2565.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 1900.38,
+            "b": 18.9553
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Palkka-avoimuus.fi 2024–2026 mediaani €2,000; PeliPlaza 2024 (mean €2,639)",
+      "confidence": "low",
+      "notes": "Itsenäisillä yrittäjillä huomattavasti korkeammat tulot. Many taxi drivers are self-employed.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Retail Salesperson",
+      "name_fi": "Myyjä",
+      "name_sv": "Försäljare",
+      "sector": "Retail & Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 1900.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 29,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 1597.5,
+      "income_growth_per_year": 0.032461,
+      "average_gross_monthly": 2366.67,
+      "total_growth_percent": 42.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 21,
+              "gross_monthly": 2100.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 2300.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 2500.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2700.0
+            }
+          ],
+          "ceiling_age": 29,
+          "ceiling_income": 2700.0,
+          "logarithmic_approximation": {
+            "y_max": 2748.56,
+            "c": 896.28,
+            "k": 0.155487
+          },
+          "logarithmic_r_squared": 0.9506,
+          "parameters": {
+            "y_max": 2748.56,
+            "c": 896.28,
+            "k": 0.155487
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Kaupan TES 1.2.2025–31.1.2028 (PAM); Duunitori 2024 (myyjä €2,742, kassanhoitaja €2,449)",
+      "confidence": "high",
+      "notes": "Step structure mirrors PAM kokemusvuosiluokat (0/3/5/8/11).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Chef / Cook",
+      "name_fi": "Kokki",
+      "name_sv": "Kock",
+      "sector": "Retail & Services",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 2070.0,
+      "income_at_peak": 2900.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 1674.0,
+      "income_growth_per_year": 0.017001,
+      "average_gross_monthly": 2480.0,
+      "total_growth_percent": 40.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2070.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 2123.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2187.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 2070.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 2123.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 2187.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2900.0
+            }
+          ],
+          "ceiling_age": 40,
+          "ceiling_income": 2900.0,
+          "logarithmic_approximation": {
+            "y_max": 2971.14,
+            "c": 985.7,
+            "k": 0.095778
+          },
+          "logarithmic_r_squared": 0.9249,
+          "parameters": {
+            "y_max": 2971.14,
+            "c": 985.7,
+            "k": 0.095778
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "MaRa TES 1.9.2024 (4.pr 0–10 v: €2,066–€2,268); Duunitori 2024 (kokki €2,706 yksityinen)",
+      "confidence": "high",
+      "notes": "Anniskelu-luokitus nostaa palkkaa.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Waiter",
+      "name_fi": "Tarjoilija",
+      "name_sv": "Servitör",
+      "sector": "Retail & Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1950.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 39,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 1575.0,
+      "income_growth_per_year": 0.016404,
+      "average_gross_monthly": 2333.33,
+      "total_growth_percent": 38.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 1950.0
+            },
+            {
+              "age": 21,
+              "gross_monthly": 2050.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 2200.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2700.0
+            }
+          ],
+          "ceiling_age": 39,
+          "ceiling_income": 2700.0,
+          "logarithmic_approximation": {
+            "y_max": 2748.69,
+            "c": 827.19,
+            "k": 0.093779
+          },
+          "logarithmic_r_squared": 0.9806,
+          "parameters": {
+            "y_max": 2748.69,
+            "c": 827.19,
+            "k": 0.093779
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "MaRa TES 1.9.2024; Duunitori 2024 (tarjoilija €2,636 yksityinen)",
+      "confidence": "high",
+      "notes": "Perustaulukko + ilta-/viikonloppulisät.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Cleaner",
+      "name_fi": "Siivooja",
+      "name_sv": "Städare",
+      "sector": "Retail & Services",
+      "isco_08": "9112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1900.0,
+      "income_at_peak": 2400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 1443.56,
+      "income_growth_per_year": 0.009388,
+      "average_gross_monthly": 2138.6,
+      "total_growth_percent": 26.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1948.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2076.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2230.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2353.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2208.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2021.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7834.83,
+            "alpha": 2.2261,
+            "beta": 1.7795,
+            "baseline": 1900.05,
+            "span": 45
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Kiinteistöpalvelualan TES (PAM); Duunitori 2024 (siivooja €2,168 yksityinen)",
+      "confidence": "medium",
+      "notes": "Mediaani Suomessa ~€1,900–2,000. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Security Guard",
+      "name_fi": "Vartija",
+      "name_sv": "Väktare",
+      "sector": "Retail & Services",
+      "isco_08": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 2100.0,
+      "income_at_peak": 2900.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 1602.37,
+      "income_growth_per_year": 0.007535,
+      "average_gross_monthly": 2484.29,
+      "total_growth_percent": 38.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 2205.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 2310.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 2415.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 2625.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2835.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2116.15,
+            "b": 19.3758
+          },
+          "r_squared": 0.9912
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.5
+      },
+      "data_source": "Vartiointialan TES 1.6.2024 (PAM); Duunitori 2024 (vartija €2,630 yksityinen)",
+      "confidence": "high",
+      "notes": "Yölisät +30 %, viikonloppulisät, päivystyslisät tuovat lisää.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Hairdresser",
+      "name_fi": "Parturi-kampaaja",
+      "name_sv": "Frisör",
+      "sector": "Retail & Services",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 1700.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 1700.0,
+      "income_when_retired": 1100.0,
+      "income_growth_per_year": 0.021251,
+      "average_gross_monthly": 2227.09,
+      "total_growth_percent": 58.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1871.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2205.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2514.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2684.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2665.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2465.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2152.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1842.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 15968.44,
+            "alpha": 1.9548,
+            "beta": 2.0438,
+            "baseline": 1699.94,
+            "span": 45
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hiusalan TES; Tilastokeskus 2024 (mediaani €2,513); Duunitori (€2,471)",
+      "confidence": "medium",
+      "notes": "Yrittäjänä huipputulot voivat olla selvästi korkeammat. [Source uses gamma curve; remapped to BE hump_shaped archetype with smooth bell sampled to pin (starting_salary, peak_salary at peak_age, baseline=starting_salary at retirement_age) — see GAMMA NOTE.]",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Farmer",
+      "name_fi": "Maatalousyrittäjä",
+      "name_sv": "Lantbruksföretagare",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 63,
+      "career_span_years": 38,
+      "income_at_start": 1500.0,
+      "income_at_peak": 2184.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 2184.0,
+      "income_when_retired": 1100.0,
+      "income_growth_per_year": 0.009936,
+      "average_gross_monthly": 1829.14,
+      "total_growth_percent": 45.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1590.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1680.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1770.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2130.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2184.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 1500.0,
+            "b": 18.0
+          },
+          "r_squared": 1.0
+        },
+        "currency": "EUR",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Luonnonvarakeskus (Luke) 2023–2024 (yritystulo ~€21,000–25,000/v ≈ €1,750–€2,100/kk työtuntiansion vastineena)",
+      "confidence": "low",
+      "notes": "Not a salaried wage; this is operating-profit equivalent. Hourly equivalent often only €4–8. Maatalousyrittäjien eläke (MYEL) erillinen.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

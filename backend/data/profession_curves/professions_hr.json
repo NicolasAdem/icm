@@ -1,0 +1,6123 @@
+{
+  "$schema": "icm_professions_hr/v2.0",
+  "metadata": {
+    "title": "ICM Croatian Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 66 Croatian professions, designed for the Intertemporal Capital Model simulation engine. Schema is interoperable with the Austrian, Belgian, and German datasets.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "EUR",
+    "country": "HR",
+    "country_name": "Croatia",
+    "generated_date": "2026-05-11",
+    "generator": "convert_profession_income_hr.py",
+    "total_professions": 66,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross monthly salary before personal income tax (porez na dohodak), after employer social contributions. Self-employed: gross professional income (bruto dohodak) after operating expenses, before PIT and mandatory contributions, divided by 12.",
+    "data_sources": [
+      "Državni zavod za statistiku (DZS) — RAD-2025 series",
+      "Hrvatski zavod za mirovinsko osiguranje (HZMO) — pension scheme data",
+      "Hrvatski zavod za zapošljavanje (HZZ) — labour market signals",
+      "Eurostat / Eurofound / OECD Reviews of Croatia 2025",
+      "MojaPlaca.hr (Paylab) salary surveys",
+      "ERI SalaryExpert / Glassdoor / Worldsalaries.com / Adorio.hr",
+      "Hrvatska gospodarska komora (HGK) sectoral wage data",
+      "Hrvatska obrtnička komora — trades wage surveys",
+      "Hrvatska liječnička komora / Hrvatski liječnički sindikat",
+      "Hrvatska ljekarnička komora",
+      "Hrvatska komora dentalne medicine",
+      "Hrvatska odvjetnička komora",
+      "Hrvatska javnobilježnička komora",
+      "Hrvatska komora arhitekata / inženjera građevinarstva / strojarstva / elektrotehnike",
+      "OECD Education at a Glance 2025 (teacher pay)",
+      "Eurydice (education sector)",
+      "Council of Europe CEPEJ 2024 (judicial salaries)",
+      "EPSU collective bargaining database (firefighters)",
+      "HUP — Hrvatska udruga poslodavaca (tourism wages 2025)",
+      "Croatia Week (highest-paid roles, trades shortages)",
+      "Total Croatia News (tourism wages)",
+      "Levels.fyi (IT compensation)"
+    ]
+  },
+  "croatian_parameters": {
+    "currency_adoption": {
+      "euro_adopted_date": "2023-01-01",
+      "fixed_conversion_rate_hrk_per_eur": 7.5345,
+      "note": "All historical HRK figures converted at the irrevocably fixed rate. Reference year for the dataset is 2024-2025."
+    },
+    "indexation": {
+      "mechanism": "valorisation_index",
+      "description": "Pensions in payment are indexed twice a year (1 January and 1 July) using a Swiss-style formula: 70% CPI + 30% gross-wage growth, or vice versa, whichever is higher. Wages rise via sectoral collective bargaining and market forces; civil-service base (osnovica) is renegotiated periodically.",
+      "note": "Curves are stated in nominal 2024-2025 EUR. For forward projection, apply national wage growth (gross wages rose ~14% in 2024 vs 2023 per DZS) plus sector-specific factors."
+    },
+    "retirement": {
+      "statutory_pension_age_men_2025": 65,
+      "statutory_pension_age_women_2025": 63.75,
+      "statutory_pension_age_target_2030": 65,
+      "statutory_pension_age_target_2038": 67,
+      "early_retirement_age_men_2025": 60,
+      "early_retirement_age_women_2025": 58.75,
+      "early_retirement_penalty_per_month": 0.002,
+      "early_retirement_max_penalty": 0.12,
+      "long_service_pension_age": 60,
+      "long_service_qualifying_years": 41,
+      "beneficial_pension_scheme": "staž osiguranja s povećanim trajanjem (12/14, 12/15, 12/16, 12/18). Lowers effective retirement by 1 year per 3-6 actual years worked, depending on degree.",
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement, accounting for beneficial pension schemes and physical-trade early exit."
+    },
+    "minimum_wage": {
+      "gross_monthly_2025_eur": 970,
+      "gross_monthly_2026_eur": 1050,
+      "note": "Statutory minimum gross wage (najniža plaća) per Government Decree."
+    },
+    "national_wage_anchors": {
+      "average_gross_monthly_eur_2025": 2002,
+      "median_gross_monthly_eur_nov_2025": 1744,
+      "highest_paying_sector": "Air transport / Programming and broadcasting",
+      "lowest_paying_sector": "Manufacture of wearing apparel",
+      "source": "DZS RAD-2025 series"
+    },
+    "pension_pillars": {
+      "pillar_1_payg_rate": 0.15,
+      "pillar_2_capitalised_rate": 0.05,
+      "total_employee_pension_contribution": 0.2,
+      "health_insurance_employer_rate": 0.165,
+      "personal_allowance_monthly_eur_2025": 600,
+      "income_tax_lower_band": 0.15,
+      "income_tax_upper_band": 0.3,
+      "note": "Pillar 1 (PAYG) and Pillar 2 (mandatory individual capitalised) are deducted from the employee's gross. Health insurance is a separate employer-side levy. Surtax (prirez) was abolished in 2024 in favour of broader income-tax bands set by municipality."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "thirteenth_month_note": "Croatia has no statutory 13th-month or universal holiday-pay multiplier. Some collective agreements provide a božićnica (Christmas bonus), uskrsnica (Easter bonus) and regres (vacation allowance), each typically a few hundred euros and tax-favoured up to set limits, but they are NOT included in the gross_monthly figures here."
+    },
+    "regional_wage_multipliers": {
+      "city_of_zagreb": 1.19,
+      "istria_primorje": 1.05,
+      "dalmatia_coastal": 1.0,
+      "central_croatia": 0.92,
+      "slavonia": 0.86,
+      "note": "Approximate multipliers vs. national average gross wage. Source: DZS county-level wage data Q3 2025 (Zagreb €2,376; Virovitica-Podravina €1,728)."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to a plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "GP doctor, dentist, accountant, banker, chef, civil engineer, hairdresser, hotel manager"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "(Not used in HR dataset.)"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start, steep mid-career rise, peak at 40-55, gradual decline. Common for self-employed and high-skill specialists.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Specialist doctor, software developer, data analyst, financial analyst, ship captain"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Plumber, electrician, mason, welder, fisherman, forestry worker, professional footballer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of Croatian public-sector pay (osnovica × koeficijent + 0.5%/yr capped at 20%).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Nurse, teacher, university professor, judge, police, firefighter, military, public administrator"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant EUR/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "(Not used in HR dataset.)"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "General Practitioner Doctor",
+      "name_hr": "Liječnik opće prakse / obiteljski liječnik",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 1900.0,
+      "income_at_peak": 4200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.02773,
+      "average_gross_monthly": 3642.9,
+      "total_growth_percent": 121.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2988.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3457.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3731.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3926.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4077.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4117.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4033.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4090.54,
+            "c": 2158.18,
+            "k": 0.146175
+          },
+          "r_squared": 0.9879
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatski liječnički sindikat collective agreements 2022-2024; HZJZ",
+      "confidence": "medium",
+      "notes": "Long medical education (6 yrs + 1 yr internship + license) means late entry. Public-sector pay is coefficient-driven and fairly flat; private GPs and concession-holders earn more. Brain drain to Germany/Austria/Ireland keeps starting salaries rising. Doctors' 2022-2024 collective agreements significantly increased pay. Many doctors continue working past 65 in private practice.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Specialist Doctor",
+      "name_hr": "Liječnik specijalist",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 31,
+      "age_of_retirement": 67,
+      "career_span_years": 36,
+      "income_at_start": 2800.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6300.0,
+      "income_when_retired": 772.68,
+      "income_growth_per_year": 0.062002,
+      "average_gross_monthly": 5628.44,
+      "total_growth_percent": 132.1,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 31,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3748.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5555.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6420.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6333.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 6300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 10500.92,
+            "shape": 1.2485,
+            "scale": 18.1905,
+            "baseline": 2732.23
+          },
+          "r_squared": 0.9825
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatski liječnički sindikat 2024; public hospital salary plates",
+      "confidence": "medium",
+      "notes": "Specialisation adds 4-6 years of residency. Top public-sector earners in Croatia are hospital specialists (top published gross plates exceeded €11,000/month in 2024 due to overtime, on-call duty, and complexity coefficients). Heavy on-call (dežurstvo) earnings push peak high. Surgeons and anaesthesiologists at the top end of the range.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Nurse",
+      "name_hr": "Medicinska sestra / medicinski tehničar",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 63,
+      "career_span_years": 42,
+      "income_at_start": 1250.0,
+      "income_at_peak": 1950.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 1072.5,
+      "income_growth_per_year": 0.013165,
+      "average_gross_monthly": 1661.9,
+      "total_growth_percent": 56.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1250.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1250.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1919.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 1250.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1250.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1950.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1919.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 1900.0
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 1950.0,
+          "logarithmic_approximation": {
+            "y_max": 2178.52,
+            "c": 1000.83,
+            "k": 0.036913
+          },
+          "logarithmic_r_squared": 0.9552,
+          "parameters": {
+            "y_max": 2178.52,
+            "c": 1000.83,
+            "k": 0.036913
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kolektivni ugovor za djelatnost zdravstva i zdravstvenog osiguranja; MojaPlaca.hr",
+      "confidence": "high",
+      "notes": "Public-hospital pay driven by job-complexity coefficient + 0.5%/year-of-service. Shift work, weekends and night work add allowances. Heavy emigration to Germany/Austria; chronic shortage. Some categories (ICU, operating-theatre nurses) qualify for limited beneficial-staff status, allowing earlier retirement around 60-62.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Dentist",
+      "name_hr": "Doktor dentalne medicine / stomatolog",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 1700.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 1163.13,
+      "income_growth_per_year": 0.039706,
+      "average_gross_monthly": 3877.1,
+      "total_growth_percent": 164.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3240.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3761.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4083.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4316.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4412.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4324.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4235.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4342.92,
+            "c": 2639.34,
+            "k": 0.167208
+          },
+          "r_squared": 0.9857
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska komora dentalne medicine; ERI SalaryExpert",
+      "confidence": "medium",
+      "notes": "Most dentists work in private practice (concession or pure private). Dental tourism (especially Istria, Zagreb, Split) raises top-end income. Public salaries are coefficient-driven; private earnings much higher. Peak earlier than GPs because of practice ownership.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "name_hr": "Magistar farmacije / ljekarnik",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1700.0,
+      "income_at_peak": 2900.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2750.0,
+      "income_when_retired": 858.54,
+      "income_growth_per_year": 0.021593,
+      "average_gross_monthly": 2609.44,
+      "total_growth_percent": 70.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2360.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2583.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2721.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2821.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2750.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2830.04,
+            "c": 1128.46,
+            "k": 0.167906
+          },
+          "r_squared": 0.9842
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska ljekarnička komora; salary surveys 2024",
+      "confidence": "medium",
+      "notes": "5-year integrated MPharm. Chain pharmacies (Salvus, BENU) pay better than independents. Pharmaceutical-industry positions (Pliva, JGL, Belupo) pay above retail pharmacy.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "name_hr": "Fizioterapeut",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1150.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 1850.0,
+      "income_when_retired": 686.0,
+      "income_growth_per_year": 0.018094,
+      "average_gross_monthly": 1715.0,
+      "total_growth_percent": 65.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1150.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1459.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1639.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1738.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1806.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1858.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1883.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1867.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1850.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1874.61,
+            "c": 705.64,
+            "k": 0.14411
+          },
+          "r_squared": 0.9892
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; ERI SalaryExpert; Adorio.hr",
+      "confidence": "medium",
+      "notes": "3-year bachelor common entry. Public hospitals follow standard health-sector coefficient. Private clinics and sports physio (especially in Zagreb and on the coast) earn more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Primary School Teacher",
+      "name_hr": "Učitelj/učiteljica razredne nastave",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1450.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 1045.0,
+      "income_growth_per_year": 0.007536,
+      "average_gross_monthly": 1710.0,
+      "total_growth_percent": 31.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1850.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1850.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1900.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 1900.0,
+          "logarithmic_approximation": {
+            "y_max": 2004.94,
+            "c": 570.85,
+            "k": 0.044172
+          },
+          "logarithmic_r_squared": 0.9884,
+          "parameters": {
+            "y_max": 2004.94,
+            "c": 570.85,
+            "k": 0.044172
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kolektivni ugovor za zaposlenike u osnovnoškolskim ustanovama; OECD EAG 2025; Eurydice",
+      "confidence": "high",
+      "notes": "Civil servant. Pay = osnovica × coefficient + 0.5%/year (max 20%). Top-of-scale to start ratio is only ~1.19 (OECD EAG 2025: one of the lowest in OECD). 5-year integrated MA in primary education is the standard credential. Mentor and advisor titles add small percentage bonuses.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Secondary School Teacher",
+      "name_hr": "Profesor srednje škole / nastavnik",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1500.0,
+      "income_at_peak": 2000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2000.0,
+      "income_when_retired": 1073.17,
+      "income_growth_per_year": 0.008253,
+      "average_gross_monthly": 1787.78,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 1500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1600.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1820.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1820.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1950.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 2000.0,
+          "logarithmic_approximation": {
+            "y_max": 2635.02,
+            "c": 1125.38,
+            "k": 0.015147
+          },
+          "logarithmic_r_squared": 0.9724,
+          "parameters": {
+            "y_max": 2635.02,
+            "c": 1125.38,
+            "k": 0.015147
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kolektivni ugovor srednjih škola; OECD EAG 2025; Eurydice",
+      "confidence": "high",
+      "notes": "Same coefficient mechanism as primary teachers, slightly higher coefficient for full subject-teaching qualifications. Gymnasium vs vocational school pay similar. Vocational-school teachers in technical fields often supplement with private-sector consulting.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Kindergarten Teacher",
+      "name_hr": "Odgojitelj/odgojiteljica predškolske djece",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1300.0,
+      "income_at_peak": 1750.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 1750.0,
+      "income_when_retired": 962.5,
+      "income_growth_per_year": 0.009048,
+      "average_gross_monthly": 1571.0,
+      "total_growth_percent": 34.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1680.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1680.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1750.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1680.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1680.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1750.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 1750.0,
+          "logarithmic_approximation": {
+            "y_max": 1886.19,
+            "c": 623.04,
+            "k": 0.040371
+          },
+          "logarithmic_r_squared": 0.9692,
+          "parameters": {
+            "y_max": 1886.19,
+            "c": 623.04,
+            "k": 0.040371
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Granski kolektivni ugovor za predškolski odgoj; MojaPlaca.hr",
+      "confidence": "medium",
+      "notes": "Pre-primary teachers (odgojitelji) are NOT formal civil servants but are paid through municipal collective agreements that broadly mirror civil-service progression. City of Zagreb pays slightly above national average. 3-year bachelor degree minimum.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "University Professor",
+      "name_hr": "Sveučilišni profesor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 1700.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 1988.05,
+      "income_growth_per_year": 0.025455,
+      "average_gross_monthly": 2832.9,
+      "total_growth_percent": 123.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3729.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2900.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 3500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 3800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3729.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 3700.0
+            }
+          ],
+          "ceiling_age": 67,
+          "ceiling_income": 3800.0,
+          "logarithmic_approximation": {
+            "y_max": 5723.14,
+            "c": 4149.85,
+            "k": 0.020481
+          },
+          "logarithmic_r_squared": 0.9702,
+          "parameters": {
+            "y_max": 5723.14,
+            "c": 4149.85,
+            "k": 0.020481
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Pravilnik o znanstvenim i nastavnim zvanjima; Sveučilište u Zagrebu salary scales",
+      "confidence": "high",
+      "notes": "Habilitation-style ranks (asistent → docent → izvanredni → redoviti → redoviti u trajnom zvanju) drive sharp step increases. Many professors continue with emeritus status and external consulting after 67.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Police Officer",
+      "name_hr": "Policajac / policijski službenik",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 1500.0,
+      "income_at_peak": 2400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2350.0,
+      "income_when_retired": 1379.12,
+      "income_growth_per_year": 0.016928,
+      "average_gross_monthly": 2002.78,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2375.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2350.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 1500.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2150.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2150.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2375.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2350.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 2400.0,
+          "logarithmic_approximation": {
+            "y_max": 2752.92,
+            "c": 1331.17,
+            "k": 0.037324
+          },
+          "logarithmic_r_squared": 0.96,
+          "parameters": {
+            "y_max": 2752.92,
+            "c": 1331.17,
+            "k": 0.037324
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Uredba o nazivima radnih mjesta i koeficijentima u državnoj službi; MUP collective agreements",
+      "confidence": "high",
+      "notes": "Operational police benefit from 'staž s povećanim trajanjem' (12 months counted as 14-16). Special early retirement for active uniformed service is common at age 55-60. Add-ons for night work, hazardous duty, special units (Lučko, antiterrorism).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Firefighter",
+      "name_hr": "Vatrogasac (profesionalni)",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 57,
+      "career_span_years": 35,
+      "income_at_start": 1450.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 2150.0,
+      "income_when_retired": 1164.39,
+      "income_growth_per_year": 0.016164,
+      "average_gross_monthly": 1905.0,
+      "total_growth_percent": 51.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2189.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2161.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 2150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1850.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1850.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2100.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 2200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2189.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2161.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 2150.0
+            }
+          ],
+          "ceiling_age": 57,
+          "ceiling_income": 2200.0,
+          "logarithmic_approximation": {
+            "y_max": 2533.96,
+            "c": 1145.55,
+            "k": 0.037174
+          },
+          "logarithmic_r_squared": 0.9489,
+          "parameters": {
+            "y_max": 2533.96,
+            "c": 1145.55,
+            "k": 0.037174
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zakon o vatrogastvu; Hrvatska vatrogasna zajednica; EPSU collective bargaining 2024",
+      "confidence": "high",
+      "notes": "Beneficial pension scheme: each 12 months of operational firefighting credited as 16 months. New 2024 collective agreement raised base coefficients in Zagreb and other JLS. Effective retirement around 55-58 is typical. Heavy summer wildfire season on the coast adds overtime.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Military Officer",
+      "name_hr": "Časnik Hrvatske vojske",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 55,
+      "career_span_years": 32,
+      "income_at_start": 1700.0,
+      "income_at_peak": 3000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 1451.71,
+      "income_growth_per_year": 0.021259,
+      "average_gross_monthly": 2312.5,
+      "total_growth_percent": 76.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1700.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 3000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 3000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 3000.0,
+          "logarithmic_approximation": {
+            "y_max": 6000.0,
+            "c": 4394.34,
+            "k": 0.012395
+          },
+          "logarithmic_r_squared": 0.96,
+          "parameters": {
+            "y_max": 6000.0,
+            "c": 4394.34,
+            "k": 0.012395
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zakon o službi u OS RH; MORH salary tables",
+      "confidence": "high",
+      "notes": "Beneficial pension: every 12 months counts as 14-18. Mandatory retirement ages fixed by rank (typically 53-60). NATO and KFOR/UN deployments add deployment allowances. War-veteran pension supplements possible.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Judge",
+      "name_hr": "Sudac",
+      "sector": "Public Sector",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 32,
+      "age_of_retirement": 70,
+      "career_span_years": 38,
+      "income_at_start": 2700.0,
+      "income_at_peak": 4800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4700.0,
+      "income_when_retired": 2400.0,
+      "income_growth_per_year": 0.020761,
+      "average_gross_monthly": 3805.56,
+      "total_growth_percent": 77.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 4700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 32,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 2700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 3300.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4750.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 4700.0
+            }
+          ],
+          "ceiling_age": 70,
+          "ceiling_income": 4800.0,
+          "logarithmic_approximation": {
+            "y_max": 7062.47,
+            "c": 4488.37,
+            "k": 0.019178
+          },
+          "logarithmic_r_squared": 0.9427,
+          "parameters": {
+            "y_max": 7062.47,
+            "c": 4488.37,
+            "k": 0.019178
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zakon o plaćama sudaca i drugih pravosudnih dužnosnika; CEPEJ 2024 report",
+      "confidence": "high",
+      "notes": "Per Judges' Salary Act: salary = base × coefficient × (1 + 0.005 × years_of_service, max 20%). 2021 EU comparison: starting gross ~€29,020/year, ratio to national average ~1.9 (in line with EU median). Mandatory retirement at 70.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Public Administrator",
+      "name_hr": "Državni / javni službenik (administrator)",
+      "sector": "Public Sector",
+      "isco_08": "3343",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1400.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 1210.0,
+      "income_growth_per_year": 0.014687,
+      "average_gross_monthly": 1800.0,
+      "total_growth_percent": 57.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 1400.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1400.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1550.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1750.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 2200.0,
+          "logarithmic_approximation": {
+            "y_max": 4400.0,
+            "c": 3034.85,
+            "k": 0.008546
+          },
+          "logarithmic_r_squared": 0.9533,
+          "parameters": {
+            "y_max": 4400.0,
+            "c": 3034.85,
+            "k": 0.008546
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Uredba o klasifikaciji radnih mjesta u državnoj službi; MojaPlaca.hr",
+      "confidence": "high",
+      "notes": "State/civil service; coefficient-driven. February 2025 collective-agreement update raised base by 3% + another 3% in September. 50% night-work uplift, retirement severance 2.5x base. Significantly compressed pay scale.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Software Developer",
+      "name_hr": "Programer / softverski inženjer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 1700.0,
+      "income_at_peak": 5200.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 717.74,
+      "income_growth_per_year": 0.149991,
+      "average_gross_monthly": 4588.0,
+      "total_growth_percent": 205.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 3852.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5147.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5018.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4917.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4846.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 8272.35,
+            "shape": 0.4106,
+            "scale": 42.0549,
+            "baseline": 1422.36
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Levels.fyi; MojaPlaca.hr; Adorio.hr; Glassdoor; Croatian IT salary surveys 2024",
+      "confidence": "medium",
+      "notes": "IT is highest-paying private sector. Levels.fyi: avg total comp €33.5k; top firms (Microblink, Infobip, Rimac, Span, Five) up to €60k+ gross. Junior-to-senior in 5-7 years. Brain drain to Germany/Ireland; many work remotely for foreign employers via paušalni obrt or doo. Many leave the field by 50 (move to management or lifestyle change).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "IT Support Technician",
+      "name_hr": "IT tehnička podrška",
+      "sector": "Engineering & Tech",
+      "isco_08": "3512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 63,
+      "career_span_years": 42,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 837.76,
+      "income_growth_per_year": 0.030922,
+      "average_gross_monthly": 2364.8,
+      "total_growth_percent": 107.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2301.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2478.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2603.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2644.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2589.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2533.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2597.3,
+            "c": 1294.49,
+            "k": 0.184052
+          },
+          "r_squared": 0.9781
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Adorio.hr",
+      "confidence": "medium",
+      "notes": "Often vocational-school entry (3-year IT technician). Wide range; senior sysadmins/cloud admins at upper end. MojaPlaca: 80% of IT support specialists earn €1,400–€3,700 gross.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Data Analyst",
+      "name_hr": "Analitičar podataka",
+      "sector": "Engineering & Tech",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 1700.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 756.89,
+      "income_growth_per_year": 0.176144,
+      "average_gross_monthly": 3902.0,
+      "total_growth_percent": 164.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2443.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4398.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4314.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4253.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4212.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 7203.19,
+            "shape": 0.4842,
+            "scale": 35.1804,
+            "baseline": 1490.85
+          },
+          "r_squared": 0.9559
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Glassdoor Croatia; Levels.fyi",
+      "confidence": "medium",
+      "notes": "Banking and telecom (Erste, RBA, Hrvatski Telekom, A1) heavy users. Steeper progression than support roles; ML/AI specialists at top end. ERI: €47.5k gross/yr average.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Network Engineer",
+      "name_hr": "Mrežni inženjer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2523",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 1600.0,
+      "income_at_peak": 3800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3600.0,
+      "income_when_retired": 776.8,
+      "income_growth_per_year": 0.040101,
+      "average_gross_monthly": 3250.5,
+      "total_growth_percent": 137.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2371.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3059.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3628.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3741.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3682.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3624.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3690.47,
+            "c": 2045.48,
+            "k": 0.18396
+          },
+          "r_squared": 0.9876
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Adorio.hr; Cisco-certified salary surveys",
+      "confidence": "medium",
+      "notes": "Telecom operators (HT, A1, Telemach), financial sector, datacenters. Cisco/Juniper certifications drive premia. Less sharp peak than software dev.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Civil Engineer",
+      "name_hr": "Građevinski inženjer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1700.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3500.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.030364,
+      "average_gross_monthly": 3130.5,
+      "total_growth_percent": 117.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2121.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2881.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3208.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3419.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3576.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3633.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3567.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3606.8,
+            "c": 1839.48,
+            "k": 0.154667
+          },
+          "r_squared": 0.9887
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska komora inženjera građevinarstva; ERI SalaryExpert",
+      "confidence": "medium",
+      "notes": "EU funds (NRRP, cohesion) drive demand; Pelješac bridge, post-earthquake reconstruction (Zagreb 2020, Petrinja 2020). Licensed engineers (ovlašteni inženjer) command premium; many own consultancies/projektni biroi.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Mechanical Engineer",
+      "name_hr": "Strojarski inženjer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1650.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3300.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.029345,
+      "average_gross_monthly": 2970.1,
+      "total_growth_percent": 112.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2039.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2742.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3045.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3240.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3385.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3433.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3367.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3406.51,
+            "c": 1695.77,
+            "k": 0.156584
+          },
+          "r_squared": 0.9878
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska komora inženjera strojarstva",
+      "confidence": "medium",
+      "notes": "Automotive (Rimac), defense (HS Produkt), shipbuilding (Brodosplit, Uljanik successors), HVAC (Klima Oprema). Strong demand; relatively flat senior pay vs. IT due to less brain drain pressure.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Electrical Engineer",
+      "name_hr": "Elektrotehnički inženjer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1700.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3500.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.030364,
+      "average_gross_monthly": 3130.5,
+      "total_growth_percent": 117.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2121.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2881.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3208.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3419.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3576.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3633.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3567.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3606.8,
+            "c": 1839.48,
+            "k": 0.154667
+          },
+          "r_squared": 0.9887
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska komora inženjera elektrotehnike",
+      "confidence": "medium",
+      "notes": "HEP (electricity utility), Končar, telecoms. Power-systems engineers heavily in demand. Worldsalaries/MojaPlaca: senior €2,000-2,300 gross/month, top-end above €3,500.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Architect",
+      "name_hr": "Arhitekt",
+      "sector": "Engineering & Tech",
+      "isco_08": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1500.0,
+      "income_at_peak": 3200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 816.97,
+      "income_growth_per_year": 0.030771,
+      "average_gross_monthly": 2791.33,
+      "total_growth_percent": 113.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2435.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2751.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2947.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3089.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3133.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3067.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3106.92,
+            "c": 1604.01,
+            "k": 0.166214
+          },
+          "r_squared": 0.9856
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hrvatska komora arhitekata; MojaPlaca.hr; ERI SalaryExpert",
+      "confidence": "medium",
+      "notes": "5-year integrated programme. Self-employment (vlastiti biro) common. Coastal-tourism construction boom and reconstruction work drive demand. Licensed architect (ovlašteni arhitekt) status required for most stamps.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Plumber",
+      "name_hr": "Vodoinstalater",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2000.0,
+      "income_when_retired": 520.47,
+      "income_growth_per_year": 0.027018,
+      "average_gross_monthly": 1734.9,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1142.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1354.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1565.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1777.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1988.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2141.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2082.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1614.59,
+            "alpha": 0.8244,
+            "beta": 0.1,
+            "baseline": 1090.07,
+            "span": 43
+          },
+          "r_squared": 0.9568
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora; Croatia Week (trades shortages)",
+      "confidence": "medium",
+      "notes": "HZZ shortage occupation (Pannonian, Adriatic, Zagreb regions). Many self-employed via obrt. Coastal high-season earnings substantially above national average. Physical wear after 50; long-service pension at 60+41yrs common.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Electrician",
+      "name_hr": "Elektroinstalater",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 1150.0,
+      "income_at_peak": 2400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2150.0,
+      "income_when_retired": 560.19,
+      "income_growth_per_year": 0.028701,
+      "average_gross_monthly": 1867.3,
+      "total_growth_percent": 108.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1150.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1198.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1438.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1679.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1919.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2160.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2326.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2253.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1818.86,
+            "alpha": 0.8077,
+            "beta": 0.1,
+            "baseline": 1133.42,
+            "span": 43
+          },
+          "r_squared": 0.9558
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora",
+      "confidence": "medium",
+      "notes": "MojaPlaca: 80% of electricians €975–€2,284 net (~€1,400-€3,200 gross). HZZ shortage occupation. Solar-PV boom + EU funds driving renewables work. Master craftsman (majstor) status increases earnings.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Carpenter",
+      "name_hr": "Tesar / stolar",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 1050.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1700.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.023072,
+      "average_gross_monthly": 1532.2,
+      "total_growth_percent": 81.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1050.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1083.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1246.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1410.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1573.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1737.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1841.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1782.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1215.88,
+            "alpha": 0.7756,
+            "beta": 0.1,
+            "baseline": 1031.65,
+            "span": 43
+          },
+          "r_squared": 0.9532
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora",
+      "confidence": "medium",
+      "notes": "Croatia Week (2025): carpenter range €905–€1,590 net. Construction-phase carpenters (tesari) and joiners (stolari) treated together. HZZ shortage occupation. Construction sector counts as beneficial-staff trade in some hazardous roles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Mason / Bricklayer",
+      "name_hr": "Zidar",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 1050.0,
+      "income_at_peak": 1850.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 1500.0,
+      "income_when_retired": 529.76,
+      "income_growth_per_year": 0.024932,
+      "average_gross_monthly": 1505.0,
+      "total_growth_percent": 76.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1050.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1085.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1259.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1433.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1607.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1780.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1792.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1694.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 12068.47,
+            "alpha": 2.665,
+            "beta": 1.7629,
+            "baseline": 1211.15,
+            "span": 41
+          },
+          "r_squared": 0.8345
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Granski kolektivni ugovor za graditeljstvo",
+      "confidence": "medium",
+      "notes": "Major shortage post-2020 earthquakes (Zagreb, Petrinja). Heavy reliance on imported labour from BiH and third countries. Construction trade qualifies for beneficial pension (12 months → 14 months) for most physical roles. Effective retirement around 60 due to physical strain.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Welder",
+      "name_hr": "Zavarivač",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 606.7,
+      "income_growth_per_year": 0.028114,
+      "average_gross_monthly": 1766.67,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1320.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1540.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1760.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1980.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1499.21,
+            "alpha": 0.7483,
+            "beta": 0.1,
+            "baseline": 1075.83,
+            "span": 40
+          },
+          "r_squared": 0.9292
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; shipbuilding and metal sector wage data",
+      "confidence": "medium",
+      "notes": "Shipbuilding, metallurgy, oil/gas. Heavy beneficial-staff coverage in shipyards and foundries (12 months → 15-16 months). Certified TIG/MIG welders earn premium. Many work abroad (Germany, Norway, Netherlands).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Auto Mechanic",
+      "name_hr": "Automehaničar",
+      "sector": "Construction & Trades",
+      "isco_08": "7231",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1950.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1850.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.022264,
+      "average_gross_monthly": 1601.5,
+      "total_growth_percent": 77.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1133.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1296.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1460.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1623.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1787.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1922.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1894.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 1850.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1304.5,
+            "alpha": 0.8758,
+            "beta": 0.1,
+            "baseline": 1103.17,
+            "span": 44
+          },
+          "r_squared": 0.9599
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora",
+      "confidence": "medium",
+      "notes": "Adorio.hr: avg net €1,170 (~€1,650 gross). HZZ shortage occupation. Brand-authorised dealerships (Mercedes, Porsche Inter Auto, Auto Hrvatska) pay better than independent shops. Senior diagnostic technicians the top earners.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Painter / Decorator",
+      "name_hr": "Soboslikar / ličilac",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 1000.0,
+      "income_at_peak": 1700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1500.0,
+      "income_when_retired": 516.12,
+      "income_growth_per_year": 0.020618,
+      "average_gross_monthly": 1390.4,
+      "total_growth_percent": 70.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1027.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1162.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1296.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1431.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1565.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1641.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1582.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 978.57,
+            "alpha": 0.7316,
+            "beta": 0.1,
+            "baseline": 976.01,
+            "span": 43
+          },
+          "r_squared": 0.9481
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; construction sector data",
+      "confidence": "medium",
+      "notes": "Often self-employed (obrt); cash-economy element underreported. Construction shortage occupation. Effective retirement around 62 for physical reasons.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Waiter",
+      "name_hr": "Konobar",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 63,
+      "career_span_years": 44,
+      "income_at_start": 950.0,
+      "income_at_peak": 1700.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 1500.0,
+      "income_when_retired": 533.27,
+      "income_growth_per_year": 0.028098,
+      "average_gross_monthly": 1400.4,
+      "total_growth_percent": 78.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 950.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 986.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1164.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1343.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1521.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1657.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1613.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1570.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 1500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4467.6,
+            "alpha": 1.9236,
+            "beta": 1.1929,
+            "baseline": 1134.1,
+            "span": 44
+          },
+          "r_squared": 0.7047
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; HUP tourism data 2025; Total Croatia News tourism wages",
+      "confidence": "medium",
+      "notes": "Heavy seasonality: coastal high-season (June-Sept) earnings can double winter levels. Tips not formally captured in salary data — actual income in Dubrovnik/Hvar/Rovinj substantially higher. HZZ shortage occupation; growing reliance on Filipino, Nepali, Indian workers.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Chef / Cook",
+      "name_hr": "Kuhar",
+      "sector": "Services",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2200.0,
+      "income_when_retired": 798.12,
+      "income_growth_per_year": 0.031698,
+      "average_gross_monthly": 2095.9,
+      "total_growth_percent": 118.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1815.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2057.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2206.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2315.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2344.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2289.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2233.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2299.36,
+            "c": 1200.91,
+            "k": 0.178429
+          },
+          "r_squared": 0.9749
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Total Croatia News; restaurant sector surveys",
+      "confidence": "medium",
+      "notes": "Wide spread: line cooks at €1,100-€1,400, head chefs in 4*/5* hotels and Michelin-recommended restaurants €3,000-€5,000+. MojaPlaca: chef gross €1,044–€2,747 net. Chef shortage particularly acute on coast.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Hairdresser",
+      "name_hr": "Frizer",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 950.0,
+      "income_at_peak": 1600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1500.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.020252,
+      "average_gross_monthly": 1410.5,
+      "total_growth_percent": 68.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 950.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1087.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1334.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1440.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1509.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1560.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1575.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1558.63,
+            "c": 588.98,
+            "k": 0.164027
+          },
+          "r_squared": 0.9811
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora",
+      "confidence": "medium",
+      "notes": "Predominantly self-employed (obrt) or small salons. Reported gross often understates true earnings (cash + tips). Salon owners earn well above employed hairdressers.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Beautician",
+      "name_hr": "Kozmetičar",
+      "sector": "Services",
+      "isco_08": "5142",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 950.0,
+      "income_at_peak": 1550.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 1450.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.022502,
+      "average_gross_monthly": 1421.1,
+      "total_growth_percent": 63.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 950.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1293.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1409.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1481.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1533.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1537.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1515.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1493.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1514.54,
+            "c": 566.65,
+            "k": 0.189338
+          },
+          "r_squared": 0.971
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska obrtnička komora",
+      "confidence": "medium",
+      "notes": "Similar profile to hairdressers; mostly self-employed. Coastal wellness/spa demand drives higher earnings in season.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Retail Salesperson",
+      "name_hr": "Prodavač",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 1000.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 1500.0,
+      "income_when_retired": 552.72,
+      "income_growth_per_year": 0.037548,
+      "average_gross_monthly": 1381.8,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1045.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1273.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1512.53,
+            "c": 534.94,
+            "k": 0.174188
+          },
+          "r_squared": 0.9764
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; retail sector collective agreement",
+      "confidence": "medium",
+      "notes": "Floor in minimum wage (€970-€1,050 gross). Major retailers (Konzum, Lidl, Spar, Plodine, Kaufland) pay near minimum, with limited progression. Store managers earn €1,800-€2,400.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Cashier",
+      "name_hr": "Blagajnik",
+      "sector": "Services",
+      "isco_08": "5230",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 970.0,
+      "income_at_peak": 1350.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 1350.0,
+      "income_when_retired": 504.08,
+      "income_growth_per_year": 0.030507,
+      "average_gross_monthly": 1260.2,
+      "total_growth_percent": 39.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 970.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1005.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1177.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1350.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1359.54,
+            "c": 406.21,
+            "k": 0.173946
+          },
+          "r_squared": 0.9763
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; retail sector collective agreement",
+      "confidence": "medium",
+      "notes": "Compressed wage, often at minimum wage. Limited progression. Wikipedia/MoF data: ~50,000 workers received minimum wage in 2025.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Truck Driver",
+      "name_hr": "Vozač kamiona",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2300.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2150.0,
+      "income_when_retired": 693.62,
+      "income_growth_per_year": 0.027541,
+      "average_gross_monthly": 2016.1,
+      "total_growth_percent": 76.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1524.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1930.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2104.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2217.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2256.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2212.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2168.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 2150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2219.8,
+            "c": 898.82,
+            "k": 0.205897
+          },
+          "r_squared": 0.979
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; road haulage sector data",
+      "confidence": "medium",
+      "notes": "International drivers earn premium (per-diem allowances, tax-favoured). Long-haul transport in EU cohort qualifies for partial beneficial-staff status. ERI: avg €17.8k gross/yr (~€2,000/mo with allowances).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Bus Driver",
+      "name_hr": "Vozač autobusa",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 62,
+      "career_span_years": 36,
+      "income_at_start": 1200.0,
+      "income_at_peak": 2000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 1950.0,
+      "income_when_retired": 589.47,
+      "income_growth_per_year": 0.021513,
+      "average_gross_monthly": 1808.56,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 1200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1772.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1873.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1945.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1979.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1958.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1950.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1973.78,
+            "c": 766.42,
+            "k": 0.16224
+          },
+          "r_squared": 0.992
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; ZET, Promet public-transport data",
+      "confidence": "medium",
+      "notes": "Public urban transport (ZET in Zagreb) pays via collective agreement; intercity (Autotrans, Arriva, Čazmatrans) similar. Beneficial-staff coverage (12 months → 14 months) for revenue traffic.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Taxi Driver",
+      "name_hr": "Taksist",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 1700.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.05048,
+      "average_gross_monthly": 1643.75,
+      "total_growth_percent": 63.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1767.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1733.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1773.82,
+            "c": 690.42,
+            "k": 0.217783
+          },
+          "r_squared": 0.9295
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Uber/Bolt market data",
+      "confidence": "low",
+      "notes": "Ride-hailing (Bolt, Uber via local partners) reshaped market. Mostly self-employed / paušalni obrt. Reported income understates; coastal/Zagreb summer earnings significantly higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Ship Captain / Maritime Officer",
+      "name_hr": "Pomorski časnik / kapetan broda",
+      "sector": "Transport",
+      "isco_08": "3152",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 2500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 661.07,
+      "income_growth_per_year": 0.116123,
+      "average_gross_monthly": 6732.5,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7138.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7222.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 12286.33,
+            "shape": 0.1746,
+            "scale": 86.519,
+            "baseline": 0.0
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Croatia Week (highest-paid roles); Pomorski fakultet career data",
+      "confidence": "medium",
+      "notes": "Croatian seafarers heavily employed on foreign-flag merchant fleet (German, Greek, Norwegian operators). Pomorski (seafarer) tax regime: very favourable, near tax-free if 183+ days at sea. Maritime fishing & merchant work qualifies for beneficial-staff scheme. Captain's pay above is rough average; large vessels and tankers pay $8k-15k/month. Effective retirement around 55-60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Farmer",
+      "name_hr": "Poljoprivrednik / OPG",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 67,
+      "career_span_years": 42,
+      "income_at_start": 900.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1400.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.02587,
+      "average_gross_monthly": 1327.5,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1050.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1350.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1458.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1417.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 1400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1483.43,
+            "c": 620.37,
+            "k": 0.100796
+          },
+          "r_squared": 0.9162
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DZS agriculture statistics; APPRRR direct-payment data; MojaPlaca.hr",
+      "confidence": "low",
+      "notes": "OPG (obiteljsko poljoprivredno gospodarstvo) family-farm structure dominant. Large variance: livestock and viticulture in Istria/Slavonia higher; subsistence smallholders much lower. Reported income understated. EU CAP subsidies a major income component (€2,000-€20,000/year typical). Farmer becomes profit-tax payer above €1M turnover. Continue working past statutory age routinely.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Fisherman",
+      "name_hr": "Ribar",
+      "sector": "Agriculture",
+      "isco_08": "6222",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 1600.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.027704,
+      "average_gross_monthly": 1593.0,
+      "total_growth_percent": 72.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1220.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1420.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1620.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1844.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1656.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 1600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1090.61,
+            "alpha": 0.5858,
+            "beta": 0.1218,
+            "baseline": 1052.36,
+            "span": 36
+          },
+          "r_squared": 0.8664
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ministarstvo poljoprivrede - ribarstvo data; MojaPlaca.hr",
+      "confidence": "low",
+      "notes": "Maritime fishing (pomorski ribar) explicitly listed in beneficial-staff scheme: 12 months → 14-15 months. Effective retirement around 55-58. Boat owners/captains do better than crew. Heavy seasonal variation; many also do tourism (charter fishing) on the side.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Forestry Worker",
+      "name_hr": "Šumski radnik",
+      "sector": "Agriculture",
+      "isco_08": "6210",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1850.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1650.0,
+      "income_when_retired": 518.54,
+      "income_growth_per_year": 0.021898,
+      "average_gross_monthly": 1548.67,
+      "total_growth_percent": 68.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1225.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1381.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1538.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1694.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1783.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1717.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1029.68,
+            "alpha": 0.7429,
+            "beta": 0.1,
+            "baseline": 1081.75,
+            "span": 39
+          },
+          "r_squared": 0.9309
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hrvatske šume d.o.o.; MojaPlaca.hr",
+      "confidence": "medium",
+      "notes": "Hrvatske šume d.o.o. (state forestry) is the main employer. Forestry work explicitly in beneficial-staff scheme (12 months → 14-15 months). Effective retirement well below statutory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Hotel Manager",
+      "name_hr": "Voditelj hotela / direktor hotela",
+      "sector": "Services",
+      "isco_08": "1411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 2000.0,
+      "income_at_peak": 4500.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 4200.0,
+      "income_when_retired": 794.15,
+      "income_growth_per_year": 0.04138,
+      "average_gross_monthly": 3891.8,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2902.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3708.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4106.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4373.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4465.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4376.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4288.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4374.59,
+            "c": 2339.91,
+            "k": 0.202756
+          },
+          "r_squared": 0.9824
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; HUP tourism; Total Croatia News",
+      "confidence": "medium",
+      "notes": "Major chains (Valamar, Maistra, Aminess, Plava Laguna, Jadran, Falkensteiner) pay best. Performance bonuses tied to RevPAR. Coastal cluster — heavy seasonal pressure. Senior managers in 5* properties at top of range.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Tour Guide",
+      "name_hr": "Turistički vodič",
+      "sector": "Services",
+      "isco_08": "5113",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 518.7,
+      "income_growth_per_year": 0.040661,
+      "average_gross_monthly": 1772.22,
+      "total_growth_percent": 81.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1975.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1925.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1982.31,
+            "c": 923.9,
+            "k": 0.13367
+          },
+          "r_squared": 0.9368
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska turistička zajednica",
+      "confidence": "low",
+      "notes": "Annualised — actual reality is intense seasonal earnings (June-Oct €3,000-€5,000/month) with low/zero winter income. Self-employed as obrt or paušalni obrt. License required (državni ispit). Most concentrated in Dubrovnik, Split, Plitvice, Zagreb, Pula.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Hotel Receptionist",
+      "name_hr": "Hotelski recepcionar",
+      "sector": "Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1700.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1650.0,
+      "income_when_retired": 623.28,
+      "income_growth_per_year": 0.034053,
+      "average_gross_monthly": 1558.2,
+      "total_growth_percent": 54.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1238.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1469.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1688.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1675.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1662.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1694.82,
+            "c": 629.97,
+            "k": 0.154411
+          },
+          "r_squared": 0.9525
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; HUP tourism wages",
+      "confidence": "medium",
+      "notes": "MojaPlaca: 80% of receptionists earn €884–€1,288 net (~€1,250-€1,800 gross). Foreign-language proficiency premium. Front-desk → reservations supervisor → front-office manager career path lifts to €2,200-€2,800.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Accountant",
+      "name_hr": "Računovođa",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2600.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.02744,
+      "average_gross_monthly": 2334.5,
+      "total_growth_percent": 107.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1762.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2174.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2378.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2514.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2617.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2667.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2633.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2650.69,
+            "c": 1303.09,
+            "k": 0.147376
+          },
+          "r_squared": 0.9889
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska zajednica računovođa i financijskih djelatnika",
+      "confidence": "medium",
+      "notes": "Certified accountants and tax advisors above range. Lots of self-employed bookkeepers serving SMEs (knjigovodstveni servisi). Big-4 (Deloitte, KPMG, PwC, EY) Zagreb offices pay 30-50% above local market.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Banker",
+      "name_hr": "Bankar / zaposlenik banke",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1400.0,
+      "income_at_peak": 3000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 2800.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.030955,
+      "average_gross_monthly": 2587.4,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1940.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2421.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2660.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2819.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2940.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2976.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2918.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2930.25,
+            "c": 1488.32,
+            "k": 0.163646
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; banking sector wage surveys",
+      "confidence": "medium",
+      "notes": "Big banks (Zagrebačka, PBZ/Intesa, Erste, OTP, RBA) dominate. Branch teller floor low; corporate banking, treasury, risk management at top end. Top corporate banking executives reach €7,500/month gross.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Financial Analyst",
+      "name_hr": "Financijski analitičar",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 1600.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 796.89,
+      "income_growth_per_year": 0.164993,
+      "average_gross_monthly": 3495.3,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2260.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3879.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3788.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3726.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 6236.06,
+            "shape": 0.492,
+            "scale": 34.3344,
+            "baseline": 1430.37
+          },
+          "r_squared": 0.9634
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatska udruga financijskih analitičara",
+      "confidence": "medium",
+      "notes": "ERI: avg €39k gross/yr. Banking, asset management (HANFA-supervised funds), corporate finance. CFA premium. Heavy concentration in Zagreb.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Lawyer",
+      "name_hr": "Odvjetnik",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 70,
+      "career_span_years": 43,
+      "income_at_start": 1500.0,
+      "income_at_peak": 5000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 1200.0,
+      "income_growth_per_year": 0.043937,
+      "average_gross_monthly": 4143.1,
+      "total_growth_percent": 233.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2941.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3784.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4243.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4560.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4803.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4933.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4867.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4897.62,
+            "c": 3304.89,
+            "k": 0.141955
+          },
+          "r_squared": 0.9898
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hrvatska odvjetnička komora; MojaPlaca.hr",
+      "confidence": "medium",
+      "notes": "Path: 5-yr law degree → odvjetnički vježbenik (3 yrs trainee, low pay) → bar exam → odvjetnik. Self-employed earnings (own practice) often well above reported salary survey. Tariffs set by Hrvatska odvjetnička komora. Top commercial lawyers in Zagreb earn far above peak figure.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Notary",
+      "name_hr": "Javni bilježnik",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 70,
+      "career_span_years": 35,
+      "income_at_start": 3000.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 1200.0,
+      "income_growth_per_year": 0.050264,
+      "average_gross_monthly": 6804.25,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5943.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6938.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7553.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7833.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7667.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7773.62,
+            "c": 4781.21,
+            "k": 0.191549
+          },
+          "r_squared": 0.9888
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hrvatska javnobilježnička komora; regulated tariff",
+      "confidence": "medium",
+      "notes": "Highly regulated profession — fixed number of notarial offices per Ministry of Justice decree. Income comes from regulated tariffs (real estate, succession, corporate authentication). Rarely retire before 70. One of the highest-earning self-employed professions; salary surveys severely understate actual income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Journalist",
+      "name_hr": "Novinar",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2300.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2100.0,
+      "income_when_retired": 792.16,
+      "income_growth_per_year": 0.034096,
+      "average_gross_monthly": 1980.4,
+      "total_growth_percent": 109.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1520.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1896.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2082.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2206.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2201.73,
+            "c": 1085.9,
+            "k": 0.204331
+          },
+          "r_squared": 0.9743
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; Hrvatsko novinarsko društvo",
+      "confidence": "medium",
+      "notes": "MojaPlaca: 80% earn €805-€1,530 net (~€1,150-€2,150 gross). HRT (public broadcaster) pays via civil-service-like coefficients. Print media stagnant; online and TV (Nova, RTL) better paid. Editorial roles top of range.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Graphic Designer",
+      "name_hr": "Grafički dizajner",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 1200.0,
+      "income_at_peak": 2500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 2400.0,
+      "income_when_retired": 880.0,
+      "income_growth_per_year": 0.039386,
+      "average_gross_monthly": 2204.1,
+      "total_growth_percent": 108.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1677.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2102.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2313.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2454.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2487.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2465.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2443.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2465.4,
+            "c": 1243.74,
+            "k": 0.196692
+          },
+          "r_squared": 0.9894
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; ULUPUH",
+      "confidence": "medium",
+      "notes": "MojaPlaca: 80% €1,008-€1,786 net (~€1,400-€2,500 gross). Digital agencies (Bruketa&Žinić&Grey, Imago Ogilvy) top end; in-house at gaming/IT companies (Croteam, Five) higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Musician",
+      "name_hr": "Glazbenik",
+      "sector": "Creative",
+      "isco_08": "2652",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 900.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1800.0,
+      "income_when_retired": 506.22,
+      "income_growth_per_year": 0.039627,
+      "average_gross_monthly": 1687.4,
+      "total_growth_percent": 144.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1070.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1352.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1635.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1917.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1736.06,
+            "alpha": 0.5896,
+            "beta": 0.1,
+            "baseline": 826.36,
+            "span": 43
+          },
+          "r_squared": 0.8948
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; HDS ZAMP royalty data; club and wedding circuit",
+      "confidence": "low",
+      "notes": "Symphony-orchestra musicians (HNK, Zagrebačka filharmonija) are public servants on coefficient pay scale; performers and session musicians more variable. Coastal-summer gig market substantial. Highly skewed distribution — top performers earn far more, most far less.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Actor",
+      "name_hr": "Glumac",
+      "sector": "Creative",
+      "isco_08": "2655",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1100.0,
+      "income_at_peak": 2500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 835.72,
+      "income_growth_per_year": 0.03208,
+      "average_gross_monthly": 2089.3,
+      "total_growth_percent": 127.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1394.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1927.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2156.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2303.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2413.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2433.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2367.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2406.31,
+            "c": 1264.71,
+            "k": 0.165258
+          },
+          "r_squared": 0.9827
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; HDDU; national theatre salary scales",
+      "confidence": "low",
+      "notes": "HNK Zagreb, HNK Split, ZeKaeM, etc. permanent ensemble actors paid by coefficient. TV/film work and dubbing (sinkronizacija) supplements income. Highly skewed — celebrities far above this curve.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Warehouse Worker",
+      "name_hr": "Skladišni radnik / skladištar",
+      "sector": "Manufacturing",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 1000.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1450.0,
+      "income_when_retired": 528.02,
+      "income_growth_per_year": 0.0274,
+      "average_gross_monthly": 1386.6,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1167.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1333.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1486.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1472.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1458.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 1450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1491.99,
+            "c": 516.0,
+            "k": 0.134356
+          },
+          "r_squared": 0.9388
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; logistics sector wages",
+      "confidence": "medium",
+      "notes": "Rapid growth sector with logistics hubs (Lidl, dm, Plodine warehouses; cargo at Pleso, Rijeka port). Forklift operators slightly above. Limited progression for non-supervisors.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Delivery Driver",
+      "name_hr": "Dostavljač",
+      "sector": "Transport",
+      "isco_08": "9621",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 1050.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1450.0,
+      "income_when_retired": 559.8,
+      "income_growth_per_year": 0.027816,
+      "average_gross_monthly": 1399.5,
+      "total_growth_percent": 42.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 1050.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1185.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1410.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1490.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1480.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1470.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1460.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1483.67,
+            "c": 454.35,
+            "k": 0.203065
+          },
+          "r_squared": 0.9605
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; gig-economy and courier sector",
+      "confidence": "low",
+      "notes": "Wolt/Glovo couriers — many on paušalni obrt or service contract. Parcel delivery (DPD, GLS, HP-Express, Overseas Express). Limited career progression.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Factory Worker",
+      "name_hr": "Tvornički radnik",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 62,
+      "career_span_years": 43,
+      "income_at_start": 1000.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1450.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.025665,
+      "average_gross_monthly": 1346.9,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 1031.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1188.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1344.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1485.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1471.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1500.95,
+            "c": 525.25,
+            "k": 0.121699
+          },
+          "r_squared": 0.9585
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; manufacturing collective agreements",
+      "confidence": "medium",
+      "notes": "Wide variation across sectors. Wearing-apparel manufacturing pays lowest in Croatia (DZS Nov 2025: gross €1,277). Pharma manufacturing pays much higher (Pliva, Belupo, JGL). Heavy industry workers may qualify for beneficial pension.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "Machine Operator",
+      "name_hr": "Operater stroja",
+      "sector": "Manufacturing",
+      "isco_08": "8100",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 1100.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1800.0,
+      "income_when_retired": 637.8,
+      "income_growth_per_year": 0.022102,
+      "average_gross_monthly": 1718.2,
+      "total_growth_percent": 72.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1540.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1689.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1781.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1848.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1871.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1841.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1812.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1847.82,
+            "c": 747.73,
+            "k": 0.172005
+          },
+          "r_squared": 0.9818
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; manufacturing sector data",
+      "confidence": "medium",
+      "notes": "CNC and other skilled operators above range. Automotive parts (Yazaki, AD Plastik, Cimos), pharma packaging, food processing. Heavy-industry operators may have beneficial-staff status.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 60,
+      "name": "Quality Control Inspector",
+      "name_hr": "Kontrolor kvalitete",
+      "sector": "Manufacturing",
+      "isco_08": "3115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2150.0,
+      "income_when_retired": 730.88,
+      "income_growth_per_year": 0.019676,
+      "average_gross_monthly": 1967.3,
+      "total_growth_percent": 69.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1597.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1862.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1993.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2081.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2147.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2181.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2162.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 2150.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2174.16,
+            "c": 842.03,
+            "k": 0.144275
+          },
+          "r_squared": 0.99
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; manufacturing and automotive sector",
+      "confidence": "medium",
+      "notes": "ISO/IATF certifications drive premium. Pharma and automotive QC at top end.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 61,
+      "name": "Professional Footballer (HNL)",
+      "name_hr": "Profesionalni nogometaš (HNL)",
+      "sector": "Services",
+      "isco_08": "3421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 35,
+      "career_span_years": 17,
+      "income_at_start": 1500.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 28,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 848.96,
+      "income_growth_per_year": 0.231144,
+      "average_gross_monthly": 6825.0,
+      "total_growth_percent": 700.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8850.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1200000.0,
+            "alpha": 4.2424,
+            "beta": 3.0287,
+            "baseline": 3325.92,
+            "span": 17
+          },
+          "r_squared": 0.9256
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Croatia Week; Hrvatski nogometni savez data; transfer-market wage estimates",
+      "confidence": "low",
+      "notes": "Heavily skewed distribution — most HNL players earn €1,500-€5,000/month gross. Dinamo and Hajduk top earners reach €40,000-€80,000/month for star players. Croatian internationals abroad (Modrić, Brozović, Kovačić) earn millions but are not representative. Effective career end at ~33-37; second careers (coaching, media) fill remaining working life.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 62,
+      "name": "Cleaner",
+      "name_hr": "Spremačica / čistač",
+      "sector": "Services",
+      "isco_08": "9112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 970.0,
+      "income_at_peak": 1300.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1300.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.029715,
+      "average_gross_monthly": 1245.0,
+      "total_growth_percent": 34.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 970.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1135.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1307.64,
+            "c": 345.39,
+            "k": 0.189608
+          },
+          "r_squared": 0.9647
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; cleaning-services sector",
+      "confidence": "medium",
+      "notes": "Almost always at minimum wage. Limited progression unless to supervisory/team-leader role. Heavy reliance on third-country labour in coastal hospitality housekeeping.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 63,
+      "name": "Security Guard",
+      "name_hr": "Zaštitar",
+      "sector": "Services",
+      "isco_08": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 63,
+      "career_span_years": 38,
+      "income_at_start": 1050.0,
+      "income_at_peak": 1500.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 1450.0,
+      "income_when_retired": 500.0,
+      "income_growth_per_year": 0.036311,
+      "average_gross_monthly": 1410.11,
+      "total_growth_percent": 42.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1050.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1275.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1486.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1472.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1458.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 1450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1485.12,
+            "c": 445.92,
+            "k": 0.216105
+          },
+          "r_squared": 0.9378
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "MojaPlaca.hr; private-security sector",
+      "confidence": "medium",
+      "notes": "Licensed via MUP. Major firms (Securitas, Sokol Marić, Klemm Sigurnost). Armed-guard, money-transport and bank-vault roles pay premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 64,
+      "name": "Social Worker",
+      "name_hr": "Socijalni radnik",
+      "sector": "Public Sector",
+      "isco_08": "2635",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 1300.0,
+      "income_at_peak": 2000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2000.0,
+      "income_when_retired": 1100.0,
+      "income_growth_per_year": 0.013993,
+      "average_gross_monthly": 1665.0,
+      "total_growth_percent": 53.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1850.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 2000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 2000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 2000.0,
+          "logarithmic_approximation": {
+            "y_max": 3395.66,
+            "c": 2115.19,
+            "k": 0.011246
+          },
+          "logarithmic_r_squared": 0.9617,
+          "parameters": {
+            "y_max": 3395.66,
+            "c": 2115.19,
+            "k": 0.011246
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Centri za socijalnu skrb collective agreements; Hrvatski zavod za socijalni rad",
+      "confidence": "high",
+      "notes": "Public social-care system (Centri za socijalnu skrb, now reorganised into HZSR). Civil-service coefficients. Shortage profession; pay rises in 2024-2025 collective agreement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 65,
+      "name": "Librarian",
+      "name_hr": "Knjižničar",
+      "sector": "Public Sector",
+      "isco_08": "2622",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 1300.0,
+      "income_at_peak": 1900.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 1900.0,
+      "income_when_retired": 1019.51,
+      "income_growth_per_year": 0.01273,
+      "average_gross_monthly": 1611.11,
+      "total_growth_percent": 46.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1450.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1300.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 1450.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1650.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1900.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 1900.0,
+          "logarithmic_approximation": {
+            "y_max": 3800.0,
+            "c": 2557.97,
+            "k": 0.00806
+          },
+          "logarithmic_r_squared": 0.9373,
+          "parameters": {
+            "y_max": 3800.0,
+            "c": 2557.97,
+            "k": 0.00806
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hrvatsko knjižničarsko društvo; public-libraries collective agreements",
+      "confidence": "high",
+      "notes": "Public-library and university-library positions are civil-servant equivalents; school libraries follow education collective agreement. MA in Library Science required for full diplomirani knjižničar status.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 66,
+      "name": "Scientist / Researcher",
+      "name_hr": "Znanstvenik / istraživač",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 1500.0,
+      "income_at_peak": 3200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 1760.0,
+      "income_growth_per_year": 0.026471,
+      "average_gross_monthly": 2487.5,
+      "total_growth_percent": 113.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3158.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3117.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 1500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 1500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 1900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 2300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 2300.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 2800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 3200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 3158.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 3117.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 3100.0
+            }
+          ],
+          "ceiling_age": 67,
+          "ceiling_income": 3200.0,
+          "logarithmic_approximation": {
+            "y_max": 4071.56,
+            "c": 2724.7,
+            "k": 0.029214
+          },
+          "logarithmic_r_squared": 0.9456,
+          "parameters": {
+            "y_max": 4071.56,
+            "c": 2724.7,
+            "k": 0.029214
+          }
+        },
+        "currency": "EUR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Pravilnik o znanstvenim zvanjima; institutional pay scales",
+      "confidence": "high",
+      "notes": "Institut Ruđer Bošković, IRB Split, IFS, etc. Career follows public scientific titles (asistent → znanstveni novak → znanstveni suradnik → viši znanstveni suradnik → znanstveni savjetnik). EU project participation (Horizon Europe) supplements via project bonuses. Worldsalaries: average research scientist €271k HRK/yr (~€36k EUR ~€3,000/mo).",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

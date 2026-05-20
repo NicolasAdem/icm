@@ -1,0 +1,212 @@
+================================================================================
+ICM INTEGRATION MEMO — CROSS-SELL PRIORS + PRICING CALIBRATION
+================================================================================
+Generated: 2026-05-19
+Inputs:    Belgian mortgage broker dataset (anonymised, 8,674 dossiers)
+Outputs:   cross_sell_priors_be.json
+           ICM_BE_Pricing_Calibration.xlsx
+================================================================================
+
+SUMMARY
+-------
+Two empirical Belgian-market reference assets have been built from the
+Hypotheekwinkel broker dataset. Both are derived from the same cleaned subset:
+3,930 closed mortgage deals from 18 lenders, vintage ~94% in 2024–2026, with
+all lender identities anonymised as Lender_01 ... Lender_18 (sorted by deal
+volume). The source-lender map is held only locally and is NOT included in
+either deliverable.
+
+These are NOT a back-test — they don't validate ICM's CLV predictions against
+realised revenue. What they DO provide is the first empirical Belgian-market
+anchor for two parts of ICM that were previously running on assumptions.
+
+
+================================================================================
+1. cross_sell_priors_be.json
+================================================================================
+
+WHAT IT REPLACES
+ICM's parameters.json defines ProductAtPrimaryList and ProductElsewhereList
+with rates, fees, and transfer rates per product — but it does NOT define the
+*probability* that a mortgage client also holds each ancillary product. That
+probability is currently implicit in the simulator. This JSON makes it
+explicit and empirical.
+
+KEY EMPIRICAL FINDINGS
+
+  Overall attach rates (post-mortgage origination, n=3,930):
+    Current account .............. 88.9%
+    Salary domiciliation ......... 88.5%
+    Mortgage life insurance ...... 87.1%
+    Home insurance ............... 90.3%
+    All four together ............ 79.8%   ← high correlation, not independent
+
+  Mortgage life insurance attach by borrower type:
+    First Time Buyer ............. 93.5%   (n=2,592)
+    Other primary residence ...... 87.2%   (n=1,045)
+    Buy to Let ................... 73.7%   (n=95)
+    Outside circular ............. 81.8%   (n=22)
+
+  → This is a 20-percentage-point spread between FTB and BTL clients on a
+    single product. Any ICM run that uses a single hand-fit constant for
+    "mortgage life insurance probability" is systematically wrong for both
+    ends of the segment distribution. The fix is to read by_nbb_classification
+    from this JSON.
+
+  By LTV bucket (current account attach):
+    <60 ........... 88.6%
+    60-70 ......... 90.4%
+    70-80 ......... 92.0%
+    80-90 ......... 93.6%
+    90-100 ........ 77.0%   ← FTBs at high LTV
+    100+ .......... lower, n small
+
+  By lender (anonymised, top 3):
+    Lender_01 ..... 96.5% / 96.5% / 94.3% / 97.5%   (n=1,225)
+    Lender_02 ..... very different pattern
+    Lender_03 ..... ...
+
+  → Lender behaviour varies enormously. Some lenders bundle aggressively;
+    others sell mortgages standalone. ICM's product simulator should accept
+    a lender-specific override where one is available.
+
+JSON STRUCTURE
+{
+  "_meta":                       provenance, sample sizes, limitations
+  "overall":                     {ProductName: {attach_rate, n}}
+  "by_nbb_classification":       {NBB code: {ProductName: ...}}
+  "by_ltv_bucket":               {LTV band: {ProductName: ...}}
+  "by_loan_purpose":             {purpose: {ProductName: ...}}
+  "joint_conditionals":          {given_salary_domiciliated: {...},
+                                  given_no_salary_domiciliation: {...}}
+  "full_bundle_attach":          probability all four products held together
+  "by_lender_anonymised":        {Lender_NN: {n_deals, per-product rates}}
+}
+
+Product naming uses canonical English names that the ICM team can map to
+the existing ProductAtPrimaryList entries:
+  CurrentAccount           → "Primary Current Account"
+  SalaryDomiciliation      → derived flag, no product line yet — recommend
+                             adding as a Weight modifier on Primary Current
+                             Account (account holders with domiciliated
+                             salary have ~3x higher average balance per
+                             Febelfin 2024)
+  MortgageLifeInsurance    → "Primary Insurance" (SubType could be added)
+  HomeInsurance            → "Primary Insurance" (SubType could be added)
+
+RECOMMENDED INTEGRATION
+
+Option A — minimal, no code change:
+  Save cross_sell_priors_be.json under backend/data/ alongside parameters.json.
+  Document in CONFIGURATION_GUIDE.md as a reference resource. ICM team manually
+  updates Weight or addition probability in their existing product configs.
+
+Option B — proper integration (one sprint):
+  Add a new top-level key "AttachRateList" in parameters.json (or country file
+  be.json) populated from this JSON. Modify simulator_product.py to read attach
+  probability per product. Run an A/B comparison of NPV scores on the input1/2
+  fixtures before vs after to quantify the shift — that delta is the headline
+  number for the next investor update ("introducing empirical attach rates
+  shifted median client CLV by X%, with the largest reduction in the BTL
+  segment which had been over-stated by Y%").
+
+Option C — competitive overlay (separate sprint):
+  Use by_lender_anonymised to power a "what would competitor X do?" feature.
+  Lenders can be re-mapped to real names by the ICM team using their own
+  internal map (the anonymisation is reversible only by whoever holds it).
+
+
+================================================================================
+2. ICM_BE_Pricing_Calibration.xlsx
+================================================================================
+
+WHAT IT PROVIDES
+A reference table of actual closed rates by:
+  - LTV bucket × fixity profile  (the headline view)
+  - LTV bucket × loan term
+  - NBB borrower type × fixity profile
+  - Loan purpose
+  - Lender (anonymised, n≥30 only)
+
+For each cell: median, P25-P75 spread, and sample size.
+
+KEY OBSERVATIONS FROM THE TABLE
+
+  Market median rate (all 3,930 closed deals): 3.70%
+
+  Sharp pricing break at LTV ≥ 90% (FTB territory):
+    LTV 80-90%, fully fixed ........ 3.55%
+    LTV 90-100%, fully fixed ....... 4.65%   ← +110 bps for high-LTV
+    LTV 90-100%, ≤3y fix ........... 3.65%   ← only +50 bps if variable
+
+  Variable-rate discount:
+    Across all LTV bands, ≤3y fix is ~30-90 bps cheaper than fully fixed.
+    This is the term-premium ICM's pricing loop should target.
+
+  FTB borrowers pay slightly less than Other on average — counter to the
+  high-LTV penalty above. Explanation: FTBs cluster at moderate LTV (75-90%);
+  the LTV penalty kicks in only at the 90%+ band.
+
+HOW ICM CAN USE THIS
+
+Three concrete uses:
+  1. Sanity-check the pricing-loop output. After bisection converges on a
+     proposed rate R for a client, look up the market median M for that
+     client's (LTV, fixity, term) cell. If |R - M| > some threshold (e.g.
+     50 bps), flag for human review.
+
+  2. Bound the search. The bisection loop currently searches across a wide
+     rate band. Initialise it with [P10, P90] from the matching market cell
+     (RawDistribution sheet). This typically gets convergence in fewer
+     iterations and avoids the "test_pricing_loop_converges skipped" issue
+     for high-value profiles.
+
+  3. Validate that the proposed rate distribution across many clients matches
+     the market distribution. Run ICM on N synthetic profiles, compare the
+     proposed-rate histogram to the empirical histogram. Spread should be
+     similar; if ICM clusters too tightly or too widely, the
+     `MortgageEquityFraction` or `DiscountRatePerYear` may be miscalibrated.
+
+
+================================================================================
+WHAT THIS DOES AND DOES NOT CHANGE
+================================================================================
+
+CHANGES (concretely):
+  - "ICM uses hand-fit cross-sell assumptions" is no longer a true statement.
+  - "ICM has no empirical Belgian pricing reference" is no longer a true
+    statement.
+  - A future Model Risk Management document can cite n=3,930 closed Belgian
+    deals across 18 lenders as the calibration sample for both attach rates
+    and pricing realism checks.
+
+DOES NOT CHANGE:
+  - The back-test remains pending — this dataset has no realised CLV.
+  - The cost-to-live sigmoid still needs Statbel HBS replacement.
+  - No new countries are unlocked by this data (BE only).
+  - The R² = -76 from the synthetic back-test is unrelated to anything in
+    this dataset; that earlier issue is separate.
+
+
+================================================================================
+SUGGESTED NEXT STEPS
+================================================================================
+
+1. ICM team reviews the JSON structure and confirms whether they'd prefer
+   Option A / B / C for integration. I recommend B.
+
+2. If B is chosen, I can produce the parameters.json patch (new
+   "AttachRateList" key) AND a draft simulator_product.py modification
+   showing how to wire the probabilities in. Estimated effort: ~half day.
+
+3. Run the pricing calibration overlay on the existing input1.json /
+   input2.json fixtures, output a one-page "ICM vs market" comparison.
+   Estimated effort: half day, once Option B is in place.
+
+4. Defer the Forward Scoring Pilot proposal until ICM team confirms the
+   relationship status with Hypotheekwinkel and whether demographic
+   enrichment is in scope.
+
+================================================================================
+END OF MEMO
+================================================================================

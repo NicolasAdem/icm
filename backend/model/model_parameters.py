@@ -247,6 +247,18 @@ class Parameters:
         # institution-level overrides survive the JSON round-trip used for
         # scenario deep-copying (_apply_scenario_overrides in app.py).
         self.mortgage_operational_expense_fraction: Optional[float] = None
+        # Belgian cross-sell attach-rate priors derived from the Hypotheekwinkel
+        # broker dataset (3,930 closed Belgian mortgage deals, vintage 2024-2026).
+        # Stored as a raw dict because the block is a structured collection of
+        # attach rates per product and per borrower-type segment, not a single
+        # scalar.  Read by simulator_finances_of_person._get_cross_sell_attach_rate
+        # to scale the Primary Current Account's revenue-side fields.  Must be a
+        # proper field so country overrides survive the JSON round-trip used for
+        # scenario deep-copying (_apply_scenario_overrides in app.py); otherwise
+        # the calibration silently reverts to uncalibrated on every scenario call.
+        # See config/countries/be.json → CrossSellPriorsBE for the full schema
+        # and provenance.
+        self.cross_sell_priors_be: Optional[dict] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Parameters":
@@ -278,6 +290,7 @@ class Parameters:
         obj.rental_property_multiplier = d.get("RentalPropertyMultiplier")
         obj.cost_to_live_income_reference = d.get("CostToLiveIncomeReference")
         obj.mortgage_operational_expense_fraction = d.get("MortgageOperationalExpenseFraction")
+        obj.cross_sell_priors_be = d.get("CrossSellPriorsBE")
         return obj
 
     def to_dict(self) -> dict:
@@ -309,6 +322,7 @@ class Parameters:
             "RentalPropertyMultiplier": self.rental_property_multiplier,
             "CostToLiveIncomeReference": self.cost_to_live_income_reference,
             "MortgageOperationalExpenseFraction": self.mortgage_operational_expense_fraction,
+            "CrossSellPriorsBE": self.cross_sell_priors_be,
         }
 
     # ------------------------------------------------------------------ #

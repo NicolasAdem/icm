@@ -1280,5 +1280,27 @@
   "IncomeOtherGrowthPerYear": 0.025,
   "_IncomeOtherGrowthPerYear_source": "Nominal growth rate for passive income streams (rent, other). Belgian rental market growth: NBB/Statbel 2024 ~2.5%/yr nominal. Unlike CTL (a real base), rental income is a nominal figure that grows with market. Updated from 0.01 to 0.025.",
   "MortgageOperationalExpenseFraction": 0.001,
-  "_MortgageOperationalExpenseFraction_source": "Annual operational expense fraction of mortgage notional. Febelfin 2023: Belgian mortgage origination + servicing ≈ 0.1%/yr of notional."
+  "_MortgageOperationalExpenseFraction_source": "Annual operational expense fraction of mortgage notional. Febelfin 2023: Belgian mortgage origination + servicing ≈ 0.1%/yr of notional.",
+  "CrossSellPriorsBE": {
+    "_purpose": "Empirical probabilities that a Belgian mortgage client also holds each ancillary product at the primary bank.  Used by the product-initialisation layer of the simulator to decide which products are present in the 'After' (post-mortgage) state.  Replaces previous hand-assumed attach rates.",
+    "_source": "Belgian mortgage broker dataset (anonymised), 3,930 closed deals across 18 lenders, vintage 2024-2026.  Lender names anonymised as Lender_01..Lender_18 by deal volume; mapping retained only in originating analysis.  Original cross_sell_priors_be.json stored at backend/data/back-test/hypotheekwinkel/.",
+    "_caveat": "Broker-channel sample; may over-represent rate-shoppers and first-time buyers relative to total Belgian mortgage market.  Attach is measured at origination only; later churn not captured.",
+    "CurrentAccountAttachRate": 0.8893,
+    "_CurrentAccountAttachRate_source": "Fraction of Belgian mortgage clients (broker channel) who also open or maintain a current account at the lending bank.  n=3930 closed deals, vintage 2024-2026.",
+    "SalaryDomiciliationAttachRate": 0.8847,
+    "_SalaryDomiciliationAttachRate_source": "Fraction of mortgage clients who domicile their salary at the lending bank.  Distinct from CurrentAccountAttachRate because a client can hold a current account without domiciliating salary.  n=3930.",
+    "MortgageLifeInsuranceAttachRate": 0.8707,
+    "_MortgageLifeInsuranceAttachRate_source": "Fraction of mortgage clients who also purchase mortgage life insurance (schuldsaldoverzekering) at the lending bank.  n=3930.",
+    "HomeInsuranceAttachRate": 0.9033,
+    "_HomeInsuranceAttachRate_source": "Fraction of mortgage clients who also purchase home insurance (woningverzekering) at the lending bank.  n=3930.",
+    "MortgageLifeInsuranceAttachRateByBorrowerType": {
+      "FirstTimeBuyer": 0.9348,
+      "OtherPrimaryResidence": 0.8718,
+      "BuyToLet": 0.7368
+    },
+    "_MortgageLifeInsuranceAttachRateByBorrowerType_source": "Same product, conditional on NBB borrower classification.  FTB (n=2592) attach mortgage life insurance at the highest rate; Buy-to-Let landlords (n=95) at the lowest, presumably because the property is not their primary residence.",
+    "FullBundleAttachRate": 0.7977,
+    "_FullBundleAttachRate_source": "Probability that a single mortgage client takes all four ancillary products together.  Materially higher than the product of the four marginal rates (0.6188), meaning the products are highly correlated and must NOT be modelled as independent Bernoulli draws.  n_with_all_four=3135 out of n_total=3930.",
+    "_pending_simulator_integration": "Pass 1: this block exists in config but is not yet consumed by simulator_finances_of_person.py.  Pass 2 will read these values when initialising the After-mortgage product set, replacing the current implicit assumption that all four products are always present."
+  }
 }
