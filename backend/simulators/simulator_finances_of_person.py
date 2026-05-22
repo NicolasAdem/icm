@@ -252,6 +252,17 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_at_primary_using_name
         )
+        # Same Hypotheekwinkel calibration as in _initialize_products_at_primary.
+        # Defensive duplication: keeps dummy and merged product consistent so
+        # that any code path that ends up using the dummy (e.g. when no
+        # client-provided Primary Savings Account is present in the input)
+        # still uses the calibrated rates.
+        sav_attach = _get_cross_sell_attach_rate(
+            parameters, country_code, "SalaryDomiciliationAttachRate"
+        )
+        if sav_attach is not None:
+            transfer = transfer * sav_attach
+            fee = fee * sav_attach
         p = SimulatorProduct()
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
                            Utils.to_euro_amount(fee / 12.0), 0,
@@ -321,6 +332,65 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
+                # ── Hypotheekwinkel cross-sell calibration (Pass A) ──────
+                # Scale the bank's revenue-side fields (transfer rate and fee)
+                # by the empirical probability that this client actually holds
+                # this product at the primary bank.  Balance is NOT scaled —
+                # it represents real money that the client owns, not a
+                # probability of relationship.
+                #
+                # The dummy product created in _initialize_products_dummy is
+                # replaced by this client-provided product via _merge_products,
+                # so the weighting has to happen HERE to survive the merge.
+                #
+                # Attach-rate sources (CrossSellPriorsBE, derived from 3,930
+                # closed Belgian mortgage deals across 18 lenders, 2024-2026):
+                #
+                #   "Primary Current Account"  →  CurrentAccountAttachRate
+                #                                  (88.93%, measured directly)
+                #
+                #   "Primary Savings Account"  →  SalaryDomiciliationAttachRate
+                #                                  (88.47%, proxy: salary-
+                #                                  domiciliated clients hold
+                #                                  their main savings at the
+                #                                  same bank)
+                #
+                #   "Primary Credit"           →  FullBundleAttachRate
+                #                                  (79.77%, measured directly:
+                #                                  probability that the
+                #                                  ancillary product bundle is
+                #                                  fully attached.  The mortgage
+                #                                  margin in the simulator
+                #                                  implicitly assumes the
+                #                                  client takes the full
+                #                                  relationship; in reality
+                #                                  ~20% of mortgage clients do
+                #                                  not, so the expected bank
+                #                                  revenue per mortgage is
+                #                                  scaled down accordingly.
+                #                                  This is the empirically-
+                #                                  grounded replacement for
+                #                                  the prior implicit 100%
+                #                                  bundle assumption.)
+                _attach_rate_map = {
+                    "Primary Current Account": "CurrentAccountAttachRate",
+                    "Primary Savings Account": "SalaryDomiciliationAttachRate",
+                    "Primary Credit":          "FullBundleAttachRate",
+                }
+                attach_key = _attach_rate_map.get(name)
+                if attach_key is not None:
+                    country_code = getattr(input_data, "country", None) or "BE"
+                    attach_rate = _get_cross_sell_attach_rate(
+                        parameters, country_code, attach_key
+                    )
+                    if attach_rate is not None:
+                        transfer_rate_per_year = transfer_rate_per_year * attach_rate
+                        fee_per_year = fee_per_year * attach_rate
+                        log.debug(
+                            "Applied %s attach rate %.4f to client product '%s' "
+                            "(country %s).",
+                            attach_key, attach_rate, name, country_code,
+                        )
             # Liability rate resolution order:
             #   1. Explicit client value (from the request).
             #   2. RatePerYear from parameters.json for this product.
