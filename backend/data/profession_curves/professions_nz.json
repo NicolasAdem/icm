@@ -1,0 +1,5223 @@
+{
+  "$schema": "icm_professions_nz/v2.0",
+  "metadata": {
+    "title": "ICM New Zealand Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 55 New Zealand professions across 16 sectors, designed for the Intertemporal Capital Model simulation engine. (The source markdown's TL;DR references 52 — that counts only the headline rows; the full table including sub-roles and management entries totals 55.)",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "NZD",
+    "country": "NZ",
+    "country_name": "New Zealand",
+    "generated_date": "2026-05-23",
+    "generator": "convert_profession_income_nz.py",
+    "total_professions": 55,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil servant gross salary before personal income tax (PAYE), inclusive of typical shift/overtime allowances where applicable. No 13th-month or holiday-pay premium (annual leave is paid at normal rate). KiwiSaver employer contributions are NOT included in the headline figure — they appear in group_insurance_employer_fraction. Self-employed: gross professional income (drawings + taxable profit) before personal income tax, divided by 12.",
+    "data_sources": [
+      "Stats NZ Labour Market Statistics (Income), June 2025 quarter",
+      "Stats NZ Quarterly Employment Survey (QES) Q1 2026",
+      "Health NZ / Te Whatu Ora MECA scales (12 May 2025)",
+      "NZEI Primary Teachers' Collective Agreement (PTCA) 2025-2028",
+      "PPTA Secondary Teachers' Collective Agreement (STCA) 2025-2027",
+      "Ministry of Education ECE Pay Parity Scales (1 July 2025)",
+      "ASMS Senior Medical & Dental Officers Collective Agreement",
+      "NZRDA x RNZCGP GP Collective Agreement 2024",
+      "Universities NZ Academic Collective Agreements 2024-2026",
+      "NZ Police pay (newcops.govt.nz)",
+      "FENZ Professional Firefighters Collective Agreement",
+      "NZDF Remuneration Tables (OIA-2025-5455, July 2025)",
+      "Remuneration Authority — Judicial Officers Determination 2025 (SL 2025/220)",
+      "NZ Customs Service Careers",
+      "Hays Salary Guide FY25/26 NZ",
+      "Robert Walters NZ Salary Survey 2025",
+      "Robert Half NZ Salary Guide 2026",
+      "Tyler Wren 2025 Legal Salary Guide",
+      "Restaurant Association NZ Remuneration Survey 2025",
+      "Federated Farmers / Rabobank Farming Salaries Report 2024",
+      "Seek NZ, PayScale NZ, Indeed NZ, Glassdoor NZ (market job-ad medians)"
+    ]
+  },
+  "nz_parameters": {
+    "indexation": {
+      "mechanism": "no_automatic_indexation",
+      "description": "New Zealand has no automatic wage indexation. Wage adjustments come from collective bargaining, annual minimum-wage review (1 April), and employer discretion. Adult minimum wage rises NZ$23.50/hr (2025) -> NZ$23.95/hr (2026).",
+      "recent_hourly_earnings_growth": {
+        "2022_yoy_q3": 0.074,
+        "2023_yoy_q4": 0.069,
+        "2026_q1_yoy": 0.028
+      },
+      "note": "QES recorded the largest annual growth since the series began (1989) at +7.4% to Sept 2022. By Q1 2026 growth had reverted to ~2.5-3%."
+    },
+    "retirement": {
+      "nz_super_age": 65,
+      "nz_super_means_tested": false,
+      "nz_super_partnered_fortnightly_net_2026": 854.08,
+      "nz_super_partnered_monthly_net_2026": 1850.5,
+      "nz_super_partnered_annual_net_2026": 22205.0,
+      "nz_super_single_living_alone_fortnightly_net_2026": 1110.5,
+      "no_mandatory_retirement_age": true,
+      "note": "NZ Super is universal, non-means-tested, payable from age 65. Profession-specific retirement ages in this dataset reflect typical (effective) retirement, not a legal limit — there is no mandatory retirement age in NZ."
+    },
+    "kiwisaver": {
+      "minimum_employer_contribution_2025": 0.03,
+      "minimum_employer_contribution_2026_04_01": 0.035,
+      "minimum_employer_contribution_2028_04_01": 0.04,
+      "minimum_employee_contribution_2025": 0.03,
+      "government_member_tax_credit_2026_per_dollar": 0.25,
+      "government_member_tax_credit_2026_max_annual": 260.72,
+      "personal_contribution_threshold_for_max_credit": 1042.86,
+      "note": "From 1 July 2025 the government member tax credit was halved to NZ$0.25 per NZ$1 (max NZ$260.72/yr). Employer minimums rise 3% -> 3.5% (1 Apr 2026) -> 4% (1 Apr 2028)."
+    },
+    "minimum_wage": {
+      "adult_hourly_2025_04_01": 23.5,
+      "adult_hourly_2026_04_01": 23.95,
+      "starting_out_or_training_hourly_2026": 19.16,
+      "living_wage_hourly_2026_27": 29.9,
+      "note": "Adult minimum wage reviewed annually on 1 April. Starting-out / training minimum is 80% of adult rate. The Living Wage is voluntary and set by the Living Wage Movement NZ."
+    },
+    "tax": {
+      "tax_year": "1 April - 31 March",
+      "paye_thresholds_2025_26_nzd_annual": {
+        "10_5_pct_to": 14000,
+        "17_5_pct_to": 48000,
+        "30_pct_to": 78100,
+        "33_pct_to": 180000,
+        "39_pct_above": 180000
+      },
+      "acc_earners_levy_approx": 0.016,
+      "note": "PAYE thresholds effective from 31 July 2024 for the 2025/26 tax year. Plus ACC earner's levy on income up to the maximum earnings cap."
+    },
+    "leave_and_premiums": {
+      "annual_leave_weeks_minimum": 4,
+      "public_holidays_per_year": 11,
+      "public_holiday_premium_if_worked": 1.5,
+      "alternate_day_for_working_public_holiday": true,
+      "thirteenth_month_premium": false,
+      "casual_holiday_pay_loading": 0.08,
+      "note": "No 13th-month payment, unlike Belgium. Annual leave paid at normal rate. Casual workers receive 8% holiday-pay loading instead of accrued leave."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "All employment types use a flat 12x multiplier — NZ has no 13th-month or holiday premium added to monthly gross."
+    },
+    "regional_wage_multipliers": {
+      "auckland": 1.08,
+      "wellington": 1.06,
+      "christchurch": 1.0,
+      "other_regions": 0.92,
+      "note": "Relative to national average. Source: Hays / Stats NZ. Apply to white-collar concave/gamma curves; do NOT apply to nationally-bargained step curves (teachers, nurses, police, firefighters, judges — these are uniform nationally)."
+    },
+    "national_benchmarks": {
+      "median_weekly_earnings_wages_salaries_jun_2025": 1380.0,
+      "median_annual_earnings_wages_salaries_jun_2025": 71760.0,
+      "median_weekly_income_all_sources_jun_2025": 959.0,
+      "average_ordinary_time_hourly_earnings_q1_2026": 44.2,
+      "gender_pay_gap_jun_2025": 0.052,
+      "note": "Source: Stats NZ Labour Market Statistics (Income) June 2025 quarter, and Stats NZ Quarterly Employment Survey Q1 2026."
+    },
+    "monte_carlo_confidence_bands": {
+      "high": 0.1,
+      "medium_high": 0.15,
+      "medium": 0.25,
+      "low": 0.4,
+      "note": "Recommended draw bounds (one-sigma) for stochastic income simulation by confidence tier. Self-employed farmer curves should additionally be shocked by a Fonterra-payout state variable."
+    },
+    "occupation_classification": {
+      "primary": "ANZSCO",
+      "secondary": "ISCO-08",
+      "note": "The authoritative NZ occupation code is ANZSCO; ISCO-08 is provided as a best-effort cross-mapping for international comparability."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Healthcare assistant, electrician, plumber, HVAC tech, factory operator, truck driver, IT support, bank teller"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, accountant, financial analyst, HR manager, project manager, university lecturer, council officer, CEO/CFO"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-55, gradual decline. Common for self-employed.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "GP, dentist, lawyer, architect, real estate agent, independent consultant"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Painter, bricklayer, roofer, chef, hairdresser, dairy/sheep & beef farmer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of MECA / collective-agreement-regulated public-sector roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Registered nurse, specialist doctor (SMO), primary/secondary teacher, ECE teacher, police officer, firefighter, NZDF soldier, customs officer, train driver"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant NZD/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Warehouse worker, bus driver, forklift operator, hotel receptionist, retail salesperson, cafe/bar staff, judge (flat at appointment level)"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Registered Nurse",
+      "name_mi": "Tapuhi",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "anzsco": "254418",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 6650.0,
+      "income_at_peak": 10840.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10840.0,
+      "income_when_retired": 6554.61,
+      "income_growth_per_year": 0.014917,
+      "average_gross_monthly": 9644.0,
+      "total_growth_percent": 63.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6650.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7820.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9250.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10120.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10070.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10510.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10840.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10840.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10840.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6650.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 7820.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 9250.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10120.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10070.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10510.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10840.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 10840.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 10840.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 10840.0,
+          "logarithmic_approximation": {
+            "y_max": 10853.79,
+            "c": 4106.07,
+            "k": 0.095719
+          },
+          "logarithmic_r_squared": 0.9841,
+          "parameters": {
+            "y_max": 10853.79,
+            "c": 4106.07,
+            "k": 0.095719
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Te Whatu Ora / NZNO MECA Pay Scales 12 May 2025 (Step 1 ~$79,800; Step 8 ~$114,025; DSN Grades 1-6 $121,444-$162,802)",
+      "confidence": "high",
+      "notes": "Te Whatu Ora MECA biennial seniority steps. Includes pay-equity uplift. Designated Senior Nurse grades available above base Step 8.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 2,
+      "name": "Healthcare Assistant / Caregiver",
+      "name_mi": "Kaiāwhina",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "anzsco": "423312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4073.0,
+      "income_at_peak": 4897.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 4897.0,
+      "income_when_retired": 4510.5,
+      "income_growth_per_year": 0.011582,
+      "average_gross_monthly": 4728.7,
+      "total_growth_percent": 20.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4073.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4535.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4897.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4897.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4940.17,
+            "c": 897.21,
+            "k": 0.101242
+          },
+          "r_squared": 0.9472
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Care & Support Workers Pay Equity Settlement, rates from 1 April 2025 (L0 $23.50/hr -> L4 $28.25/hr)",
+      "confidence": "high",
+      "notes": "Pay Equity Settlement caps progression at L4 ($28.25/hr). Anchored to NZ adult minimum wage.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 3,
+      "name": "General Practitioner (GP)",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "anzsco": "253111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 14920.0,
+      "income_at_peak": 24500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 5298.76,
+      "income_growth_per_year": 0.020037,
+      "average_gross_monthly": 19096.67,
+      "total_growth_percent": 64.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 14920.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15950.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 19.78,
+            "shape": 6.8242,
+            "scale": 2.9917,
+            "baseline": 14547.87
+          },
+          "r_squared": 0.837
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NZRDA x RNZCGP Collective Agreement 2024; University of Otago Student Health GP scales (Step 1 $179,059 -> Step 8 $207,037); Academically.com 2025 GP guide ($188k-$360k established GPs)",
+      "confidence": "medium",
+      "notes": "Gross professional income (drawings + taxable profit) before personal tax. Patient base builds over GPEP and post-fellowship period.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor (SMO)",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "anzsco": "253915",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 33,
+      "age_of_retirement": 67,
+      "career_span_years": 34,
+      "income_at_start": 15450.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 8603.13,
+      "income_growth_per_year": 0.022266,
+      "average_gross_monthly": 21801.11,
+      "total_growth_percent": 81.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 33,
+            "gross_monthly": 15450.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15930.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 20800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 22330.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 26500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 33,
+              "gross_monthly": 15450.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 15930.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 18200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 20800.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 22330.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 26500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 28000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 27000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 22000.0
+            }
+          ],
+          "ceiling_age": 67,
+          "ceiling_income": 28000.0,
+          "logarithmic_approximation": {
+            "y_max": 27449.66,
+            "c": 12824.37,
+            "k": 0.064571
+          },
+          "logarithmic_r_squared": 0.8123,
+          "parameters": {
+            "y_max": 27449.66,
+            "c": 12824.37,
+            "k": 0.064571
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ASMS Senior Medical & Dental Officers Collective Agreement, Clause 12 — 15 base steps NZ$185,380 -> NZ$267,980 (private practice adds 30-70%)",
+      "confidence": "high",
+      "notes": "ASMS base scale max at step 15 (~age 50). Beyond that, increases reflect private-practice loading and on-call. Late-career figures drop with reduced hours.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "anzsco": "251513",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 5893.84,
+      "income_growth_per_year": 0.026004,
+      "average_gross_monthly": 8700.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10126.78,
+            "c": 5038.41,
+            "k": 0.11332
+          },
+          "r_squared": 0.9967
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Seek NZ ($105k-$120k typical); Randstad NZ ($60k entry -> $103k+ experienced); ERI SalaryExpert ($107,275 entry -> $174,621 senior incl. hospital/specialist)",
+      "confidence": "medium",
+      "notes": "Employed pharmacist (community / hospital). Pharmacy owners earn substantially more — modelled separately if needed.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "anzsco": "252511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5400.0,
+      "income_at_peak": 11300.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 6323.41,
+      "income_growth_per_year": 0.022628,
+      "average_gross_monthly": 9170.0,
+      "total_growth_percent": 109.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5105.01,
+            "b": 826.9213,
+            "c": 0.5571
+          },
+          "r_squared": 0.9584
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "APEX Physiotherapy MECA (Bay of Plenty/Waikato 2024-2025); Seek NZ employed-physio $75k-$95k typical; WorldSalaries NZ guide",
+      "confidence": "medium",
+      "notes": "Employed physiotherapist; private-clinic ownership lifts ceiling. Slight late-career decline reflects shift to part-time.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 7,
+      "name": "Dentist",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "anzsco": "252312",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 9000.0,
+      "income_at_peak": 23500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 5090.7,
+      "income_growth_per_year": 0.039137,
+      "average_gross_monthly": 17944.44,
+      "total_growth_percent": 161.1,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 15178.95,
+            "shape": 2.5847,
+            "scale": 8.2544,
+            "baseline": 9631.12
+          },
+          "r_squared": 0.9474
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed NZ ($199,606 avg, 2025); Odyssey Recruitment NZ ($115k-$220k employed associate, $500k+ owners); ASMS public dental rates",
+      "confidence": "medium",
+      "notes": "Gross professional income. Owner-dentists peak much higher; figures reflect blended associate-then-owner trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher",
+      "name_mi": "Kaiako Kura Tuatahi",
+      "sector": "Education",
+      "isco_08": "2341",
+      "anzsco": "241213",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5110.0,
+      "income_at_peak": 10200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 10200.0,
+      "income_when_retired": 5917.08,
+      "income_growth_per_year": 0.02593,
+      "average_gross_monthly": 8750.0,
+      "total_growth_percent": 99.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5110.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5810.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7580.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9150.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9650.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 5110.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 5810.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7580.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 9150.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9650.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 10200.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 10200.0,
+          "logarithmic_approximation": {
+            "y_max": 10351.44,
+            "c": 5387.63,
+            "k": 0.104686
+          },
+          "logarithmic_r_squared": 0.9921,
+          "parameters": {
+            "y_max": 10351.44,
+            "c": 5387.63,
+            "k": 0.104686
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Primary Teachers' Collective Agreement (PTCA) 2025-2028 (NZEI / MoE); UBSS Step 1 $61,329 -> Step 10 $103,086 (rising to $107,886 by 28 Jan 2027); avg primary teacher 2024 salary $94,354",
+      "confidence": "high",
+      "notes": "PTCA 10 steps + management units. Maximum base reached around age 33-35; further growth from unit allowances and senior positions.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 9,
+      "name": "Secondary School Teacher",
+      "name_mi": "Kaiako Kura Tuarua",
+      "sector": "Education",
+      "isco_08": "2330",
+      "anzsco": "241411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 5200.0,
+      "income_at_peak": 11200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11200.0,
+      "income_when_retired": 5868.99,
+      "income_growth_per_year": 0.025059,
+      "average_gross_monthly": 9079.0,
+      "total_growth_percent": 115.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8990.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5200.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7200.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8990.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 11200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 11200.0,
+          "logarithmic_approximation": {
+            "y_max": 11711.4,
+            "c": 6660.37,
+            "k": 0.07216
+          },
+          "logarithmic_r_squared": 0.9943,
+          "parameters": {
+            "y_max": 11711.4,
+            "c": 6660.37,
+            "k": 0.07216
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Secondary Teachers' Collective Agreement (STCA) 2025-2027, signed 9 Dec 2025; new rates effective 28 Jan 2026; cumulative 4.7% increase for top steps by Jan 2027 (Education Circular 2026/01)",
+      "confidence": "high",
+      "notes": "STCA 11 steps + HOD/MMA allowances. Senior management progression (HOD, AP) drives post-40 increases.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 10,
+      "name": "University Lecturer / Professor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "anzsco": "242111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 68,
+      "career_span_years": 38,
+      "income_at_start": 7670.0,
+      "income_at_peak": 17000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 6848.16,
+      "income_growth_per_year": 0.023,
+      "average_gross_monthly": 13111.11,
+      "total_growth_percent": 121.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 7670.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9330.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7560.27,
+            "b": 435.3287,
+            "c": 0.8639
+          },
+          "r_squared": 0.9869
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Universities NZ Academic Collective Agreements (Canterbury 2024-2026, Auckland 2024-2026, Otago, VUW 2023-2025); Careers.govt.nz: Senior Lecturer $91k-$142k, Associate Prof $132k-$159k, Professor $145k-$213k",
+      "confidence": "high",
+      "notes": "Rank progression: Lecturer -> Senior Lecturer (~40) -> Associate Prof (~50) -> Professor (~55). Promotion jumps overlaid on step scales.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 11,
+      "name": "Early Childhood Educator",
+      "name_mi": "Kaiako Kōhungahunga",
+      "sector": "Education",
+      "isco_08": "2342",
+      "anzsco": "241111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4780.0,
+      "income_at_peak": 9600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9600.0,
+      "income_when_retired": 5755.15,
+      "income_growth_per_year": 0.030783,
+      "average_gross_monthly": 8005.0,
+      "total_growth_percent": 100.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4780.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8070.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 4780.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7400.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8070.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 9600.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 9600.0,
+          "logarithmic_approximation": {
+            "y_max": 10438.51,
+            "c": 5891.85,
+            "k": 0.057154
+          },
+          "logarithmic_r_squared": 0.9665,
+          "parameters": {
+            "y_max": 10438.51,
+            "c": 5891.85,
+            "k": 0.057154
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Ministry of Education Pay Parity Scales (1 July 2025 funding period); Base Parity Step 1 $57,358; Full Parity to $96,820 (Step 11); kindergarten teachers align with primary teachers",
+      "confidence": "high",
+      "notes": "ECE pay parity in flux: from 1 July 2025 new entrants may start at Step 1 only. Senior/management roles supplement late-career income.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 12,
+      "name": "Police Officer",
+      "name_mi": "Pirihimana",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "anzsco": "441211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4990.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 5243.36,
+      "income_growth_per_year": 0.028633,
+      "average_gross_monthly": 8901.0,
+      "total_growth_percent": 120.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4990.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 7220.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7770.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7930.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 4990.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 7220.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 7770.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7930.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 11000.0,
+          "logarithmic_approximation": {
+            "y_max": 11708.75,
+            "c": 5738.61,
+            "k": 0.058182
+          },
+          "logarithmic_r_squared": 0.9258,
+          "parameters": {
+            "y_max": 11708.75,
+            "c": 5738.61,
+            "k": 0.058182
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "newcops.govt.nz Pay & Benefits — Probationary $59,906; Constable Yr 2 $77,481 + 15% OSA; Constable Yr 3 $83,535. Senior Constable $80-95k; Sergeant $95-120k",
+      "confidence": "high",
+      "notes": "Includes Operational Service Allowance (OSA) loading. Rank progression Constable -> Senior Constable -> Sergeant -> Inspector. Early retirement common.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 13,
+      "name": "Firefighter",
+      "name_mi": "Kaipatu-ahi",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "anzsco": "441111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4700.0,
+      "income_at_peak": 9470.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9470.0,
+      "income_when_retired": 4746.31,
+      "income_growth_per_year": 0.025336,
+      "average_gross_monthly": 7597.0,
+      "total_growth_percent": 101.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 5040.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6050.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6720.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9470.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9470.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9470.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 5040.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 6050.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6720.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7650.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8400.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9470.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9470.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9470.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 9470.0,
+          "logarithmic_approximation": {
+            "y_max": 10124.77,
+            "c": 5345.41,
+            "k": 0.063726
+          },
+          "logarithmic_r_squared": 0.9908,
+          "parameters": {
+            "y_max": 10124.77,
+            "c": 5345.41,
+            "k": 0.063726
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "FENZ NZ Professional Firefighters Collective Agreement: Trainee $56,400 -> Firefighter $60,500 -> Qualified $72,600 -> Senior $80,682 -> Officer $91,800-$113,608",
+      "confidence": "high",
+      "notes": "FENZ CA rank progression. Includes Station Officer / Senior Station Officer steps. Physical role; retirement typically by 60.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 14,
+      "name": "NZDF Soldier (Army)",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "anzsco": "441311",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 4000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 4617.72,
+      "income_growth_per_year": 0.034519,
+      "average_gross_monthly": 7638.89,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6750.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 20,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 6200.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6750.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 10000.0,
+          "logarithmic_approximation": {
+            "y_max": 12028.09,
+            "c": 7996.52,
+            "k": 0.042167
+          },
+          "logarithmic_r_squared": 0.9841,
+          "parameters": {
+            "y_max": 12028.09,
+            "c": 7996.52,
+            "k": 0.042167
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NZDF OIA-2025-5455 Remuneration Tables (July 2025, Total Remuneration model); Glassdoor NZDF $63k-$118k. Private $55-62k; Corporal $72-82k; Sergeant $90-105k; WO $110-125k",
+      "confidence": "medium",
+      "notes": "Total Remuneration model: base + military factor + KiwiSaver. Rank progression with rank-jump steps. Early retirement typical (transition at 55).",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 15,
+      "name": "Local Council Officer",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "anzsco": "224412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4580.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 5723.93,
+      "income_growth_per_year": 0.023945,
+      "average_gross_monthly": 7941.0,
+      "total_growth_percent": 118.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4580.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5250.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6250.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7080.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7920.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9580.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4359.79,
+            "b": 560.2238,
+            "c": 0.6397
+          },
+          "r_squared": 0.9746
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Government & Defence; PSA Local Government collective agreement framework; Hays Public Sector FY25/26",
+      "confidence": "medium",
+      "notes": "Council pay framework with concave progression through specialist and team-lead bands.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 16,
+      "name": "Judge",
+      "sector": "Public Sector",
+      "isco_08": "2612",
+      "anzsco": "271111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 45,
+      "age_of_retirement": 70,
+      "career_span_years": 25,
+      "income_at_start": 38000.0,
+      "income_at_peak": 43500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 43500.0,
+      "income_when_retired": 9513.51,
+      "income_growth_per_year": 0.009052,
+      "average_gross_monthly": 41500.0,
+      "total_growth_percent": 14.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 45,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 43500.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 43500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 37500.0,
+            "b": 400.0,
+            "plateau_offset": 15.0,
+            "plateau_age": 60.0,
+            "plateau_income": 43500.0
+          },
+          "r_squared": 0.9552
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Remuneration Authority — Judicial Officers Salaries and Allowances (2025/26) Determination 2025 (SL 2025/220). DC Judge ~NZ$456,000/yr (derived from Chief Judge Court Martial 48% rate); HC Judge ~NZ$510,000-$540,000",
+      "confidence": "high",
+      "notes": "Late-career judicial appointment. Promotion to High Court drives mid-career step. Salaries set by Remuneration Authority, indexed annually.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 17,
+      "name": "Customs / Border Officer",
+      "sector": "Public Sector",
+      "isco_08": "3351",
+      "anzsco": "442111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5120.0,
+      "income_at_peak": 9200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 5732.71,
+      "income_growth_per_year": 0.021151,
+      "average_gross_monthly": 7959.0,
+      "total_growth_percent": 79.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5120.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6420.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 5120.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 6420.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8750.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 9200.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 9200.0,
+          "logarithmic_approximation": {
+            "y_max": 9654.64,
+            "c": 4343.66,
+            "k": 0.062494
+          },
+          "logarithmic_r_squared": 0.9768,
+          "parameters": {
+            "y_max": 9654.64,
+            "c": 4343.66,
+            "k": 0.062494
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NZ Customs Service Careers — base $61,403 + ~$16,227 shift allowance (~$77,000 deployment); Senior Customs Officer $75-90k; Managerial $95-115k",
+      "confidence": "high",
+      "notes": "Includes shift allowance. Progression to Senior Customs Officer and managerial bands.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 18,
+      "name": "Electrician",
+      "sector": "Trades",
+      "isco_08": "7411",
+      "anzsco": "341111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 65,
+      "career_span_years": 48,
+      "income_at_start": 2800.0,
+      "income_at_peak": 8800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8800.0,
+      "income_when_retired": 6509.58,
+      "income_growth_per_year": 0.041745,
+      "average_gross_monthly": 7545.45,
+      "total_growth_percent": 214.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8868.38,
+            "c": 6006.78,
+            "k": 0.122951
+          },
+          "r_squared": 0.997
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Seek NZ Electrician $85k-$95k typical; PayScale NZ avg $34/hr; ZYNOFF 2025 guide; Indeed $35.89/hr",
+      "confidence": "medium",
+      "notes": "Apprentice to qualified electrician. Many transition to self-employment after age 30 — figures here are employed-track.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 19,
+      "name": "Plumber / Gasfitter",
+      "sector": "Trades",
+      "isco_08": "7126",
+      "anzsco": "334111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 60,
+      "career_span_years": 43,
+      "income_at_start": 2800.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 5055.19,
+      "income_growth_per_year": 0.043769,
+      "average_gross_monthly": 6570.0,
+      "total_growth_percent": 167.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7512.16,
+            "c": 4668.25,
+            "k": 0.161624
+          },
+          "r_squared": 0.9973
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Seek NZ ($75k-$80k typical); Indeed $34.44/hr; PayScale NZ$31.26/hr; Master Plumbers NZ",
+      "confidence": "medium",
+      "notes": "Apprentice to qualified plumber/gasfitter. Plateau by mid-30s; ownership path adds upside not captured here.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 20,
+      "name": "Carpenter / Builder",
+      "sector": "Trades",
+      "isco_08": "7115",
+      "anzsco": "331212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 62,
+      "career_span_years": 45,
+      "income_at_start": 2800.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 5455.63,
+      "income_growth_per_year": 0.038205,
+      "average_gross_monthly": 6718.18,
+      "total_growth_percent": 185.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7882.82,
+            "c": 5074.69,
+            "k": 0.115954
+          },
+          "r_squared": 0.9785
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Seek NZ Builder $75k-$80k; Careers.govt.nz; triangulation: entry $48-58k -> mid $70-85k -> senior $90-110k",
+      "confidence": "medium",
+      "notes": "Apprentice-to-LBP licensed builder pathway. Slight late-career taper reflects physical demands.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 21,
+      "name": "Painter",
+      "sector": "Trades",
+      "isco_08": "7131",
+      "anzsco": "332211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3500.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 4629.72,
+      "income_growth_per_year": 0.026004,
+      "average_gross_monthly": 5980.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4882.83,
+            "alpha": 0.5675,
+            "beta": 0.1,
+            "baseline": 3547.77,
+            "span": 42
+          },
+          "r_squared": 0.9558
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Painter typical $85k-$105k advertised; Careers.govt.nz $22-$33/hr",
+      "confidence": "medium",
+      "notes": "Physically demanding. Income peaks around 45-50, gradual decline as workload reduces.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 22,
+      "name": "HVAC / Refrigeration Technician",
+      "sector": "Trades",
+      "isco_08": "7127",
+      "anzsco": "342211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 3000.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 6132.1,
+      "income_growth_per_year": 0.039326,
+      "average_gross_monthly": 7263.64,
+      "total_growth_percent": 183.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8624.33,
+            "c": 5679.05,
+            "k": 0.115777
+          },
+          "r_squared": 0.998
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Seek NZ HVAC Technician $95k-$105k; PayScale NZ refrigeration mechanic",
+      "confidence": "medium",
+      "notes": "Shortage occupation in NZ; wages pushed up. Apprentice -> qualified -> senior progression.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 23,
+      "name": "Bricklayer",
+      "sector": "Trades",
+      "isco_08": "7112",
+      "anzsco": "331111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 3500.0,
+      "income_at_peak": 7800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 4517.5,
+      "income_growth_per_year": 0.037097,
+      "average_gross_monthly": 6330.0,
+      "total_growth_percent": 122.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5770.51,
+            "alpha": 0.3693,
+            "beta": 0.1156,
+            "baseline": 3019.11,
+            "span": 40
+          },
+          "r_squared": 0.8971
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Careers.govt.nz; PayScale NZ; entry $50-60k -> mid $70-85k -> senior $90-110k",
+      "confidence": "medium",
+      "notes": "Highly physical; income peaks around 40, declines as workload reduces. Many transition to supervisory roles.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 24,
+      "name": "Roofer",
+      "sector": "Trades",
+      "isco_08": "7121",
+      "anzsco": "333411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 3200.0,
+      "income_at_peak": 7300.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 4395.31,
+      "income_growth_per_year": 0.038199,
+      "average_gross_monthly": 6040.0,
+      "total_growth_percent": 128.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5513.75,
+            "alpha": 0.3758,
+            "beta": 0.1,
+            "baseline": 2818.65,
+            "span": 40
+          },
+          "r_squared": 0.918
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Careers.govt.nz Roofer ($14-$40/hr); Seek NZ Roofer ads",
+      "confidence": "medium",
+      "notes": "Highly physical with weather exposure. Income peaks around 40, declines through 50s.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 25,
+      "name": "Factory / Production Operator",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "anzsco": "832000",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4100.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 5135.63,
+      "income_growth_per_year": 0.017275,
+      "average_gross_monthly": 5840.0,
+      "total_growth_percent": 56.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6575.57,
+            "c": 2567.6,
+            "k": 0.078581
+          },
+          "r_squared": 0.9819
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Production Operator $65k-$80k",
+      "confidence": "medium",
+      "notes": "Limited growth ceiling. Shift premiums can add 15-30% on top of base.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 26,
+      "name": "Machine Operator",
+      "sector": "Manufacturing",
+      "isco_08": "8100",
+      "anzsco": "711000",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4500.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6800.0,
+      "income_when_retired": 5343.76,
+      "income_growth_per_year": 0.013407,
+      "average_gross_monthly": 6210.0,
+      "total_growth_percent": 51.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6983.25,
+            "c": 2554.79,
+            "k": 0.073145
+          },
+          "r_squared": 0.99
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Machine Operator $70k-$75k",
+      "confidence": "medium",
+      "notes": "Skilled industrial machine operation. Modest growth ceiling.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 27,
+      "name": "Warehouse Worker",
+      "sector": "Manufacturing",
+      "isco_08": "9321",
+      "anzsco": "741111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4070.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 4830.18,
+      "income_growth_per_year": 0.011492,
+      "average_gross_monthly": 5297.0,
+      "total_growth_percent": 42.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4070.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 4198.05,
+            "b": 53.87,
+            "plateau_offset": 31.0,
+            "plateau_age": 50.0,
+            "plateau_income": 5800.0
+          },
+          "r_squared": 0.9739
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Warehouse Operator $55k-$65k; Indeed",
+      "confidence": "medium",
+      "notes": "Anchored to minimum wage at entry. Limited career progression.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 28,
+      "name": "Truck Driver",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "anzsco": "733111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 4300.0,
+      "income_at_peak": 6300.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6300.0,
+      "income_when_retired": 4838.95,
+      "income_growth_per_year": 0.016041,
+      "average_gross_monthly": 5840.0,
+      "total_growth_percent": 46.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6372.59,
+            "c": 2096.28,
+            "k": 0.108197
+          },
+          "r_squared": 0.9934
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Truck Driver $65k-$75k; Indeed $29.58/hr; MBIE Occupation Outlook ($32k-$67k+)",
+      "confidence": "medium-high",
+      "notes": "HT/CoF licence drives early growth. Owner-operator path adds upside not captured here.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 29,
+      "name": "Bus Driver",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "anzsco": "731211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 4415.91,
+      "income_growth_per_year": 0.012201,
+      "average_gross_monthly": 6088.89,
+      "total_growth_percent": 35.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 5107.41,
+            "b": 58.8889,
+            "plateau_offset": 25.0,
+            "plateau_age": 50.0,
+            "plateau_income": 6500.0
+          },
+          "r_squared": 0.9194
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Bus Driver $85k-$90k typical advertised (FT incl. shifts); Tranzurban ~$32.10/hr",
+      "confidence": "medium",
+      "notes": "Includes shift loadings. Flat trajectory after age 50.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 30,
+      "name": "Train Driver",
+      "sector": "Transport",
+      "isco_08": "8311",
+      "anzsco": "731411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 5800.0,
+      "income_at_peak": 8800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8800.0,
+      "income_when_retired": 4933.81,
+      "income_growth_per_year": 0.018291,
+      "average_gross_monthly": 8088.89,
+      "total_growth_percent": 51.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7100.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 8800.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 8800.0,
+          "logarithmic_approximation": {
+            "y_max": 8800.97,
+            "c": 2929.04,
+            "k": 0.151991
+          },
+          "logarithmic_r_squared": 0.9927,
+          "parameters": {
+            "y_max": 8800.97,
+            "c": 2929.04,
+            "k": 0.151991
+          }
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "KiwiRail / Transdev Auckland job ads on Seek; trainee ~$70k, mid-career $85-100k, senior $100-115k incl. overtime",
+      "confidence": "medium",
+      "notes": "KiwiRail/Transdev internal pay scales with seniority steps. Includes shift/overtime loading.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 31,
+      "name": "Forklift Operator",
+      "sector": "Transport",
+      "isco_08": "8344",
+      "anzsco": "721311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4200.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 4657.04,
+      "income_growth_per_year": 0.013574,
+      "average_gross_monthly": 5230.0,
+      "total_growth_percent": 31.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 4345.0,
+            "b": 59.0,
+            "plateau_offset": 20.0,
+            "plateau_age": 40.0,
+            "plateau_income": 5500.0
+          },
+          "r_squared": 0.9664
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Forklift Driver $60k-$65k; Indeed $27.31/hr; PayScale NZ$24.46/hr",
+      "confidence": "medium-high",
+      "notes": "Forklift OSH ticket-based progression. Very flat trajectory.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 32,
+      "name": "Chef / Head Chef",
+      "sector": "Hospitality",
+      "isco_08": "3434",
+      "anzsco": "351311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 4100.0,
+      "income_at_peak": 7700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6800.0,
+      "income_when_retired": 4761.92,
+      "income_growth_per_year": 0.024536,
+      "average_gross_monthly": 6577.78,
+      "total_growth_percent": 87.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4976.21,
+            "alpha": 0.584,
+            "beta": 0.1,
+            "baseline": 4007.16,
+            "span": 41
+          },
+          "r_squared": 0.9288
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Restaurant Association NZ Remuneration Survey 2025 (head chef $36.81/hr, kitchen hand $25.03/hr, salaried average $83,415); SEEK NZ Chef $75k-$85k",
+      "confidence": "medium",
+      "notes": "Physically demanding, long hours. Income peaks around 45 (head chef), declines thereafter.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 33,
+      "name": "Hotel Receptionist",
+      "sector": "Hospitality",
+      "isco_08": "4224",
+      "anzsco": "542111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4000.0,
+      "income_at_peak": 5400.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5400.0,
+      "income_when_retired": 4603.38,
+      "income_growth_per_year": 0.015118,
+      "average_gross_monthly": 5130.0,
+      "total_growth_percent": 35.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 4200.0,
+            "b": 62.0,
+            "plateau_offset": 20.0,
+            "plateau_age": 40.0,
+            "plateau_income": 5400.0
+          },
+          "r_squared": 0.9417
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed $24.51/hr; Glassdoor $25/hr typical; PayScale $17.69/hr entry; SEEK Receptionist $60k-$65k",
+      "confidence": "medium",
+      "notes": "Very flat trajectory. Anchored near minimum wage at entry.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 34,
+      "name": "Hairdresser / Barber",
+      "sector": "Services",
+      "isco_08": "5141",
+      "anzsco": "391111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3800.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 4318.85,
+      "income_growth_per_year": 0.017061,
+      "average_gross_monthly": 5311.11,
+      "total_growth_percent": 57.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 3141.34,
+            "alpha": 0.7013,
+            "beta": 0.1,
+            "baseline": 3775.15,
+            "span": 42
+          },
+          "r_squared": 0.9579
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale NZ$22.24/hr early career; SEEK NZ; Careers.govt.nz",
+      "confidence": "medium",
+      "notes": "Many transition to self-employment / salon ownership. Physical/standing demands soften late career.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 35,
+      "name": "Retail Salesperson",
+      "sector": "Services",
+      "isco_08": "5223",
+      "anzsco": "621111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 4000.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 4909.78,
+      "income_growth_per_year": 0.01458,
+      "average_gross_monthly": 5190.0,
+      "total_growth_percent": 37.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 4105.57,
+            "b": 64.5493,
+            "plateau_offset": 22.0,
+            "plateau_age": 40.0,
+            "plateau_income": 5500.0
+          },
+          "r_squared": 0.983
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Retail Sales Associate $55k-$70k; Stats NZ retail-trade hourly earnings",
+      "confidence": "medium",
+      "notes": "Anchored at adult minimum wage. Very limited career progression in retail base roles.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 36,
+      "name": "Cafe / Bar Staff",
+      "sector": "Hospitality",
+      "isco_08": "5131",
+      "anzsco": "431511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 4070.0,
+      "income_at_peak": 5200.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 5200.0,
+      "income_when_retired": 4769.39,
+      "income_growth_per_year": 0.014517,
+      "average_gross_monthly": 4951.82,
+      "total_growth_percent": 27.8,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4070.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * min(age - start_age, plateau_offset)",
+          "parameters": {
+            "a": 4128.5,
+            "b": 63.7785,
+            "plateau_offset": 17.0,
+            "plateau_age": 35.0,
+            "plateau_income": 5200.0
+          },
+          "r_squared": 0.9898
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Restaurant Association NZ — wait staff $25.52/hr; SEEK Hospitality; anchored to adult minimum wage NZ$23.50/hr (2025) / NZ$23.95/hr (2026)",
+      "confidence": "medium",
+      "notes": "Pay floor moves with minimum wage. Tips not standard in NZ. Often part-time/casual.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 37,
+      "name": "Software Developer",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "anzsco": "261313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 6000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 7562.36,
+      "income_growth_per_year": 0.030723,
+      "average_gross_monthly": 11710.0,
+      "total_growth_percent": 133.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5341.84,
+            "b": 2079.9927,
+            "c": 0.4054
+          },
+          "r_squared": 0.9495
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays Salary Guide FY25/26 NZ — Software Engineer .Net/Java $95k-$115k mid, $120k-$150k senior; Robert Walters Tech & Transformation 2025; Kiwi Cost Explorer 2025 ($75k-$85k grad -> $180k principal)",
+      "confidence": "high",
+      "notes": "Strong early-career growth, plateaus at principal/staff level. Higher upside in Auckland/Wellington.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 38,
+      "name": "Data Analyst",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "anzsco": "224711",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5500.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 6601.44,
+      "income_growth_per_year": 0.026693,
+      "average_gross_monthly": 9740.0,
+      "total_growth_percent": 109.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5020.74,
+            "b": 1443.1042,
+            "c": 0.4268
+          },
+          "r_squared": 0.9458
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Data Analyst $80k-$100k; PayScale NZ$73,683 avg; Hays",
+      "confidence": "medium-high",
+      "notes": "Senior analyst / BI lead pathway. Promotion to data science / engineering increases upside.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 39,
+      "name": "IT Support Technician",
+      "sector": "Technology",
+      "isco_08": "3512",
+      "anzsco": "313112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 4800.0,
+      "income_at_peak": 8800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8800.0,
+      "income_when_retired": 5770.28,
+      "income_growth_per_year": 0.025577,
+      "average_gross_monthly": 7660.0,
+      "total_growth_percent": 83.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9211.86,
+            "c": 4649.1,
+            "k": 0.073395
+          },
+          "r_squared": 0.9755
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Helpdesk / Service Desk; Hays IT FY25/26 — Service Desk L1 $55-65k, L2 $70-85k, Sysadmin/Lead $90-110k",
+      "confidence": "medium-high",
+      "notes": "L1 -> L2 -> Sysadmin / Team Lead progression. Plateau at lead band unless transitioning to engineering.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 40,
+      "name": "Graphic Designer",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "anzsco": "232411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 4200.0,
+      "income_at_peak": 7800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7800.0,
+      "income_when_retired": 5335.32,
+      "income_growth_per_year": 0.021576,
+      "average_gross_monthly": 6810.0,
+      "total_growth_percent": 85.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3926.46,
+            "b": 911.2508,
+            "c": 0.4086
+          },
+          "r_squared": 0.9442
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Graphic Designer $70k-$80k; PayScale NZ $60,774 avg; entry $46k",
+      "confidence": "medium",
+      "notes": "Low ceiling unless moving into art direction / UX / senior creative.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 41,
+      "name": "Accountant (CA)",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "anzsco": "221111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 7098.97,
+      "income_growth_per_year": 0.031692,
+      "average_gross_monthly": 10760.0,
+      "total_growth_percent": 180.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4586.63,
+            "b": 1135.0921,
+            "c": 0.589
+          },
+          "r_squared": 0.9688
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Robert Half NZ Salary Guide 2026; Aurora Financials CA NZ 2025 (avg $230,881 for CAs >20 yrs); SEEK Accountant $75k-$90k; Superprof NZ tier breakdown",
+      "confidence": "high",
+      "notes": "CA / CPA pathway. Junior -> Senior -> Finance Manager progression. Strong concave growth.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 42,
+      "name": "Financial Analyst",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "anzsco": "222112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5400.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 6409.72,
+      "income_growth_per_year": 0.030016,
+      "average_gross_monthly": 9810.0,
+      "total_growth_percent": 122.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4931.52,
+            "b": 1253.4835,
+            "c": 0.4923
+          },
+          "r_squared": 0.948
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor NZ ($85k median, top decile $142k); Robert Half NZ 2026; Jobicy",
+      "confidence": "medium-high",
+      "notes": "Buy-side and corporate finance roles. Promotion to manager / senior analyst drives mid-career growth.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 43,
+      "name": "Bank Teller / Officer",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "anzsco": "552311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 5386.85,
+      "income_growth_per_year": 0.017173,
+      "average_gross_monthly": 6590.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7931.33,
+            "c": 3525.77,
+            "k": 0.056889
+          },
+          "r_squared": 0.9884
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Banking & Financial Services; PayScale NZ",
+      "confidence": "medium",
+      "notes": "Front-line banking roles. Progression to personal banker / business banking lifts ceiling.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 44,
+      "name": "Insurance Broker / Agent",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "anzsco": "222213",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 5996.6,
+      "income_growth_per_year": 0.025064,
+      "average_gross_monthly": 8500.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4612.66,
+            "b": 1107.8749,
+            "c": 0.4496
+          },
+          "r_squared": 0.9391
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Insurance Broker $75k-$90k typical",
+      "confidence": "medium",
+      "notes": "Commission-loaded; figures reflect base + typical commission. Book-of-business builds over career.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 45,
+      "name": "HR Manager",
+      "sector": "Business",
+      "isco_08": "1212",
+      "anzsco": "132311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5000.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 12500.0,
+      "income_when_retired": 6558.44,
+      "income_growth_per_year": 0.034519,
+      "average_gross_monthly": 10130.0,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4415.28,
+            "b": 1683.8879,
+            "c": 0.4478
+          },
+          "r_squared": 0.9519
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays NZ Salary Guide FY25/26 HR & Safety; Robert Walters NZ HR 2025",
+      "confidence": "medium-high",
+      "notes": "Specialist -> Advisor -> Manager -> Head of HR pathway.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 46,
+      "name": "Project Manager",
+      "sector": "Business",
+      "isco_08": "2421",
+      "anzsco": "511112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 6500.0,
+      "income_at_peak": 13000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 6616.18,
+      "income_growth_per_year": 0.028114,
+      "average_gross_monthly": 11311.11,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6013.69,
+            "b": 1876.9767,
+            "c": 0.3813
+          },
+          "r_squared": 0.9438
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Project Manager $110k-$130k; Glassdoor Auckland $123,250 avg; Indeed $112,123 avg",
+      "confidence": "medium-high",
+      "notes": "Construction / IT / business PM. PMP/Prince2 certification accelerates early growth.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 47,
+      "name": "Lawyer",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "anzsco": "271311",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 67,
+      "career_span_years": 44,
+      "income_at_start": 5500.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 4731.42,
+      "income_growth_per_year": 0.039501,
+      "average_gross_monthly": 13136.36,
+      "total_growth_percent": 245.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 3462.36,
+            "shape": 3.7587,
+            "scale": 7.6492,
+            "baseline": 6530.39
+          },
+          "r_squared": 0.9578
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Lawyer ($65-75k entry, senior counsel $120-140k, general counsel $175-185k); Tyler Wren 2025 Legal Salary Guide (Junior 1-2 PQE $75-90k Auckland, mid-level $130k)",
+      "confidence": "low",
+      "notes": "Blended associate-then-partner trajectory. Partner-track lawyers in top firms can far exceed these figures.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Legal Executive",
+      "sector": "Legal",
+      "isco_08": "3411",
+      "anzsco": "599214",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4800.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 5616.13,
+      "income_growth_per_year": 0.022704,
+      "average_gross_monthly": 7720.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4498.03,
+            "b": 891.894,
+            "c": 0.459
+          },
+          "r_squared": 0.9461
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Legal Executive; entry $55-65k, mid $70-85k, senior $90-110k",
+      "confidence": "medium",
+      "notes": "Conveyancing, trusts, and probate specialist. Plateau at senior executive band.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 49,
+      "name": "Architect",
+      "sector": "Professional Services",
+      "isco_08": "2161",
+      "anzsco": "232111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 5500.0,
+      "income_at_peak": 13500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 4077.8,
+      "income_growth_per_year": 0.03514,
+      "average_gross_monthly": 10654.55,
+      "total_growth_percent": 145.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 14340.58,
+            "shape": 1.891,
+            "scale": 14.4277,
+            "baseline": 5954.04
+          },
+          "r_squared": 0.9744
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed NZ ($117,082 avg); SEEK NZ ($115k-$135k senior); Bespoke Careers Auckland 2026",
+      "confidence": "medium",
+      "notes": "Registered Architect (NZRAB) by ~age 27. Practice-ownership lifts peak; late-career taper as workload reduces.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Real Estate Agent",
+      "sector": "Professional Services",
+      "isco_08": "3334",
+      "anzsco": "612115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 4300.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 3602.02,
+      "income_growth_per_year": 0.054805,
+      "average_gross_monthly": 9700.0,
+      "total_growth_percent": 190.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 14072.95,
+            "shape": 2.0825,
+            "scale": 9.8191,
+            "baseline": 4432.67
+          },
+          "r_squared": 0.9874
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ ($130k-$150k typical advertised); Harcourts Grenadier ($95k avg per Seek data); ERI SalaryExpert ($87,883 avg, $51,272 entry -> $99,779 senior)",
+      "confidence": "low",
+      "notes": "Commission-based; very high variance. Property cycle has large impact on year-to-year income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Independent Consultant",
+      "sector": "Professional Services",
+      "isco_08": "2421",
+      "anzsco": "225111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 7500.0,
+      "income_at_peak": 20000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 16000.0,
+      "income_when_retired": 4144.77,
+      "income_growth_per_year": 0.036995,
+      "average_gross_monthly": 14777.78,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 16000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 9390.52,
+            "shape": 2.8758,
+            "scale": 8.6709,
+            "baseline": 8351.65
+          },
+          "r_squared": 0.9766
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays NZ FY25/26 Consulting; SEEK Management Consulting; entry $70-85k, senior consultant $110-150k, partner/director $180-280k+",
+      "confidence": "low",
+      "notes": "Strategy / management consultant. Builds practice and rate card over career. Wide variance by domain.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Dairy Farmer",
+      "sector": "Agriculture",
+      "isco_08": "6121",
+      "anzsco": "121313",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 5200.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 4334.81,
+      "income_growth_per_year": 0.030423,
+      "average_gross_monthly": 8563.64,
+      "total_growth_percent": 111.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 36492.08,
+            "alpha": 1.6131,
+            "beta": 1.1423,
+            "baseline": 5516.54,
+            "span": 50
+          },
+          "r_squared": 0.9852
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Federated Farmers / Rabobank Farming Salaries Report 2024 (dairy farm assistant $63,359 avg, up 5%); DairyNZ. Owner income depends on Fonterra payout: 2025/26 forecast NZ$9.20-$9.80/kgMS, midpoint NZ$9.50/kgMS",
+      "confidence": "low",
+      "notes": "Farm Assistant -> 2IC -> Sharemilker -> Owner pathway. Highly sensitive to Fonterra payout (per kgMS).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Sheep & Beef Farmer",
+      "sector": "Agriculture",
+      "isco_08": "6121",
+      "anzsco": "121317",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 4800.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 3939.22,
+      "income_growth_per_year": 0.025463,
+      "average_gross_monthly": 7200.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 26596.78,
+            "alpha": 1.6514,
+            "beta": 1.1912,
+            "baseline": 5132.91,
+            "span": 50
+          },
+          "r_squared": 0.9701
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Federated Farmers Salaries Report 2024 — sheep & beef weighted-avg salary rise 17% 2022-24; farm manager $88,381 weighted avg; Beef+Lamb NZ economic service",
+      "confidence": "low",
+      "notes": "Shepherd -> Stock Manager -> Farm Manager -> Owner-Operator pathway. Commodity-price exposed.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "CEO / Managing Director (SME)",
+      "sector": "Management",
+      "isco_08": "1120",
+      "anzsco": "111111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 40,
+      "age_of_retirement": 65,
+      "career_span_years": 25,
+      "income_at_start": 16000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 6312.9,
+      "income_growth_per_year": 0.038012,
+      "average_gross_monthly": 24166.67,
+      "total_growth_percent": 75.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 40,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 15474.42,
+            "b": 2804.5275,
+            "c": 0.4951
+          },
+          "r_squared": 0.9346
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ Chief Executive Officer typical $185k-$205k advertised (skewed to non-profit/small org); Strategic Pay NZ Director Remuneration Survey; Hays FY25/26 Executive — larger SME $250k-$450k+",
+      "confidence": "low",
+      "notes": "Typical SME CEO. Enormous variance by company size and sector — large-corporate CEOs far exceed these figures.",
+      "group_insurance_employer_fraction": 0.035
+    },
+    {
+      "id": 55,
+      "name": "CFO / Finance Director",
+      "sector": "Management",
+      "isco_08": "1211",
+      "anzsco": "132211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 38,
+      "age_of_retirement": 65,
+      "career_span_years": 27,
+      "income_at_start": 14000.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 23000.0,
+      "income_when_retired": 5966.12,
+      "income_growth_per_year": 0.029633,
+      "average_gross_monthly": 19714.29,
+      "total_growth_percent": 64.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 38,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 23000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 13481.19,
+            "b": 2002.0458,
+            "c": 0.5028
+          },
+          "r_squared": 0.9587
+        },
+        "currency": "NZD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SEEK NZ CFO typical $215k-$235k; Hays NZ Salary Guide FY25/26; Robert Walters Salary Survey 2025",
+      "confidence": "medium",
+      "notes": "Senior finance leader. Variance by company size; listed-company CFOs typically exceed these figures.",
+      "group_insurance_employer_fraction": 0.035
+    }
+  ]
+}

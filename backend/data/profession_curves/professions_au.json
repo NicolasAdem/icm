@@ -1,0 +1,6315 @@
+{
+  "$schema": "icm_professions_au/v2.0",
+  "metadata": {
+    "title": "ICM Australian Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 65 Australian professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "AUD",
+    "country": "AU",
+    "country_name": "Australia",
+    "generated_date": "2026-05-23",
+    "generator": "convert_profession_income_au.py",
+    "total_professions": 65,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil-servant gross salary before PAYG income tax and Medicare Levy, EXCLUDING the 11.5%/12% Superannuation Guarantee (which in Australia is paid by the employer ON TOP of the headline salary). Self-employed: gross business income before income tax and business expenses, divided by 12. Ordinary time earnings — casual loading (typically 25%), overtime, and penalty rates are EXCLUDED to preserve comparability with the Belgian gross-monthly convention.",
+    "occupation_taxonomy": "ANZSCO 2022 (the Australian national classification). The field `isco_08` is preserved for model compatibility and is populated with the ANZSCO value; the explicit `anzsco` field mirrors it.",
+    "data_sources": [
+      "Fair Work Annual Wage Review (June 2024 +3.75%; 1 July 2025 increase)",
+      "Fair Work Ombudsman National Minimum Wage media release (1 July 2025)",
+      "ABS Average Weekly Earnings, Australia (November 2025 release, published 26 Feb 2026)",
+      "ABS Employee Earnings and Hours (EEH) August 2025",
+      "ATO Taxation Statistics 2022-23 (Individuals, Occupation Tables)",
+      "APS Commission Enterprise Agreement 2024-2027",
+      "NSW Police Award 2024 (PANSW)",
+      "FRNSW Permanent Firefighting Staff Award 2024",
+      "ADF Military Salary Permanent Rates (DFRT Det. 11/2025)",
+      "Commonwealth Remuneration Tribunal (Judicial Offices) Determination 2024",
+      "Sydney Trains & NSW TrainLink EA 2025; Metro Trains Melbourne EA 2023",
+      "Australia Post Enterprise Agreement 2024",
+      "Hays Salary Guide FY24/25; Robert Half IT 2025",
+      "SEEK / Indeed / Glassdoor Australia salary aggregates",
+      "Engineers Australia Labour Market Overview Aug 2024",
+      "Alecto Australia Annual GP Salary Survey (Oct 2025)",
+      "ABARES Snapshot Australia's Agricultural Workforce 2023",
+      "Jobs and Skills Australia Industry profiles",
+      "ANU/Monash/Adelaide/UQ Enterprise Agreements 2024",
+      "Modern Awards (Nurses MA000034, Aged Care MA000018, Children's Services MA000120, Local Government MA000112, Manufacturing MA000010, Storage Services MA000084, Retail MA000004, Hospitality MA000009, Restaurant MA000119, Hair & Beauty MA000005, Real Estate MA000106, Banking MA000019, Higher Education MA000006, Pastoral MA000035, Horticulture MA000028, Plumbing MA000036, Electrical MA000025, Building & Construction MA000020, Long Distance Operations MA000xxx, Passenger Vehicle MA000063, Journalists MA000067, Educational Services Post-Sec MA000075)"
+    ],
+    "cleaned_date": null,
+    "cleaned_by": null,
+    "cleaning_notes": "Initial generation. Run clean_profession_curves.py for terminal-anchor and span normalisation if needed."
+  },
+  "australian_parameters": {
+    "wage_indexation": {
+      "mechanism": "Fair Work Annual Wage Review (June, takes effect 1 July) + Enterprise Bargaining Agreements (3-year cycles).",
+      "recent_increases": {
+        "FY24": 0.0375,
+        "FY25": 0.035
+      },
+      "aps_ea_2024_2027": {
+        "year_1_mar_2024": 0.04,
+        "year_2_mar_2025": 0.038,
+        "year_3_mar_2026": 0.034,
+        "total_3yr": 0.112
+      },
+      "note": "Income curves are anchored at 2024-2026 nominal AUD. For forward projection, layer CPI/wage indexation on top rather than baking into the curve."
+    },
+    "superannuation_guarantee": {
+      "rate_from_1_jul_2024": 0.115,
+      "rate_from_1_jul_2025": 0.12,
+      "aps_rate": 0.154,
+      "adf_rate": 0.164,
+      "university_rate": 0.17,
+      "preservation_age": 60,
+      "paid_on_top_of_salary": true,
+      "note": "CRITICAL DIFFERENCE FROM BELGIUM: in Belgium employer social-security is embedded in the gross-to-net wedge; in Australia super is paid IN ADDITION to the headline salary and accrues in a dedicated retirement account. The headline salary figures in this dataset are therefore directly comparable to the Belgian 'gross' but the implicit employer cost is ~12-17% higher."
+    },
+    "retirement": {
+      "age_pension_age": 67,
+      "age_pension_age_from": "1 July 2023 (applies to anyone born after 1 January 1957)",
+      "super_preservation_age": 60,
+      "adf_minimum_service_retirement_age": 55,
+      "police_typical_retirement_age": 60,
+      "federal_judges_statutory_retirement_age": 70,
+      "effective_average_age": 64.8,
+      "note": "Profession-specific retirement ages in this dataset reflect typical or effective retirement, not the statutory Age Pension qualification age."
+    },
+    "age_pension_2025_monthly": {
+      "single_maximum": 2480.0,
+      "couple_combined_maximum": 3737.0,
+      "note": "Sept 2025 indexed rates. Means-tested on assets and income. Fortnightly rates × 26/12 to monthlyise."
+    },
+    "minimum_wage_2025_2026": {
+      "national_minimum_weekly": 948.0,
+      "national_minimum_hourly": 24.95,
+      "effective_from": "1 July 2025",
+      "previous_weekly": 915.9,
+      "previous_hourly": 24.1,
+      "monthly_approx": 4108.0,
+      "note": "Per Fair Work Ombudsman 1 July 2025 release. Award rates set legal floors that bind ~21% of the workforce."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.135,
+      "gross_annual_from_monthly_civil_servant": 12.135,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "leave_loading_factor": 0.0135,
+      "salary_payments_per_year": 12,
+      "note": "Australia pays 12 monthly payments (NO 13th month). Award-covered employees receive a 17.5% annual leave loading on 4 weeks of leave = ~1.35% of annual salary, baked into the 12.135 multiplier. Self-employed have no leave loading."
+    },
+    "regional_wage_multipliers": {
+      "act": 1.1,
+      "wa": 1.07,
+      "nsw": 1.02,
+      "vic": 1.0,
+      "qld": 0.97,
+      "sa": 0.94,
+      "tas": 0.92,
+      "nt": 1.05,
+      "note": "Relative to national average AWOTE. ABS Average Weekly Earnings Nov 2025 (trend): ACT A$2,249.0/wk, WA A$2,189.2, NSW A$2,086.8. Mining hubs (Port Hedland, Karratha, Mount Isa) add further 15-25% location loadings."
+    },
+    "mining_industry_premium": {
+      "median_weekly_aug_2025_aud": 2761,
+      "national_median_weekly_aug_2025_aud": 1425,
+      "premium_vs_national": 1.94,
+      "fifo_loading_range": [
+        0.15,
+        0.25
+      ],
+      "note": "Mining is the most consistent Australia-specific premium. FIFO and remote roles add 15-25% location loadings on top of the base mining premium."
+    },
+    "tax_and_levy_notes": {
+      "medicare_levy": 0.02,
+      "medicare_levy_surcharge_high_income": [
+        0.01,
+        0.015
+      ],
+      "payg_resident_brackets_2024_25": [
+        {
+          "up_to": 18200,
+          "rate": 0.0
+        },
+        {
+          "up_to": 45000,
+          "rate": 0.19
+        },
+        {
+          "up_to": 135000,
+          "rate": 0.3
+        },
+        {
+          "up_to": 190000,
+          "rate": 0.37
+        },
+        {
+          "above": 190000,
+          "rate": 0.45
+        }
+      ],
+      "note": "These constants are NOT applied to the curves above — figures are gross. They are provided for net-income downstream modelling."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Registered nurse, pharmacist, electrician, plumber, truck driver, mining truck driver, HVAC, hairdresser, welder"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, civil/mechanical/mining engineer, accountant, financial analyst, lawyer, project manager, architect, finance manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48-55, gradual decline. Common for self-employed health & legal professionals.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "General practitioner, anaesthetist, cardiologist, dentist, barrister"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer, painter, concreter, chef, farmer (owner-operator)"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of award/EBA-regulated public-sector roles in Australia.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Primary/secondary teacher, university academic, APS officer, police, firefighter, ADF, judge, train driver, local council officer, TAFE teacher"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant AUD/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Aged care worker, childcare worker, retail salesperson, postal worker, warehouse worker, machine operator, factory operator, agricultural worker, bus driver, hotel receptionist, barista, quality controller"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Registered Nurse",
+      "sector": "Healthcare",
+      "isco_08": "254412",
+      "anzsco": "254412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 6060.0,
+      "income_at_peak": 9650.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9650.0,
+      "income_when_retired": 3010.0,
+      "income_growth_per_year": 0.012319,
+      "average_gross_monthly": 8650.91,
+      "total_growth_percent": 59.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6060.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7750.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8950.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9650.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9701.28,
+            "c": 3752.3,
+            "k": 0.110962
+          },
+          "r_squared": 0.9949
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Nurses Award MA000034; NSW Health Public Health System Nurses' & Midwives' Award 2023; Lerna Courses 2025; VU national survey",
+      "confidence": "high",
+      "notes": "Steep climb across 8 state award pay points, plateau after ~year 8 unless promoted to Clinical Nurse Specialist / Nurse Practitioner.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Aged Care Worker",
+      "sector": "Healthcare",
+      "isco_08": "423313",
+      "anzsco": "423313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 5130.0,
+      "income_at_peak": 6380.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6380.0,
+      "income_when_retired": 2649.15,
+      "income_growth_per_year": 0.00625,
+      "average_gross_monthly": 5887.0,
+      "total_growth_percent": 24.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 5130.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5350.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5850.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6380.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6380.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6380.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5218.55,
+            "b": 29.7091
+          },
+          "r_squared": 0.9645
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Aged Care Award MA000018 (post Work Value Stage 2 + Stage 3 increases, eff Oct 2025); Australian Dept of Health",
+      "confidence": "high",
+      "notes": "Cumulative ~23% award increase 2023-2025 (15% Work Value Stage 2 + ~6-7% Stage 3). Small award-step increments, modest lifetime growth.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "General Practitioner (GP)",
+      "sector": "Healthcare",
+      "isco_08": "253111",
+      "anzsco": "253111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 70,
+      "career_span_years": 45,
+      "income_at_start": 7000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.059939,
+      "average_gross_monthly": 22666.67,
+      "total_growth_percent": 328.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 29500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 29500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 62849.58,
+            "shape": 1.3383,
+            "scale": 16.786,
+            "baseline": 6305.99
+          },
+          "r_squared": 0.9867
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Alecto Australia Annual GP Salary Survey (Oct 2025); PassGP 2025; ATO Taxation Statistics; RACGP guidelines (65-70% of billings)",
+      "confidence": "medium",
+      "notes": "Slow ramp through PGY1/2 and AGPT; sharp jump post-Fellowship around 32; peak at ~50-55, gradual taper. Alecto FT average A$345k pa.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor — Anaesthetist",
+      "sector": "Healthcare",
+      "isco_08": "253211",
+      "anzsco": "253211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 68,
+      "career_span_years": 38,
+      "income_at_start": 10000.0,
+      "income_at_peak": 40000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.071773,
+      "average_gross_monthly": 30150.0,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 73636.33,
+            "shape": 1.509,
+            "scale": 12.9985,
+            "baseline": 10162.05
+          },
+          "r_squared": 0.9898
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ATO Taxation Statistics 2022-23 (Anaesthetists avg taxable A$447,193, #2 ranked occupation); SEEK / Wavelength Medical; AdvanceMed",
+      "confidence": "medium",
+      "notes": "Very slow start due to long training, peak earnings 48-58, taper toward retirement. Mix of VMO + private practice.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Specialist Doctor — Cardiologist",
+      "sector": "Healthcare",
+      "isco_08": "253312",
+      "anzsco": "253312",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 68,
+      "career_span_years": 38,
+      "income_at_start": 10500.0,
+      "income_at_peak": 42500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 30000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.057519,
+      "average_gross_monthly": 31600.0,
+      "total_growth_percent": 304.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 30000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 56918.34,
+            "shape": 1.9898,
+            "scale": 11.1312,
+            "baseline": 11252.21
+          },
+          "r_squared": 0.981
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "SalaryExpert (avg A$481,880); SEEK Cardiologist salary; ATO Taxation Statistics (Internal Medicine Specialists avg A$342,457)",
+      "confidence": "medium",
+      "notes": "Long sub-specialty training; peak 50-58. Mix of public consultant + private rooms.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Pharmacist",
+      "sector": "Healthcare",
+      "isco_08": "251513",
+      "anzsco": "251513",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5170.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.019195,
+      "average_gross_monthly": 8115.45,
+      "total_growth_percent": 83.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5170.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9733.16,
+            "c": 4782.14,
+            "k": 0.092525
+          },
+          "r_squared": 0.9927
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Indeed Australia (avg A$59.91/hr); Academically 2024 (A$61.9k-A$114k range); Pharmacy Guild of Australia",
+      "confidence": "high",
+      "notes": "Community pharmacy employed. Self-employed owners earn substantially more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Physiotherapist",
+      "sector": "Healthcare",
+      "isco_08": "252511",
+      "anzsco": "252511",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5500.0,
+      "income_at_peak": 10600.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10300.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.020081,
+      "average_gross_monthly": 8909.09,
+      "total_growth_percent": 92.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5069.8,
+            "b": 1175.7002,
+            "c": 0.4336
+          },
+          "r_squared": 0.9347
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "livingin-australia / Indeed (~A$80-95k); PayScale Australia",
+      "confidence": "medium",
+      "notes": "Private practice common. Sustained growth flattening late career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Dentist",
+      "sector": "Healthcare",
+      "isco_08": "252312",
+      "anzsco": "252312",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 7700.0,
+      "income_at_peak": 20500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 16000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.03838,
+      "average_gross_monthly": 16170.0,
+      "total_growth_percent": 166.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 16000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 24380.98,
+            "shape": 1.9074,
+            "scale": 12.4465,
+            "baseline": 7950.31
+          },
+          "r_squared": 0.9913
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "PayScale (avg A$97k entry to A$201k senior); SEEK; SalaryExpert (A$244k mid)",
+      "confidence": "medium",
+      "notes": "Private practice principal. Builds practice through 30s-40s, peaks mid-50s, declines as work hours drop.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Primary School Teacher",
+      "sector": "Education",
+      "isco_08": "241213",
+      "anzsco": "241213",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 7520.0,
+      "income_at_peak": 11490.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11490.0,
+      "income_when_retired": 6587.6,
+      "income_growth_per_year": 0.018602,
+      "average_gross_monthly": 10347.27,
+      "total_growth_percent": 52.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 7520.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 8150.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11490.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 7520.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 8150.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 9100.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 11490.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 11490.0,
+          "logarithmic_approximation": {
+            "y_max": 11595.96,
+            "c": 4181.6,
+            "k": 0.11353
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 11595.96,
+            "c": 4181.6,
+            "k": 0.11353
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "NSW Department of Education (graduate A$90,177 -> A$129,536 experienced; HALT A$137,861); Open Universities Australia; VU state-by-state guide",
+      "confidence": "high",
+      "notes": "NSW DoE: 6 bands tied to NESA accreditation, automatic annual increment up to Step 7 (~age 30). HALT/Lead bonus from ~age 45.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Secondary School Teacher",
+      "sector": "Education",
+      "isco_08": "241411",
+      "anzsco": "241411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 7520.0,
+      "income_at_peak": 11490.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11490.0,
+      "income_when_retired": 6434.4,
+      "income_growth_per_year": 0.019456,
+      "average_gross_monthly": 10433.64,
+      "total_growth_percent": 52.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7520.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10300.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11490.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11490.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 7520.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 9400.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 10300.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11490.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 11490.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 11490.0,
+          "logarithmic_approximation": {
+            "y_max": 11554.24,
+            "c": 3997.58,
+            "k": 0.125201
+          },
+          "logarithmic_r_squared": 0.9933,
+          "parameters": {
+            "y_max": 11554.24,
+            "c": 3997.58,
+            "k": 0.125201
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "NSW DoE pay scale 2024 award; ClassCover Teacher Salary Guide",
+      "confidence": "high",
+      "notes": "Same step ladder as primary; subject loadings (LOTE, specialist STEM) modest premium not modelled.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "University Lecturer / Professor",
+      "sector": "Education",
+      "isco_08": "242111",
+      "anzsco": "242111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 70,
+      "career_span_years": 42,
+      "income_at_start": 7000.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 8000.0,
+      "income_growth_per_year": 0.027355,
+      "average_gross_monthly": 14181.82,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 13500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 16000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 17500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 18500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 19000.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 19000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 19000.0,
+          "logarithmic_approximation": {
+            "y_max": 20987.79,
+            "c": 13771.76,
+            "k": 0.049434
+          },
+          "logarithmic_r_squared": 0.9951,
+          "parameters": {
+            "y_max": 20987.79,
+            "c": 13771.76,
+            "k": 0.049434
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ANU/Monash/Adelaide/UQ Enterprise Agreements 2024; Fair Work MA000006 Higher Education Industry — Academic Staff Award",
+      "confidence": "high",
+      "notes": "Level A1-A6 -> Level B (Lecturer) -> C (Senior) -> D (Associate Prof) -> E (Prof). 17% superannuation per UniSuper. Promotion-driven jumps.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Childcare Worker / Early Childhood Educator",
+      "sector": "Education",
+      "isco_08": "421111",
+      "anzsco": "421111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 3950.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2383.98,
+      "income_growth_per_year": 0.014884,
+      "average_gross_monthly": 5297.73,
+      "total_growth_percent": 46.8,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4475.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5275.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5275.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4530.18,
+            "b": 35.6246
+          },
+          "r_squared": 0.7803
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Children's Services Award MA000120 (from 1 July 2024); Kindicare",
+      "confidence": "high",
+      "notes": "Award-bound entry-level role. Centre Director progression modest. Award rates rising through 2024-2026 Work Value case.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "TAFE Teacher",
+      "sector": "Education",
+      "isco_08": "242211",
+      "anzsco": "242211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 6800.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 4933.33,
+      "income_growth_per_year": 0.014386,
+      "average_gross_monthly": 8944.44,
+      "total_growth_percent": 47.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9400.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 10000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 10000.0,
+          "logarithmic_approximation": {
+            "y_max": 10424.76,
+            "c": 3733.54,
+            "k": 0.071274
+          },
+          "logarithmic_r_squared": 0.9903,
+          "parameters": {
+            "y_max": 10424.76,
+            "c": 3733.54,
+            "k": 0.071274
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "State TAFE EBAs (NSW, Vic); Fair Work Educational Services (Post-Secondary Education) Award MA000075",
+      "confidence": "high",
+      "notes": "Mid-career entry typical (industry experience requirement). Step ladder under state TAFE EBA.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "APS Officer",
+      "sector": "Public Service",
+      "isco_08": "224711",
+      "anzsco": "224711",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6030.0,
+      "income_at_peak": 14500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 14500.0,
+      "income_when_retired": 8000.0,
+      "income_growth_per_year": 0.023997,
+      "average_gross_monthly": 10622.73,
+      "total_growth_percent": 140.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6030.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6650.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7470.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 6030.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 6650.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 7470.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 9300.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 11800.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 13400.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 14200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 14500.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 14500.0,
+          "logarithmic_approximation": {
+            "y_max": 20312.5,
+            "c": 14468.68,
+            "k": 0.024274
+          },
+          "logarithmic_r_squared": 0.987,
+          "parameters": {
+            "y_max": 20312.5,
+            "c": 14468.68,
+            "k": 0.024274
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "APS Commission Enterprise Agreement 2024-2027 (APS1 A$57,497 -> EL2 ~A$180,000); WageCalculator APS pay scales; ABS Enterprise Agreement 2024-2027",
+      "confidence": "high",
+      "notes": "Discrete classification levels APS3 -> APS4 -> APS5 -> APS6 -> EL1 -> EL2. APS receives 15.4% employer super (above-standard).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Police Officer",
+      "sector": "Public Service",
+      "isco_08": "441211",
+      "anzsco": "441211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 5900.0,
+      "income_at_peak": 14200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 14200.0,
+      "income_when_retired": 7384.0,
+      "income_growth_per_year": 0.026169,
+      "average_gross_monthly": 11059.09,
+      "total_growth_percent": 140.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 7350.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 5900.0
+            },
+            {
+              "age": 23,
+              "gross_monthly": 7350.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 12500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 13500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 14200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 14200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 14200.0,
+          "logarithmic_approximation": {
+            "y_max": 15104.28,
+            "c": 8990.65,
+            "k": 0.066018
+          },
+          "logarithmic_r_squared": 0.9948,
+          "parameters": {
+            "y_max": 15104.28,
+            "c": 8990.65,
+            "k": 0.066018
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Crown Employees (Police Officers - 2024) Award; PANSW Award 2024; NSW Police Recruitment 'Salary and Benefits'",
+      "confidence": "high",
+      "notes": "Probationary constable -> constable -> senior constable -> sergeant. Award delivers >25% phased over 3 years. Early-retirement schemes common at 55-60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Firefighter",
+      "sector": "Public Service",
+      "isco_08": "441111",
+      "anzsco": "441111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6060.0,
+      "income_at_peak": 9600.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9600.0,
+      "income_when_retired": 4864.0,
+      "income_growth_per_year": 0.016566,
+      "average_gross_monthly": 8336.36,
+      "total_growth_percent": 58.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6060.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 6990.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7250.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6060.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 6990.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 7250.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9600.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 9600.0,
+          "logarithmic_approximation": {
+            "y_max": 10019.09,
+            "c": 3822.51,
+            "k": 0.07159
+          },
+          "logarithmic_r_squared": 0.9768,
+          "parameters": {
+            "y_max": 10019.09,
+            "c": 3822.51,
+            "k": 0.07159
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Crown Employees (FRNSW Permanent Firefighting Staff) Award 2024 (3-yr term, 8/6/6 phasing); Fire Brigade Employees' Union NSW",
+      "confidence": "high",
+      "notes": "FRNSW Award 2024 phases 8%/6%/6%. Rank progression: probationer -> qualified -> SF -> Station Officer.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "ADF Soldier",
+      "sector": "Public Service",
+      "isco_08": "4413",
+      "anzsco": "4413",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 5040.0,
+      "income_at_peak": 10500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 10500.0,
+      "income_when_retired": 5040.0,
+      "income_growth_per_year": 0.028632,
+      "average_gross_monthly": 8823.0,
+      "total_growth_percent": 108.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 5040.0
+          },
+          {
+            "age": 21,
+            "gross_monthly": 6590.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 19,
+              "gross_monthly": 5040.0
+            },
+            {
+              "age": 21,
+              "gross_monthly": 6590.0
+            },
+            {
+              "age": 24,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 9700.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10500.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 10500.0,
+          "logarithmic_approximation": {
+            "y_max": 10699.05,
+            "c": 5459.22,
+            "k": 0.105713
+          },
+          "logarithmic_r_squared": 0.9937,
+          "parameters": {
+            "y_max": 10699.05,
+            "c": 5459.22,
+            "k": 0.105713
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ADF Military Salary - Permanent Rates eff 6 November 2025 (DFRT Det. 11/2025); pay-conditions.defence.gov.au; WageCalculator ADF",
+      "confidence": "high",
+      "notes": "Recruit -> Private -> Corporal -> Sergeant -> WO2/WO1 / Officer paths. ADF receives 16.4% employer super. Early retirement after 20 yrs service typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Local Council Officer",
+      "sector": "Public Service",
+      "isco_08": "599912",
+      "anzsco": "599912",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 5400.0,
+      "income_at_peak": 9800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 9800.0,
+      "income_when_retired": 5357.33,
+      "income_growth_per_year": 0.019411,
+      "average_gross_monthly": 8300.0,
+      "total_growth_percent": 81.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 6100.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6900.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 8600.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 9800.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 9800.0,
+          "logarithmic_approximation": {
+            "y_max": 10291.35,
+            "c": 5015.08,
+            "k": 0.067997
+          },
+          "logarithmic_r_squared": 0.9946,
+          "parameters": {
+            "y_max": 10291.35,
+            "c": 5015.08,
+            "k": 0.067997
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Local Government Industry Award MA000112; state Local Government enterprise agreements",
+      "confidence": "high",
+      "notes": "Award-step progression with classification bands. Stable career trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Judge / Magistrate",
+      "sector": "Public Service",
+      "isco_08": "271111",
+      "anzsco": "271111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 45,
+      "age_of_retirement": 70,
+      "career_span_years": 25,
+      "income_at_start": 31000.0,
+      "income_at_peak": 42000.0,
+      "age_at_peak": 70,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 8000.0,
+      "income_growth_per_year": 0.012221,
+      "average_gross_monthly": 36500.0,
+      "total_growth_percent": 35.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 45,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 45,
+              "gross_monthly": 31000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 36500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 42000.0
+            }
+          ],
+          "ceiling_age": 70,
+          "ceiling_income": 42000.0,
+          "logarithmic_approximation": {
+            "y_max": 58501.36,
+            "c": 27274.08,
+            "k": 0.019732
+          },
+          "logarithmic_r_squared": 0.9973,
+          "parameters": {
+            "y_max": 58501.36,
+            "c": 27274.08,
+            "k": 0.019732
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Commonwealth Remuneration Tribunal (Judicial Offices) Determination 2024 — Federal/Supreme Court Puisne Judge A$517,650 from 1 Jul 2024; NSW & SA Remuneration Tribunals 2024",
+      "confidence": "high",
+      "notes": "Bench appointment typical at age 45+ after distinguished legal career. Flat very-high pay with periodic Tribunal increases. Statutory retirement 70 (federal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Carpenter",
+      "sector": "Construction & Trades",
+      "isco_08": "331212",
+      "anzsco": "331212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 5000.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.025046,
+      "average_gross_monthly": 7188.89,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4194.03,
+            "alpha": 0.2884,
+            "beta": 0.1,
+            "baseline": 4563.22,
+            "span": 39
+          },
+          "r_squared": 0.9197
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Building and Construction General On-site Award MA000020; SEEK avg A$70,000; ABS EEH data; upcover blog",
+      "confidence": "medium",
+      "notes": "50%+ of qualified tradies are sole traders. Apprenticeship from age 17 (~A$2,200/mo). Mild hump-shape from late-career physical decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Electrician",
+      "sector": "Construction & Trades",
+      "isco_08": "341111",
+      "anzsco": "341111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 6200.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.01794,
+      "average_gross_monthly": 8677.78,
+      "total_growth_percent": 53.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9456.86,
+            "c": 3295.84,
+            "k": 0.140304
+          },
+          "r_squared": 0.9894
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Electrical, Electronic & Communications Contracting Award MA000025; Simpro 2024 (avg A$90-110k)",
+      "confidence": "medium",
+      "notes": "Skill-based growth, plateau ~age 45. License premium. FIFO/mining electricians can earn substantially more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Plumber",
+      "sector": "Construction & Trades",
+      "isco_08": "334113",
+      "anzsco": "334113",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 6200.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.01794,
+      "average_gross_monthly": 8644.44,
+      "total_growth_percent": 53.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9187.7,
+            "c": 3030.55,
+            "k": 0.222078
+          },
+          "r_squared": 0.9147
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Plumbing and Fire Sprinklers Award MA000036; upcover (A$75-110k); Indeed (avg A$47.19/hr)",
+      "confidence": "medium",
+      "notes": "License requirement; established sole traders top earners. Modest late-career decline as physical work eases.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Bricklayer",
+      "sector": "Construction & Trades",
+      "isco_08": "331111",
+      "anzsco": "331111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 58,
+      "career_span_years": 37,
+      "income_at_start": 5200.0,
+      "income_at_peak": 7900.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6200.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.022255,
+      "average_gross_monthly": 6944.44,
+      "total_growth_percent": 51.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6382.48,
+            "alpha": 0.8534,
+            "beta": 0.691,
+            "baseline": 5642.34,
+            "span": 37
+          },
+          "r_squared": 0.9212
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Building and Construction General On-site Award; Educube.com.au (avg A$70k+); SEEK",
+      "confidence": "lower",
+      "notes": "Peak ~40-45, decline due to back/joint wear. Early de-facto retirement typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Painter",
+      "sector": "Construction & Trades",
+      "isco_08": "332211",
+      "anzsco": "332211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.018501,
+      "average_gross_monthly": 6122.22,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5489.33,
+            "alpha": 0.8667,
+            "beta": 0.8598,
+            "baseline": 5134.78,
+            "span": 39
+          },
+          "r_squared": 0.9289
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Building and Construction General On-site Award MA000020; SEEK avg A$65-80k",
+      "confidence": "medium",
+      "notes": "Hump-shaped due to physical demands. Owner-operator typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "HVAC / Refrigeration Mechanic",
+      "sector": "Construction & Trades",
+      "isco_08": "342111",
+      "anzsco": "342111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 5800.0,
+      "income_at_peak": 9400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9100.0,
+      "income_when_retired": 2730.0,
+      "income_growth_per_year": 0.020323,
+      "average_gross_monthly": 8488.89,
+      "total_growth_percent": 62.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9377.02,
+            "c": 3613.25,
+            "k": 0.132208
+          },
+          "r_squared": 0.9893
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "SEEK (A$85-105k); Indeed avg A$96,037; Fair Work Manufacturing Award",
+      "confidence": "medium",
+      "notes": "Often firm-employed. Refrigeration/license premium. Strong skill-based growth, late-career plateau.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Concreter",
+      "sector": "Construction & Trades",
+      "isco_08": "821712",
+      "anzsco": "821712",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 58,
+      "career_span_years": 38,
+      "income_at_start": 5200.0,
+      "income_at_peak": 7700.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5900.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.019822,
+      "average_gross_monthly": 6744.44,
+      "total_growth_percent": 48.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7420.61,
+            "alpha": 0.9785,
+            "beta": 0.8465,
+            "baseline": 5532.92,
+            "span": 38
+          },
+          "r_squared": 0.9537
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Building & Construction General On-site Award; SEEK A$70-90k",
+      "confidence": "medium",
+      "notes": "Heavy physical work; early de-facto retirement. Owner-operator typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Mining Engineer",
+      "sector": "Mining & Resources",
+      "isco_08": "233611",
+      "anzsco": "233611",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 7500.0,
+      "income_at_peak": 19500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 2590.0,
+      "income_growth_per_year": 0.03031,
+      "average_gross_monthly": 15055.56,
+      "total_growth_percent": 160.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6900.39,
+            "b": 2010.7654,
+            "c": 0.5269
+          },
+          "r_squared": 0.9688
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Engineers Australia Labour Market Overview Aug 2024; Globe 24-7 FIFO engineer survey (entry A$90-120k, mid A$130-160k, senior A$160-200k+, exec A$250k+)",
+      "confidence": "medium",
+      "notes": "Mining sector premium. FIFO loadings 15-25%. Strong sustained growth.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Mining Truck Driver / FIFO Operator",
+      "sector": "Mining & Resources",
+      "isco_08": "733101",
+      "anzsco": "733101",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 8000.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 12200.0,
+      "income_when_retired": 2590.0,
+      "income_growth_per_year": 0.020493,
+      "average_gross_monthly": 11377.78,
+      "total_growth_percent": 56.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12434.52,
+            "c": 4428.11,
+            "k": 0.167694
+          },
+          "r_squared": 0.9946
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Yahoo Finance (SEEK miner A$125-145k, supervisor A$250k); Jooble (mining FIFO avg A$133k); Airswift FIFO breakdown",
+      "confidence": "medium",
+      "notes": "FIFO premium very high. Mining median A$2,761/wk vs national A$1,425. Plateau after experience tier reached.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "FIFO Tradesperson",
+      "sector": "Mining & Resources",
+      "isco_08": "341111",
+      "anzsco": "341111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 58,
+      "career_span_years": 34,
+      "income_at_start": 9200.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 2380.0,
+      "income_growth_per_year": 0.019343,
+      "average_gross_monthly": 11588.89,
+      "total_growth_percent": 35.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12212.24,
+            "c": 3093.35,
+            "k": 0.242922
+          },
+          "r_squared": 0.9078
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Indeed/Glassdoor 2025 FIFO trades A$110-140k; australiajobly.com FIFO Australia 2024-25",
+      "confidence": "medium",
+      "notes": "Qualified mine electrician / boilermaker / mechanic. Highest non-medical earnings ceiling. Early de-facto retirement common.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Geologist",
+      "sector": "Mining & Resources",
+      "isco_08": "234411",
+      "anzsco": "234411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 6500.0,
+      "income_at_peak": 14500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 13800.0,
+      "income_when_retired": 2870.0,
+      "income_growth_per_year": 0.031341,
+      "average_gross_monthly": 12160.0,
+      "total_growth_percent": 123.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5777.39,
+            "b": 2394.3318,
+            "c": 0.3656
+          },
+          "r_squared": 0.9187
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "SEEK (A$110-130k); Glassdoor (Mine Geologist avg A$137k); Indeed avg A$109k",
+      "confidence": "medium",
+      "notes": "Mining/exploration roles. Sustained growth with mining-cycle volatility.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Factory / Production Operator",
+      "sector": "Manufacturing",
+      "isco_08": "832",
+      "anzsco": "832",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4000.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2376.82,
+      "income_growth_per_year": 0.012058,
+      "average_gross_monthly": 5281.82,
+      "total_growth_percent": 45.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4516.69,
+            "b": 35.5122
+          },
+          "r_squared": 0.8217
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Manufacturing & Associated Industries Award MA000010 (C14 entry, eff July 2024 ~A$48,000)",
+      "confidence": "medium",
+      "notes": "Award C14 entry. Slow incremental progression.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Welder / Boilermaker",
+      "sector": "Manufacturing",
+      "isco_08": "322311",
+      "anzsco": "322311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 5500.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 2730.0,
+      "income_growth_per_year": 0.020732,
+      "average_gross_monthly": 8066.67,
+      "total_growth_percent": 63.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8897.25,
+            "c": 3456.53,
+            "k": 0.13683
+          },
+          "r_squared": 0.9756
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Manufacturing Award MA000010 C10 base ~A$53,700; SEEK A$75-110k; FIFO/mining A$120-160k",
+      "confidence": "medium",
+      "notes": "Post-apprenticeship from 21. FIFO premium adds substantially. Plateau by mid-career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Warehouse Worker",
+      "sector": "Manufacturing",
+      "isco_08": "741111",
+      "anzsco": "741111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 4200.0,
+      "income_at_peak": 5600.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5600.0,
+      "income_when_retired": 2372.73,
+      "income_growth_per_year": 0.011126,
+      "average_gross_monthly": 5272.73,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4739.33,
+            "b": 24.7569
+          },
+          "r_squared": 0.705
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Storage Services and Wholesale Award MA000084; SEEK A$60-70k; Indeed A$32.52/hr",
+      "confidence": "high",
+      "notes": "Award-bound. Forklift / pick-pack tiers. Low growth ceiling.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Machine Operator",
+      "sector": "Manufacturing",
+      "isco_08": "7111",
+      "anzsco": "7111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6800.0,
+      "income_when_retired": 2817.0,
+      "income_growth_per_year": 0.011678,
+      "average_gross_monthly": 6260.0,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5310.91,
+            "b": 42.1818
+          },
+          "r_squared": 0.8148
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Manufacturing Award; SEEK A$65-80k; Heavy Equipment Operator A$80-100k",
+      "confidence": "medium",
+      "notes": "Heavy equipment operation. Award C10/C11 classifications.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Truck Driver (long-haul)",
+      "sector": "Transport & Logistics",
+      "isco_08": "733111",
+      "anzsco": "733111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5200.0,
+      "income_at_peak": 7300.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2893.9,
+      "income_growth_per_year": 0.012189,
+      "average_gross_monthly": 6730.0,
+      "total_growth_percent": 40.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7246.09,
+            "c": 2075.0,
+            "k": 0.123934
+          },
+          "r_squared": 0.9789
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Road Transport (Long Distance Operations) Award; Indeed (A$37.84/hr avg, 3,200 reports); NatRoad 2024 wage increase",
+      "confidence": "high",
+      "notes": "HR/HC/MC heavy vehicle licences. Slight late-career decline as long-haul becomes physically harder.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Bus Driver",
+      "sector": "Transport & Logistics",
+      "isco_08": "731211",
+      "anzsco": "731211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 5200.0,
+      "income_at_peak": 6200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6200.0,
+      "income_when_retired": 2384.0,
+      "income_growth_per_year": 0.008833,
+      "average_gross_monthly": 5960.0,
+      "total_growth_percent": 19.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5564.38,
+            "b": 21.2701
+          },
+          "r_squared": 0.682
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Passenger Vehicle Transportation Award MA000063; Indeed (avg A$36.83/hr)",
+      "confidence": "high",
+      "notes": "Mid-career entry typical. Stable wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Train Driver",
+      "sector": "Transport & Logistics",
+      "isco_08": "731111",
+      "anzsco": "731111",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 62,
+      "career_span_years": 34,
+      "income_at_start": 7500.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 5213.33,
+      "income_growth_per_year": 0.022752,
+      "average_gross_monthly": 10400.0,
+      "total_growth_percent": 53.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 10800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 11200.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 11500.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 11500.0,
+          "logarithmic_approximation": {
+            "y_max": 11562.63,
+            "c": 4014.58,
+            "k": 0.166958
+          },
+          "logarithmic_r_squared": 0.9975,
+          "parameters": {
+            "y_max": 11562.63,
+            "c": 4014.58,
+            "k": 0.166958
+          }
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Sydney Trains & NSW TrainLink EA 2025; Metro Trains Melbourne EA 2023; Glassdoor (Metro Melbourne avg A$125k)",
+      "confidence": "high",
+      "notes": "Sydney Trains EA 2025 delivers 12% over 3 years plus 4% backpay. Strong step progression to certified driver level.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Postal Worker",
+      "sector": "Transport & Logistics",
+      "isco_08": "591211",
+      "anzsco": "591211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4200.0,
+      "income_at_peak": 5800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5800.0,
+      "income_when_retired": 2380.91,
+      "income_growth_per_year": 0.010817,
+      "average_gross_monthly": 5290.91,
+      "total_growth_percent": 38.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4566.96,
+            "b": 34.7748
+          },
+          "r_squared": 0.8484
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Australia Post Enterprise Agreement 2024 (approved 11 Oct 2024, 12.5% over 3yrs); CWU",
+      "confidence": "high",
+      "notes": "Australia Post is a Government Business Enterprise. EA-bound.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Chef",
+      "sector": "Hospitality & Personal Services",
+      "isco_08": "351311",
+      "anzsco": "351311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 4800.0,
+      "income_at_peak": 7800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2481.4,
+      "income_growth_per_year": 0.02734,
+      "average_gross_monthly": 6530.0,
+      "total_growth_percent": 62.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 19536.21,
+            "alpha": 1.6352,
+            "beta": 1.4041,
+            "baseline": 5345.17,
+            "span": 38
+          },
+          "r_squared": 0.8907
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Restaurant Industry Award MA000119 (from 1 July 2024); SEEK Chef salary",
+      "confidence": "medium",
+      "notes": "Peak 35-45 from head chef wages; decline due to physical and unsocial-hours toll.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Hairdresser",
+      "sector": "Hospitality & Personal Services",
+      "isco_08": "391111",
+      "anzsco": "391111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 4300.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.01928,
+      "average_gross_monthly": 6110.0,
+      "total_growth_percent": 58.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6776.43,
+            "c": 2544.96,
+            "k": 0.130936
+          },
+          "r_squared": 0.9772
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Fair Work Hair and Beauty Industry Award MA000005 (eff 1 July 2024 A$25.65/hr Lvl 1); SEEK",
+      "confidence": "medium",
+      "notes": "Often salon contractor or chair rent. Slow late-career decline as client base ages out.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Hotel Receptionist",
+      "sector": "Hospitality & Personal Services",
+      "isco_08": "542114",
+      "anzsco": "542114",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 4200.0,
+      "income_at_peak": 5500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2331.82,
+      "income_growth_per_year": 0.010845,
+      "average_gross_monthly": 5181.82,
+      "total_growth_percent": 31.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4677.8,
+            "b": 24.2104
+          },
+          "r_squared": 0.7124
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hospitality Industry (General) Award MA000009; SEEK A$55-65k",
+      "confidence": "high",
+      "notes": "Award-bound. Modest progression to senior FOH / supervisor.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Barista",
+      "sector": "Hospitality & Personal Services",
+      "isco_08": "431111",
+      "anzsco": "431111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 3950.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5100.0,
+      "income_when_retired": 1957.75,
+      "income_growth_per_year": 0.009876,
+      "average_gross_monthly": 4775.0,
+      "total_growth_percent": 29.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4290.69,
+            "b": 25.3568
+          },
+          "r_squared": 0.7966
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Restaurant Industry Award MA000119; Hospitality Award",
+      "confidence": "medium",
+      "notes": "Often transitional career. Award-bound.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Retail Salesperson",
+      "sector": "Retail & Sales",
+      "isco_08": "621111",
+      "anzsco": "621111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 3950.0,
+      "income_at_peak": 5400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5400.0,
+      "income_when_retired": 2252.05,
+      "income_growth_per_year": 0.010138,
+      "average_gross_monthly": 5004.55,
+      "total_growth_percent": 36.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4408.25,
+            "b": 27.676
+          },
+          "r_squared": 0.7896
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "General Retail Industry Award MA000004; ABS Aug 2025 Sales Assistants median A$631/wk",
+      "confidence": "high",
+      "notes": "Award-bound entry-level. Manager progression modest. Lvl 1 ~A$52k FT.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Real Estate Agent",
+      "sector": "Retail & Sales",
+      "isco_08": "612115",
+      "anzsco": "612115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 4500.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 12500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.041368,
+      "average_gross_monthly": 10754.55,
+      "total_growth_percent": 211.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3542.96,
+            "b": 2399.393,
+            "c": 0.4062
+          },
+          "r_squared": 0.8856
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Real Estate Industry Award MA000106; Glassdoor (avg A$110k, top earners up to A$300k+); Indeed avg A$89,914",
+      "confidence": "lower",
+      "notes": "Commission-based; very high variance. Top performers in metro markets vastly exceed median.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Insurance Agent (Broker)",
+      "sector": "Retail & Sales",
+      "isco_08": "611211",
+      "anzsco": "611211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5000.0,
+      "income_at_peak": 11800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.026362,
+      "average_gross_monthly": 9450.0,
+      "total_growth_percent": 136.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4542.14,
+            "b": 1115.908,
+            "c": 0.5219
+          },
+          "r_squared": 0.948
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ERI SalaryExpert (avg A$109,683); Hays FY24/25 Insurance Salary Guide",
+      "confidence": "medium",
+      "notes": "Mix of commission and salaried structures. Book-of-business growth drives mid-career income.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Software Developer",
+      "sector": "Tech & Engineering",
+      "isco_08": "261312",
+      "anzsco": "261312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 7000.0,
+      "income_at_peak": 14500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 14500.0,
+      "income_when_retired": 2660.0,
+      "income_growth_per_year": 0.02635,
+      "average_gross_monthly": 12150.0,
+      "total_growth_percent": 107.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6403.9,
+            "b": 1921.794,
+            "c": 0.4233
+          },
+          "r_squared": 0.9453
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays Salary Guide FY24/25 (Junior A$80-90k, Mid A$90-115k, Senior A$120-150k+); Robert Half IT 2025",
+      "confidence": "medium",
+      "notes": "Strong early growth; plateau around senior IC / engineering manager level.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Data Analyst",
+      "sector": "Tech & Engineering",
+      "isco_08": "224711",
+      "anzsco": "224711",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6500.0,
+      "income_at_peak": 13000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.026004,
+      "average_gross_monthly": 11180.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5924.04,
+            "b": 1898.7093,
+            "c": 0.3781
+          },
+          "r_squared": 0.9484
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays FY24/25; SEEK avg A$100-120k mid; Lumify Learn IT salary guide",
+      "confidence": "medium",
+      "notes": "Note: ANZSCO 224711 shared with APS Officer in source; reflects analyst/programs of work classification.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Civil Engineer",
+      "sector": "Tech & Engineering",
+      "isco_08": "233211",
+      "anzsco": "233211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 6000.0,
+      "income_at_peak": 15500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 15200.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.030103,
+      "average_gross_monthly": 12100.0,
+      "total_growth_percent": 158.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5507.98,
+            "b": 1492.1394,
+            "c": 0.5306
+          },
+          "r_squared": 0.9684
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Engineers Australia Labour Market Overview Aug 2024 (avg A$118k all engineering); ConsultANZ Recruitment 2025; Indeed avg A$101,707",
+      "confidence": "medium",
+      "notes": "Sustained growth continuing into 50s. Infrastructure boom premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Mechanical Engineer",
+      "sector": "Tech & Engineering",
+      "isco_08": "233512",
+      "anzsco": "233512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5800.0,
+      "income_at_peak": 14200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.028376,
+      "average_gross_monthly": 11350.0,
+      "total_growth_percent": 144.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5297.21,
+            "b": 1535.8912,
+            "c": 0.4938
+          },
+          "r_squared": 0.9625
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Engineers Australia; Glassdoor avg A$93,500; blufutur.com.au engineer breakdown",
+      "confidence": "medium",
+      "notes": "Similar trajectory to civil engineer.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Accountant (CPA)",
+      "sector": "Finance & Professional",
+      "isco_08": "221111",
+      "anzsco": "221111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5700.0,
+      "income_at_peak": 13200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 3010.0,
+      "income_growth_per_year": 0.025774,
+      "average_gross_monthly": 10681.82,
+      "total_growth_percent": 131.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5107.8,
+            "b": 1550.0725,
+            "c": 0.4653
+          },
+          "r_squared": 0.9447
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "PayScale CPA Australia (entry A$68,314 -> senior A$130k+); Indeed A$90,148; Charles Sturt 2024",
+      "confidence": "medium",
+      "notes": "CPA-qualified; strong concave growth to senior manager / partner-track.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Financial Analyst",
+      "sector": "Finance & Professional",
+      "isco_08": "222311",
+      "anzsco": "222311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6500.0,
+      "income_at_peak": 15200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 15200.0,
+      "income_when_retired": 2660.0,
+      "income_growth_per_year": 0.026076,
+      "average_gross_monthly": 12110.0,
+      "total_growth_percent": 133.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5992.79,
+            "b": 1626.1207,
+            "c": 0.5018
+          },
+          "r_squared": 0.9683
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays Salary Guide FY24/25; SEEK avg A$100-120k mid",
+      "confidence": "medium",
+      "notes": "Investment / corporate finance roles. Bonus component not modelled.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Bank Officer",
+      "sector": "Finance & Professional",
+      "isco_08": "552314",
+      "anzsco": "552314",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "income_at_start": 5200.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 3080.0,
+      "income_growth_per_year": 0.026172,
+      "average_gross_monthly": 9218.18,
+      "total_growth_percent": 111.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4692.92,
+            "b": 1310.8758,
+            "c": 0.445
+          },
+          "r_squared": 0.9323
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Banking, Finance & Insurance Award MA000019; Hays FY24/25 Branch Manager A$90-130k",
+      "confidence": "medium",
+      "notes": "Customer-facing banking. Branch manager progression.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "HR Manager",
+      "sector": "Finance & Professional",
+      "isco_08": "132311",
+      "anzsco": "132311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 5800.0,
+      "income_at_peak": 13200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 2870.0,
+      "income_growth_per_year": 0.026883,
+      "average_gross_monthly": 10840.0,
+      "total_growth_percent": 127.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5307.95,
+            "b": 1494.6342,
+            "c": 0.4743
+          },
+          "r_squared": 0.9384
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays Salary Guide FY24/25 (HR Manager Sydney A$120-140k)",
+      "confidence": "medium",
+      "notes": "Mid-management plateau by mid-40s. Larger orgs pay premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Project Manager",
+      "sector": "Finance & Professional",
+      "isco_08": "511112",
+      "anzsco": "511112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 7500.0,
+      "income_at_peak": 14800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 14500.0,
+      "income_when_retired": 2730.0,
+      "income_growth_per_year": 0.023716,
+      "average_gross_monthly": 12480.0,
+      "total_growth_percent": 97.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 14800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7026.42,
+            "b": 1509.4972,
+            "c": 0.4727
+          },
+          "r_squared": 0.937
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays FY24/25 (Construction PM A$130-170k; IT PM A$135-155k)",
+      "confidence": "medium",
+      "notes": "Construction or IT project management. Mid-career entry typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Quality Controller / QA Officer",
+      "sector": "Finance & Professional",
+      "isco_08": "312911",
+      "anzsco": "312911",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 5300.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.015366,
+      "average_gross_monthly": 7190.0,
+      "total_growth_percent": 50.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5300.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5976.78,
+            "b": 60.9659
+          },
+          "r_squared": 0.8382
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "SEEK A$70-85k; Manufacturing Award",
+      "confidence": "medium",
+      "notes": "Manufacturing/process industries. Steady modest progression.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Journalist",
+      "sector": "Media & Creative",
+      "isco_08": "212412",
+      "anzsco": "212412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5200.0,
+      "income_at_peak": 8800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8800.0,
+      "income_when_retired": 3010.0,
+      "income_growth_per_year": 0.018967,
+      "average_gross_monthly": 7672.73,
+      "total_growth_percent": 69.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4903.68,
+            "b": 856.8646,
+            "c": 0.4302
+          },
+          "r_squared": 0.9487
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Journalists Published Media Award MA000067; SEEK avg A$70-90k",
+      "confidence": "medium",
+      "notes": "Award-floored. Modest concave growth; senior correspondent / editor premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Graphic Designer",
+      "sector": "Media & Creative",
+      "isco_08": "232411",
+      "anzsco": "232411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 5100.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.02434,
+      "average_gross_monthly": 8263.64,
+      "total_growth_percent": 96.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4777.93,
+            "b": 788.8346,
+            "c": 0.5325
+          },
+          "r_squared": 0.9533
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays FY24/25; SEEK (entry A$60-70k, mid A$75-95k, senior A$100-130k)",
+      "confidence": "medium",
+      "notes": "Often freelance. Slow but sustained growth.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Architect",
+      "sector": "Finance & Professional",
+      "isco_08": "232111",
+      "anzsco": "232111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 67,
+      "career_span_years": 43,
+      "income_at_start": 5800.0,
+      "income_at_peak": 13800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 13000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.028356,
+      "average_gross_monthly": 11318.18,
+      "total_growth_percent": 137.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 13800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 13000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5161.43,
+            "b": 1790.1232,
+            "c": 0.4338
+          },
+          "r_squared": 0.9118
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays FY24/25 (Grad A$65-90k, Project A$95-135k, Senior A$110-160k)",
+      "confidence": "medium",
+      "notes": "Private practice. Registration required (~age 26). Late-career taper as workload reduces.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "CEO / Managing Director of SME",
+      "sector": "Finance & Professional",
+      "isco_08": "111111",
+      "anzsco": "111111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 17000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.028806,
+      "average_gross_monthly": 26000.0,
+      "total_growth_percent": 76.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 15760.7,
+            "b": 4718.7207,
+            "c": 0.3309
+          },
+          "r_squared": 0.9012
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays Salary Guide FY24/25; Morgan McKinley Australia 2025 (SME CEO A$250-400k + bonus)",
+      "confidence": "lower",
+      "notes": "Typically owner-operator. High variance; sector-dependent. Bonus / equity components not modelled.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 60,
+      "name": "Finance Manager / CFO",
+      "sector": "Finance & Professional",
+      "isco_08": "132211",
+      "anzsco": "132211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 11000.0,
+      "income_at_peak": 22500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 2450.0,
+      "income_growth_per_year": 0.024141,
+      "average_gross_monthly": 18277.78,
+      "total_growth_percent": 104.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 10510.22,
+            "b": 1770.6054,
+            "c": 0.5585
+          },
+          "r_squared": 0.9603
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays FY24/25 (Sydney Finance Manager A$135-175k); Morgan McKinley 2025 CFO A$225-250k mid; Robert Half 2024",
+      "confidence": "medium",
+      "notes": "Mid-career entry. Strong sustained concave growth to CFO level.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 61,
+      "name": "Independent IT Consultant",
+      "sector": "Tech & Engineering",
+      "isco_08": "261111",
+      "anzsco": "261111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 13000.0,
+      "income_at_peak": 23500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.023965,
+      "average_gross_monthly": 20166.67,
+      "total_growth_percent": 80.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 12078.56,
+            "b": 3277.4138,
+            "c": 0.3596
+          },
+          "r_squared": 0.9062
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Hays IT Contractor Rates Guide FY24/25 (Solutions Architect A$1,100-1,240/day; Cyber GRC A$1,100/day; Program Director up to A$1,680/day)",
+      "confidence": "lower",
+      "notes": "Pty Ltd contractor. Day-rate based. High variance based on niche and demand.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 62,
+      "name": "Solicitor / Lawyer",
+      "sector": "Legal",
+      "isco_08": "271311",
+      "anzsco": "271311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 6000.0,
+      "income_at_peak": 18500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 2870.0,
+      "income_growth_per_year": 0.036991,
+      "average_gross_monthly": 13863.64,
+      "total_growth_percent": 208.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5180.26,
+            "b": 1898.4828,
+            "c": 0.5502
+          },
+          "r_squared": 0.9542
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "SEEK Lawyer Salary in Australia; Beacon Legal Private Practice Salary 2024; Taylor Root 2024",
+      "confidence": "medium",
+      "notes": "Private practice. Partner-track jumps not explicitly modelled; curve represents typical senior associate / special counsel trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 63,
+      "name": "Barrister",
+      "sector": "Legal",
+      "isco_08": "271111",
+      "anzsco": "271111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 5500.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.058899,
+      "average_gross_monthly": 16300.0,
+      "total_growth_percent": 318.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 30404.92,
+            "shape": 1.9651,
+            "scale": 12.2372,
+            "baseline": 6208.92
+          },
+          "r_squared": 0.9832
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ATO Taxation Statistics (Barristers high avg income, large gender gap); Astor Legal 2024; PayScale Barrister",
+      "confidence": "lower",
+      "notes": "Sole practitioner / chamber. Slow start building reputation. Peak 45-60. Wide gender pay gap in ATO data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 64,
+      "name": "Farmer (owner-operator)",
+      "sector": "Agriculture",
+      "isco_08": "121",
+      "anzsco": "121",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 70,
+      "career_span_years": 45,
+      "income_at_start": 4800.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2108.0,
+      "income_growth_per_year": 0.02587,
+      "average_gross_monthly": 6790.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 14059.09,
+            "alpha": 1.253,
+            "beta": 1.0337,
+            "baseline": 5129.29,
+            "span": 45
+          },
+          "r_squared": 0.9741
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "ABARES Snapshot Australia's Agricultural Workforce 2023; Jobs and Skills Australia Agriculture Industry profile (median A$1,358/wk); SEEK",
+      "confidence": "lower",
+      "notes": "Broadacre/livestock. Peak ~45-55. High year-to-year variance (drought, commodity prices) not captured in smooth curve.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 65,
+      "name": "Agricultural Worker",
+      "sector": "Agriculture",
+      "isco_08": "8413",
+      "anzsco": "8413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "income_at_start": 3950.0,
+      "income_at_peak": 5200.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5200.0,
+      "income_when_retired": 2178.41,
+      "income_growth_per_year": 0.010631,
+      "average_gross_monthly": 4840.91,
+      "total_growth_percent": 31.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3950.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4302.82,
+            "b": 24.9744
+          },
+          "r_squared": 0.8189
+        },
+        "currency": "AUD",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_leave_loading": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.135,
+        "superannuation_paid_on_top": true
+      },
+      "data_source": "Pastoral Award MA000035; Horticulture Award MA000028; Jobted Australia (avg A$24.09/hr); Terratern guide",
+      "confidence": "medium",
+      "notes": "Award-bound farm labourer. Low wage ceiling.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

@@ -1,0 +1,5296 @@
+{
+  "$schema": "icm_professions_ru/v2.0",
+  "metadata": {
+    "title": "ICM Russian Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 58 Russian professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "RUB",
+    "country": "RU",
+    "country_name": "Russia",
+    "generated_date": "2026-05-23",
+    "generator": "convert_profession_income_ru.py",
+    "total_professions": 58,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee gross monthly wage (начисленная заработная плата) before personal income tax (НДФЛ), after employer social security contributions (страховые взносы). Self-employed (ИП / самозанятый / частнопрактикующий): gross professional income after business expenses, before PIT and contributions, divided by 12. All figures stated in RUB at 2025 / early-2026 levels.",
+    "data_sources": [
+      "Rosstat Labour Market section (rosstat.gov.ru/labor_market_employment_salaries) 2024–2025",
+      "Указ Президента № 597 от 07.05.2012 (May Decrees — budget sector ratio anchors)",
+      "Federal Fund of Compulsory Medical Insurance (ФОМС) 2025 report (Balanin to State Duma)",
+      "Минобрнауки / TASS 2024 ППС wage report",
+      "ФЗ № 306-ФЗ; ПП № 992; ПП № 683 от 02.08.2025 (military oklad +7.6%)",
+      "ФЗ № 247-ФЗ; ПП № 878 (МВД денежное довольствие)",
+      "HeadHunter (hh.ru) Индекс HeadHunter and Career profession pages 2025/26",
+      "SuperJob.ru salary indices 2025",
+      "Habr Карьера 'Зарплаты IT-специалистов H2 2025' (N=52,123)",
+      "GorodRabot.ru aggregate vacancy data 2025",
+      "DreamJob.ru salary self-reports 2025/26",
+      "Avito Работа H1 2025 sector reports",
+      "NewHR 2025 analysts study",
+      "BDEX 2025 profession salary tables",
+      "T-J (Tinkoff Journal) 2025 designer study",
+      "SberIndex median wage series 2024–2026",
+      "Legalpress.ru / ФНП / Минюст notary revenue data",
+      "Mosgortrans / РЖД / Газпром нефть / Сбербанк internal HR press"
+    ]
+  },
+  "russian_parameters": {
+    "national_benchmarks": {
+      "mean_gross_monthly_2025": 100360,
+      "median_gross_monthly_2024": 56443,
+      "median_gross_monthly_implied_2025": 62000,
+      "december_2025_seasonal_high": 139727,
+      "mean_to_median_ratio": 1.78,
+      "real_wage_growth_2025": 0.044,
+      "nominal_wage_growth_2025": 0.135,
+      "unemployment_rate_dec_2025": 0.021,
+      "unemployment_rate_jan_2026": 0.022,
+      "note": "Mean gross monthly wage reached 100,360 ₽ for full-year 2025 — first time above 100k ₽. Source: Rosstat / Kommersant 21.01.2026."
+    },
+    "minimum_wage": {
+      "mrot_2025": 22440,
+      "mrot_2026": 27093,
+      "mrot_2026_increase_pct": 0.207,
+      "moscow_regional_minimum_2026": 39730,
+      "mrot_2030_target": 35000,
+      "note": "MROT raised +20.7% in 2026 by Federal Law 429-FZ of 28.11.2025. Moscow regional minimum is significantly higher. Putin's decree targets 35,000 ₽ by 2030."
+    },
+    "ndfl": {
+      "structure": "progressive_5_brackets_from_2025",
+      "brackets": [
+        {
+          "rate": 0.13,
+          "annual_threshold_min": 0,
+          "annual_threshold_max": 2400000
+        },
+        {
+          "rate": 0.15,
+          "annual_threshold_min": 2400000,
+          "annual_threshold_max": 5000000
+        },
+        {
+          "rate": 0.18,
+          "annual_threshold_min": 5000000,
+          "annual_threshold_max": 20000000
+        },
+        {
+          "rate": 0.2,
+          "annual_threshold_min": 20000000,
+          "annual_threshold_max": 50000000
+        },
+        {
+          "rate": 0.22,
+          "annual_threshold_min": 50000000,
+          "annual_threshold_max": null
+        }
+      ],
+      "note": "From 1 Jan 2025 Russia abandoned the flat 13% in favour of a five-bracket progressive scale. All figures in this dataset are GROSS (pre-НДФЛ)."
+    },
+    "social_security": {
+      "unified_rate_within_base": 0.3,
+      "unified_rate_above_base": 0.151,
+      "unified_base_threshold_monthly_2025": 191000,
+      "unified_base_threshold_annual_2025": 2294000,
+      "employee_contribution_rate": 0.0,
+      "employer_contribution_rate": 0.3,
+      "breakdown_within_base": {
+        "pension_fund_OPS": 0.22,
+        "social_insurance_FSS": 0.029,
+        "compulsory_medical_OMS": 0.051
+      },
+      "note": "All social contributions are paid by the employer in Russia (employee deductions = 0). Unified contribution above the base threshold drops to 15.1%. Self-employed (ИП) pay fixed contributions (≈53,658 ₽ in 2025) regardless of income up to 300k ₽/yr, then 1% above."
+    },
+    "retirement": {
+      "transitional_pension_age_male_2026": 64,
+      "transitional_pension_age_female_2026": 59,
+      "final_pension_age_male_2028": 65,
+      "final_pension_age_female_2028": 60,
+      "reform_year": 2018,
+      "reform_law": "ФЗ № 350-ФЗ от 03.10.2018",
+      "early_retirement_categories": {
+        "military_MVD": {
+          "minimum_years_service": 20,
+          "typical_exit_age": 42,
+          "law": "ФЗ № 4468-1"
+        },
+        "firefighters": {
+          "minimum_years_service": 25,
+          "typical_exit_age": 47,
+          "law": "ФЗ № 400 art. 30"
+        },
+        "miners_spisok_1": {
+          "minimum_age": 50,
+          "minimum_underground_years": 10,
+          "minimum_total_years": 20,
+          "law": "ФЗ № 400 art. 30"
+        },
+        "spisok_2_hazardous": {
+          "minimum_age_male": 55,
+          "minimum_age_female": 50,
+          "minimum_qualifying_years_male": 12.5,
+          "minimum_qualifying_years_female": 10,
+          "law": "ФЗ № 400 art. 30"
+        },
+        "teachers_doctors": {
+          "minimum_pedagogical_years": 25,
+          "minimum_medical_years_rural": 25,
+          "minimum_medical_years_urban": 30,
+          "law": "ФЗ № 400 art. 30"
+        }
+      },
+      "insurance_pension_fixed_payment_2025": 8907.7,
+      "ipk_cost_2025": 145.69,
+      "social_pension_floor_2025": 14000,
+      "typical_retiree_pension_2025": 24000,
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement, often substantially before standard age due to досрочная пенсия rules. Full transition to 65M/60F by 2028."
+    },
+    "may_decrees_ukaz_597": {
+      "decree_number": "Указ № 597 от 07.05.2012",
+      "ratio_anchors": {
+        "doctors_higher_education": 2.0,
+        "university_faculty_PPS": 2.0,
+        "research_scientists": 2.0,
+        "school_teachers": 1.0,
+        "kindergarten_teachers": 1.0,
+        "mid_level_medics_nurses": 1.0,
+        "junior_medics": 1.0,
+        "social_workers": 1.0,
+        "cultural_workers": 1.0
+      },
+      "anchor_basis": "regional_average_gross_monthly",
+      "compliance_2024_faculty": "84 of 89 subjects",
+      "note": "Binding wage anchor for budget sector. Targets are ratios of the regional (not national) average, so absolute levels vary by subject. Sources: Указ 597; Минобрнауки TASS 2024 report."
+    },
+    "indexation_2025": {
+      "military_mvd_fire": {
+        "rate": 0.076,
+        "effective_date": "2025-10-01",
+        "law": "ПП № 683 от 02.08.2025"
+      },
+      "civil_servants_prosecutors": {
+        "rate": 0.045,
+        "effective_date": "2025-10-01",
+        "law": "ПП РФ 09.04.2025"
+      },
+      "pensions_insurance": {
+        "rate": 0.075,
+        "effective_date": "2025-01-01",
+        "law": "ФЗ № 165-ФЗ от 28.06.2024"
+      },
+      "social_pensions": {
+        "rate": 0.149,
+        "effective_date": "2025-04-01",
+        "law": "ПП РФ"
+      },
+      "mrot": {
+        "rate": 0.207,
+        "effective_date": "2026-01-01",
+        "law": "ФЗ № 429-ФЗ от 28.11.2025"
+      },
+      "note": "Indexation rates differ across budget categories. Curves in this dataset already include 2025 indexation."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Russia has no statutory 13th salary. Annual bonuses (премии, 13-я зарплата) are discretionary and vary widely; many large employers (Газпром, Роснефть, Сбер, defence industry) do pay them, but they are not embedded in monthly figures. December figures show seasonal spike (~+39% over average) reflecting bonuses."
+    },
+    "sectoral_averages_2025": {
+      "oil_gas_extraction": 225899,
+      "fishing": 209684,
+      "tobacco": 191879,
+      "finance_insurance_full_year": 218900,
+      "finance_insurance_may": 187831,
+      "IT_telecom": 171778,
+      "manufacturing": 90000,
+      "healthcare": 81726,
+      "education": 71345,
+      "hospitality_food": 61900,
+      "note": "Sectoral gradient is steep — top sector (oil & gas) pays 3.6× the bottom (hospitality). Source: Rosstat May 2025 / 2025 averages."
+    },
+    "regional_wage_multipliers": {
+      "moscow": 1.82,
+      "saint_petersburg": 1.45,
+      "chukotka": 2.4,
+      "yamal_nenets": 1.84,
+      "magadan": 1.73,
+      "khanty_mansi": 1.55,
+      "national_average": 1.0,
+      "chechnya": 0.52,
+      "dagestan": 0.56,
+      "ingushetia": 0.57,
+      "note": "Multipliers relative to national average. Moscow +82% (162,124 ₽ vs 89,069 ₽ in 2024). Far North uses северный коэффициент (1.15–2.0) + полярные надбавки (up to 80%). North Caucasus republics 40–50% below average. Source: Rosstat CEIC RU.GC008 and Izvestia 23.02.2026."
+    },
+    "structural_caveats": {
+      "grey_economy": "Construction trades, hairdressers, taxi drivers, agricultural workers, and some service occupations have material cash income not reflected in Rosstat figures. Confidence is low–medium for these professions.",
+      "tight_labour_market": "Record-low unemployment (2.1% Dec 2025) drove unusually fast nominal wage growth in 2023–2025, especially in construction (+40% sector in 2025 per SuperJob). Figures may overstate steady-state earnings.",
+      "sanctions_effects": "2022 sanctions sharply lifted Russian-market IT salaries (import substitution) while compressing Western-aligned consultancies. SVO supplements raised effective military take-home substantially above oklad.",
+      "tips_and_bonuses": "Чаевые (tips) and cash bonuses for waiters, hairdressers, and some service workers are not captured in figures.",
+      "may_decree_ratchet": "Budget sector wages are anchored to regional averages via Указ 597 — they follow private-sector growth rather than leading it."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Software developer, data analyst, financial analyst, bank employee, HR manager, marketing manager, graphic designer, pharmacist, care aide, postal worker"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "GP, specialist doctor, physiotherapist, veterinarian, university professor, judge, construction foreman, oil & gas worker, accountant, journalist, CEO, agronomist"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 48–55, gradual decline. Common for self-employed.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Dentist, lawyer, notary, architect, real estate agent, hairdresser, insurance agent, independent consultant, farmer"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer, electrician, plumber, carpenter, painter, HVAC technician, factory worker, machine operator, truck driver, bus driver, chef, warehouse worker, hotel receptionist, retail salesperson, waiter"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of barema-regulated public sector roles in Russia (oklad + классный чин + выслуга + звание).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Primary/secondary teacher, kindergarten teacher, police officer, firefighter, military, municipal clerk, tax inspector, train conductor, metro driver"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant ₽/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Nurse"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_ru": "Медицинская сестра",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 38000.0,
+      "income_at_peak": 77000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 77000.0,
+      "income_when_retired": 38250.0,
+      "income_growth_per_year": 0.020383,
+      "average_gross_monthly": 63750.0,
+      "total_growth_percent": 102.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 77000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 44166.67,
+            "b": 1119.0476
+          },
+          "r_squared": 0.8948
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat 2025 healthcare avg 81,726 ₽; ФОМС chairman Balanin: средний медперсонал ~71,000 ₽ (2025); Указ 597 anchor = 100% regional avg",
+      "confidence": "high",
+      "notes": "Anchored at 100% of regional average per Указ 597. Early retirement available after 25 years pedagogical/medical service (досрочная пенсия); standard age 59 (transitional, 60 by 2028).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Care Aide",
+      "name_ru": "Санитар / Младший медицинский персонал",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 32000.0,
+      "income_at_peak": 62000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 62000.0,
+      "income_when_retired": 33133.33,
+      "income_growth_per_year": 0.021565,
+      "average_gross_monthly": 55222.22,
+      "total_growth_percent": 93.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 61000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 62000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 62807.15,
+            "c": 31257.16,
+            "k": 0.111636
+          },
+          "r_squared": 0.9931
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ФОМС: младший медперсонал avg 60,000 ₽ (2025); Указ 597 anchor = 100% regional avg",
+      "confidence": "high",
+      "notes": "Flat trajectory; anchored to regional average via Указ 597. Standard female retirement age in 2026 transitional regime is 59.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Doctor (GP)",
+      "name_ru": "Врач-терапевт участковый",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 64,
+      "career_span_years": 40,
+      "income_at_start": 60000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 180000.0,
+      "income_when_retired": 82380.0,
+      "income_growth_per_year": 0.030987,
+      "average_gross_monthly": 137300.0,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 178000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 180000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 50562.35,
+            "b": 23341.6546,
+            "c": 0.4889
+          },
+          "r_squared": 0.9644
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ФОМС: средний доход врача 147,000 ₽ (2025); Минздрав subject to Указ 597 = 200% regional avg",
+      "confidence": "high",
+      "notes": "6 years medvuz + ordinatura (2 yrs). Указ 597 anchor 200% of regional avg achieved in most subjects; many moonlight in частная клиника.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist Doctor",
+      "name_ru": "Врач-специалист",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 80000.0,
+      "income_at_peak": 280000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 275000.0,
+      "income_when_retired": 129333.34,
+      "income_growth_per_year": 0.037533,
+      "average_gross_monthly": 215555.56,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 215000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 245000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 265000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 275000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 275000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 70204.62,
+            "b": 39984.8185,
+            "c": 0.4727
+          },
+          "r_squared": 0.9673
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ФОМС 147,000 ₽ avg; kp.ru: московский врач-специалист 200,000+ ₽; private clinic incomes substantially higher",
+      "confidence": "medium",
+      "notes": "State hospital base income; most also moonlight in частная клиника. Surgeon/cardiologist/oncologist specialties earn significantly more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist",
+      "name_ru": "Фармацевт / Провизор",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 59,
+      "career_span_years": 36,
+      "income_at_start": 50000.0,
+      "income_at_peak": 85000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 85000.0,
+      "income_when_retired": 24071.11,
+      "income_growth_per_year": 0.019847,
+      "average_gross_monthly": 75222.22,
+      "total_growth_percent": 70.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 85000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 85982.43,
+            "c": 36039.45,
+            "k": 0.123316
+          },
+          "r_squared": 0.9989
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 63,950 ₽; hh.ru Moscow vacancy floors 88,000–130,000 ₽ for провизор",
+      "confidence": "medium",
+      "notes": "Private chains: Будь Здоров, Ригла, 36.6. Early plateau typical of skill-based retail role.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "name_ru": "Врач-физиотерапевт",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 64,
+      "career_span_years": 39,
+      "income_at_start": 55000.0,
+      "income_at_peak": 130000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 130000.0,
+      "income_when_retired": 66333.34,
+      "income_growth_per_year": 0.035007,
+      "average_gross_monthly": 110555.56,
+      "total_growth_percent": 136.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 130000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 49721.02,
+            "b": 21358.3996,
+            "c": 0.3849
+          },
+          "r_squared": 0.9517
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 67,786 ₽ (national); Moscow 121,311 ₽",
+      "confidence": "medium",
+      "notes": "State polyclinic / private. Concave growth through 50s typical of medical specialties.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Dentist",
+      "name_ru": "Стоматолог",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 80000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.046632,
+      "average_gross_monthly": 201666.67,
+      "total_growth_percent": 212.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 245000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 423321.61,
+            "shape": 1.3573,
+            "scale": 17.9837,
+            "baseline": 80727.85
+          },
+          "r_squared": 0.9964
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 103,686 ₽; Rosstat aggregate doctor avg 121,000 ₽; ортопед 155,000 ₽, имплантолог 270,000 ₽ (Moscow)",
+      "confidence": "medium",
+      "notes": "Most operate as ИП or in private clinics. Builds practice; precision-demand decline in later career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Veterinarian",
+      "name_ru": "Ветеринарный врач",
+      "sector": "Healthcare",
+      "isco_08": "2250",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 45000.0,
+      "income_at_peak": 110000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 105000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.033658,
+      "average_gross_monthly": 90300.0,
+      "total_growth_percent": 144.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 105000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 38430.1,
+            "b": 19491.6447,
+            "c": 0.3689
+          },
+          "r_squared": 0.9412
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "rostbk.com 2025: ветврач для КРС до 100,000 ₽; Avito 2025 vet specialist offers 70–120 thousand ₽",
+      "confidence": "medium",
+      "notes": "Mixed employment: agro-holdings (employed) or private practice (ИП). Modest growth ceiling.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Primary School Teacher",
+      "name_ru": "Учитель начальных классов",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 59,
+      "career_span_years": 37,
+      "income_at_start": 38000.0,
+      "income_at_peak": 70000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 37066.67,
+      "income_growth_per_year": 0.026917,
+      "average_gross_monthly": 61777.78,
+      "total_growth_percent": 84.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 64000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 70000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 70000.0,
+          "logarithmic_approximation": {
+            "y_max": 71017.98,
+            "c": 33159.28,
+            "k": 0.122034
+          },
+          "logarithmic_r_squared": 0.9978,
+          "parameters": {
+            "y_max": 71017.98,
+            "c": 33159.28,
+            "k": 0.122034
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat 2025 education sector 71,345 ₽; school teachers ≈63,000 ₽ (RIA/Kuzbass.media); Указ 597 anchor = 100% regional avg",
+      "confidence": "high",
+      "notes": "Barema with classification (категория) and выслуга steps. Early retirement at ~47 with 25 yrs pedagogical service (досрочная).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Secondary School Teacher",
+      "name_ru": "Учитель средней школы",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 59,
+      "career_span_years": 37,
+      "income_at_start": 40000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 75000.0,
+      "income_when_retired": 39600.0,
+      "income_growth_per_year": 0.027708,
+      "average_gross_monthly": 66000.0,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 75000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 75000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 75000.0,
+          "logarithmic_approximation": {
+            "y_max": 75931.75,
+            "c": 35636.15,
+            "k": 0.122008
+          },
+          "logarithmic_r_squared": 0.9974,
+          "parameters": {
+            "y_max": 75931.75,
+            "c": 35636.15,
+            "k": 0.122008
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat 2025 school avg ≈63,000 ₽ per ставка; teachers average 1.45 ставки in practice (kp.ru/Skillbox)",
+      "confidence": "high",
+      "notes": "Figures assume 1.45 ставки typical workload. Subject-teacher (предметник) progression with категория levels.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Kindergarten Teacher",
+      "name_ru": "Воспитатель детского сада",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 59,
+      "career_span_years": 39,
+      "income_at_start": 35000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 34466.66,
+      "income_growth_per_year": 0.020849,
+      "average_gross_monthly": 57444.44,
+      "total_growth_percent": 85.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 64000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 65000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 65000.0,
+          "logarithmic_approximation": {
+            "y_max": 66406.86,
+            "c": 32161.39,
+            "k": 0.100395
+          },
+          "logarithmic_r_squared": 0.9927,
+          "parameters": {
+            "y_max": 66406.86,
+            "c": 32161.39,
+            "k": 0.100395
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat H1 2024: 55,645 ₽ avg (pedsovet.org); 2025 indexed to ≈62,000 ₽; Указ 597 anchor = 100% regional avg",
+      "confidence": "high",
+      "notes": "Pedcollege track from age 20. Flat barema with shallow steps.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "University Professor",
+      "name_ru": "Преподаватель вуза",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 55000.0,
+      "income_at_peak": 195000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 195000.0,
+      "income_when_retired": 88000.0,
+      "income_growth_per_year": 0.036824,
+      "average_gross_monthly": 146666.67,
+      "total_growth_percent": 254.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 195000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 49724.93,
+            "b": 18266.1874,
+            "c": 0.5857
+          },
+          "r_squared": 0.9724
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Минобрнауки/TASS 2024: ППС avg 136,500 ₽ (+9.3% YoY); researchers 155,700 ₽; Указ 597 anchor = 200% regional avg",
+      "confidence": "high",
+      "notes": "Progression: ассистент → старший преподаватель → доцент (к.н.) → профессор (д.н.). 200%-anchor achieved in 84/89 subjects in 2024.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Police Officer",
+      "name_ru": "Сотрудник МВД (оперуполномоченный/участковый)",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 45,
+      "career_span_years": 24,
+      "income_at_start": 55000.0,
+      "income_at_peak": 125000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 125000.0,
+      "income_when_retired": 77500.0,
+      "income_growth_per_year": 0.034799,
+      "average_gross_monthly": 91666.67,
+      "total_growth_percent": 127.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 125000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 125000.0,
+          "logarithmic_approximation": {
+            "y_max": 234001.07,
+            "c": 178902.84,
+            "k": 0.020878
+          },
+          "logarithmic_r_squared": 0.9991,
+          "parameters": {
+            "y_max": 234001.07,
+            "c": 178902.84,
+            "k": 0.020878
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "МВД oklad tables (ФЗ № 247-ФЗ, ПП № 878), +7.6% from 1.10.2025; typical Moscow major 90–130,000 ₽",
+      "confidence": "high",
+      "notes": "Military-style pension after 20 yrs выслуги (typical exit 40–45). Structure: оклад по должности + оклад по званию + надбавки за выслугу.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Firefighter",
+      "name_ru": "Пожарный МЧС",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 45,
+      "career_span_years": 25,
+      "income_at_start": 45000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 61750.0,
+      "income_growth_per_year": 0.03034,
+      "average_gross_monthly": 71333.33,
+      "total_growth_percent": 111.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 88000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 95000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 95000.0,
+          "logarithmic_approximation": {
+            "y_max": 190000.0,
+            "c": 145883.41,
+            "k": 0.017399
+          },
+          "logarithmic_r_squared": 0.9978,
+          "parameters": {
+            "y_max": 190000.0,
+            "c": 145883.41,
+            "k": 0.017399
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "МЧС via NGS55/E1 2025: ФПС сотрудник avg ≈60,000 ₽ in 2025 (+7.6% indexation); полковник Moscow 85,000+ ₽",
+      "confidence": "high",
+      "notes": "Spisok 2 досрочная пенсия after 25 yrs of service. Денежное довольствие structure per ПП № 128 от 16.02.2013.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Military Personnel",
+      "name_ru": "Военнослужащий по контракту",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 45,
+      "career_span_years": 23,
+      "income_at_start": 80000.0,
+      "income_at_peak": 240000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 240000.0,
+      "income_when_retired": 141600.0,
+      "income_growth_per_year": 0.048925,
+      "average_gross_monthly": 151666.67,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 160000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 240000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 240000.0,
+          "logarithmic_approximation": {
+            "y_max": 480000.0,
+            "c": 406066.62,
+            "k": 0.020891
+          },
+          "logarithmic_r_squared": 0.9829,
+          "parameters": {
+            "y_max": 480000.0,
+            "c": 406066.62,
+            "k": 0.020891
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ФЗ № 306-ФЗ, ПП № 992; oklad +7.6% from 1.10.2025 (ПП № 683 от 02.08.2025)",
+      "confidence": "high",
+      "notes": "Officer track: лейтенант → ст. лейт. → капитан → майор → подполковник → полковник. 2022–2025 SVO supplements have raised effective take-home substantially above oklad.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Municipal Clerk",
+      "name_ru": "Государственный гражданский служащий",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 42000.0,
+      "income_at_peak": 115000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 115000.0,
+      "income_when_retired": 53160.0,
+      "income_growth_per_year": 0.026861,
+      "average_gross_monthly": 88600.0,
+      "total_growth_percent": 173.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 115000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 82000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 92000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 115000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 115000.0,
+          "logarithmic_approximation": {
+            "y_max": 125637.17,
+            "c": 83193.95,
+            "k": 0.050549
+          },
+          "logarithmic_r_squared": 0.9991,
+          "parameters": {
+            "y_max": 125637.17,
+            "c": 83193.95,
+            "k": 0.050549
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Голубева/RIA Oct 2025: индексация госслужащих +4.5% from 1.10.2025; Moscow госслужащий 120–180,000 ₽",
+      "confidence": "high",
+      "notes": "Госслужащие have higher retirement age (65M/63F). Structure: должностной оклад + классный чин + выслуга + ежемесячное денежное поощрение.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Judge",
+      "name_ru": "Судья",
+      "sector": "Public Sector",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 180000.0,
+      "income_at_peak": 500000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 500000.0,
+      "income_when_retired": 228000.0,
+      "income_growth_per_year": 0.02962,
+      "average_gross_monthly": 380000.0,
+      "total_growth_percent": 177.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 410000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 480000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 169584.97,
+            "b": 31357.9957,
+            "c": 0.6601
+          },
+          "r_squared": 0.9806
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BDEX 2025: судья avg 351,370 ₽; t-j.ru: районный 150–200k, областной 250–350k, ВС 500k+",
+      "confidence": "high",
+      "notes": "Особый статус. Structure: должностной оклад + квалификационный класс + выслуга + 50% за классный чин. Mandatory retirement at 70.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Postal Worker",
+      "name_ru": "Почтальон / Оператор почтовой связи",
+      "sector": "Public Sector",
+      "isco_08": "4412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 25000.0,
+      "income_at_peak": 37000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 37000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.015193,
+      "average_gross_monthly": 34111.11,
+      "total_growth_percent": 48.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 37000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 37628.37,
+            "c": 12785.5,
+            "k": 0.094406
+          },
+          "r_squared": 0.9956
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 32,985 ₽ (lowest of any major profession); DreamJob: оператор почтовой связи 36,000 ₽",
+      "confidence": "high",
+      "notes": "Почта России — АО, not formally civil service. Among the lowest-paid major occupations in Russia. Very flat trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Train Conductor",
+      "name_ru": "Проводник пассажирского вагона",
+      "sector": "Public Sector",
+      "isco_08": "8311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 45000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 75000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.020643,
+      "average_gross_monthly": 65875.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 75000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 75000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 75000.0,
+          "logarithmic_approximation": {
+            "y_max": 78452.87,
+            "c": 33865.09,
+            "k": 0.077552
+          },
+          "logarithmic_r_squared": 0.994,
+          "parameters": {
+            "y_max": 78452.87,
+            "c": 33865.09,
+            "k": 0.077552
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "visasam.ru/RZD 2025–2026: проводник avg 62,000 ₽; среднеотраслевая в РЖД 104,200 ₽ end 2025",
+      "confidence": "high",
+      "notes": "РЖД tariff grid with seniority steps. Spisok 2 досрочная at 55 (men), 50 (women).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Bus Driver",
+      "name_ru": "Водитель автобуса",
+      "sector": "Public Sector",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 55000.0,
+      "income_at_peak": 88000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 23533.71,
+      "income_growth_per_year": 0.026455,
+      "average_gross_monthly": 78000.0,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 47111.1,
+            "alpha": 0.4814,
+            "beta": 0.1,
+            "baseline": 53564.14,
+            "span": 33
+          },
+          "r_squared": 0.9462
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Mosgortrans 02.09.2024: +31% YoY; Avito Работы 2024: all-driver avg 108,968 ₽ (+24% YoY); hh.ru 2025 Moscow 80–120,000 ₽",
+      "confidence": "high",
+      "notes": "Мосгортранс / municipal АТП. Spisok 2 досрочная at 55. Physical wear-out reduces earnings after 45.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Metro Driver",
+      "name_ru": "Машинист электропоезда метрополитена",
+      "sector": "Public Sector",
+      "isco_08": "8311",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 100000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 200000.0,
+      "income_when_retired": 51480.0,
+      "income_growth_per_year": 0.030596,
+      "average_gross_monthly": 170625.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 160000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 180000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 195000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 200000.0
+            }
+          ],
+          "ceiling_age": 45,
+          "ceiling_income": 200000.0,
+          "logarithmic_approximation": {
+            "y_max": 205386.98,
+            "c": 105850.15,
+            "k": 0.11243
+          },
+          "logarithmic_r_squared": 0.9966,
+          "parameters": {
+            "y_max": 205386.98,
+            "c": 105850.15,
+            "k": 0.11243
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DreamJob: Москва ≥135,000 ₽ на руки; СПб 200,000 ₽; Rambler 2026: Moscow metro vacancies from 161,000 ₽",
+      "confidence": "high",
+      "notes": "Spisok 1 досрочная at 55. Classification gain: класс 1 +25% к тарифу. Petersburg significantly higher than Moscow despite typical Moscow premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Tax Inspector",
+      "name_ru": "Налоговый инспектор ФНС",
+      "sector": "Public Sector",
+      "isco_08": "3352",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 42000.0,
+      "income_at_peak": 130000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 130000.0,
+      "income_when_retired": 57240.0,
+      "income_growth_per_year": 0.03018,
+      "average_gross_monthly": 95400.0,
+      "total_growth_percent": 209.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 130000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 125000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 130000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 130000.0,
+          "logarithmic_approximation": {
+            "y_max": 158837.79,
+            "c": 116125.41,
+            "k": 0.034797
+          },
+          "logarithmic_r_squared": 0.9967,
+          "parameters": {
+            "y_max": 158837.79,
+            "c": 116125.41,
+            "k": 0.034797
+          }
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Голубева/RIA: indexation +4.5% 1.10.2025; ФНС specialist 55–75,000 ₽ in regions; central apparatus 110–150,000 ₽",
+      "confidence": "high",
+      "notes": "Госслужащий ФНС. Structure: классные чины + выслуга. Higher retirement age applies.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Bricklayer",
+      "name_ru": "Каменщик",
+      "sector": "Construction",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 70000.0,
+      "income_at_peak": 160000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 41200.0,
+      "income_growth_per_year": 0.040151,
+      "average_gross_monthly": 128750.0,
+      "total_growth_percent": 128.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 420520.22,
+            "alpha": 1.7628,
+            "beta": 0.9912,
+            "baseline": 92709.07,
+            "span": 36
+          },
+          "r_squared": 0.8019
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 156,338 ₽ avg vacancy offer (national); SuperJob СПб 2025: каменщики +72% спрос, средний 198,000 ₽",
+      "confidence": "medium",
+      "notes": "2022–2025 shortage drove rapid wage growth (+40% sector in 2025 per SuperJob). Spisok 2 досрочная at 55. Significant grey-economy component.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Electrician",
+      "name_ru": "Электрик / Электромонтажник",
+      "sector": "Construction",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 50000.0,
+      "income_at_peak": 115000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 30577.78,
+      "income_growth_per_year": 0.040459,
+      "average_gross_monthly": 95555.56,
+      "total_growth_percent": 130.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 90669.44,
+            "alpha": 0.4301,
+            "beta": 0.116,
+            "baseline": 44796.96,
+            "span": 40
+          },
+          "r_squared": 0.9034
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "hh.ru СПб 2025/26: электромонтажник 97,400 ₽ median offer; freelance master substantially higher",
+      "confidence": "medium",
+      "notes": "Mixed EMPLOYEESALARY / SELFEMPLOYEDINCOME (бригады, ИП). Physical decline modest but real.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Plumber",
+      "name_ru": "Сантехник",
+      "sector": "Construction",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 45000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 75000.0,
+      "income_when_retired": 26488.89,
+      "income_growth_per_year": 0.038756,
+      "average_gross_monthly": 82777.78,
+      "total_growth_percent": 122.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 75000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 78425.91,
+            "alpha": 0.4554,
+            "beta": 0.1447,
+            "baseline": 41464.82,
+            "span": 40
+          },
+          "r_squared": 0.8937
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 82,030 ₽; hh.ru СПб 2025: сантехник 89,800 ₽; ЖКХ муниципальный ~35,000 ₽; freelance мастер 130,000+ ₽",
+      "confidence": "medium",
+      "notes": "Bimodal: ЖКХ employed (low) vs мастер-универсал self-employed (high). Figures represent middle path.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Carpenter",
+      "name_ru": "Плотник / Столяр",
+      "sector": "Construction",
+      "isco_08": "7115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 50000.0,
+      "income_at_peak": 115000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 29333.33,
+      "income_growth_per_year": 0.040459,
+      "average_gross_monthly": 91666.67,
+      "total_growth_percent": 130.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 247615.64,
+            "alpha": 1.3804,
+            "beta": 0.9902,
+            "baseline": 64248.11,
+            "span": 40
+          },
+          "r_squared": 0.8494
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 110,417 ₽ vacancy avg (national)",
+      "confidence": "medium",
+      "notes": "Mixed employment. Wage levels elevated by 2024–2025 construction sector boom.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Painter",
+      "name_ru": "Маляр / Маляр-штукатур",
+      "sector": "Construction",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 55000.0,
+      "income_at_peak": 130000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 33244.44,
+      "income_growth_per_year": 0.041812,
+      "average_gross_monthly": 103888.89,
+      "total_growth_percent": 136.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 282710.69,
+            "alpha": 1.3415,
+            "beta": 0.9857,
+            "baseline": 71585.04,
+            "span": 40
+          },
+          "r_squared": 0.8557
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 152,768 ₽ vacancy avg; Izvestia July 2025 (Rosstat data): painter/plasterer wages rose 1.5× in a year",
+      "confidence": "medium",
+      "notes": "Реновация-driven elevated wages. Expect mean reversion in long-term simulation.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "HVAC Technician",
+      "name_ru": "Монтажник систем вентиляции",
+      "sector": "Construction",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 59,
+      "career_span_years": 39,
+      "income_at_start": 55000.0,
+      "income_at_peak": 120000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 31644.44,
+      "income_growth_per_year": 0.039779,
+      "average_gross_monthly": 98888.89,
+      "total_growth_percent": 118.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 91192.41,
+            "alpha": 0.4907,
+            "beta": 0.1211,
+            "baseline": 50894.08,
+            "span": 39
+          },
+          "r_squared": 0.9047
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "hh.ru СПб 2025/26: монтажник 118,400 ₽ median offer",
+      "confidence": "medium",
+      "notes": "Includes слесарь-КИПиА category. Shortage premium currently elevates wages above long-term trend.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Construction Foreman",
+      "name_ru": "Прораб / Мастер СМР",
+      "sector": "Construction",
+      "isco_08": "1323",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 59,
+      "career_span_years": 34,
+      "income_at_start": 80000.0,
+      "income_at_peak": 165000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 165000.0,
+      "income_when_retired": 43908.57,
+      "income_growth_per_year": 0.02938,
+      "average_gross_monthly": 141250.0,
+      "total_growth_percent": 106.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 165000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 75084.63,
+            "b": 22877.7736,
+            "c": 0.4101
+          },
+          "r_squared": 0.9648
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 134,000 ₽ national; hh.ru СПб 2025/26: прораб/мастер СМР 139,800 ₽; SuperJob/October Group: sector wages +40% in 2025",
+      "confidence": "medium",
+      "notes": "Supervisory role; concave growth continues past 45 unlike trade workers. Career transition path from trades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Factory Worker",
+      "name_ru": "Рабочий промышленного предприятия",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 45000.0,
+      "income_at_peak": 92000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 78000.0,
+      "income_when_retired": 24888.89,
+      "income_growth_per_year": 0.027887,
+      "average_gross_monthly": 77777.78,
+      "total_growth_percent": 104.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 78000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 65306.02,
+            "alpha": 0.5263,
+            "beta": 0.1,
+            "baseline": 42577.9,
+            "span": 40
+          },
+          "r_squared": 0.9322
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat обрабатывающая промышленность 2025 ≈90,000 ₽; defence-industry +4.5% real growth 2024–2025",
+      "confidence": "high",
+      "notes": "Spisok 2 досрочная at 55 if hazardous conditions. Defence-industry workers earn premium; vahta-style work higher still.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Machine Operator",
+      "name_ru": "Машинист установки / Оператор ЧПУ",
+      "sector": "Manufacturing",
+      "isco_08": "8100",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 59,
+      "career_span_years": 39,
+      "income_at_start": 50000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 27128.89,
+      "income_growth_per_year": 0.035265,
+      "average_gross_monthly": 84777.78,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 69414.76,
+            "alpha": 0.3744,
+            "beta": 0.1111,
+            "baseline": 44442.96,
+            "span": 39
+          },
+          "r_squared": 0.9123
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: машинист поезда 67,032 ₽; оператор ЧПУ ~75,000–110,000 ₽; vahta industrial 120–180,000 ₽",
+      "confidence": "medium",
+      "notes": "Разряды (skill grades) drive base pay; vahta and overtime add premium. Spisok 2 досрочная possible.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Warehouse Worker",
+      "name_ru": "Кладовщик / Грузчик",
+      "sector": "Manufacturing",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 45000.0,
+      "income_at_peak": 78000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.026539,
+      "average_gross_monthly": 68444.44,
+      "total_growth_percent": 73.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 45849.04,
+            "alpha": 0.3441,
+            "beta": 0.1046,
+            "baseline": 40644.41,
+            "span": 40
+          },
+          "r_squared": 0.9162
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "visasam: кладовщик 60,000 ₽; e-commerce / Ozon / Wildberries paid 80–120,000 ₽ in 2024–25",
+      "confidence": "medium",
+      "notes": "E-commerce boom (Ozon, Wildberries, Yandex Market) elevated 2023–2025 wages substantially.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Truck Driver",
+      "name_ru": "Водитель-дальнобойщик",
+      "sector": "Manufacturing",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 59,
+      "career_span_years": 36,
+      "income_at_start": 80000.0,
+      "income_at_peak": 150000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 105000.0,
+      "income_when_retired": 38755.56,
+      "income_growth_per_year": 0.037669,
+      "average_gross_monthly": 121111.11,
+      "total_growth_percent": 87.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 105000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 258392.63,
+            "alpha": 1.1968,
+            "beta": 0.9861,
+            "baseline": 91236.63,
+            "span": 36
+          },
+          "r_squared": 0.921
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SuperJob 2025: national 95–115k, Moscow 160k, СПб 130k; GorodRabot Moscow 2025: 209,000 ₽; Avito 2024: +23% YoY",
+      "confidence": "medium",
+      "notes": "Mixed EMPLOYEESALARY / SELFEMPLOYEDINCOME (ИП fleet owners). Category E license required. Driver-shortage premium currently elevated.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Oil & Gas Worker",
+      "name_ru": "Оператор по добыче нефти и газа / Бурильщик",
+      "sector": "Manufacturing",
+      "isco_08": "8113",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 50,
+      "career_span_years": 28,
+      "income_at_start": 100000.0,
+      "income_at_peak": 240000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 240000.0,
+      "income_when_retired": 47908.57,
+      "income_growth_per_year": 0.038798,
+      "average_gross_monthly": 187142.86,
+      "total_growth_percent": 140.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 240000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 95939.11,
+            "b": 24355.6859,
+            "c": 0.5542
+          },
+          "r_squared": 0.9853
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat May 2025: oil & gas extraction 225,899 ₽ (highest sector); iadevon 2025: HMAO оператор 99–123,000 ₽ (с северным коэф. 1.7); Газпром нефть среднее 350,000 ₽",
+      "confidence": "medium",
+      "notes": "Spisok 1/2 досрочная at 50; vahta in HMAO/YaNAO. Северный коэффициент 1.5–2.0× applied on top of base. Highest-paying sector in Russia.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Hairdresser",
+      "name_ru": "Парикмахер / Мастер-стилист",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 59,
+      "career_span_years": 39,
+      "income_at_start": 35000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.051194,
+      "average_gross_monthly": 76111.11,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 119844.48,
+            "shape": 1.8935,
+            "scale": 10.9067,
+            "baseline": 35503.66
+          },
+          "r_squared": 0.9925
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 68,861 ₽ vacancy avg; Moscow топ-стилист up to 185,000 ₽",
+      "confidence": "low",
+      "notes": "Most are самозанятые or арендаторы кресла (chair-rental). Significant cash component; figures likely understate true earnings.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Hotel Receptionist",
+      "name_ru": "Администратор гостиницы",
+      "sector": "Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 59,
+      "career_span_years": 38,
+      "income_at_start": 40000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 60000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.025882,
+      "average_gross_monthly": 58666.67,
+      "total_growth_percent": 62.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 60000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 34969.76,
+            "alpha": 0.434,
+            "beta": 0.1,
+            "baseline": 39137.71,
+            "span": 38
+          },
+          "r_squared": 0.9306
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat hospitality 61,900 ₽ in 2025; visasam: администратор 40,000+ ₽",
+      "confidence": "medium",
+      "notes": "Lowest-paid major service sector. Very flat trajectory typical of front-desk roles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Retail Salesperson",
+      "name_ru": "Продавец-консультант / Кассир",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 59,
+      "career_span_years": 41,
+      "income_at_start": 32000.0,
+      "income_at_peak": 58000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 54000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.022271,
+      "average_gross_monthly": 51888.89,
+      "total_growth_percent": 81.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 54000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 35459.12,
+            "alpha": 0.5102,
+            "beta": 0.1,
+            "baseline": 32352.46,
+            "span": 41
+          },
+          "r_squared": 0.9416
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BDEX 2025: продавец автомобилей 62,340 ₽; общий продавец 45,000–55,000 ₽; X5/Магнит cashier ~45,000 ₽",
+      "confidence": "high",
+      "notes": "Modest growth ceiling. Late-career slight decline as physical retail energy fades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Chef / Cook",
+      "name_ru": "Повар / Шеф-повар",
+      "sector": "Services",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 59,
+      "career_span_years": 40,
+      "income_at_start": 40000.0,
+      "income_at_peak": 110000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 27022.22,
+      "income_growth_per_year": 0.039675,
+      "average_gross_monthly": 84444.44,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 101842.48,
+            "alpha": 0.7878,
+            "beta": 0.1054,
+            "baseline": 37685.29,
+            "span": 40
+          },
+          "r_squared": 0.9457
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2026: повар 70,384 ₽; BDEX: шеф-повар 69,990 ₽ (top establishments 200,000–500,000 ₽)",
+      "confidence": "medium",
+      "notes": "Late peak for those reaching шеф-повар; majority remain on повар salary throughout. Physical demands cause attrition.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Waiter",
+      "name_ru": "Официант",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 45,
+      "career_span_years": 27,
+      "income_at_start": 35000.0,
+      "income_at_peak": 72000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.043344,
+      "average_gross_monthly": 60000.0,
+      "total_growth_percent": 105.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 52391.65,
+            "alpha": 0.5845,
+            "beta": 0.1,
+            "baseline": 35233.25,
+            "span": 27
+          },
+          "r_squared": 0.9568
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 73,124 ₽ (modal 60,000); BDEX: 44,700 ₽; Moscow restaurants premium 80,000–150,000 ₽ incl. tips",
+      "confidence": "low",
+      "notes": "Чаевые (cash tips) substantially understated. Most exit profession by mid-40s — assumed retirement-from-profession age 45.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Software Developer",
+      "name_ru": "Программист / Разработчик",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 64,
+      "career_span_years": 42,
+      "income_at_start": 110000.0,
+      "income_at_peak": 390000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 360000.0,
+      "income_when_retired": 61120.0,
+      "income_growth_per_year": 0.056571,
+      "average_gross_monthly": 319000.0,
+      "total_growth_percent": 254.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 390000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 390000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 360000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 384630.67,
+            "c": 285805.72,
+            "k": 0.140668
+          },
+          "r_squared": 0.9752
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Habr Карьера H2 2025 (52,123 self-reports): median 159,166 ₽; Moscow 230,000 ₽; Junior 80–120k; Senior 300–500k; Lead 500–700k",
+      "confidence": "high",
+      "notes": "2022 sanctions-driven import substitution sharply lifted Russian-market IT wages. Excludes remote work for foreign employers.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Data Analyst",
+      "name_ru": "Аналитик данных / Бизнес-аналитик",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 64,
+      "career_span_years": 42,
+      "income_at_start": 90000.0,
+      "income_at_peak": 320000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 300000.0,
+      "income_when_retired": 61120.0,
+      "income_growth_per_year": 0.056702,
+      "average_gross_monthly": 261500.0,
+      "total_growth_percent": 255.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 315000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 300000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 319251.1,
+            "c": 236417.1,
+            "k": 0.127521
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NewHR 2025 analysts study (1,493 self-reports); GorodRabot 2025: бизнес-аналитик 126,590 ₽ (modal 150,000)",
+      "confidence": "high",
+      "notes": "Strong logarithmic plateau by mid-30s. Bank/fintech sector employers dominate hiring.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Accountant",
+      "name_ru": "Бухгалтер / Главный бухгалтер",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 64,
+      "career_span_years": 42,
+      "income_at_start": 50000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 48960.0,
+      "income_growth_per_year": 0.03976,
+      "average_gross_monthly": 153000.0,
+      "total_growth_percent": 340.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 215000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 43580.18,
+            "b": 15061.6817,
+            "c": 0.6805
+          },
+          "r_squared": 0.9804
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "getexperts 2025/26: бухгалтер на участок 120–180,000 ₽; главный бухгалтер 250–350,000 ₽",
+      "confidence": "medium",
+      "notes": "Career progression: рядовой бухгалтер → специалист на участок → главный бухгалтер. Self-employed (ИП) variation common.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Financial Analyst",
+      "name_ru": "Финансовый аналитик",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 64,
+      "career_span_years": 41,
+      "income_at_start": 95000.0,
+      "income_at_peak": 315000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 305000.0,
+      "income_when_retired": 61120.0,
+      "income_growth_per_year": 0.045396,
+      "average_gross_monthly": 251500.0,
+      "total_growth_percent": 231.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 315000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 315000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 305000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 321672.24,
+            "c": 232555.17,
+            "k": 0.102246
+          },
+          "r_squared": 0.9878
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Yandex Practicum 2025/GeekLink: avg 212,575 ₽; junior 159,207 ₽; senior 297,297 ₽; +17% growth Jan–Oct 2025",
+      "confidence": "high",
+      "notes": "Financial sector salaries elevated by sanctions-era restructuring and labour shortage. Rosstat 2025 finance sector avg: 218,900 ₽.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Bank Employee",
+      "name_ru": "Банковский операционист / Менеджер по работе с клиентами",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 64,
+      "career_span_years": 43,
+      "income_at_start": 55000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 200000.0,
+      "income_when_retired": 48480.0,
+      "income_growth_per_year": 0.033656,
+      "average_gross_monthly": 151500.0,
+      "total_growth_percent": 263.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 221395.06,
+            "c": 171192.83,
+            "k": 0.054568
+          },
+          "r_squared": 0.9934
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "zaimi.ru Сбербанк 2025: avg employee 108,000 ₽; обычный операционист 130,000 ₽; главный клиентский менеджер 270,000 ₽",
+      "confidence": "medium",
+      "notes": "Career path: кассир-операционист → клиентский менеджер → главный клиентский менеджер. Sber/VTB dominate employment.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Insurance Agent",
+      "name_ru": "Страховой агент",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 64,
+      "career_span_years": 42,
+      "income_at_start": 35000.0,
+      "income_at_peak": 135000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.060449,
+      "average_gross_monthly": 100000.0,
+      "total_growth_percent": 285.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 154082.84,
+            "shape": 2.1609,
+            "scale": 10.8738,
+            "baseline": 40280.98
+          },
+          "r_squared": 0.9843
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 52,507 ₽ avg; Ренессанс Страхование 28.07.2025: суммарное КВ агентов 124,000 ₽ в месяц",
+      "confidence": "medium",
+      "notes": "Mixed self-employed (комиссионные) and in-house (oklad). Builds client book then declines as renewals taper.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "HR Manager",
+      "name_ru": "Менеджер по персоналу / Рекрутер",
+      "sector": "Office",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 60000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 200000.0,
+      "income_when_retired": 49280.0,
+      "income_growth_per_year": 0.038341,
+      "average_gross_monthly": 154000.0,
+      "total_growth_percent": 233.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 214513.35,
+            "c": 158787.49,
+            "k": 0.070437
+          },
+          "r_squared": 0.9938
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot 2025: 73,562 ₽; Хабр Карьера H1 2025: рекрутер 110,000 ₽, менеджер 105,000 ₽, старший 143,000 ₽; HR-директор 238,000 ₽",
+      "confidence": "high",
+      "notes": "Record-low unemployment (2.1% Dec 2025) drives strong HR/recruiter demand. Female-dominated profession.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Project Manager",
+      "name_ru": "Руководитель проектов",
+      "sector": "Office",
+      "isco_08": "1219",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 64,
+      "career_span_years": 39,
+      "income_at_start": 95000.0,
+      "income_at_peak": 305000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 300000.0,
+      "income_when_retired": 61120.0,
+      "income_growth_per_year": 0.039647,
+      "average_gross_monthly": 246111.11,
+      "total_growth_percent": 221.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 305000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 305000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 300000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 322137.64,
+            "c": 235980.65,
+            "k": 0.082099
+          },
+          "r_squared": 0.982
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "hh.ru СПб 2025/26: руководитель проектов 126,700 ₽; IT PM market ~250–350,000 ₽",
+      "confidence": "medium",
+      "notes": "Wide range by sector: construction/industry PM lower, IT/fintech PM substantially higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Journalist",
+      "name_ru": "Журналист / Редактор",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 41,
+      "income_at_start": 45000.0,
+      "income_at_peak": 140000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 115000.0,
+      "income_when_retired": 34720.0,
+      "income_growth_per_year": 0.050585,
+      "average_gross_monthly": 108500.0,
+      "total_growth_percent": 211.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 115000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 32837.19,
+            "b": 31930.2474,
+            "c": 0.3218
+          },
+          "r_squared": 0.8083
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Rosstat СМИ/телевидение ~85,000 ₽ 2025; hh.ru: начинающий 40–60k, опытный 100–150k, главный редактор 200–400k",
+      "confidence": "medium",
+      "notes": "Mixed employment (staff vs freelance). Independent journalism heavily restricted post-2022; state media wages stable, independent media volatile.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Graphic Designer",
+      "name_ru": "Графический дизайнер / UX-UI дизайнер",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 70000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 180000.0,
+      "income_when_retired": 50133.33,
+      "income_growth_per_year": 0.04437,
+      "average_gross_monthly": 156666.67,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 190424.68,
+            "c": 124463.47,
+            "k": 0.127271
+          },
+          "r_squared": 0.9814
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "T-J 2025 designer study: median дизайнер по найму 140,000 ₽; UI 180,000 ₽; графический 109,000 ₽; junior 80,000 ₽",
+      "confidence": "high",
+      "notes": "UX/UI digital track pays substantially more than print graphic design. Many transition to freelance/self-employed mid-career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Marketing Manager",
+      "name_ru": "Маркетолог",
+      "sector": "Office",
+      "isco_08": "1222",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 70000.0,
+      "income_at_peak": 230000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 58400.0,
+      "income_growth_per_year": 0.045044,
+      "average_gross_monthly": 182500.0,
+      "total_growth_percent": 228.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 234318.99,
+            "c": 168646.41,
+            "k": 0.099392
+          },
+          "r_squared": 0.9851
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skillbox/DreamJob 2025 median 80,000 ₽; GorodRabot Moscow 112,619 ₽; КАУС Q3 2025 Moscow: средний 162–219k, senior digital 270,000 ₽",
+      "confidence": "medium",
+      "notes": "Digital marketing premium in Moscow; sector consolidated post-2022 Western brand exits. Performance/SMM tracks earn most.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Lawyer",
+      "name_ru": "Адвокат / Юрист в частной практике",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 60000.0,
+      "income_at_peak": 280000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.063556,
+      "average_gross_monthly": 211111.11,
+      "total_growth_percent": 366.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 458841.04,
+            "shape": 1.7893,
+            "scale": 15.6671,
+            "baseline": 62015.53
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "KP.ru 2025: 3–6 yrs 55,000–80,000 ₽; 6+ yrs 100,000–150,000 ₽; corporate 200,000+ ₽; международный 300,000+ ₽",
+      "confidence": "medium",
+      "notes": "Wide dispersion across practice areas. Corporate / международный track significantly higher; criminal defence / general practice closer to baseline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Notary",
+      "name_ru": "Нотариус",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 200000.0,
+      "income_at_peak": 900000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 800000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.06201,
+      "average_gross_monthly": 694444.44,
+      "total_growth_percent": 350.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 800000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 1675490.28,
+            "shape": 1.5127,
+            "scale": 17.789,
+            "baseline": 203534.12
+          },
+          "r_squared": 0.9988
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Legalpress.ru (ФНП/Минюст): national avg gross revenue 11.2 M₽/yr (~930,000 ₽/mo); Moscow 26.1 M₽/yr (~2.2 M₽/mo); Sky.pro 2025 net 70k–500k ₽/mo after expenses",
+      "confidence": "medium",
+      "notes": "Tariff regulated (Federal + Regional). Figures are net earnings after office/staff expenses. Senate-chair Matviyenko cited 800k ₽ average in 2024. Mandatory retirement at 70.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Architect",
+      "name_ru": "Архитектор",
+      "sector": "Creative",
+      "isco_08": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 23,
+      "age_of_retirement": 64,
+      "career_span_years": 41,
+      "income_at_start": 60000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.043616,
+      "average_gross_monthly": 146500.0,
+      "total_growth_percent": 216.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 286321.75,
+            "shape": 1.5895,
+            "scale": 16.3197,
+            "baseline": 64712.9
+          },
+          "r_squared": 0.9931
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "GorodRabot Moscow 2025: 160,607 ₽; Rambler/hh.ru Feb 2026 national: 114,923 ₽; ведущий архитектор Moscow 190,000–480,000 ₽",
+      "confidence": "medium",
+      "notes": "Mixed SELFEMPLOYEDINCOME / EMPLOYEESALARY (architectural bureaus). Concession-shaped late career as workload reduces.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Real Estate Agent",
+      "name_ru": "Риэлтор",
+      "sector": "Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 64,
+      "career_span_years": 39,
+      "income_at_start": 60000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 170000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.073963,
+      "average_gross_monthly": 192222.22,
+      "total_growth_percent": 316.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 235000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 245000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 170000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 454768.93,
+            "shape": 1.5348,
+            "scale": 12.7771,
+            "baseline": 60801.97
+          },
+          "r_squared": 0.9911
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "РБК Недвижимость 09.11.2025: stagiaire 100,000 ₽/mo; 2–3 yrs 200,000–250,000 ₽; max 1.3 M₽/mo; GorodRabot 2025: 124,082 ₽ avg",
+      "confidence": "medium",
+      "notes": "Commission-based; mostly ИП/самозанятый. High variance — Moscow centre top agents earn multiples of the figures shown.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "CEO (SME)",
+      "name_ru": "Генеральный директор СМБ",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 250000.0,
+      "income_at_peak": 850000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 850000.0,
+      "income_when_retired": 52388.57,
+      "income_growth_per_year": 0.050169,
+      "average_gross_monthly": 628571.43,
+      "total_growth_percent": 240.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 800000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 850000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 232460.23,
+            "b": 76402.1823,
+            "c": 0.6395
+          },
+          "r_squared": 0.9713
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DreamJob 2026: median 210,000 ₽ (range 70,000–700,000 ₽); ProductStar 2025: Moscow CEO крупных 1.5–3 M₽; СМБ 400,000–1.2 M₽",
+      "confidence": "low",
+      "notes": "Owner-managers' income often partly unreported / in dividends. Figures represent SME (50–500 employees) tier.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Independent Consultant",
+      "name_ru": "Независимый консультант",
+      "sector": "Management",
+      "isco_08": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 180000.0,
+      "income_at_peak": 370000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 320000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.036684,
+      "average_gross_monthly": 307142.86,
+      "total_growth_percent": 105.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 320000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 384475.58,
+            "shape": 1.8338,
+            "scale": 9.9096,
+            "baseline": 180683.3
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "hh.ru consulting sector; Klerk 2025: top consultants 500,000+ ₽; standard senior 250,000 ₽",
+      "confidence": "low",
+      "notes": "ИП / самозанятый. Western consultancies sharply contracted post-2022; market dominated by Russian firms (Strategy Partners, Yakov & Partners, ex-McKinsey teams).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Farmer",
+      "name_ru": "Фермер / КФХ",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 64,
+      "career_span_years": 34,
+      "income_at_start": 65000.0,
+      "income_at_peak": 130000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 105000.0,
+      "income_when_retired": 24000.0,
+      "income_growth_per_year": 0.035265,
+      "average_gross_monthly": 109375.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 64,
+            "gross_monthly": 105000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 154046.37,
+            "shape": 1.5075,
+            "scale": 11.7807,
+            "baseline": 65236.21
+          },
+          "r_squared": 0.9904
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "jobfilter.ru 2025: национальная средняя ~120,600 ₽ vacancy; rostbk.com: фермер 100,000+ ₽; agriculture sector +14.3% wage growth Q1–Q3 2025",
+      "confidence": "medium",
+      "notes": "КФХ (крестьянско-фермерское хозяйство) typical structure. Income highly variable with weather, commodity prices, and government subsidies.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Agronomist",
+      "name_ru": "Агроном",
+      "sector": "Agriculture",
+      "isco_08": "2132",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 60000.0,
+      "income_at_peak": 155000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 145000.0,
+      "income_when_retired": 40480.0,
+      "income_growth_per_year": 0.035776,
+      "average_gross_monthly": 126500.0,
+      "total_growth_percent": 158.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 145000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 49422.51,
+            "b": 32337.972,
+            "c": 0.3313
+          },
+          "r_squared": 0.9351
+        },
+        "currency": "RUB",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Avito Работа H1 2025: 103,594 ₽ avg vacancy; finance.mail.ru: +39% YoY in 2025 (самый значительный прирост среди агро); specialty 120,000–300,000 ₽",
+      "confidence": "high",
+      "notes": "Агрохолдинги (Mirаторг, Русагро, Черкизово) drive demand; +39% YoY wage growth in 2025 was the fastest of any agricultural specialty.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

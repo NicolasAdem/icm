@@ -1,0 +1,5327 @@
+{
+  "$schema": "icm_professions_cn/v2.0",
+  "metadata": {
+    "title": "ICM Chinese Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 59 Chinese professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2024,
+    "currency": "CNY",
+    "country": "CN",
+    "country_name": "China",
+    "generated_date": "2026-05-23",
+    "generator": "convert_profession_income_cn.py",
+    "total_professions": 59,
+    "income_type": "gross_monthly",
+    "income_definition": "Gross monthly wage = annual cash compensation including allowances (津贴) and routine overtime (加班), divided by 12, EXCLUDING discretionary year-end bonus (年终奖) and Spring Festival bonus (红包). Employee figures are before personal income tax (个人所得税) and before employee-side 五险一金 (5 insurances + housing fund) deductions of ~22.5%. Self-employed: gross professional/business income before tax and before professional expenses (fuel, materials, platform commission). All figures in CNY at 2024 / early-2025 levels.",
+    "data_sources": [
+      "NBS (国家统计局) 2024 Average Annual Wages of Persons Employed in Urban Units (stats.gov.cn, 20 May 2025)",
+      "NBS 2024 Migrant Workers Monitoring Survey Report (30 April 2025)",
+      "NBS 2024 Residents' Income and Consumption Expenditure (17 January 2025)",
+      "Standing Committee of the 14th NPC Decision on Implementing the Gradual Raising of the Statutory Retirement Age (13 September 2024)",
+      "MOHRSS (人社部) civil-servant pay grids and 2024 Network Anchor New-Profession Development Report",
+      "Bloomberg (31 Dec 2024) and Reuters (3 Jan 2025) on the 2024 civil-servant pay rise",
+      "Meituan 2024 Corporate Social Responsibility Report (via China Daily 28 May 2025)",
+      "China New Employment Forms Research Center (首都经济贸易大学) 2024 蓝领就业调研报告 and 2025 网约车司机就业图景与职业表现",
+      "Renmin University China Institute for Employment Research Digital Freight Platform Driver Employment and Income Report (24 July 2024)",
+      "Robert Half 2026 China F&A Salary Guide",
+      "Lexology PRC law-firm compensation report 2024/2025",
+      "Zhaopin (智联招聘) 2024 职场人满意度指数调研报告 (20 January 2025)",
+      "Jobui (职友集), BOSS直聘, Liepin, Indeed CN, Glassdoor CN, Payscale CN, SalaryExpert, ERI, TeamedUp China",
+      "SCMP February 2021 PLA officer pay coverage",
+      "China Aerospace Studies Institute August 2025"
+    ]
+  },
+  "chinese_parameters": {
+    "national_benchmarks": {
+      "urban_non_private_avg_annual_2024": 124110,
+      "urban_non_private_avg_monthly_2024": 10343,
+      "urban_private_avg_annual_2024": 69476,
+      "urban_private_avg_monthly_2024": 5790,
+      "rural_disposable_annual_2024": 23119,
+      "rural_disposable_monthly_2024": 1927,
+      "migrant_worker_avg_monthly_2024": 4961,
+      "migrant_worker_growth_yoy_2024": 0.038,
+      "note": "Source: NBS releases 20 May 2025 and 30 April 2025. Urban non-private (国有/SOE-equivalent) sample understates private-sector reality; urban private (城镇私营) more representative of typical employee. Migrant worker figure is for rural-hukou workers in urban wage employment."
+    },
+    "minimum_wage": {
+      "mechanism": "Provincial floors set independently; revised every 2–3 years",
+      "shanghai_monthly_2025": 2690,
+      "shenzhen_monthly_2025": 2360,
+      "beijing_monthly_2025": 2540,
+      "lowest_province_monthly_2025": 1850,
+      "note": "No federal minimum wage. Highest floors in Shanghai/Shenzhen/Beijing/Guangdong; lowest in Liaoning/Anhui/Heilongjiang. Hourly minimums also set separately for part-time workers."
+    },
+    "ndfl_iit": {
+      "name": "Individual Income Tax (个人所得税)",
+      "structure": "progressive_7_brackets_post_2018_reform",
+      "standard_monthly_deduction": 5000,
+      "brackets_annual_taxable": [
+        {
+          "rate": 0.03,
+          "annual_min": 0,
+          "annual_max": 36000
+        },
+        {
+          "rate": 0.1,
+          "annual_min": 36000,
+          "annual_max": 144000
+        },
+        {
+          "rate": 0.2,
+          "annual_min": 144000,
+          "annual_max": 300000
+        },
+        {
+          "rate": 0.25,
+          "annual_min": 300000,
+          "annual_max": 420000
+        },
+        {
+          "rate": 0.3,
+          "annual_min": 420000,
+          "annual_max": 660000
+        },
+        {
+          "rate": 0.35,
+          "annual_min": 660000,
+          "annual_max": 960000
+        },
+        {
+          "rate": 0.45,
+          "annual_min": 960000,
+          "annual_max": null
+        }
+      ],
+      "special_deductions": "Mortgage interest, education, elder care, child education, serious medical, rent — collectively can reduce taxable income by ¥1,000–3,000/mo for typical taxpayer",
+      "note": "All figures in this dataset are GROSS (pre-IIT and pre-五险一金). Standard deduction of ¥5,000/mo applies before bracket assignment. Post-tax delta ranges from 0% (under ¥5k/mo) to ~35% for top-bracket earners."
+    },
+    "social_insurance_housing_fund": {
+      "name": "五险一金 (5 insurances + housing fund)",
+      "employee_total_rate": 0.225,
+      "employer_total_rate": 0.265,
+      "breakdown_employee": {
+        "pension_养老": 0.08,
+        "medical_医疗": 0.02,
+        "unemployment_失业": 0.005,
+        "housing_fund_住房公积金": 0.05,
+        "housing_fund_max": 0.12
+      },
+      "breakdown_employer": {
+        "pension_养老": 0.16,
+        "medical_医疗": 0.085,
+        "unemployment_失业": 0.005,
+        "work_injury_工伤": 0.005,
+        "maternity_生育": 0.01,
+        "housing_fund_住房公积金": 0.05
+      },
+      "contribution_base_floor_pct_local_avg_wage": 0.6,
+      "contribution_base_ceiling_pct_local_avg_wage": 3.0,
+      "note": "Employee deducts ~22.5% of gross; employer pays ~26.5% on top. Gig workers (delivery riders, ride-hail), farmers, livestreamers, and most informal self-employed are largely outside the system. Meituan piloting rider pension Q2 2025. Contribution base typically capped at 3× local social-average wage."
+    },
+    "retirement_reform_2025": {
+      "decision_date": "2024-09-13",
+      "decision_authority": "Standing Committee of the 14th NPC",
+      "effective_date": "2025-01-01",
+      "phase_in_period_years": 15,
+      "final_year": 2040,
+      "previous_ages": {
+        "men": 60,
+        "women_cadre_management_civil_service": 55,
+        "women_blue_collar": 50
+      },
+      "final_ages": {
+        "men": 63,
+        "women_cadre_management_civil_service": 58,
+        "women_blue_collar": 55
+      },
+      "phase_in_rate": {
+        "men": "+1 month per 4 months elapsed",
+        "women_cadre": "+1 month per 4 months elapsed",
+        "women_blue_collar": "+1 month per 2 months elapsed"
+      },
+      "hazardous_occupation_early_retirement": 55,
+      "min_contribution_period_change": {
+        "current": 15,
+        "from_2030": 20,
+        "phase_in_rate_per_year": "+6 months"
+      },
+      "note": "Profession-specific retirement ages in this dataset reflect post-reform endpoints (2040 final ages) for simplicity. For cohorts born before the transition window, intermediate ages apply month-by-month; simulator can interpolate if user birth-year is supplied. Hazardous-occupation (welder, painter, firefighter, miner) 55 early-exit preserved."
+    },
+    "pension_system": {
+      "urban_employee_basic_pension_replacement_rate_2024": 0.44,
+      "civil_servant_transitional_replacement_rate": 0.8,
+      "rural_resident_pension_base_monthly_2024": 143,
+      "rural_resident_pension_typical_total_monthly": 300,
+      "minimum_urban_employee_pension_monthly": 1800,
+      "components": [
+        "基础养老金 (basic, tied to social-average wage)",
+        "个人账户养老金 (personal account from accumulated 8% employee contributions)",
+        "过渡性养老金 (transitional supplement, 1997 pre-reform service)"
+      ],
+      "note": "Three-tier system: urban employee (城镇职工), urban-rural resident (城乡居民, 新农保 successor), and supplementary enterprise annuity (企业年金, voluntary, mostly SOEs). Replacement rate has trended down from ~50% in 2010s to ~44% in 2024."
+    },
+    "year_end_bonus_norms": {
+      "white_collar_receiving_rate_2024": 0.378,
+      "white_collar_avg_annual_amount_2024": 6091,
+      "white_collar_avg_yoy_change_2024": -0.123,
+      "soe_bank_typical_months": 3.5,
+      "civil_service_typical_months": 2.5,
+      "oil_tobacco_state_grid_typical_months": 3.0,
+      "private_white_collar_typical_months": 0.5,
+      "blue_collar_typical_months": 0.0,
+      "source": "Zhaopin 2024 职场人满意度指数调研报告 (Jan 2025)",
+      "note": "Year-end bonus (年终奖) is EXCLUDED from monthly figures in this dataset by definition. Simulator should add as separate cash injection. Sector ordering 2024: 商业服务 ¥8,475 > 文化传媒 ¥7,395 > 房地产 ¥7,098 > 金融 ¥6,416 > 互联网 ¥5,832."
+    },
+    "civil_servant_2024_pay_rise": {
+      "announced_date": "2024-12-31",
+      "source": "Bloomberg 31 Dec 2024; Reuters 3 Jan 2025",
+      "workers_covered_millions": 48,
+      "estimated_payout_usd_billions": "12–20",
+      "individual_outcome_range_monthly_cny": "300–500+",
+      "reported_percentage_southern_china": 0.1,
+      "note": "First significant civil-servant pay rise since 2015. Not officially confirmed by MOHRSS as of dataset compilation; figures rest on Bloomberg and Reuters anonymous-source reporting. Embedded in civil-servant curves."
+    },
+    "sectoral_averages_2024_urban_non_private": {
+      "IT_software": 238966,
+      "finance_insurance": 201883,
+      "scientific_research_technical": 175425,
+      "all_sectors_avg": 124110,
+      "manufacturing": 107987,
+      "construction": 89519,
+      "hotels_catering": 60240,
+      "note": "Annual gross figures in CNY, urban non-private (国有 / SOE-equivalent) employers. Source: NBS 20 May 2025 release. IT pays ~4× hotels/catering — steeper sectoral gradient than most developed economies."
+    },
+    "regional_wage_multipliers": {
+      "tier_1_beijing_shanghai_shenzhen_guangzhou": 1.6,
+      "tier_2_hangzhou_nanjing_chengdu_others": 1.2,
+      "tier_3_4": 0.85,
+      "rural_northwest": 0.65,
+      "note": "Multipliers relative to national average. Tier-1 cities ~50–70% above national; rural/northwest 25–45% below. For Beijing-only modeling, use 1.65× as default; for Shanghai 1.70×."
+    },
+    "hukou_adjustment": {
+      "rural_hukou_in_urban_jobs_multiplier": 0.65,
+      "note": "Rural-hukou migrants in urban jobs earn 60–70% of equivalent urban-hukou workers due to limited access to public-sector roles, lower social-insurance coverage, and informal-economy concentration. Source: CHIP 2018, CLDS 2020. Public-sector roles require local urban hukou for full benefits."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "China has no statutory 13th month. Year-end bonus (年终奖) is discretionary and varies widely by sector — see year_end_bonus_norms block. Monthly figures in this dataset exclude year-end bonus by definition; simulator should add separately."
+    },
+    "structural_caveats": {
+      "year_end_bonus_excluded": "Failing to add year-end bonus will understate annual income for SOE-employed and civil-servant workers by 15–30%.",
+      "civil_servant_pay_rise_unofficial": "The 2024 pay rise has not been officially confirmed by MOHRSS — figures rest on Bloomberg / Reuters anonymous-source reporting.",
+      "tech_35_curse": "Software developer '35岁危机' is a documented Chinese-labor-market reality (covered by 36Kr, Caixin, The Paper) without statutory basis. Captured as gamma_lognormal archetype with peak ~40 and decline. May attenuate in late 2020s as cohort ages and labor laws are enforced.",
+      "pla_officer_inference": "PLA officer pay scale is not tier-disclosed publicly. Only the post-2021 colonel anchor (¥20,000+/mo per SCMP Feb 2021) is verified; junior and general-grade figures inferred from rank ratios.",
+      "property_sector_compression": "Real estate agent, civil engineer, and architect curves reflect 2024 levels and may have declined further in 2025 macro conditions. Revisit when 2025 NBS data publishes May 2026.",
+      "farmer_heterogeneity": "Farmer income is highly heterogeneous (cash-crop vs grain, eastern coastal vs western interior, household composition). Curve represents per-capita rural disposable; multiply by 1.5–2× for 'primary breadwinner farming + migrant work' archetype.",
+      "eri_inflation_bias": "ERI SalaryExpert systematically over-states medical/physiotherapy salaries (oversamples foreign-funded hospitals). Lower domestic anchors (BOSS直聘, Jobui) used throughout.",
+      "livestreamer_power_law": "Top 0.4% earn >¥100,000/mo while median earns less than urban minimum wage. Curve represents median professional anchor, not celebrity-KOL tier — for KOL modeling, multiply by 10–100× with rapid drop-off after 35.",
+      "retirement_reform_phased": "2025 reform phased over 15 years; full post-reform ages only reached in 2040 for men born after September 1976. For cohorts in transition, intermediate ages apply. Post-reform endpoint used here for simplicity.",
+      "currency_context": "1 CNY ≈ 0.139 USD as of May 2026. China's IIT has a ¥5,000/mo standard deduction and progressive brackets from 3% to 45%; post-tax differs from gross by 5–20% for most professions, up to 35% for top earners."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling, including service-sector roles with a hard pay ceiling and no late decline.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Nurse, GP, pharmacist, physiotherapist, kindergarten teacher, vocational instructor, electrician, HVAC technician, factory worker, machine operator, accountant, bank employee, graphic designer, factory line leader, warehouse worker, hotel receptionist, retail salesperson"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Financial analyst, HR manager, project manager, journalist, civil/mechanical/electrical engineer, finance manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 40–55, gradual decline. Common for self-employed; also captures the documented Chinese tech '35岁危机' (concave-rise-then-decline) for software developers and data analysts.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Specialist doctor, dentist, TCM practitioner, software developer (35-curse), data analyst (mild 35-curse), lawyer, architect, CEO/SME owner, independent consultant, livestreamer"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces. China has a high share of hump-shaped curves due to large gig economy (delivery riders, ride-hail, truck drivers) and physical-labor scale.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Plumber, carpenter, bricklayer, welder, painter, assembly line worker, truck driver, delivery rider, ride-hail driver, hairdresser, chef, restaurant server, farmer, real estate agent"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps. Characteristic of Chinese 编制 (establishment) civil-servant roles, military rank-tied pay (军衔工资), and 事业单位 public-institution pay grids.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Primary/secondary school teacher, university professor, civil servant, police officer, firefighter, PLA officer, judge/prosecutor, municipal clerk, notary"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant CNY/month increase per year of service. Flattest trajectory. (Not used in current China dataset; preserved for cross-country schema compatibility.)",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "(none in current dataset)"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Registered Nurse",
+      "name_zh": "注册护士",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 4200.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 3396.64,
+      "income_growth_per_year": 0.026636,
+      "average_gross_monthly": 8187.5,
+      "total_growth_percent": 138.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10271.77,
+            "c": 6113.61,
+            "k": 0.105872
+          },
+          "r_squared": 0.9981
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SalaryExplorer CN; Leverage Edu 2025; 国家卫健委 (National Health Commission) public hospital pay data",
+      "confidence": "medium",
+      "notes": "Heavily female-coded; retirement at 55 reflects post-2025 reform female blue-collar phase-in (50→55). Cadre/managerial track can extend to 58. Public hospital (公立三甲) pay is dominant; private sector pays modestly higher in tier-1 cities.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Doctor (GP)",
+      "name_zh": "全科医师",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 27,
+      "age_of_retirement": 63,
+      "career_span_years": 36,
+      "income_at_start": 7000.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 26000.0,
+      "income_when_retired": 8286.67,
+      "income_growth_per_year": 0.037122,
+      "average_gross_monthly": 18833.33,
+      "total_growth_percent": 271.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 26000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 29522.72,
+            "c": 22707.66,
+            "k": 0.053058
+          },
+          "r_squared": 0.9994
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Chinese Medical Doctors Association White Paper; SalaryExplorer entry ¥41k/yr → senior ¥87k/yr; practitioner reports (intern ¥2k, new attending ¥6k, 10-yr attending ¥15–25k)",
+      "confidence": "medium",
+      "notes": "5-year MBBS + 3-year 规培 (residency training) before independent practice. Public hospital salary is opaque; ERI/Glassdoor figures are inflated by foreign-funded hospital data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Specialist Doctor",
+      "name_zh": "专科医师",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 63,
+      "career_span_years": 35,
+      "income_at_start": 8500.0,
+      "income_at_peak": 40000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 37000.0,
+      "income_when_retired": 12393.33,
+      "income_growth_per_year": 0.059041,
+      "average_gross_monthly": 28166.67,
+      "total_growth_percent": 370.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 37000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 52992.09,
+            "shape": 2.0811,
+            "scale": 13.361,
+            "baseline": 8993.81
+          },
+          "r_squared": 0.9982
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "国家卫健委 2023 公立医院薪酬监测; Glassdoor Physician ¥390k/yr national median; Leverage Edu top-tier ¥69–107k/mo",
+      "confidence": "medium",
+      "notes": "Peak when 主任医师 title is awarded (mid-50s). Gradual decline reflects reduced clinical hours and shift toward administrative/teaching duties pre-retirement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Pharmacist",
+      "name_zh": "执业药师",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 4800.0,
+      "income_at_peak": 11500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11500.0,
+      "income_when_retired": 3960.0,
+      "income_growth_per_year": 0.023895,
+      "average_gross_monthly": 9000.0,
+      "total_growth_percent": 139.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12199.91,
+            "c": 7374.1,
+            "k": 0.065702
+          },
+          "r_squared": 0.9997
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eol.cn Dec 2024: ¥4–7k national, ¥8k tier-1, experienced ¥15k; 健康界",
+      "confidence": "medium",
+      "notes": "Modest growth ceiling. Hospital pharmacy and retail chain (国大药房, 老百姓大药房) are dominant employers.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Physiotherapist",
+      "name_zh": "康复治疗师",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 4200.0,
+      "income_at_peak": 9100.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 9100.0,
+      "income_when_retired": 3226.67,
+      "income_growth_per_year": 0.022337,
+      "average_gross_monthly": 7333.33,
+      "total_growth_percent": 116.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 9100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9629.22,
+            "c": 5403.57,
+            "k": 0.068508
+          },
+          "r_squared": 0.9989
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BOSS直聘 Apr 2023: ¥4,858/mo avg (domestic anchor; ERI ¥21k considered inflated)",
+      "confidence": "medium",
+      "notes": "ERI/SalaryExpert oversample foreign-funded clinics; we use lower domestic BOSS直聘 anchor. Predominantly female; retire 58.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Dentist",
+      "name_zh": "口腔医师",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 8000.0,
+      "income_at_peak": 33000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 7333.33,
+      "income_growth_per_year": 0.060822,
+      "average_gross_monthly": 24444.44,
+      "total_growth_percent": 312.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 43561.72,
+            "shape": 2.0136,
+            "scale": 13.095,
+            "baseline": 8748.14
+          },
+          "r_squared": 0.9932
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SalaryExpert CN ¥530k/yr (skewed toward foreign-funded clinics); Indeed CN ¥17,403/mo (mid-market anchor)",
+      "confidence": "medium",
+      "notes": "Private-practice modal (个体诊所); hospital-employed track lower. Self-employed retire later due to no statutory cap.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "TCM Practitioner",
+      "name_zh": "中医师",
+      "sector": "Healthcare",
+      "isco_08": "2230",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 67,
+      "career_span_years": 41,
+      "income_at_start": 5500.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 4845.0,
+      "income_growth_per_year": 0.044285,
+      "average_gross_monthly": 16150.0,
+      "total_growth_percent": 336.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 6184.13,
+            "shape": 3.56,
+            "scale": 9.0695,
+            "baseline": 6676.13
+          },
+          "r_squared": 0.9824
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobui ¥8,400/mo avg (Beijing/Shanghai ¥11,200); Indeed CN ¥8,338",
+      "confidence": "medium",
+      "notes": "Reputation-driven; peak 55–60 as 主任中医师. Senior TCM practitioners often continue private practice well past statutory age.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Kindergarten Teacher",
+      "name_zh": "幼儿园教师",
+      "sector": "Education",
+      "isco_08": "2342",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 4000.0,
+      "income_at_peak": 8900.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 8900.0,
+      "income_when_retired": 2981.79,
+      "income_growth_per_year": 0.024531,
+      "average_gross_monthly": 7187.5,
+      "total_growth_percent": 122.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9344.62,
+            "c": 5424.21,
+            "k": 0.082487
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Payscale CN; Moreland Univ; ChinaByTeaching 2026",
+      "confidence": "medium",
+      "notes": "Modal ~60% private (民办). Predominantly female; retire 55 under post-2025 reform female blue-collar phase-in.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Primary School Teacher",
+      "name_zh": "小学教师",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 5500.0,
+      "income_at_peak": 16000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 16000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.03098,
+      "average_gross_monthly": 11625.0,
+      "total_growth_percent": 190.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 16000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 13000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 15500.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 16000.0
+            }
+          ],
+          "ceiling_age": 58,
+          "ceiling_income": 16000.0,
+          "logarithmic_approximation": {
+            "y_max": 21985.96,
+            "c": 16668.62,
+            "k": 0.030649
+          },
+          "logarithmic_r_squared": 0.9972,
+          "parameters": {
+            "y_max": 21985.96,
+            "c": 16668.62,
+            "k": 0.030649
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Payscale ¥218,145/yr; Bloomberg 31 Dec 2024 / Reuters 3 Jan 2025: first significant civil-servant pay rise since 2015, ~48 million workers covered, southern China teacher and civil servant both reported ~10% raise",
+      "confidence": "high",
+      "notes": "公立 (公办) 编制内 (编内) — civil-service position. Career ladder: 一级 → 二级 → 高级教师. ~75% female; retire 58 under post-2025 reform female cadre phase-in (55→58).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Secondary School Teacher",
+      "name_zh": "中学教师",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 6000.0,
+      "income_at_peak": 18800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 18800.0,
+      "income_when_retired": 14100.0,
+      "income_growth_per_year": 0.032234,
+      "average_gross_monthly": 14088.89,
+      "total_growth_percent": 213.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 13500.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 15500.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 17000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 18500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 18800.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 18800.0,
+          "logarithmic_approximation": {
+            "y_max": 22043.23,
+            "c": 16212.67,
+            "k": 0.046277
+          },
+          "logarithmic_r_squared": 0.9978,
+          "parameters": {
+            "y_max": 22043.23,
+            "c": 16212.67,
+            "k": 0.046277
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ERI ¥223,514/yr; Payscale ¥231,322/yr",
+      "confidence": "high",
+      "notes": "公办 编制内. Career ladder: 二级 → 一级 → 高级 → 正高级. Mixed-gender; retire 60 as representative.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "University Professor",
+      "name_zh": "大学教师 / 副教授",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 63,
+      "career_span_years": 35,
+      "income_at_start": 10000.0,
+      "income_at_peak": 33000.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 33000.0,
+      "income_when_retired": 24750.0,
+      "income_growth_per_year": 0.034701,
+      "average_gross_monthly": 23125.0,
+      "total_growth_percent": 230.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 33000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 10000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 22000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 26000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 32000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 33000.0
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 33000.0,
+          "logarithmic_approximation": {
+            "y_max": 53253.17,
+            "c": 43752.92,
+            "k": 0.023349
+          },
+          "logarithmic_r_squared": 0.9935,
+          "parameters": {
+            "y_max": 53253.17,
+            "c": 43752.92,
+            "k": 0.023349
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "双一流 university public pay-grids; Caixin 2023",
+      "confidence": "high",
+      "notes": "公办高校 编制内. PhD start. Career ladder: 讲师 → 副教授 → 教授 → 二级教授. Project funding and 横向课题 income can substantially exceed base pay for senior STEM faculty.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Vocational Instructor",
+      "name_zh": "职业培训教师",
+      "sector": "Education",
+      "isco_08": "2320",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 5500.0,
+      "income_at_peak": 11800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 11800.0,
+      "income_when_retired": 4356.0,
+      "income_growth_per_year": 0.02205,
+      "average_gross_monthly": 9900.0,
+      "total_growth_percent": 114.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12220.36,
+            "c": 6846.42,
+            "k": 0.088698
+          },
+          "r_squared": 0.9952
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zhaopin 2024 vocational listings",
+      "confidence": "medium",
+      "notes": "Private dominant post-2021 双减 (double reduction) policy. Industry-specific instruction (IT, design, accounting) earns premium over general adult education.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Civil Servant",
+      "name_zh": "公务员",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 5500.0,
+      "income_at_peak": 16500.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 16500.0,
+      "income_when_retired": 12375.0,
+      "income_growth_per_year": 0.02857,
+      "average_gross_monthly": 12000.0,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 16500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 13000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 15500.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 16000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 16500.0
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 16500.0,
+          "logarithmic_approximation": {
+            "y_max": 20835.62,
+            "c": 15674.75,
+            "k": 0.035095
+          },
+          "logarithmic_r_squared": 0.9937,
+          "parameters": {
+            "y_max": 20835.62,
+            "c": 15674.75,
+            "k": 0.035095
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "上岸鸭公考 / 66laws.com pay-grid (办事员 ¥2,800 → 正部级 ¥6,000 base); Bloomberg 31 Dec 2024 / Reuters 3 Jan 2025: late-2024 pay rise, ¥300–¥500+/mo individual outcomes; regional take-home: Beijing 科员 ¥7,295/mo + ¥20k year-end; Chengdu Tianfu 科员 ¥170k/yr; central-west prefecture 科员 ¥100k/yr",
+      "confidence": "high",
+      "notes": "Career ladder: 科员 → 副科 → 正科 → 副处 → 正处 (4–6 year cycles). Male endpoint 63, female cadre 58. Recruited via 国考 (national civil service exam). Year-end bonus typically 2–4 months base, not included here.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Police Officer",
+      "name_zh": "人民警察",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 6000.0,
+      "income_at_peak": 17200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 17200.0,
+      "income_when_retired": 12900.0,
+      "income_growth_per_year": 0.028872,
+      "average_gross_monthly": 12866.67,
+      "total_growth_percent": 186.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 15500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 16500.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 17000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 17200.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 17200.0,
+          "logarithmic_approximation": {
+            "y_max": 23116.72,
+            "c": 17492.97,
+            "k": 0.030913
+          },
+          "logarithmic_r_squared": 0.9926,
+          "parameters": {
+            "y_max": 23116.72,
+            "c": 17492.97,
+            "k": 0.030913
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "公安部 published police-allowance schedules; regional 公务员 grids",
+      "confidence": "high",
+      "notes": "公安干警 with 公安津贴 (~¥1,200–1,800/mo allowance). Recruited via dedicated police academy or 公考 with police-track. Early retirement common in operational roles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Firefighter",
+      "name_zh": "消防员",
+      "sector": "Public Sector",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 5500.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 11250.0,
+      "income_growth_per_year": 0.029081,
+      "average_gross_monthly": 10850.0,
+      "total_growth_percent": 172.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 13500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 15000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 15000.0,
+          "logarithmic_approximation": {
+            "y_max": 23733.95,
+            "c": 18457.2,
+            "k": 0.022412
+          },
+          "logarithmic_r_squared": 0.9958,
+          "parameters": {
+            "y_max": 23733.95,
+            "c": 18457.2,
+            "k": 0.022412
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "应急管理部 2023 公开招录",
+      "confidence": "high",
+      "notes": "Since 2018 国家综合性消防救援队伍 under MEM (应急管理部). Hazardous-occupation early retirement at 55 preserved under 2025 reform; senior officers may extend to 60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "PLA Officer",
+      "name_zh": "军官",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 6500.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 26000.0,
+      "income_when_retired": 22100.0,
+      "income_growth_per_year": 0.042904,
+      "average_gross_monthly": 16437.5,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 26000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6500.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 15000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 21000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 24000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 26000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 26000.0,
+          "logarithmic_approximation": {
+            "y_max": 52000.0,
+            "c": 45858.51,
+            "k": 0.017106
+          },
+          "logarithmic_r_squared": 0.9986,
+          "parameters": {
+            "y_max": 52000.0,
+            "c": 45858.51,
+            "k": 0.017106
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SCMP Feb 2021: anonymous Beijing-based colonel quoted at 'more than 20,000 yuan' monthly post-40%-raise; China Aerospace Studies Institute Aug 2025; Marcus Clay 2018 (division-leader ~¥264k/yr)",
+      "confidence": "low",
+      "notes": "Separate 军官工资 statute. Forced-retirement ages: 上尉 45, 上校 55, 大校 58, 少将 63. Only colonel anchor (SCMP 2021) is verified; junior and general-grade figures inferred from rank ratios. Excludes 转业 / 退役 settlement compensation.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Judge / Prosecutor",
+      "name_zh": "法官 / 检察官",
+      "sector": "Public Sector",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 63,
+      "career_span_years": 37,
+      "income_at_start": 8500.0,
+      "income_at_peak": 23200.0,
+      "age_at_peak": 63,
+      "income_at_retirement": 23200.0,
+      "income_when_retired": 17400.0,
+      "income_growth_per_year": 0.027509,
+      "average_gross_monthly": 17800.0,
+      "total_growth_percent": 172.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 23200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 8500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 17000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 19500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 21500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 22500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 23000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 23200.0
+            }
+          ],
+          "ceiling_age": 63,
+          "ceiling_income": 23200.0,
+          "logarithmic_approximation": {
+            "y_max": 27148.77,
+            "c": 19057.52,
+            "k": 0.046129
+          },
+          "logarithmic_r_squared": 0.9938,
+          "parameters": {
+            "y_max": 27148.77,
+            "c": 19057.52,
+            "k": 0.046129
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "最高人民法院 招录; 律商联讯 2024",
+      "confidence": "high",
+      "notes": "员额制 (quota system) since 2017. Career ladder tied to judicial rank (法官等级). Female track retires 58.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Municipal Clerk",
+      "name_zh": "事业编 / 街道办事员",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 4800.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 12500.0,
+      "income_when_retired": 9375.0,
+      "income_growth_per_year": 0.026943,
+      "average_gross_monthly": 9566.67,
+      "total_growth_percent": 160.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 12300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 12300.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 12500.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 12500.0,
+          "logarithmic_approximation": {
+            "y_max": 15103.48,
+            "c": 10529.69,
+            "k": 0.04075
+          },
+          "logarithmic_r_squared": 0.9931,
+          "parameters": {
+            "y_max": 15103.48,
+            "c": 10529.69,
+            "k": 0.04075
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "事业单位 public pay grids; Zhaopin 公共行政管理",
+      "confidence": "high",
+      "notes": "事业单位 编制内 — public-institution position, distinct from 公务员 civil service. Lower ceiling than civil servant track but more entry points.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Electrician",
+      "name_zh": "电工",
+      "sector": "Construction",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 4500.0,
+      "income_at_peak": 9200.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 3502.4,
+      "income_growth_per_year": 0.030245,
+      "average_gross_monthly": 7960.0,
+      "total_growth_percent": 104.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8920.99,
+            "c": 4593.01,
+            "k": 0.144237
+          },
+          "r_squared": 0.9393
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Construction Building Installation SalaryExplorer CN (national median ¥15.9k inflated by housing); 中国新就业形态研究中心 蓝领 2024",
+      "confidence": "medium",
+      "notes": "Mixed EMPLOYEESALARY / SELFEMPLOYEDINCOME (个体). Industrial electricians (SOE plants) earn premium over residential/commercial. Mild physical decline post-50.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Plumber",
+      "name_zh": "水管工",
+      "sector": "Construction",
+      "isco_08": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 4200.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 2241.0,
+      "income_growth_per_year": 0.032265,
+      "average_gross_monthly": 7470.0,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6718.89,
+            "alpha": 0.4076,
+            "beta": 0.1324,
+            "baseline": 3780.69,
+            "span": 41
+          },
+          "r_squared": 0.9109
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "中国新就业形态研究中心 蓝领 2024",
+      "confidence": "medium",
+      "notes": "个体 urban service (服务) model. Reputation-driven via 美团 / 58同城 platforms. Physical decline reduces job intake after 45.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Carpenter",
+      "name_zh": "木工",
+      "sector": "Construction",
+      "isco_08": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 4500.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2124.0,
+      "income_growth_per_year": 0.03404,
+      "average_gross_monthly": 7080.0,
+      "total_growth_percent": 88.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 7200.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 9058.86,
+            "alpha": 0.8116,
+            "beta": 0.6988,
+            "baseline": 5183.78,
+            "span": 41
+          },
+          "r_squared": 0.9056
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "装修协会; NBS 农民工 2024 (~¥260/day)",
+      "confidence": "medium",
+      "notes": "Decoration/renovation (装修) sector; daily wage basis. Significant grey-economy component.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Bricklayer",
+      "name_zh": "瓦工",
+      "sector": "Construction",
+      "isco_08": "7112",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 39,
+      "income_at_start": 4800.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 33,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2103.33,
+      "income_growth_per_year": 0.041662,
+      "average_gross_monthly": 7011.11,
+      "total_growth_percent": 77.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8300.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 13013.93,
+            "alpha": 0.9039,
+            "beta": 1.1114,
+            "baseline": 5151.73,
+            "span": 39
+          },
+          "r_squared": 0.9706
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 农民工 2024: 建筑业 outside-home ¥5,634/mo",
+      "confidence": "medium",
+      "notes": "Via 包工头 (labor contractor) system; rural-hukou migrant worker dominant. Sharpest post-50 physical decline of all trades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Welder",
+      "name_zh": "焊工",
+      "sector": "Construction",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 5500.0,
+      "income_at_peak": 10500.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 3994.22,
+      "income_growth_per_year": 0.034619,
+      "average_gross_monthly": 9077.78,
+      "total_growth_percent": 90.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6958.21,
+            "alpha": 0.3954,
+            "beta": 0.1,
+            "baseline": 5062.83,
+            "span": 36
+          },
+          "r_squared": 0.9419
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ERI ¥163,016/yr (high-skill)",
+      "confidence": "medium",
+      "notes": "Hazardous 特殊工种 (special category) — early retirement at 55 preserved under 2025 reform. High-skill certified welders (船舶/锅炉/压力容器) earn substantial premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Painter",
+      "name_zh": "油漆工",
+      "sector": "Construction",
+      "isco_08": "7131",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 4200.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2013.33,
+      "income_growth_per_year": 0.034495,
+      "average_gross_monthly": 6711.11,
+      "total_growth_percent": 90.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5424.52,
+            "alpha": 0.3875,
+            "beta": 0.1798,
+            "baseline": 3929.44,
+            "span": 36
+          },
+          "r_squared": 0.9003
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "中国新就业形态研究中心 蓝领 2024; 农民工 wage data",
+      "confidence": "medium",
+      "notes": "Hazardous 特殊工种 (solvent exposure) — early retirement at 55. Decoration sector dependent on property cycle; 2022–2024 property downturn compressed wages.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "HVAC Technician",
+      "name_zh": "暖通空调技师",
+      "sector": "Construction",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 4800.0,
+      "income_at_peak": 9800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 3710.67,
+      "income_growth_per_year": 0.028962,
+      "average_gross_monthly": 8433.33,
+      "total_growth_percent": 104.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9697.07,
+            "c": 5067.28,
+            "k": 0.117124
+          },
+          "r_squared": 0.9604
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "中国制冷空调工业协会",
+      "confidence": "medium",
+      "notes": "Manufacturer-installer pipeline (格力, 美的, 海尔). Certification-tiered pay (制冷设备维修工 grades 1–5).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Factory Worker",
+      "name_zh": "普通工人",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 4500.0,
+      "income_at_peak": 6800.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 6300.0,
+      "income_when_retired": 2728.0,
+      "income_growth_per_year": 0.021966,
+      "average_gross_monthly": 6200.0,
+      "total_growth_percent": 51.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6633.31,
+            "c": 2170.08,
+            "k": 0.183897
+          },
+          "r_squared": 0.9483
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 城镇私营 manufacturing ¥73,000/yr; TradingEconomics manufacturing avg ¥107,987/yr (with bonuses & OT)",
+      "confidence": "high",
+      "notes": "Very flat ladder. Predominantly female in light manufacturing (textile, electronics assembly); retire 55 representative. Overtime (加班) drives variance — shown figures are base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Machine Operator (CNC)",
+      "name_zh": "机床操作员",
+      "sector": "Manufacturing",
+      "isco_08": "7223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 5000.0,
+      "income_at_peak": 8900.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8200.0,
+      "income_when_retired": 3471.11,
+      "income_growth_per_year": 0.023333,
+      "average_gross_monthly": 7888.89,
+      "total_growth_percent": 78.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8720.64,
+            "c": 3842.32,
+            "k": 0.143687
+          },
+          "r_squared": 0.9516
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "中汽协; 中国机械工业联合会",
+      "confidence": "medium",
+      "notes": "SOE auto, steel, electronics employers dominant. CNC programming skills earn premium over basic operator role.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Warehouse Worker",
+      "name_zh": "仓管员",
+      "sector": "Manufacturing",
+      "isco_08": "9321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 4200.0,
+      "income_at_peak": 6100.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 2458.5,
+      "income_growth_per_year": 0.014458,
+      "average_gross_monthly": 5587.5,
+      "total_growth_percent": 45.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6175.04,
+            "c": 2005.22,
+            "k": 0.100509
+          },
+          "r_squared": 0.9898
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "京东物流, 菜鸟, 顺丰 internal listings; 蓝领 2024",
+      "confidence": "medium",
+      "notes": "E-commerce logistics (京东, 菜鸟, 顺丰) drives demand. Modest growth; retirement 55/60 by gender — 58 representative.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Truck Driver",
+      "name_zh": "货车司机",
+      "sector": "Manufacturing",
+      "isco_08": "8332",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 9000.0,
+      "income_at_peak": 18500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 10500.0,
+      "income_when_retired": 4366.67,
+      "income_growth_per_year": 0.036684,
+      "average_gross_monthly": 14555.56,
+      "total_growth_percent": 105.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 10500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 46423.08,
+            "alpha": 1.1334,
+            "beta": 1.2538,
+            "baseline": 9459.74,
+            "span": 41
+          },
+          "r_squared": 0.9921
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Renmin University & Manbang Digital Freight Platform Driver Employment and Income Report (24 July 2024): gross ¥20,441/mo, net after fuel/tolls/insurance/loan ¥12,063; 70%+ work >8 hrs/day; 蓝领 2024 simpler survey ¥7,641/mo",
+      "confidence": "high",
+      "notes": "91.3% own truck per Renmin Univ 2024. Medium/heavy bus/truck license age raised from 60 to 63 effective Jan 2025. Gross figures shown; net after fuel/tolls/loan ~60% of gross for owner-operators.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Delivery Rider",
+      "name_zh": "外卖员 / 快递员",
+      "sector": "Services",
+      "isco_08": "9621",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 50,
+      "career_span_years": 30,
+      "income_at_start": 6500.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2301.43,
+      "income_growth_per_year": 0.033078,
+      "average_gross_monthly": 7671.43,
+      "total_growth_percent": 38.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6362.86,
+            "alpha": 0.2939,
+            "beta": 0.6934,
+            "baseline": 5490.69,
+            "span": 30
+          },
+          "r_squared": 0.9752
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Meituan 2024 Corporate Social Responsibility Report (via China Daily 28 May 2025): high-frequency riders ¥6,650–¥9,344/mo; Beijing/Shanghai experienced couriers up to ¥11,547/mo; Meituan Q1 2025: tier-1 高频骑手 ¥10,100/mo; 中国新就业形态研究中心 蓝领 2024: 外卖员 avg ¥7,496/mo, +10.02% YoY",
+      "confidence": "high",
+      "notes": "众包 (crowdsourced) modal; 专送 (dedicated) employed track is minority. Meituan piloting rider pension Q2 2025 — may shift to EMPLOYEESALARY classification in future. Effective retirement 50 due to physical demand.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Assembly Line Worker",
+      "name_zh": "流水线工人",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 4800.0,
+      "income_at_peak": 6300.0,
+      "age_at_peak": 37,
+      "income_at_retirement": 5700.0,
+      "income_when_retired": 2566.67,
+      "income_growth_per_year": 0.014415,
+      "average_gross_monthly": 5833.33,
+      "total_growth_percent": 31.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2101.49,
+            "alpha": 0.2488,
+            "beta": 0.1,
+            "baseline": 4467.82,
+            "span": 37
+          },
+          "r_squared": 0.8703
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Foxconn/Pegatron job listings; China Labour Bulletin (CLB) wage tracking",
+      "confidence": "high",
+      "notes": "Foxconn, BYD, Pegatron, OEM electronics. Very flat trajectory — overtime (加班) drives variance and majority of take-home. Predominantly female workforce; retire 55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Accountant",
+      "name_zh": "会计",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 5000.0,
+      "income_at_peak": 20800.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 20800.0,
+      "income_when_retired": 6345.78,
+      "income_growth_per_year": 0.040392,
+      "average_gross_monthly": 14422.22,
+      "total_growth_percent": 316.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 20800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 27287.19,
+            "c": 22927.75,
+            "k": 0.037957
+          },
+          "r_squared": 0.9904
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Robert Half 2026 China F&A Salary Guide; Payscale ¥140k/yr; ERI ¥266k/yr",
+      "confidence": "high",
+      "notes": "~75% female; retire 58 under post-2025 reform female cadre phase-in. ACCA/CPA certification doubles ceiling. Career ladder: 出纳/会计 → 主管会计 → 财务经理.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Software Developer",
+      "name_zh": "软件工程师",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 50,
+      "career_span_years": 27,
+      "income_at_start": 12000.0,
+      "income_at_peak": 33000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 8243.26,
+      "income_growth_per_year": 0.061312,
+      "average_gross_monthly": 24285.71,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 30242.83,
+            "shape": 2.2816,
+            "scale": 6.022,
+            "baseline": 12617.07
+          },
+          "r_squared": 0.9799
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Payscale entry ¥124k/yr, mid ¥246k; ERI ¥413k/yr; Whatisthesalary 2026 (junior ¥180–300k, mid ¥300–480k, senior ¥480–780k, principal ¥780k+)",
+      "confidence": "high",
+      "notes": "Documented '35岁危机' (35-year-old crisis) creates a uniquely Chinese concave-rise-then-decline trajectory. Tech employers (Tencent, Alibaba, ByteDance, Huawei, Baidu, JD, Meituan, Pinduoduo) push out senior individual contributors in favor of younger, cheaper cohorts. Captured by gamma_lognormal archetype (which natively models rise-peak-fall). Effective retirement at 50 reflects de-facto industry exit, not statutory age (63).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Data Analyst",
+      "name_zh": "数据分析师",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 55,
+      "career_span_years": 32,
+      "income_at_start": 9500.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 21000.0,
+      "income_when_retired": 8121.14,
+      "income_growth_per_year": 0.061013,
+      "average_gross_monthly": 20187.5,
+      "total_growth_percent": 173.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 21000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 38396.17,
+            "shape": 1.5291,
+            "scale": 11.4849,
+            "baseline": 9676.62
+          },
+          "r_squared": 0.9968
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Zhaopin 2024; Liepin",
+      "confidence": "high",
+      "notes": "Mild '35-curse' exposure — sustained but with late-career compression. BI / analytics / data engineering branches earn premium over reporting-only analyst roles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Financial Analyst",
+      "name_zh": "金融分析师",
+      "sector": "Finance",
+      "isco_08": "2413",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 11000.0,
+      "income_at_peak": 37000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 37000.0,
+      "income_when_retired": 12564.45,
+      "income_growth_per_year": 0.041263,
+      "average_gross_monthly": 28555.56,
+      "total_growth_percent": 236.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 9819.66,
+            "b": 3464.8351,
+            "c": 0.5943
+          },
+          "r_squared": 0.9559
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TeamedUp China July 2024 (avg ¥22,093/mo, median ¥21,303 across 358,830 listings); Robert Half 2026",
+      "confidence": "high",
+      "notes": "Banks, securities (券商), insurers, fund-management (公募/私募). CFA designation gates senior roles. Year-end bonus typically 6–10 months for sell-side, 3–6 for buy-side.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Bank Employee",
+      "name_zh": "银行职员",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 8500.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 23000.0,
+      "income_when_retired": 8154.67,
+      "income_growth_per_year": 0.027269,
+      "average_gross_monthly": 18533.33,
+      "total_growth_percent": 170.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 22800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 24593.17,
+            "c": 16565.28,
+            "k": 0.068875
+          },
+          "r_squared": 0.992
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 金融业 ¥201,883/yr; ICBC per-capita ¥360k/yr; CCB ¥330k/yr (incl. bonus)",
+      "confidence": "high",
+      "notes": "State-owned big-4 (工商, 农业, 中国, 建设) = SOE-equivalent; joint-stock banks (招商, 兴业, 浦发) lower. Includes 2–4 months year-end bonus (separately disbursed in published per-capita).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "HR Manager",
+      "name_zh": "人力资源经理",
+      "sector": "Office",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 6500.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 8387.5,
+      "income_growth_per_year": 0.042609,
+      "average_gross_monthly": 19062.5,
+      "total_growth_percent": 330.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5699.32,
+            "b": 1631.0532,
+            "c": 0.7554
+          },
+          "r_squared": 0.9753
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Robert Half 2026; Liepin (mid ¥15–25k, senior HRBP ¥30k+)",
+      "confidence": "high",
+      "notes": "HRBP (HR Business Partner) track in MNCs/large tech earns premium. Predominantly female; retire 58 under cadre phase-in.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Project Manager",
+      "name_zh": "项目经理",
+      "sector": "Office",
+      "isco_08": "1219",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 60,
+      "career_span_years": 34,
+      "income_at_start": 11000.0,
+      "income_at_peak": 36000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 36000.0,
+      "income_when_retired": 11487.14,
+      "income_growth_per_year": 0.035486,
+      "average_gross_monthly": 26875.0,
+      "total_growth_percent": 227.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 34500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 36000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 10020.66,
+            "b": 3607.394,
+            "c": 0.5824
+          },
+          "r_squared": 0.9716
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hays 2024 China; PMP-certified tier-1 ¥25k+/mo",
+      "confidence": "medium",
+      "notes": "Wide range by sector: construction/manufacturing PM lower, IT/internet PM substantially higher. PMP certification standard.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Hairdresser",
+      "name_zh": "美发师",
+      "sector": "Services",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3500.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 37,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2115.0,
+      "income_growth_per_year": 0.05396,
+      "average_gross_monthly": 7050.0,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 28038.25,
+            "alpha": 1.259,
+            "beta": 1.3103,
+            "baseline": 4585.15,
+            "span": 42
+          },
+          "r_squared": 0.9154
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "58同城; 中国美发美容协会",
+      "confidence": "medium",
+      "notes": "Piece-work (计件) or own-chair (个体). Reputation-driven peak in mid-30s; physical (standing, repetitive strain) decline. Top-stylist (总监) track can sustain higher earnings.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Hotel Receptionist",
+      "name_zh": "酒店前台",
+      "sector": "Services",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 3800.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 5900.0,
+      "income_when_retired": 2348.5,
+      "income_growth_per_year": 0.018438,
+      "average_gross_monthly": 5337.5,
+      "total_growth_percent": 57.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6137.19,
+            "c": 2387.23,
+            "k": 0.090209
+          },
+          "r_squared": 0.9884
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 2024 Average Annual Wages (20 May 2025): Hotels and catering services ¥60,240/yr",
+      "confidence": "high",
+      "notes": "Lowest-paid major sector. Predominantly female; retire 55. High turnover — most exit by mid-30s for adjacent service-management roles.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Retail Salesperson",
+      "name_zh": "零售销售员",
+      "sector": "Services",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 55,
+      "career_span_years": 36,
+      "income_at_start": 3800.0,
+      "income_at_peak": 6700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6600.0,
+      "income_when_retired": 2601.5,
+      "income_growth_per_year": 0.022051,
+      "average_gross_monthly": 5912.5,
+      "total_growth_percent": 76.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 6839.84,
+            "c": 3081.36,
+            "k": 0.096868
+          },
+          "r_squared": 0.9929
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ERI ¥80,651/yr (entry ¥52k, senior ¥98k)",
+      "confidence": "high",
+      "notes": "Base + commission structure. Auto/luxury sales earn substantial premium (¥15k+); discount/grocery retail lower.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Chef / Cook",
+      "name_zh": "厨师",
+      "sector": "Services",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 3500.0,
+      "income_at_peak": 13500.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 4224.0,
+      "income_growth_per_year": 0.057859,
+      "average_gross_monthly": 9600.0,
+      "total_growth_percent": 285.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 39028.74,
+            "alpha": 1.5337,
+            "beta": 0.919,
+            "baseline": 5603.18,
+            "span": 42
+          },
+          "r_squared": 0.8316
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Practitioner reports (chef without overseas experience ¥5k/mo base, master chefs ¥15–20k); ERI ¥187,889/yr",
+      "confidence": "medium",
+      "notes": "Chain restaurants employed vs. owner-chef self-employed split. Peak 35–45 as 主厨. Late-career decline reflects reduced kitchen hours and physical demand.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Restaurant Server",
+      "name_zh": "服务员",
+      "sector": "Services",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 50,
+      "career_span_years": 32,
+      "income_at_start": 3500.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 37,
+      "income_at_retirement": 4500.0,
+      "income_when_retired": 1855.54,
+      "income_growth_per_year": 0.020012,
+      "average_gross_monthly": 4612.5,
+      "total_growth_percent": 45.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2239.65,
+            "alpha": 0.3429,
+            "beta": 0.1,
+            "baseline": 3287.9,
+            "span": 32
+          },
+          "r_squared": 0.9431
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 住宿餐饮 sector; abundant job-board data",
+      "confidence": "high",
+      "notes": "High turnover; most exit by mid-30s. Effective retirement 50 reflects industry exit, not statutory age. Tips (小费) negligible in mainland China.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Lawyer",
+      "name_zh": "律师",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 8500.0,
+      "income_at_peak": 72000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 60000.0,
+      "income_when_retired": 14250.0,
+      "income_growth_per_year": 0.073817,
+      "average_gross_monthly": 47500.0,
+      "total_growth_percent": 747.1,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 60000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 57595.75,
+            "shape": 2.7419,
+            "scale": 10.7695,
+            "baseline": 10694.79
+          },
+          "r_squared": 0.9936
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Worldsalaries 2025 (entry ¥375k → senior 15+ yr ¥896k); Lexology PRC 2024/2025 (NQ top-tier ¥360k/yr, 5-PQE ¥800k+); Glassdoor median ¥27,667/mo",
+      "confidence": "medium",
+      "notes": "PRC lawyers are partner-track contractors (not employees). LLB + 法考 (national legal qualification) + 1-yr 实习律师 (trainee). Big-city top-tier vastly outearns small-city general practice; figures represent national professional median.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Notary",
+      "name_zh": "公证员",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 63,
+      "career_span_years": 35,
+      "income_at_start": 7000.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 14250.0,
+      "income_growth_per_year": 0.02894,
+      "average_gross_monthly": 14375.0,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 14500.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 16500.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 57,
+              "gross_monthly": 18500.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 19000.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 19000.0,
+          "logarithmic_approximation": {
+            "y_max": 22968.33,
+            "c": 16290.06,
+            "k": 0.043455
+          },
+          "logarithmic_r_squared": 0.9929,
+          "parameters": {
+            "y_max": 22968.33,
+            "c": 16290.06,
+            "k": 0.043455
+          }
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "中国公证协会; 司法部",
+      "confidence": "high",
+      "notes": "公证处 事业单位 — public-institution position. Female track 58. Tariff-regulated revenue but salaried compensation; very different from Russian notary model.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Architect",
+      "name_zh": "建筑师",
+      "sector": "Creative",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 7500.0,
+      "income_at_peak": 28500.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 9264.45,
+      "income_growth_per_year": 0.047111,
+      "average_gross_monthly": 21055.56,
+      "total_growth_percent": 280.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 28500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 34654.27,
+            "shape": 2.0903,
+            "scale": 13.1626,
+            "baseline": 8031.11
+          },
+          "r_squared": 0.996
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobui Dec 2024 (Beijing 建筑师 49.8% earn ¥8–15k/mo, fresh-grad ¥7,600); 一级注册建筑师 ¥12k avg; senior 总建筑师 ¥30–60万/yr",
+      "confidence": "medium",
+      "notes": "大型设计院 (often SOE: 中建, 中铁) dominant employer. Property-sector crash (2022–2024) compressed wages and reduced peak. 一级注册建筑师 (Level-1 registered architect) certification gates senior pay.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Real Estate Agent",
+      "name_zh": "房地产经纪人",
+      "sector": "Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "income_at_start": 4500.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2512.5,
+      "income_growth_per_year": 0.072572,
+      "average_gross_monthly": 8375.0,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 54398.65,
+            "alpha": 1.3293,
+            "beta": 1.7238,
+            "baseline": 5047.45,
+            "span": 34
+          },
+          "r_squared": 0.9849
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "58安居客房产研究院 (base ¥2–5k, 37% no base); 乐有家 2019 (1-yr ¥23,873/mo top performers — skewed); realistic national avg ¥7–10k post-2022 property crash",
+      "confidence": "low",
+      "notes": "Commission-only at 链家/贝壳/我爱我家. Property crash (2022–2024) sharply compressed earnings; figures may have declined further in 2025 conditions. Revisit annually.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Independent Consultant",
+      "name_zh": "独立顾问",
+      "sector": "Management",
+      "isco_08": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 20000.0,
+      "income_at_peak": 58000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 45000.0,
+      "income_when_retired": 13425.0,
+      "income_growth_per_year": 0.054678,
+      "average_gross_monthly": 44750.0,
+      "total_growth_percent": 190.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 45000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 50936.75,
+            "shape": 2.3776,
+            "scale": 8.9059,
+            "baseline": 20758.26
+          },
+          "r_squared": 0.9908
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "McKinsey/BCG/Bain China alum exit data; 自由职业 reports",
+      "confidence": "low",
+      "notes": "Post-corporate entry typically from MBB China alumni or senior corporate exits. Highly variable; figures represent established senior consultant median.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Journalist",
+      "name_zh": "记者",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 6000.0,
+      "income_at_peak": 16200.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 16200.0,
+      "income_when_retired": 5610.0,
+      "income_growth_per_year": 0.028785,
+      "average_gross_monthly": 12750.0,
+      "total_growth_percent": 170.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 15800.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 16200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5597.92,
+            "b": 1618.6252,
+            "c": 0.5522
+          },
+          "r_squared": 0.9624
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobui (50.6% earn ¥4.5–8k/mo; national avg ¥8,600); Beijing avg ¥13,200; Indeed CN ¥9,885; 蓝媒汇 (most earn ¥5–10k; only 0.6% >¥30k)",
+      "confidence": "medium",
+      "notes": "State media (新华社, 人民日报, CCTV) = SOE-equivalent; commercial outlets (Caixin) variable. Long tail — only 0.6% earn >¥30k.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Graphic Designer",
+      "name_zh": "平面设计师",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 5500.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11800.0,
+      "income_when_retired": 4205.61,
+      "income_growth_per_year": 0.034502,
+      "average_gross_monthly": 10137.5,
+      "total_growth_percent": 118.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12314.27,
+            "c": 7018.05,
+            "k": 0.117284
+          },
+          "r_squared": 0.987
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobui (60.1% earn ¥4.5–8k; national avg ¥6,500; fresh-grad ¥6,500); Beijing brand designer ¥12,100",
+      "confidence": "medium",
+      "notes": "In-house (agency 4A or in-house brand) or freelance (SELFEMPLOYEDINCOME branch). UI/UX track earns substantial premium over print design.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Farmer",
+      "name_zh": "农民",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 70,
+      "career_span_years": 52,
+      "income_at_start": 1500.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1800.0,
+      "income_when_retired": 300.0,
+      "income_growth_per_year": 0.036995,
+      "average_gross_monthly": 2725.0,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 1800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 15954.42,
+            "alpha": 1.4039,
+            "beta": 1.3788,
+            "baseline": 1653.48,
+            "span": 52
+          },
+          "r_squared": 0.9882
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 2024 Residents' Income and Consumption Expenditure (17 Jan 2025): rural per-capita disposable ¥23,119/yr (≈ ¥1,927/mo); 农民工 wage-employment ¥4,961/mo (NBS 30 Apr 2025)",
+      "confidence": "medium",
+      "notes": "Per-capita basis; modal household has 2–3 working members. No statutory retirement for rural-household-registered farmers; 新农保 (new rural pension) at 60 but most continue working. For 'primary breadwinner farming + migrant work' archetype multiply by 1.5–2×.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Civil Engineer",
+      "name_zh": "土木工程师",
+      "sector": "Engineering",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 7500.0,
+      "income_at_peak": 22800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 22800.0,
+      "income_when_retired": 7690.22,
+      "income_growth_per_year": 0.030506,
+      "average_gross_monthly": 17477.78,
+      "total_growth_percent": 204.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 22500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7034.82,
+            "b": 1883.9975,
+            "c": 0.6022
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Payscale ¥112k/yr; industry surveys ¥10–15k/mo (post-2022 compressed by property downturn)",
+      "confidence": "medium",
+      "notes": "中建 / 中铁 / 中交 SOEs dominant. Property-sector crash (2022–2024) compressed wages; long-term simulation should expect partial recovery.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Mechanical Engineer",
+      "name_zh": "机械工程师",
+      "sector": "Engineering",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 8000.0,
+      "income_at_peak": 23800.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 23800.0,
+      "income_when_retired": 8081.33,
+      "income_growth_per_year": 0.029904,
+      "average_gross_monthly": 18366.67,
+      "total_growth_percent": 197.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 20500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 23800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7479.31,
+            "b": 2041.2533,
+            "c": 0.5899
+          },
+          "r_squared": 0.9799
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TeamedUp China July 2024 (avg ¥13,312/mo, median ¥14,834; Zoomlion top ¥22,963/mo); ERI Shanghai ¥384,584/yr",
+      "confidence": "high",
+      "notes": "Auto (上汽, 一汽, 比亚迪, 吉利), aerospace (商飞, 航天科技), heavy-machinery (徐工, 三一, 中联重科) SOEs. EV / new-energy vehicle sector elevated wages in 2023–2025.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Electrical Engineer",
+      "name_zh": "电气工程师",
+      "sector": "Engineering",
+      "isco_08": "2151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 9000.0,
+      "income_at_peak": 25200.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 25200.0,
+      "income_when_retired": 8614.22,
+      "income_growth_per_year": 0.028218,
+      "average_gross_monthly": 19577.78,
+      "total_growth_percent": 180.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 21500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 23500.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 24500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 25200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8486.62,
+            "b": 1946.3892,
+            "c": 0.611
+          },
+          "r_squared": 0.981
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "State Grid annual reports; Liepin ¥14k/mo avg; State Grid fresh-grad ¥12k base + bonus",
+      "confidence": "high",
+      "notes": "State Grid (国家电网) and Southern Power Grid (南方电网) — top-paying SOEs. 编制内 status confers stable career path with substantial year-end bonus (4–6 months).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "CEO (SME Owner)",
+      "name_zh": "中小企业主",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 18000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 55000.0,
+      "income_when_retired": 16100.0,
+      "income_growth_per_year": 0.058745,
+      "average_gross_monthly": 53666.67,
+      "total_growth_percent": 316.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 55000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 52757.63,
+            "shape": 2.7219,
+            "scale": 8.5358,
+            "baseline": 19842.81
+          },
+          "r_squared": 0.9876
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBS 城镇非私营 中层及以上管理 ¥203,014/yr (¥16,918/mo); 全国工商联 SME survey; Robert Half 2026",
+      "confidence": "low",
+      "notes": "Owner-manager income often partly via dividends and untaxed channels. Figures represent SME (10–200 employees) tier of legitimate reported income. Wide variance — distressed SMEs earn near-zero, successful ones multiples of figures shown.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Finance Manager",
+      "name_zh": "财务经理 / 财务总监",
+      "sector": "Finance",
+      "isco_08": "1211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 60,
+      "career_span_years": 32,
+      "income_at_start": 18000.0,
+      "income_at_peak": 53000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 53000.0,
+      "income_when_retired": 12068.57,
+      "income_growth_per_year": 0.034323,
+      "average_gross_monthly": 40375.0,
+      "total_growth_percent": 194.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 53000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17039.33,
+            "b": 4282.0632,
+            "c": 0.6256
+          },
+          "r_squared": 0.9837
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Robert Half 2026 (Finance Manager median ¥45k/mo, CFO ¥80k+); NBS sector data",
+      "confidence": "high",
+      "notes": "Path from senior accountant + ACCA/CPA. CFO of listed company adds ¥30k+ premium. Career ladder: 财务经理 → 财务总监 → CFO.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Livestreamer",
+      "name_zh": "主播 / 带货主播",
+      "sector": "Creative",
+      "isco_08": "2643",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 45,
+      "career_span_years": 23,
+      "income_at_start": 4000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 32,
+      "income_at_retirement": 4000.0,
+      "income_when_retired": 2035.71,
+      "income_growth_per_year": 0.095958,
+      "average_gross_monthly": 6785.71,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 6480.58,
+            "shape": 2.6833,
+            "scale": 3.1991,
+            "baseline": 3754.45
+          },
+          "r_squared": 0.9497
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Network Anchor New-Profession Development Report (MOHRSS recognized 网络主播 as official profession 31 July 2024): 80%+ professional livestreamers earn under ¥8,000/mo; 36.9% under ¥1,000/mo; only 13.7% over ¥8,000; China Online Audio-Video Development Report 2024: 15.08 million professional anchors",
+      "confidence": "high",
+      "notes": "Contracted via MCN (multi-channel networks). Median/mass-market trajectory shown — top KOLs (董宇辉 ¥2.85B, 李佳琦 ¥2.53B in 2024) are extreme power-law outliers excluded from the curve. Effective retirement at 45 reflects industry exit, not statutory age. Power-law: top 0.4% earn >¥100k/mo while median earns less than urban minimum wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Ride-Hail Driver",
+      "name_zh": "网约车司机",
+      "sector": "Services",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 60,
+      "career_span_years": 32,
+      "income_at_start": 7000.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 36,
+      "income_at_retirement": 5500.0,
+      "income_when_retired": 2392.5,
+      "income_growth_per_year": 0.038911,
+      "average_gross_monthly": 7975.0,
+      "total_growth_percent": 35.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 6747.25,
+            "alpha": 0.2488,
+            "beta": 0.7552,
+            "baseline": 5495.7,
+            "span": 32
+          },
+          "r_squared": 0.9481
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "China New Employment Forms Research Center (首都经济贸易大学) 2025 城市出行的就业韧性 report (Sept 2025): nationwide ride-hail driver monthly avg ¥7,623; tier-1 full-time drivers (≥8 hrs/day) ¥11,557/mo; avg platform commission 18.9%",
+      "confidence": "high",
+      "notes": "Avg age 39.8 per industry survey; 77% transitioned from unemployment (post-2022 macro shock). Net after platform commission (~18%) + fuel/depreciation: 55–65% of gross. 滴滴, 曹操出行, 高德 dominant platforms.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "Factory Line Leader",
+      "name_zh": "班长 / 线长",
+      "sector": "Manufacturing",
+      "isco_08": "3122",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 58,
+      "career_span_years": 33,
+      "income_at_start": 6500.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 3614.44,
+      "income_growth_per_year": 0.019156,
+      "average_gross_monthly": 8712.5,
+      "total_growth_percent": 46.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 9399.35,
+            "c": 2971.02,
+            "k": 0.155338
+          },
+          "r_squared": 0.9577
+        },
+        "currency": "CNY",
+        "reference_year": 2024,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Foxconn 班长 postings ¥7–10k; wage premium ~30–40% over assembly worker",
+      "confidence": "medium",
+      "notes": "Promoted from line worker (typically 5+ years tenure). SOE or large private (Foxconn, BYD). Premium over assembly worker is the main career mobility route in manufacturing.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}
