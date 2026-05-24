@@ -1,0 +1,5104 @@
+{
+  "$schema": "icm_professions_tr/v2.0",
+  "metadata": {
+    "title": "ICM Turkish Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 57 Turkish professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "TRY",
+    "country": "TR",
+    "country_name": "Turkey",
+    "generated_date": "2026-05-24",
+    "generator": "convert_profession_income_tr.py",
+    "total_professions": 57,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil servant gross salary before personal income tax and SGK employee contribution. Civil servant figures may include ek ödeme but exclude döner sermaye, ek ders, nöbet, lojman, görev/bölge tazminatı. Self-employed: gross professional income after business expenses, before PIT and SGK 4/b contributions, divided by 12.",
+    "data_sources": [
+      "TÜİK (data.tuik.gov.tr) — Kazanç Yapısı, Gelir Dağılımı, Hanehalkı İşgücü",
+      "Resmî Gazete — Asgari Ücret Tespit Komisyonu Kararı 27.12.2024",
+      "SGK (sgk.gov.tr) — 4/a, 4/b, 4/c regimes; EYT Yasa 7438",
+      "657 sayılı Devlet Memurları Kanunu — Ocak/Temmuz 2025 katsayılar",
+      "TUHİS 2025 göstergeler — memur maaşı katsayıları",
+      "TBB AAÜT 2025–2026 (Resmî Gazete Eylül 2025) — avukatlık asgari ücret",
+      "TÜRMOB SMMM Asgari Ücret Tarifesi 2025 (RG 03.01.2025)",
+      "TMMOB / İMO / MMO / EMO — mühendis tavsiye asgari ücret 2025",
+      "TDB — diş hekimi tavsiye sözleşmeli ücret",
+      "TBB Hâkimler ve Savcılar tablosu (2802 sayılı kanun)",
+      "TUREB / Kültür ve Turizm Bakanlığı — tur rehberi taban ücret 2025",
+      "DİSK-AR — Asgari Ücret Araştırması 2025/2026",
+      "OECD Taxing Wages 2026 — tax wedge Turkey 40.3%",
+      "memurlar.net, kadimhukuk.com.tr, ayboga.av.tr, reformavukatlik.com.tr — civil-servant net pay",
+      "eleman.net, Kariyer.net, secretcv.com, Yenibiriş, maaslar.net, Indeed Türkiye — private-sector salary aggregators",
+      "Önceki Yazılımcı Anketi 2025 (n=9,056) — tech salary survey"
+    ]
+  },
+  "turkish_parameters": {
+    "minimum_wage": {
+      "year_2025_gross_monthly_TRY": 26005.5,
+      "year_2025_net_monthly_TRY": 22104.67,
+      "year_2026_gross_monthly_TRY": 33030.0,
+      "year_2026_net_monthly_TRY": 28075.5,
+      "source": "Resmî Gazete 27.12.2024 (2025); announced 23.12.2025 (2026)",
+      "note": "Asgari ücret acts as structural wage floor. DİSK-AR 2026: 46.7% of private-sector workers earn at or below net asgari ücret; 49.6% within 5% above it (~8.8 million workers)."
+    },
+    "national_benchmarks_2025": {
+      "average_gross_monthly_TRY": 42000,
+      "tuik_kazanc_yapisi_2022_reference_TRY": 23789,
+      "turk_is_kasim_2025_poverty_line_4person_TRY": 97158.89,
+      "turk_is_kasim_2025_hunger_line_4person_TRY": 29827.78,
+      "turk_is_kasim_2025_single_living_cost_TRY": 38752,
+      "agriculture_annual_avg_2025_TRY": 237461,
+      "agriculture_monthly_equivalent_TRY": 19788,
+      "services_annual_avg_2025_TRY": 426045,
+      "source": "TÜİK Kazanç Yapısı 2022; Gelir Dağılımı 2025; TÜRK-İŞ Kasım 2025; wage.is aggregation"
+    },
+    "civil_servant_pay_system": {
+      "law": "657 sayılı Devlet Memurları Kanunu",
+      "formula": "Brüt = (Gösterge × Aylık Katsayısı) + (Ek Gösterge × Aylık Katsayısı) + Taban Aylık + Kıdem Aylığı + Özel Hizmet Tazminatı + Ek Ödeme + Aile/Çocuk Yardımı",
+      "ocak_2025_increase_pct": 11.55,
+      "temmuz_2025_increase_pct": 15.57,
+      "ocak_2026_planned_pct": 11.0,
+      "temmuz_2026_planned_pct": 7.0,
+      "kademe_per_year": 1,
+      "derece_per_years": 3,
+      "lisans_entry_step": "9/1",
+      "lisans_to_top_years": 21,
+      "note": "Toplu sözleşme + enflasyon farkı. Civil-servant figures protected by 6-aylık enflasyon farkı revaluation."
+    },
+    "retirement": {
+      "eyt_law_7438_year": 2023,
+      "regime_4a_pre_1999_age_men": null,
+      "regime_4a_pre_1999_age_women": null,
+      "regime_4a_pre_1999_min_premium_days_men": 5000,
+      "regime_4a_pre_1999_min_premium_days_women": 5000,
+      "regime_4a_1999_2008_age_men": 60,
+      "regime_4a_1999_2008_age_women": 58,
+      "regime_4a_post_2008_target_age_2036": 65,
+      "regime_4b_bagkur_min_premium_days_full": 9000,
+      "regime_4b_bagkur_min_premium_days_partial": 5400,
+      "regime_4b_bagkur_age_partial_men": 63,
+      "regime_4b_bagkur_age_partial_women": 61,
+      "regime_4c_memur_service_years_men": 30,
+      "regime_4c_memur_service_years_women": 25,
+      "fiili_hizmet_zammi_eligible": [
+        "polis",
+        "itfaiyeci",
+        "madenci",
+        "ICU/ER healthcare",
+        "basın kartlı gazeteci",
+        "uçuş personeli",
+        "bomba imha"
+      ],
+      "fiili_hizmet_zammi_extra_days_per_year_range": [
+        60,
+        180
+      ],
+      "min_sgk_pension_jan_2025_TRY": 14469,
+      "note": "Profession-specific retirement ages in this dataset reflect effective (actual) retirement under post-EYT regime; yıpranma payı already reflected for eligible roles."
+    },
+    "tax_wedge_2025": {
+      "oecd_tax_wedge_single_avg_worker": 0.403,
+      "oecd_rank_among_38": 14,
+      "oecd_average": 0.351,
+      "min_wage_effective_wedge": 0.17,
+      "income_tax_brackets_2025_TRY": [
+        {
+          "upper_annual_TRY": 158000,
+          "rate": 0.15
+        },
+        {
+          "upper_annual_TRY": 330000,
+          "rate": 0.2
+        },
+        {
+          "upper_annual_TRY": 800000,
+          "rate": 0.27
+        },
+        {
+          "upper_annual_TRY": 4300000,
+          "rate": 0.35
+        },
+        {
+          "upper_annual_TRY": null,
+          "rate": 0.4
+        }
+      ],
+      "sgk_employee_rate": 0.14,
+      "unemployment_employee_rate": 0.01,
+      "sgk_cap_multiplier_min_wage": 9,
+      "sgk_cap_law": "7566 sayılı Kanun (Ocak 2026)",
+      "note": "Asgari ücret 2022'den itibaren gelir vergisinden müstesna (Yasa 7349). Minimum wage de facto floor reduces effective wedge for low earners."
+    },
+    "inflation": {
+      "tufe_2022_pct": 64.3,
+      "tufe_2023_pct": 64.8,
+      "tufe_2024_pct": 44.4,
+      "tufe_kasim_2025_yoy_pct": 31.07,
+      "no_automatic_private_sector_indexation": true,
+      "civil_servant_indexation": "6-aylık enflasyon farkı (protected)",
+      "note": "All TRY figures are 2025-nominal. Real wages in low-skilled/min-wage segments compressed ~10–20% since 2022 (DİSK-AR 2025). Re-index for projections beyond 2026."
+    },
+    "informal_economy_2024_pct": {
+      "overall": 27,
+      "agriculture": 80,
+      "construction_trades": 30,
+      "hospitality": 40,
+      "small_retail": 35,
+      "note": "Reported figures for taxi drivers, hairdressers, small farmers, construction labour may understate actual earnings by 20–60%. Apply 1.20–1.50× multiplier for informal scenarios."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Turkey has no statutory 13th-month or holiday-pay structure. Standard payment frequency is 12 months/year. Sector-specific bonuses (banking 4 ikramiye ≈ 16-maaş eşdeğeri at İş/Garanti/Akbank/Yapı Kredi; private industry 1-2 ikramiye/yıl bayram/performans) are NOT included in the base monthly figures and should be added separately if modelled. Memur Toplu Sözleşme İkramiyesi marginal (~1,500 TRY/3 ay)."
+    },
+    "regional_wage_multipliers": {
+      "istanbul": 1.3,
+      "ankara": 1.1,
+      "izmir": 1.1,
+      "anatolian_average": 0.85,
+      "southeast_anatolia": 0.6,
+      "note": "Per TÜİK İl Bazında Bölgesel Sonuçlar 2024: İstanbul per-capita disposable income ~+50% vs national; Şırnak/Ağrı/Muş ~-40%. Tech/finance: İstanbul +30–50% vs Anatolian provinces. Healthcare kamu equal nominally; bölge tazminatı 5–6. bölge illerinde +10–20%. Trades: İstanbul/İzmir/Ankara +25–35% vs küçük şehir."
+    },
+    "gender_pay_gap_2024": {
+      "university_graduates_pct": 17.4,
+      "primary_graduates_pct": 13.2,
+      "source": "TÜİK Kazanç Yapısı 2024 cited in İstatistiklerle Kadın 2024 (March 2025)",
+      "note": "Not modelled at profession level; apply as separate adjustment if needed."
+    },
+    "currency_note": "TRY is highly volatile vs USD/EUR. For cross-currency simulation, apply dynamic FX rates rather than fixed 2025 rates."
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Banka memuru, otel resepsiyonisti, klima teknisyeni, makine operatörü, kalite kontrol, aşçı, IT support, grafik tasarımcı"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Yazılım geliştirici, mühendis, finansal analist, veri analisti, mimar, İK müdürü, proje yöneticisi, KOBİ GM"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45–55, gradual decline. Common for self-employed.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Avukat, diş hekimi, eczacı (sahibi), SMMM, danışman, emlakçı, noter, sigorta acentesi"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Kaynakçı, elektrikçi, tesisatçı, duvarcı, boyacı, marangoz, kamyon şoförü, taksi şoförü, garson, kuaför, tur rehberi, çiftçi"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete kademe/derece steps. Characteristic of 657 sayılı DMK civil-servant pay.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Öğretmen, hemşire, polis, itfaiyeci, subay, hakim/savcı, kamu doktoru, akademisyen"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant TRY/month increase per year of service. Flattest trajectory — typically anchored to minimum wage.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Fabrika işçisi, tekstil işçisi, depo işçisi, kasiyer/satış elemanı, hasta bakıcı"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_tr": "Hemşire",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 50000.0,
+      "income_at_peak": 83000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 83000.0,
+      "income_when_retired": 58100.0,
+      "income_growth_per_year": 0.013792,
+      "average_gross_monthly": 66888.89,
+      "total_growth_percent": 66.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 62500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 83000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 62500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 76500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 83000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 83000.0,
+          "logarithmic_approximation": {
+            "y_max": 135853.24,
+            "c": 85557.55,
+            "k": 0.013208
+          },
+          "logarithmic_r_squared": 0.9989,
+          "parameters": {
+            "y_max": 135853.24,
+            "c": 85557.55,
+            "k": 0.013208
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "memurlar.net 2025; eleman.net 2026 (5/1 derece net 73,246 TRY)",
+      "confidence": "high",
+      "notes": "Kamu hastanesi lisans mezunu hemşire. 657 sayılı DMK kademe/derece sistemi. Ocak 2025 net ~44,000 TRY (9/1). ICU/ER yıpranma payı uygulanır. Yoğun bakım/ameliyathane +10–20% Zulagen.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "General Practitioner (Public)",
+      "name_tr": "Pratisyen Hekim (Kamu)",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 80000.0,
+      "income_at_peak": 162000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 162000.0,
+      "income_when_retired": 113400.0,
+      "income_growth_per_year": 0.020364,
+      "average_gross_monthly": 131666.67,
+      "total_growth_percent": 102.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 148000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 162000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 169525.92,
+            "c": 90608.5,
+            "k": 0.073266
+          },
+          "r_squared": 0.999
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "amerikadadoktorluk.com 2025; Sabah 27.06.2025; saglikhaberi.net Temmuz 2025",
+      "confidence": "high",
+      "notes": "Pratisyen 60–90K TRY net (2025). Aile hekimi tam kapasiteli net ≈ 174,000 TRY; younger family physicians with smaller registries 50–70K net.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Specialist Doctor (Public)",
+      "name_tr": "Uzman Hekim (Kamu)",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 29,
+      "age_of_retirement": 60,
+      "career_span_years": 31,
+      "income_at_start": 130000.0,
+      "income_at_peak": 205000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 205000.0,
+      "income_when_retired": 143500.0,
+      "income_growth_per_year": 0.014801,
+      "average_gross_monthly": 174375.0,
+      "total_growth_percent": 57.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 29,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 205000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 127754.7,
+            "b": 11208.8773,
+            "c": 0.5739
+          },
+          "r_squared": 0.9898
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "isrehberin.com 2025; secretcv.com (asistan)",
+      "confidence": "high",
+      "notes": "Kamu uzman hekim. Uzman 140–150K TRY net; yan dal 180–200K. Asistan ~120,000 TRY. Excludes muayenehane / private döner sermaye income (can add 30–80%).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Dentist",
+      "name_tr": "Diş Hekimi",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 50000.0,
+      "income_at_peak": 230000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 200000.0,
+      "income_when_retired": 48333.33,
+      "income_growth_per_year": 0.060451,
+      "average_gross_monthly": 161111.11,
+      "total_growth_percent": 360.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 363587.21,
+            "shape": 1.7407,
+            "scale": 14.9671,
+            "baseline": 55285.56
+          },
+          "r_squared": 0.9918
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "dentalkonsept.com 2025; TDB tavsiye",
+      "confidence": "medium",
+      "notes": "Mostly private practice. Devlette 50–55K TRY net; TDB tavsiye uzman 84,750 TRY/ay; özel klinik ciro 100–500K. High variance.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist (Owner)",
+      "name_tr": "Eczacı (Eczane Sahibi)",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 70000.0,
+      "income_at_peak": 290000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 63900.0,
+      "income_growth_per_year": 0.056191,
+      "average_gross_monthly": 213000.0,
+      "total_growth_percent": 314.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 482722.13,
+            "shape": 1.6481,
+            "scale": 15.4376,
+            "baseline": 72468.97
+          },
+          "r_squared": 0.996
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "meslekmaas.com 2025; sgkbilgisi.com",
+      "confidence": "medium",
+      "notes": "Mahalle eczanesi net kâr 70–100K; orta/yüksek ciro 200–400K. Yardımcı eczacı: asgari ücretin 1.5 katından az olamaz (Yön. m. 16/5).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Physiotherapist",
+      "name_tr": "Fizyoterapist",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 40000.0,
+      "income_at_peak": 85000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 85000.0,
+      "income_when_retired": 27680.62,
+      "income_growth_per_year": 0.020581,
+      "average_gross_monthly": 66500.0,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 85000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 92766.74,
+            "c": 53316.99,
+            "k": 0.056021
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SGKBilgisi 2025",
+      "confidence": "medium",
+      "notes": "Yeni başlayan 42,000 TRY net; özel sektör 20–60K TRY; own clinic 100K+ TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Care Aide",
+      "name_tr": "Hasta Bakıcı / Sağlık Memuru",
+      "sector": "Healthcare",
+      "isco_08": "5321",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 26500.0,
+      "income_at_peak": 41500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 41500.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.011277,
+      "average_gross_monthly": 35333.33,
+      "total_growth_percent": 56.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 26500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 28500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 31500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 27400.0,
+            "b": 396.6667
+          },
+          "r_squared": 0.9653
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TÜİK minimum-wage benchmark; taşeron firmalar",
+      "confidence": "medium",
+      "notes": "Anchored at minimum wage; taşeron (outsourced) firms dominant in private sector. Largely asgari-ücret driven.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher",
+      "name_tr": "Sınıf Öğretmeni",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 58000.0,
+      "income_at_peak": 79000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 79000.0,
+      "income_when_retired": 55300.0,
+      "income_growth_per_year": 0.00862,
+      "average_gross_monthly": 69500.0,
+      "total_growth_percent": 36.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 63500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 70500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 73500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 79000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 63500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 70500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 73500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 79000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 79000.0,
+          "logarithmic_approximation": {
+            "y_max": 88488.83,
+            "c": 30897.48,
+            "k": 0.034017
+          },
+          "logarithmic_r_squared": 0.998,
+          "parameters": {
+            "y_max": 88488.83,
+            "c": 30897.48,
+            "k": 0.034017
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "sinanakalin.av.tr Temmuz 2025; reformavukatlik.com.tr",
+      "confidence": "high",
+      "notes": "657 sayılı DMK 9/1 net Temmuz 2025 ~55,957 TRY; uzman öğretmen 1/4 net 67,700 TRY; başöğretmen 70K+ TRY. Sözleşmeli 9/1 net 52,475 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Secondary School Teacher",
+      "name_tr": "Branş Öğretmeni",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 58000.0,
+      "income_at_peak": 79000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 79000.0,
+      "income_when_retired": 55300.0,
+      "income_growth_per_year": 0.00862,
+      "average_gross_monthly": 69500.0,
+      "total_growth_percent": 36.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 63500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 70500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 73500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 79000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 63500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 70500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 73500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 79000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 79000.0,
+          "logarithmic_approximation": {
+            "y_max": 88488.83,
+            "c": 30897.48,
+            "k": 0.034017
+          },
+          "logarithmic_r_squared": 0.998,
+          "parameters": {
+            "y_max": 88488.83,
+            "c": 30897.48,
+            "k": 0.034017
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "memurlar.net; reformavukatlik.com.tr 2025 (same scale as primary)",
+      "confidence": "high",
+      "notes": "Same DMK scale as Sınıf Öğretmeni. Ek ders haftalık 15+ saat başına ücret toplam geliri ±5%. Uzman/başöğretmen sınavları kariyer ilerlemesini sağlar.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "University Professor",
+      "name_tr": "Öğretim Üyesi",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 67,
+      "career_span_years": 39,
+      "income_at_start": 85000.0,
+      "income_at_peak": 152000.0,
+      "age_at_peak": 67,
+      "income_at_retirement": 152000.0,
+      "income_when_retired": 106400.0,
+      "income_growth_per_year": 0.015015,
+      "average_gross_monthly": 124111.11,
+      "total_growth_percent": 78.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 152000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 140000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 145000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 150000.0
+            },
+            {
+              "age": 67,
+              "gross_monthly": 152000.0
+            }
+          ],
+          "ceiling_age": 67,
+          "ceiling_income": 152000.0,
+          "logarithmic_approximation": {
+            "y_max": 208268.65,
+            "c": 123881.18,
+            "k": 0.020705
+          },
+          "logarithmic_r_squared": 0.9967,
+          "parameters": {
+            "y_max": 208268.65,
+            "c": 123881.18,
+            "k": 0.020705
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Bigpara/Hürriyet 03.07.2025; kadimhukuk.com.tr 2026",
+      "confidence": "high",
+      "notes": "Dr.Öğr.Üyesi (28) → Doçent (32) → Profesör (42). 1/4 profesör Temmuz 2025 net 109,834 TRY (~125,000 brüt). Vakıf üniversiteleri +10–30%.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Research Assistant",
+      "name_tr": "Araştırma Görevlisi",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 10,
+      "income_at_start": 70000.0,
+      "income_at_peak": 81000.0,
+      "age_at_peak": 33,
+      "income_at_retirement": 81000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.014702,
+      "average_gross_monthly": 75300.0,
+      "total_growth_percent": 15.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 72500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 81000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 72500.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 81000.0
+            }
+          ],
+          "ceiling_age": 33,
+          "ceiling_income": 81000.0,
+          "logarithmic_approximation": {
+            "y_max": 104809.87,
+            "c": 34806.07,
+            "k": 0.037824
+          },
+          "logarithmic_r_squared": 0.9997,
+          "parameters": {
+            "y_max": 104809.87,
+            "c": 34806.07,
+            "k": 0.037824
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sabah 03.07.2025; akademisyenler.net",
+      "confidence": "high",
+      "notes": "7/1 net Temmuz 2025 73,822 TRY; ortalama 75,000–95,000 TRY net. 50/d (geçici) ile 33/a (daimi) ayrımı; transition to Dr. Öğr. Üyesi 33–35 yaşında — temporary track.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Software Developer",
+      "name_tr": "Yazılım Geliştirici",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 55000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 70300.0,
+      "income_growth_per_year": 0.052685,
+      "average_gross_monthly": 168888.89,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 215000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 42311.54,
+            "b": 41261.2426,
+            "c": 0.4325
+          },
+          "r_squared": 0.9446
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Önceki Yazılımcı Anketi 2025 (n=9,056); Tamindir; ShiftDelete.Net",
+      "confidence": "medium",
+      "notes": "Junior Full Stack 50,500 TRY net; Mid 73,500; Senior 122,500; Lead 152,500; Architect 182,500. High variance — döviz bazlı uzaktan çalışma +30–80% mümkün.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Civil Engineer",
+      "name_tr": "İnşaat Mühendisi",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 50000.0,
+      "income_at_peak": 135000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 42087.5,
+      "income_growth_per_year": 0.037472,
+      "average_gross_monthly": 101111.11,
+      "total_growth_percent": 170.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 43857.51,
+            "b": 14490.5243,
+            "c": 0.5181
+          },
+          "r_squared": 0.8916
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "muhendistan.com 2025; EMO; isrehberin.com",
+      "confidence": "medium",
+      "notes": "Özel sektör başlangıç net 32,000 TRY (asgari mühendis); kamuda 1/4 net 67,691 TRY. MMO talep 70,000 TRY brüt. Senior özel 100K+ TRY. Late hump from site-decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Mechanical Engineer",
+      "name_tr": "Makine Mühendisi",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 50000.0,
+      "income_at_peak": 135000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 42087.5,
+      "income_growth_per_year": 0.037472,
+      "average_gross_monthly": 101111.11,
+      "total_growth_percent": 170.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 43857.51,
+            "b": 14490.5243,
+            "c": 0.5181
+          },
+          "r_squared": 0.8916
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Same scale as Civil Engineer (MD #14)",
+      "confidence": "medium",
+      "notes": "Same curve as Civil Engineer per markdown (#14). TMMOB-aligned base; MMO recommended scale.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Electrical Engineer",
+      "name_tr": "Elektrik / Elektronik Mühendisi",
+      "sector": "Engineering & Tech",
+      "isco_08": "2151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 50000.0,
+      "income_at_peak": 143000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 127000.0,
+      "income_when_retired": 44261.25,
+      "income_growth_per_year": 0.039687,
+      "average_gross_monthly": 106333.33,
+      "total_growth_percent": 186.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 122000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 138000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 143000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 137000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 127000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 43358.63,
+            "b": 16438.1001,
+            "c": 0.5078
+          },
+          "r_squared": 0.8925
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Per MD #15: same as Civil Engineer +5–10% for senior roles in defense/energy",
+      "confidence": "medium",
+      "notes": "Same baseline as Civil Engineer +5–10% senior premium in defense/energy. EMO recommended brüt 45,900 TRY (2025).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Data Analyst",
+      "name_tr": "Veri Analisti",
+      "sector": "Engineering & Tech",
+      "isco_08": "2529",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 45000.0,
+      "income_at_peak": 155000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 155000.0,
+      "income_when_retired": 49256.25,
+      "income_growth_per_year": 0.046871,
+      "average_gross_monthly": 118333.33,
+      "total_growth_percent": 244.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 155000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 38365.7,
+            "b": 22142.1936,
+            "c": 0.4879
+          },
+          "r_squared": 0.9592
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kariyer.net 2025; eleman.net 2025/2026",
+      "confidence": "medium",
+      "notes": "Ortalama 44,800 TRY net beklenti; Kıdemli Veri Analisti 85,200 TRY (eleman.net 2026: 68,300).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "IT Support Technician",
+      "name_tr": "IT Destek Teknisyeni",
+      "sector": "Engineering & Tech",
+      "isco_08": "3511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 30000.0,
+      "income_at_peak": 68000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 24131.25,
+      "income_growth_per_year": 0.02436,
+      "average_gross_monthly": 55000.0,
+      "total_growth_percent": 126.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 71996.54,
+            "c": 43322.73,
+            "k": 0.071487
+          },
+          "r_squared": 0.994
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "rehberimsensin.com 2025; eleman.net",
+      "confidence": "medium",
+      "notes": "IT Teknikeri 24,400–48,800 TRY net; Sistem Destek Uzmanı 29,900–60,200; Bilişim Uzmanı 55,200 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Accountant (SMMM)",
+      "name_tr": "SMMM / Muhasebeci",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 62,
+      "career_span_years": 36,
+      "income_at_start": 45000.0,
+      "income_at_peak": 175000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 165000.0,
+      "income_when_retired": 39333.33,
+      "income_growth_per_year": 0.047946,
+      "average_gross_monthly": 131111.11,
+      "total_growth_percent": 288.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 165000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 277206.45,
+            "shape": 1.7011,
+            "scale": 17.3672,
+            "baseline": 47245.42
+          },
+          "r_squared": 0.9969
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; TÜRMOB Asgari Ücret Tarifesi 2025 (RG 03.01.2025)",
+      "confidence": "medium",
+      "notes": "Bağımsız SMMM 50,000–125,000 TRY/ay; büyük işletme hizmeti 200,000+. İşletme defteri 5,000–10,000 TRY/müşteri/ay tabanı. 3-yıl staj zorunlu.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Bank Employee",
+      "name_tr": "Banka Memuru",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 42000.0,
+      "income_at_peak": 86000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 86000.0,
+      "income_when_retired": 29402.5,
+      "income_growth_per_year": 0.019039,
+      "average_gross_monthly": 68777.78,
+      "total_growth_percent": 104.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 83000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 86000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 98373.21,
+            "c": 56131.66,
+            "k": 0.042728
+          },
+          "r_squared": 0.9963
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; isinolsa.com",
+      "confidence": "medium",
+      "notes": "Gişe memuru 25–30K net; portföy yetkilisi 29–39K; şube müdürü 58–190K. 4 ikramiye/yıl (16-maaş eşdeğeri) yaygın in big banks — not included in base monthly figures.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Financial Analyst",
+      "name_tr": "Finansal Analist",
+      "sector": "Finance",
+      "isco_08": "2412",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 55000.0,
+      "income_at_peak": 145000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 145000.0,
+      "income_when_retired": 46125.0,
+      "income_growth_per_year": 0.037988,
+      "average_gross_monthly": 113888.89,
+      "total_growth_percent": 163.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 145000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 49815.96,
+            "b": 14642.5851,
+            "c": 0.5532
+          },
+          "r_squared": 0.9443
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; Kariyer.net",
+      "confidence": "medium",
+      "notes": "Ortalama net 53,200 TRY (en yüksek 75,400); Kariyer.net ortalama 47,900 TRY net; yüksek 112,500 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Insurance Agent",
+      "name_tr": "Sigorta Acentesi",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 30000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 22800.0,
+      "income_growth_per_year": 0.049337,
+      "average_gross_monthly": 76000.0,
+      "total_growth_percent": 233.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 149920.75,
+            "shape": 1.7345,
+            "scale": 15.6028,
+            "baseline": 31089.31
+          },
+          "r_squared": 0.9986
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; turkinform.com.tr 2025",
+      "confidence": "medium",
+      "notes": "Acente Personeli ortalama 24,000 TRY; 1–4 yıl 25–35K; acente sahibi 60K+. Komisyon: kasko/trafik %10–15, sağlık %15–20. Acente için yasal sermaye eşiği 3.5M TRY (2025).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Lawyer",
+      "name_tr": "Avukat",
+      "sector": "Legal & Public Service",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 35000.0,
+      "income_at_peak": 175000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 37666.67,
+      "income_growth_per_year": 0.057067,
+      "average_gross_monthly": 125555.56,
+      "total_growth_percent": 400.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 259355.18,
+            "shape": 1.9243,
+            "scale": 15.5267,
+            "baseline": 38837.11
+          },
+          "r_squared": 0.995
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TBB AAÜT 2025–2026 (RG Eylül 2025); midyathaber.com.tr 2025",
+      "confidence": "medium",
+      "notes": "Asliye maktu 45,000 TRY; A.Ş. zorunlu sözleşmeli avukat 45,000 TRY/ay; kamu avukatı yeni başlayan 57–60K net. Stajyer asgari ücretin %30'u (~7,000 TRY). Very high right-tail variance.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Judge / Prosecutor",
+      "name_tr": "Hakim / Savcı",
+      "sector": "Legal & Public Service",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 92000.0,
+      "income_at_peak": 245000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 245000.0,
+      "income_when_retired": 171500.0,
+      "income_growth_per_year": 0.026111,
+      "average_gross_monthly": 194111.11,
+      "total_growth_percent": 166.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 235000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 245000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 92000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 135000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 165000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 185000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 220000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 230000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 235000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 240000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 245000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 245000.0,
+          "logarithmic_approximation": {
+            "y_max": 255131.89,
+            "c": 159753.27,
+            "k": 0.074609
+          },
+          "logarithmic_r_squared": 0.9903,
+          "parameters": {
+            "y_max": 255131.89,
+            "c": 159753.27,
+            "k": 0.074609
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "suigenerisakademi.com 2026",
+      "confidence": "high",
+      "notes": "Aday net 80,259 TRY; 8/1 derece 118,705 TRY; 1. sınıf 196,027 TRY (Ocak 2026). 2802 sayılı Hâkimler ve Savcılar Kanunu + yargı tazminatı → +30% standart memur üstü.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Police Officer",
+      "name_tr": "Polis Memuru",
+      "sector": "Legal & Public Service",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 55000.0,
+      "income_at_peak": 86000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 86000.0,
+      "income_when_retired": 60200.0,
+      "income_growth_per_year": 0.013638,
+      "average_gross_monthly": 71875.0,
+      "total_growth_percent": 56.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 86000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 84000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 86000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 86000.0,
+          "logarithmic_approximation": {
+            "y_max": 114001.86,
+            "c": 58682.91,
+            "k": 0.023099
+          },
+          "logarithmic_r_squared": 0.9975,
+          "parameters": {
+            "y_max": 114001.86,
+            "c": 58682.91,
+            "k": 0.023099
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "kadimhukuk.com.tr 2025; ayboga.av.tr Ağustos 2025",
+      "confidence": "high",
+      "notes": "8/3 derece polis 56,700 TRY net (Ocak 2025); komiser yardımcısı 61,000 TRY net. Yeni başlayan 45–50K TRY net. Risk + bölge tazminatı +~20%. Yıpranma payı 1 yıla 90 gün ek prim → early effective retirement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Firefighter",
+      "name_tr": "İtfaiyeci",
+      "sector": "Legal & Public Service",
+      "isco_08": "5411",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "income_at_start": 50000.0,
+      "income_at_peak": 70000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 49000.0,
+      "income_growth_per_year": 0.009945,
+      "average_gross_monthly": 60875.0,
+      "total_growth_percent": 40.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 57000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 70000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 70000.0,
+          "logarithmic_approximation": {
+            "y_max": 86992.29,
+            "c": 37095.94,
+            "k": 0.023128
+          },
+          "logarithmic_r_squared": 0.9995,
+          "parameters": {
+            "y_max": 86992.29,
+            "c": 37095.94,
+            "k": 0.023128
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "isinolsa.com 2025; turkinform.com.tr",
+      "confidence": "high",
+      "notes": "Yeni kadrolu 44,000 TRY net; 10+ yıl 55–60K; itfaiye müdürü 52K. Havaalanı (DHMİ) +20–30%. Yıpranma payı applies.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Military Officer",
+      "name_tr": "Subay (Teğmen → Albay)",
+      "sector": "Legal & Public Service",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 73000.0,
+      "income_at_peak": 120000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 84000.0,
+      "income_growth_per_year": 0.015176,
+      "average_gross_monthly": 100125.0,
+      "total_growth_percent": 64.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 73000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 47,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 52,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 120000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 120000.0,
+          "logarithmic_approximation": {
+            "y_max": 133379.81,
+            "c": 62174.99,
+            "k": 0.042701
+          },
+          "logarithmic_r_squared": 0.9672,
+          "parameters": {
+            "y_max": 133379.81,
+            "c": 62174.99,
+            "k": 0.042701
+          }
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "sonmuhur.com / ilerigazetesi 2025",
+      "confidence": "high",
+      "notes": "Teğmen 64,252 TRY net; Yüzbaşı 68,937; Albay 91,805; Tuğgeneral 115,565. Operasyon tazminatı, OYAK ek emeklilik, lojman dahil değil — toplam paket ~30–40% yüksek.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Electrician",
+      "name_tr": "Elektrikçi / Elektrik Ustası",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 28000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.02532,
+      "average_gross_monthly": 44333.33,
+      "total_growth_percent": 96.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 38843.45,
+            "alpha": 0.6029,
+            "beta": 0.1548,
+            "baseline": 26897.07,
+            "span": 42
+          },
+          "r_squared": 0.925
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; Insaatmedya 2025",
+      "confidence": "medium",
+      "notes": "Elektrik Ustası ortalama 40,000 TRY net (26,700–58,800); 5–9 yıl 41,700; 10+ 44,400. Günlük yevmiye 3,000 TRY. ~30% kayıt dışı.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Plumber",
+      "name_tr": "Tesisatçı",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 28000.0,
+      "income_at_peak": 58000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 44000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.027339,
+      "average_gross_monthly": 46222.22,
+      "total_growth_percent": 107.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 44000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 42571.81,
+            "alpha": 0.572,
+            "beta": 0.1467,
+            "baseline": 26459.24,
+            "span": 42
+          },
+          "r_squared": 0.9107
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; insaatmedya",
+      "confidence": "medium",
+      "notes": "Tesisatçı 39,200 TRY net; Mekanik Tesisat Teknikeri 42,500. Su tesisatçısı günlük 3,000 TRY. Many also self-employed (kendi işyeri).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Carpenter",
+      "name_tr": "Marangoz",
+      "sector": "Construction & Trades",
+      "isco_08": "7522",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 60,
+      "career_span_years": 43,
+      "income_at_start": 27000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 41000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.025736,
+      "average_gross_monthly": 43777.78,
+      "total_growth_percent": 103.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 112115.32,
+            "alpha": 1.6893,
+            "beta": 0.8639,
+            "baseline": 32810.87,
+            "span": 43
+          },
+          "r_squared": 0.8498
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "maaslar.net / secretcv.com 2025",
+      "confidence": "medium",
+      "notes": "Marangoz/mobilyacı 30–45K TRY net; usta başı 50K+. Often combined employee + side-self-employed work.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Bricklayer / Mason",
+      "name_tr": "Duvar Ustası / Sıvacı",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 58,
+      "career_span_years": 41,
+      "income_at_start": 28000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 40000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.040919,
+      "average_gross_monthly": 48777.78,
+      "total_growth_percent": 132.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 40000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 188101.97,
+            "alpha": 1.5064,
+            "beta": 1.1562,
+            "baseline": 33866.1,
+            "span": 41
+          },
+          "r_squared": 0.9171
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "insaatmedya.com 2025",
+      "confidence": "medium",
+      "notes": "Duvarcı/sıvacı/kalıpçı günlük yevmiye 3,500 TRY → ~85K tam zamanlı; mevsimsel ortalama 50–65K. Sharper decline due to physical demands. ~30% kayıt dışı.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Painter",
+      "name_tr": "Boyacı",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 58,
+      "career_span_years": 41,
+      "income_at_start": 27000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 38000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.022251,
+      "average_gross_monthly": 41111.11,
+      "total_growth_percent": 85.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 38000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 33749.59,
+            "alpha": 0.6017,
+            "beta": 0.1922,
+            "baseline": 26484.92,
+            "span": 41
+          },
+          "r_squared": 0.9082
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "insaatmedya.com 2025",
+      "confidence": "medium",
+      "notes": "Alçı/boya ustası günlük 3,500 TRY; ortalama 35–50K. Seasonal / informal component.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "HVAC Technician",
+      "name_tr": "Klima / Kombi Teknikeri",
+      "sector": "Construction & Trades",
+      "isco_08": "7127",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 30000.0,
+      "income_at_peak": 62000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 52000.0,
+      "income_when_retired": 22750.0,
+      "income_growth_per_year": 0.028314,
+      "average_gross_monthly": 50555.56,
+      "total_growth_percent": 106.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 52000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 59610.83,
+            "c": 31558.14,
+            "k": 0.103136
+          },
+          "r_squared": 0.8945
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Mekanik Tesisat Teknikeri 42,500 TRY net; sektör ilanları 30–55K. F-gas sertifikaları +10–15%.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Welder",
+      "name_tr": "Kaynakçı",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 35000.0,
+      "income_at_peak": 80000.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 48000.0,
+      "income_when_retired": 27400.0,
+      "income_growth_per_year": 0.0422,
+      "average_gross_monthly": 60888.89,
+      "total_growth_percent": 128.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 48000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 175127.87,
+            "alpha": 1.1785,
+            "beta": 1.0339,
+            "baseline": 41435.37,
+            "span": 40
+          },
+          "r_squared": 0.9441
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2026; Yenibiriş 2025; İnsaatmedya",
+      "confidence": "medium",
+      "notes": "Kaynakçı ortalama 63,300 TRY net; 39,042–118,761 TRY (ortalama 48,851). Günlük 3,750 TRY (en yüksek branş). Su altı kaynakçısı 10,000+ USD/ay — extreme outlier.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Factory Worker",
+      "name_tr": "Fabrika İşçisi / Üretim Elemanı",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 26500.0,
+      "income_at_peak": 38500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 38000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.012122,
+      "average_gross_monthly": 35000.0,
+      "total_growth_percent": 45.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 26500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 38000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 29123.31,
+            "b": 281.3311
+          },
+          "r_squared": 0.824
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; MESS toplu sözleşmeli",
+      "confidence": "medium",
+      "notes": "Üretim Elemanı ortalama 27,800 TRY net (24,800–39,800); Montaj 33,000; Vasıfsız 23,900. MESS toplu sözleşmeli metal işletmelerinde vasıflı 35–50K brüt.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Machine Operator",
+      "name_tr": "Makine Operatörü",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "8211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 28000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 47000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.022551,
+      "average_gross_monthly": 43444.44,
+      "total_growth_percent": 78.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 47000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 49823.95,
+            "c": 22573.93,
+            "k": 0.105517
+          },
+          "r_squared": 0.9704
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "maasatlasi.com 2025",
+      "confidence": "medium",
+      "notes": "Forklift 40–50K TRY net; CNC operatörü 35–55K; tekstil ring operatörü 28–38K.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Quality Controller",
+      "name_tr": "Kalite Kontrolcü",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "3115",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 35000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 62000.0,
+      "income_when_retired": 23217.5,
+      "income_growth_per_year": 0.026129,
+      "average_gross_monthly": 55777.78,
+      "total_growth_percent": 85.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 62000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 66176.09,
+            "c": 32414.61,
+            "k": 0.089614
+          },
+          "r_squared": 0.9718
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Kalite Kontrol Elemanı ortalama 35,000 TRY net; uzman/şef 50–65K.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Textile Worker",
+      "name_tr": "Tekstil İşçisi",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "7531",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 17,
+      "age_of_retirement": 55,
+      "career_span_years": 38,
+      "income_at_start": 26500.0,
+      "income_at_peak": 34500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 33000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.009466,
+      "average_gross_monthly": 31812.5,
+      "total_growth_percent": 30.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 26500.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 28500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 34500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 33000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 28460.15,
+            "b": 178.792
+          },
+          "r_squared": 0.6964
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TÜİK İmalat Ücretleri; DİSK-AR 2025",
+      "confidence": "medium",
+      "notes": "Tekstil işçilerinin %75'i asgari ücret civarı. ~30% informality. Dominantly female workforce. Early effective retirement common.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Truck Driver (Domestic)",
+      "name_tr": "Kamyon Şoförü (Yurtiçi)",
+      "sector": "Transportation & Logistics",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 58,
+      "career_span_years": 37,
+      "income_at_start": 30000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 48000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.041534,
+      "average_gross_monthly": 51000.0,
+      "total_growth_percent": 116.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 48000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 149577.33,
+            "alpha": 1.7919,
+            "beta": 0.8741,
+            "baseline": 37570.24,
+            "span": 37
+          },
+          "r_squared": 0.8368
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2026; gazetebirlik.com 2025; maasatlasi.com",
+      "confidence": "medium",
+      "notes": "Kamyon Şoförü ortalama 45,000 TRY net (2025: 32,200); yurtiçi tır 60–100K TRY; uluslararası 3,500–4,500 EUR (~125–160K TRY) — excluded as separate.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Bus Driver",
+      "name_tr": "Otobüs Şoförü",
+      "sector": "Transportation & Logistics",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 35000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 60000.0,
+      "income_when_retired": 26030.0,
+      "income_growth_per_year": 0.033692,
+      "average_gross_monthly": 60888.89,
+      "total_growth_percent": 114.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 60000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 70206.83,
+            "c": 37335.35,
+            "k": 0.137026
+          },
+          "r_squared": 0.8609
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2026; belediye TİS",
+      "confidence": "medium",
+      "notes": "Ortalama 54,000 TRY net (33,400–94,100); 2025 ort. 39,700 TRY. Belediye sendikalı şoför 40–50K net (TİS).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Taxi Driver",
+      "name_tr": "Taksi Şoförü",
+      "sector": "Transportation & Logistics",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 35000.0,
+      "income_at_peak": 60000.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 45000.0,
+      "income_when_retired": 15433.33,
+      "income_growth_per_year": 0.034261,
+      "average_gross_monthly": 51444.44,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 45000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 87048.12,
+            "alpha": 1.0831,
+            "beta": 0.9828,
+            "baseline": 39734.2,
+            "span": 43
+          },
+          "r_squared": 0.8922
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2026",
+      "confidence": "lower",
+      "notes": "Ortalama 66,200 TRY (2025: 48,700). Plaka sahibi olmayanlar günlük 1,500 TRY kira öder; net düşük. Informal-sector substantial; reported figures likely understate by 20-40%.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Warehouse Worker",
+      "name_tr": "Depo İşçisi",
+      "sector": "Transportation & Logistics",
+      "isco_08": "9333",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 27000.0,
+      "income_at_peak": 39500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 38000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.012349,
+      "average_gross_monthly": 35611.11,
+      "total_growth_percent": 46.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 30500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 33500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 38000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 30335.33,
+            "b": 263.789
+          },
+          "r_squared": 0.7518
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; maasatlasi.com",
+      "confidence": "medium",
+      "notes": "Ortalama 32,500 TRY net (26,100–44,400); Trendyol/Hepsiburada başlangıç 27–29K; Ekol/Borusan/Ceva 30–40K. Asgari-ücret anchored.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Retail Salesperson / Cashier",
+      "name_tr": "Satış Elemanı / Kasiyer",
+      "sector": "Services & Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 26500.0,
+      "income_at_peak": 38000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 37500.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.011695,
+      "average_gross_monthly": 34555.56,
+      "total_growth_percent": 43.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 26500.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 29500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 32500.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 36500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 29369.7,
+            "b": 259.2926
+          },
+          "r_squared": 0.8026
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Kasiyer ortalama 30,100 TRY net (24,100–44,400); Migros/Şok/A101 kasiyer 28,500–33,000; mağaza müdürü 50–60K — separate role. Largely minimum-wage anchored.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Hairdresser / Barber",
+      "name_tr": "Kuaför / Berber",
+      "sector": "Services & Retail",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 17,
+      "age_of_retirement": 60,
+      "career_span_years": 43,
+      "income_at_start": 24000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 15933.33,
+      "income_growth_per_year": 0.041533,
+      "average_gross_monthly": 53111.11,
+      "total_growth_percent": 212.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 371280.72,
+            "alpha": 2.3222,
+            "beta": 1.1455,
+            "baseline": 34623.51,
+            "span": 43
+          },
+          "r_squared": 0.8461
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "secretcv.com / maaslar.net 2025",
+      "confidence": "lower",
+      "notes": "Kuaför kalfa 26–35K net; salon sahibi 50–120K (yüksek varyans). 4/b Bağ-Kur. Bahşiş kayıt dışı; actuals 20-40% higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Hotel Receptionist",
+      "name_tr": "Otel Resepsiyonisti",
+      "sector": "Services & Retail",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 28000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.02853,
+      "average_gross_monthly": 46555.56,
+      "total_growth_percent": 96.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 54425.47,
+            "c": 27536.66,
+            "k": 0.105738
+          },
+          "r_squared": 0.9474
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "gazetebirlik.com 2025; eleman.net 2026",
+      "confidence": "medium",
+      "notes": "Ortalama 28,200 TRY net (5* zincir 48,900); resepsiyon şefi 43,400. eleman.net 2026: 39,600 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Waiter",
+      "name_tr": "Garson",
+      "sector": "Services & Retail",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 27000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 38,
+      "income_at_retirement": 36000.0,
+      "income_when_retired": 22000.0,
+      "income_growth_per_year": 0.031289,
+      "average_gross_monthly": 40333.33,
+      "total_growth_percent": 85.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 36000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 106511.13,
+            "alpha": 1.5907,
+            "beta": 0.9687,
+            "baseline": 30978.92,
+            "span": 40
+          },
+          "r_squared": 0.903
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Garson ortalama 35,200 TRY net; Şef Garson 36,100 (5–9 yıl). Bahşiş geliri eklenirse +30–60% (kayıt dışı) — excluded from base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Chef / Cook",
+      "name_tr": "Aşçı",
+      "sector": "Services & Retail",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 30000.0,
+      "income_at_peak": 75000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 26450.0,
+      "income_growth_per_year": 0.03587,
+      "average_gross_monthly": 58777.78,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 74783.32,
+            "c": 47437.68,
+            "k": 0.080942
+          },
+          "r_squared": 0.9274
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "bakicibul.net 2025",
+      "confidence": "medium",
+      "notes": "Aşçı 25–55K TRY net deneyime göre; 5* otel/lüks restoran şef aşçı 70–100K+ TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Journalist",
+      "name_tr": "Gazeteci",
+      "sector": "Creative & Media",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 28000.0,
+      "income_at_peak": 80000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 78000.0,
+      "income_when_retired": 25697.5,
+      "income_growth_per_year": 0.038205,
+      "average_gross_monthly": 60111.11,
+      "total_growth_percent": 185.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 78000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 25287.19,
+            "b": 6046.412,
+            "c": 0.631
+          },
+          "r_squared": 0.9516
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; gazetebirlik.com 2025",
+      "confidence": "medium",
+      "notes": "Muhabir ortalama 35,400 TRY net (25,600–53,700); ulusal TV kıdemli 90K+. Yerel/dijital muhabir 22–25K (asgari ücret düzeyinde). Basın kartlı yıpranma payı uygulanır.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Graphic Designer",
+      "name_tr": "Grafik Tasarımcı",
+      "sector": "Creative & Media",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 30000.0,
+      "income_at_peak": 73000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 25412.5,
+      "income_growth_per_year": 0.032269,
+      "average_gross_monthly": 59444.44,
+      "total_growth_percent": 143.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 75211.88,
+            "c": 47022.85,
+            "k": 0.08848
+          },
+          "r_squared": 0.9788
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kariyer.net 2025; eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Ortalama maaş beklentisi 35,500 TRY (31,900–62,700 sık aralık; max 90,000); Grafik Tasarımcı 54,900 TRY; Grafiker 36,200 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Architect",
+      "name_tr": "Mimar",
+      "sector": "Creative & Media",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 45000.0,
+      "income_at_peak": 175000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 170000.0,
+      "income_when_retired": 50181.25,
+      "income_growth_per_year": 0.039566,
+      "average_gross_monthly": 120555.56,
+      "total_growth_percent": 288.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 170000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 39548.37,
+            "b": 12887.8813,
+            "c": 0.6661
+          },
+          "r_squared": 0.9749
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "akademikpersonel.org 2025; mimargulkeskin.com",
+      "confidence": "medium",
+      "notes": "Özel sektör yeni mezun 30–35K TRY net; baş mimar 60–100K. Devlette 8/1 net 58,919 TRY. Serbest çalışan 150–200K iyi portföylü. TMMOB Mimarlar Odası tavsiye 2024 brüt 30,490 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "HR Manager",
+      "name_tr": "İK Müdürü",
+      "sector": "Management",
+      "isco_08": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 62,
+      "career_span_years": 36,
+      "income_at_start": 50000.0,
+      "income_at_peak": 150000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 148000.0,
+      "income_when_retired": 46485.0,
+      "income_growth_per_year": 0.03861,
+      "average_gross_monthly": 114777.78,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 148000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 45094.84,
+            "b": 12054.2656,
+            "c": 0.6262
+          },
+          "r_squared": 0.9558
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kariyer.net 2025; eleman.net 2026",
+      "confidence": "medium",
+      "notes": "İK Uzmanı ortalama 40,000 TRY beklenti; İK Müdürü 89,600 TRY net; eleman.net 2026: 79,900 TRY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Project Manager",
+      "name_tr": "Proje Yöneticisi",
+      "sector": "Management",
+      "isco_08": "1219",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 62,
+      "career_span_years": 34,
+      "income_at_start": 70000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 180000.0,
+      "income_when_retired": 53071.88,
+      "income_growth_per_year": 0.029954,
+      "average_gross_monthly": 138750.0,
+      "total_growth_percent": 157.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 180000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 66173.37,
+            "b": 14035.6964,
+            "c": 0.6102
+          },
+          "r_squared": 0.9815
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kariyer.net 2025; eleman.net 2025",
+      "confidence": "medium",
+      "notes": "Ortalama 72,600 TRY beklenti (65,400–90,000 sık aralık; max 275,000); Yazılım Proje Yöneticisi 74,800 TRY net; İnşaat Proje Müdürü 112,100 TRY net.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "SME General Manager (CEO)",
+      "name_tr": "KOBİ Genel Müdür",
+      "sector": "Management",
+      "isco_08": "1120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "income_at_start": 130000.0,
+      "income_at_peak": 300000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 300000.0,
+      "income_when_retired": 81964.28,
+      "income_growth_per_year": 0.034016,
+      "average_gross_monthly": 242857.14,
+      "total_growth_percent": 130.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 300000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 123975.15,
+            "b": 30667.9533,
+            "c": 0.5385
+          },
+          "r_squared": 0.9662
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Robert Half Türkiye 2025; Yenibiriş benchmark",
+      "confidence": "medium",
+      "notes": "Mid-size GM 200–400K TRY/ay; KOBİ orta ölçek 130–200K. Çok geniş varyans; hisse / kâr-payı ek olabilir.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Independent Consultant",
+      "name_tr": "Bağımsız Danışman",
+      "sector": "Self-Employed Professional",
+      "isco_08": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 65,
+      "career_span_years": 33,
+      "income_at_start": 70000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 170000.0,
+      "income_when_retired": 45562.5,
+      "income_growth_per_year": 0.04437,
+      "average_gross_monthly": 151875.0,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 185000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 170000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 299423.41,
+            "shape": 1.3442,
+            "scale": 15.9511,
+            "baseline": 70720.62
+          },
+          "r_squared": 0.9975
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TÜRMOB 2025 SGK danışmanlığı tarife",
+      "confidence": "lower",
+      "notes": "SGK danışmanlığı alt sınır 6,390 TRY/saat; günlük 6,000–15,000 TRY tipik. Freelance model often combined with prior corporate career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Real Estate Agent",
+      "name_tr": "Emlak Danışmanı / Emlakçı",
+      "sector": "Self-Employed Professional",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 30000.0,
+      "income_at_peak": 105000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 23833.33,
+      "income_growth_per_year": 0.051387,
+      "average_gross_monthly": 79444.44,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 127786.66,
+            "shape": 2.0476,
+            "scale": 11.4626,
+            "baseline": 31334.91
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "eleman.net 2025; maaslari.com 2025",
+      "confidence": "lower",
+      "notes": "Emlak Danışmanı ortalama 49,300 TRY net (28,700–78,000); tam zamanlı 35–120K TRY/ay komisyon bazlı. Komisyon yasal üst sınır: satışta %2+%2 (toplam %4 + KDV).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Notary Public",
+      "name_tr": "Noter",
+      "sector": "Self-Employed Professional",
+      "isco_08": "2619",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 40,
+      "age_of_retirement": 70,
+      "career_span_years": 30,
+      "income_at_start": 200000.0,
+      "income_at_peak": 380000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 320000.0,
+      "income_when_retired": 80000.0,
+      "income_growth_per_year": 0.043719,
+      "average_gross_monthly": 324285.71,
+      "total_growth_percent": 90.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 320000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 398273.19,
+            "shape": 1.7414,
+            "scale": 9.4868,
+            "baseline": 200289.51
+          },
+          "r_squared": 0.9968
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "boenstitu.com 2025–2026",
+      "confidence": "medium",
+      "notes": "1. sınıf büyükşehir 350–400K; küçük ilçe 150–200K. 70 yaş haddi. Atama yaşı genellikle 35–45 (avukat / hakim emeklisi geçiş). Step-function appointment-based + gamma overlay.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Farmer",
+      "name_tr": "Çiftçi",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 18000.0,
+      "income_at_peak": 35000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 14469.0,
+      "income_growth_per_year": 0.033808,
+      "average_gross_monthly": 27500.0,
+      "total_growth_percent": 94.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 139285.27,
+            "alpha": 1.5948,
+            "beta": 1.5089,
+            "baseline": 19019.85,
+            "span": 45
+          },
+          "r_squared": 0.99
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "TÜİK Gelir Dağılımı İstatistikleri 2025",
+      "confidence": "lower",
+      "notes": "Küçük-orta aile işletmesi. Tarım sektörü yıllık ortalama esas iş geliri 237,461 TRY ≈ 19,788 TRY/ay (below minimum wage). DGD/mazot/gübre destekleri hariç. Kayıt dışı yüksek (~80% sektör genelinde) — actuals likely 30-60% higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Tour Guide",
+      "name_tr": "Tur Rehberi (TUREB lisanslı)",
+      "sector": "Tourism",
+      "isco_08": "5113",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 45000.0,
+      "income_at_peak": 90000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 20500.0,
+      "income_growth_per_year": 0.033558,
+      "average_gross_monthly": 68333.33,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 330700.4,
+            "alpha": 1.464,
+            "beta": 1.4757,
+            "baseline": 47267.27,
+            "span": 41
+          },
+          "r_squared": 0.992
+        },
+        "currency": "TRY",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Kültür ve Turizm Bakanlığı Olur 23.12.2024 (TUREB 2025 taban ücretleri)",
+      "confidence": "medium",
+      "notes": "Yabancı dil günlük tur 4,435 TRY; aylık taban 44,322 TRY net. Türkçe turlarda %70 (aylık 32,000 TRY net). Mevsimsel (Nisan–Ekim) gelirin %80'i; düşük sezon ciddi düşüş.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}
