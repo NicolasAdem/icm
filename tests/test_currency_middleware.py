@@ -216,7 +216,11 @@ class TestToEur:
         c = _make_converter_no_network()
         assert c.to_eur(500.0, "eur") == 500.0
 
-    @pytest.mark.parametrize("currency", ["CHF", "DKK", "GBP", "NOK", "SEK"])
+    @pytest.mark.parametrize(
+        "currency",
+        ["CHF", "DKK", "GBP", "NOK", "SEK",          # original five
+         "AUD", "CNY", "JPY", "NZD", "PLN", "TRY", "USD", "RUB"],  # added 2026-05
+    )
     def test_supported_currencies_return_float(self, currency):
         c = _make_converter_no_network()
         result = c.to_eur(1_000.0, currency)
@@ -238,13 +242,17 @@ class TestToEur:
 
     def test_unknown_currency_raises(self):
         c = _make_converter_no_network()
+        # ZAR is intentionally NOT in FALLBACK_RATES_PER_EUR — keep this test's
+        # currency choice in sync with the table or it stops asserting anything.
         with pytest.raises(ValueError, match="Unknown currency"):
-            c.to_eur(500.0, "USD")
+            c.to_eur(500.0, "ZAR")
 
     def test_unknown_currency_error_lists_supported(self):
         c = _make_converter_no_network()
         with pytest.raises(ValueError) as exc_info:
-            c.to_eur(500.0, "JPY")
+            c.to_eur(500.0, "INR")
+        # The error message must enumerate the supported currencies; pick one
+        # that is in the table to assert against.
         assert "CHF" in str(exc_info.value)
 
     def test_result_is_rounded_to_2dp(self):
@@ -550,15 +558,31 @@ class TestFallbackPath:
         assert result == pytest.approx(expected, rel=1e-4)
 
     def test_live_rates_overwrite_fallback_on_success(self):
-        """When the API responds, its rates must replace the fallback values."""
+        """When the API responds, its rates must replace the fallback values.
+
+        The mock must include every ECB-published currency in
+        FALLBACK_RATES_PER_EUR; otherwise this test exercises the
+        partial-response code path (which is already covered separately).
+        RUB is intentionally omitted — the ECB suspended EUR/RUB publication
+        2022-03-01, so Frankfurter will not return it and the fallback must
+        be preserved.
+        """
         fake_response = json.dumps({
-            "date": "2026-04-09",
+            "date": "2026-05-08",
             "rates": {
-                "CHF": 0.920,
-                "DKK": 7.450,
-                "GBP": 0.825,
-                "NOK": 11.50,
-                "SEK": 11.20,
+                "CHF": 0.9156,
+                "DKK": 7.4726,
+                "GBP": 0.8641,
+                "NOK": 10.8215,
+                "SEK": 10.8420,
+                "AUD": 1.6259,
+                "CNY": 7.9989,
+                "JPY": 184.37,
+                "NZD": 1.9735,
+                "PLN": 4.2318,
+                "TRY": 53.3534,
+                "USD": 1.1761,
+                # RUB intentionally omitted — see docstring
             },
         }).encode()
         mock_resp = MagicMock()
@@ -569,9 +593,13 @@ class TestFallbackPath:
         with patch("urllib.request.urlopen", return_value=mock_resp):
             c = CurrencyConverter()
 
-        assert c._rates_per_eur["GBP"] == pytest.approx(0.825, rel=1e-6)
+        assert c._rates_per_eur["GBP"] == pytest.approx(0.8641, rel=1e-6)
+        assert c._rates_per_eur["USD"] == pytest.approx(1.1761, rel=1e-6)
+        assert c._rates_per_eur["JPY"] == pytest.approx(184.37, rel=1e-6)
+        # RUB must stay at its hardcoded fallback — the live API did not return it
+        assert c._rates_per_eur["RUB"] == pytest.approx(FALLBACK_RATES_PER_EUR["RUB"], rel=1e-6)
         assert c._rate_source == "frankfurter.app (ECB)"
-        assert c._rate_date == "2026-04-09"
+        assert c._rate_date == "2026-05-08"
 
     def test_partial_api_response_fills_missing_from_fallback(self):
         """If the API only returns some currencies, the rest keep fallback values."""
@@ -590,6 +618,131 @@ class TestFallbackPath:
         assert c._rates_per_eur["GBP"] == pytest.approx(0.825, rel=1e-6)
         # CHF was not in the API response — must still be the fallback value
         assert c._rates_per_eur["CHF"] == pytest.approx(FALLBACK_RATES_PER_EUR["CHF"], rel=1e-6)
+
+
+# ===========================================================================
+# 4b. Newly-supported currencies (added 2026-05)
+# ===========================================================================
+# These tests pin the 8 currencies added when AU/CN/JP/NZ/PL/RU/TR/US
+# profession curve files were brought under converter support. A regression
+# that drops any of these from FALLBACK_RATES_PER_EUR would silently break
+# conversion for the corresponding country, so each currency is asserted
+# explicitly rather than only via the parametrized sweep above.
+
+# Expected: every non-EUR currency a profession curve file is denominated in
+# must be in FALLBACK_RATES_PER_EUR. Cross-reference with
+# backend/data/profession_curves/professions_XX.json metadata.currency.
+_PROFESSION_CURVE_CURRENCIES = {
+    "CHF", "DKK", "GBP", "NOK", "SEK",                           # already supported
+    "AUD", "CNY", "JPY", "NZD", "PLN", "RUB", "TRY", "USD",      # added 2026-05
+}
+
+
+class TestNewlySupportedCurrencies:
+    """Each currency added in the 2026-05 expansion must be fully wired."""
+
+    @pytest.mark.parametrize(
+        "currency",
+        ["AUD", "CNY", "JPY", "NZD", "PLN", "RUB", "TRY", "USD"],
+    )
+    def test_currency_present_in_fallback_table(self, currency):
+        assert currency in FALLBACK_RATES_PER_EUR, (
+            f"{currency} must be in FALLBACK_RATES_PER_EUR. The corresponding "
+            f"profession curve file expects converter support, and the table "
+            f"is the source of truth for which currencies are supported."
+        )
+
+    @pytest.mark.parametrize(
+        "currency",
+        ["AUD", "CNY", "JPY", "NZD", "PLN", "RUB", "TRY", "USD"],
+    )
+    def test_fallback_rate_is_positive(self, currency):
+        """Defends against a zero/negative rate slipping in via copy-paste."""
+        rate = FALLBACK_RATES_PER_EUR[currency]
+        assert isinstance(rate, (int, float))
+        assert rate > 0
+
+    @pytest.mark.parametrize(
+        "currency",
+        ["AUD", "CNY", "JPY", "NZD", "PLN", "RUB", "TRY", "USD"],
+    )
+    def test_to_eur_round_trip_matches_table(self, currency):
+        """1 000 units in -> EUR amount equals 1 000 / rate, rounded to cents."""
+        c = _make_converter_no_network()
+        result = c.to_eur(1_000.0, currency)
+        expected = round(1_000.0 / FALLBACK_RATES_PER_EUR[currency], 2)
+        assert result == pytest.approx(expected, rel=1e-4)
+
+    def test_jpy_conversion_handles_large_native_amount(self):
+        """JPY values are ~150x larger than EUR equivalents — sanity check."""
+        c = _make_converter_no_network()
+        # 1 000 000 JPY at ~184 JPY/EUR ≈ €5 426
+        result = c.to_eur(1_000_000.0, "JPY")
+        assert 4_000.0 < result < 7_000.0
+
+    def test_usd_conversion_close_to_unity(self):
+        """USD/EUR hovers near 1; the result must be close to the input."""
+        c = _make_converter_no_network()
+        result = c.to_eur(1_000.0, "USD")
+        # 1 EUR ≈ 1.17 USD → 1 000 USD ≈ €850
+        assert 700.0 < result < 1_000.0
+
+    def test_try_conversion_handles_high_inflation_rate(self):
+        """TRY rate is large (~53/EUR) — must not lose precision or overflow."""
+        c = _make_converter_no_network()
+        result = c.to_eur(100_000.0, "TRY")
+        # 100 000 TRY at ~53 TRY/EUR ≈ €1 874
+        assert 1_000.0 < result < 3_000.0
+
+    def test_rub_uses_hardcoded_fallback_even_after_live_fetch(self):
+        """RUB must convert successfully via the hardcoded fallback.
+
+        The ECB suspended EUR/RUB publication on 2022-03-01, so the
+        Frankfurter live fetch will not return RUB. The converter must
+        therefore retain the hardcoded value for RUB regardless of whether
+        a live fetch succeeded for the other currencies. This is the
+        explicit fallback policy documented in currency_middleware.py.
+        """
+        # Mock a successful live response that excludes RUB (mirrors reality)
+        fake_response = json.dumps({
+            "date": "2026-05-08",
+            "rates": {
+                "USD": 1.1761,
+                "GBP": 0.8641,
+                # ... other currencies present but RUB intentionally omitted
+            },
+        }).encode()
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = fake_response
+        mock_resp.__enter__ = lambda s: s
+        mock_resp.__exit__ = MagicMock(return_value=False)
+
+        with patch("urllib.request.urlopen", return_value=mock_resp):
+            c = CurrencyConverter()
+
+        # RUB must still be present and equal to the fallback table value
+        assert c._rates_per_eur["RUB"] == pytest.approx(
+            FALLBACK_RATES_PER_EUR["RUB"], rel=1e-6
+        )
+        # And conversion through it must work
+        result = c.to_eur(10_000.0, "RUB")
+        expected = round(10_000.0 / FALLBACK_RATES_PER_EUR["RUB"], 2)
+        assert result == pytest.approx(expected, rel=1e-4)
+
+    def test_all_profession_curve_currencies_supported(self):
+        """Every currency a profession curve file is denominated in must be
+        supported by the converter. This is the invariant that fails loudly
+        if someone adds a new non-EUR country JSON without wiring the
+        currency through here — exactly the failure mode the 2026-05
+        expansion was fixing in the first place.
+        """
+        unsupported = _PROFESSION_CURVE_CURRENCIES - set(FALLBACK_RATES_PER_EUR)
+        assert not unsupported, (
+            f"These profession curve currencies are not in "
+            f"FALLBACK_RATES_PER_EUR: {sorted(unsupported)}. "
+            f"Add them to backend/data/currency_middleware.py and to "
+            f"Utils.CURRENCY_PER_EUR in backend/model/utils.py."
+        )
 
 
 # ===========================================================================

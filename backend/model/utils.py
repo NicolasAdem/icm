@@ -62,16 +62,30 @@ class Utils:
 
     # Fixed reference FX rates used as a fallback by convert_currency_amount()
     # when the live CurrencyConverter is unavailable.
-    # Rates are expressed as units of local currency per EUR (2026-04 snapshot).
+    # Rates are expressed as units of local currency per EUR (2026-05 snapshot,
+    # ECB euro foreign exchange reference rates dated 2026-05-08; RUB is from
+    # a non-ECB source since the ECB suspended EUR/RUB publication 2022-03-01).
     # convert_currency_amount() prefers live ECB rates from CurrencyConverter;
     # these hardcoded values are only used if the middleware cannot be imported.
+    # Keep this table in sync with FALLBACK_RATES_PER_EUR in
+    # backend/data/currency_middleware.py.
     CURRENCY_PER_EUR: dict[str, float] = {
         "EUR": 1.0,
-        "CHF": 0.934,    # 1 EUR ≈ 0.934 CHF
-        "DKK": 7.461,    # 1 EUR ≈ 7.461 DKK  (quasi-fixed ECB peg)
-        "GBP": 0.838,    # 1 EUR ≈ 0.838 GBP
-        "NOK": 11.62,    # 1 EUR ≈ 11.62 NOK
-        "SEK": 11.38,    # 1 EUR ≈ 11.38 SEK
+        # Original five
+        "CHF": 0.9156,
+        "DKK": 7.4726,
+        "GBP": 0.8641,
+        "NOK": 10.8215,
+        "SEK": 10.8420,
+        # Added 2026-05
+        "AUD": 1.6259,
+        "CNY": 7.9989,
+        "JPY": 184.37,
+        "NZD": 1.9735,
+        "PLN": 4.2318,
+        "TRY": 53.3534,
+        "USD": 1.1761,
+        "RUB": 85.00,    # non-ECB source; approximate
     }
 
     # ------------------------------------------------------------------ #

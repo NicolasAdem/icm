@@ -2,8 +2,17 @@
 ICM Currency Conversion Middleware
 ====================================
 Provides live EUR conversion rates for all non-EUR profession curve files
-(CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK) via the ECB-backed Frankfurter API,
+(CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK, plus AU/AUD, CN/CNY, JP/JPY,
+NZ/NZD, PL/PLN, RU/RUB, TR/TRY, US/USD) via the ECB-backed Frankfurter API,
 with hardcoded fallback rates when the API is unreachable.
+
+RUB note: the ECB suspended publication of the EUR/RUB reference rate on
+1 March 2022 and Frankfurter inherits that suspension, so the live-rate
+fetch will silently leave the RUB entry at its hardcoded fallback value.
+This is intentional — uniform fallback handling, with the rate accepted as
+less reliable than the other currencies. Refresh the RUB entry from a
+non-ECB source (e.g. Russian Central Bank / Wise / exchange-rates.org)
+when updating the fallback snapshot.
 
 Conversion covers every monetary value in a profession entry: top-level income
 summary fields, income_curve anchor points, and fitted_curve parameters that
@@ -59,14 +68,30 @@ from copy import deepcopy
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Hardcoded fallback rates (amount of native currency per 1 EUR)
-# Updated: 2026-04 — refresh these periodically if API is unreliable
+# Snapshot: 2026-05-08 from the ECB euro foreign exchange reference rates
+# (https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf).
+# RUB is not published by the ECB (suspended 2022-03-01) — its value here
+# comes from non-ECB sources (Wise / exchange-rates.org, ~mid-May 2026) and
+# should be treated as approximate. Refresh these periodically if the live
+# API is unreliable or the snapshot drifts more than ~5%.
 # ─────────────────────────────────────────────────────────────────────────────
 FALLBACK_RATES_PER_EUR = {
-    "CHF": 0.934,    # 1 EUR = 0.934 CHF  →  1 CHF = 1.071 EUR
-    "DKK": 7.461,    # 1 EUR = 7.461 DKK  →  1 DKK = 0.134 EUR  (quasi-fixed peg)
-    "GBP": 0.838,    # 1 EUR = 0.838 GBP  →  1 GBP = 1.193 EUR
-    "NOK": 11.62,    # 1 EUR = 11.62 NOK  →  1 NOK = 0.0860 EUR
-    "SEK": 11.38,    # 1 EUR = 11.38 SEK  →  1 SEK = 0.0879 EUR
+    # Original five — ECB-published
+    "CHF": 0.9156,    # 1 EUR = 0.9156 CHF  →  1 CHF ≈ 1.092 EUR
+    "DKK": 7.4726,    # 1 EUR = 7.4726 DKK  →  1 DKK ≈ 0.134 EUR  (quasi-fixed peg)
+    "GBP": 0.8641,    # 1 EUR = 0.8641 GBP  →  1 GBP ≈ 1.157 EUR
+    "NOK": 10.8215,   # 1 EUR = 10.8215 NOK →  1 NOK ≈ 0.0924 EUR
+    "SEK": 10.8420,   # 1 EUR = 10.8420 SEK →  1 SEK ≈ 0.0922 EUR
+    # Added 2026-05 — ECB-published
+    "AUD": 1.6259,    # 1 EUR = 1.6259 AUD  →  1 AUD ≈ 0.615 EUR
+    "CNY": 7.9989,    # 1 EUR = 7.9989 CNY  →  1 CNY ≈ 0.125 EUR
+    "JPY": 184.37,    # 1 EUR = 184.37 JPY  →  1 JPY ≈ 0.00542 EUR
+    "NZD": 1.9735,    # 1 EUR = 1.9735 NZD  →  1 NZD ≈ 0.507 EUR
+    "PLN": 4.2318,    # 1 EUR = 4.2318 PLN  →  1 PLN ≈ 0.236 EUR
+    "TRY": 53.3534,   # 1 EUR = 53.3534 TRY →  1 TRY ≈ 0.0187 EUR
+    "USD": 1.1761,    # 1 EUR = 1.1761 USD  →  1 USD ≈ 0.850 EUR
+    # Added 2026-05 — NOT ECB-published (suspended 2022-03-01); approximate
+    "RUB": 85.00,     # 1 EUR ≈ 85 RUB     →  1 RUB ≈ 0.0118 EUR  (non-ECB source)
 }
 
 # Income fields that contain monetary values and should be converted
@@ -259,10 +284,10 @@ class CurrencyConverter:
             self._last_fetch = time.time()
             print(f"[CurrencyConverter] Live rates fetched: {self._rate_date} via {self._rate_source}")
         except Exception as exc:
-            self._rate_source = "fallback (hardcoded 2026-04)"
+            self._rate_source = "fallback (hardcoded 2026-05)"
             self._last_fetch = time.time()
             print(f"[CurrencyConverter] WARNING: Live rate fetch failed ({exc}). "
-                  f"Using hardcoded fallback rates from 2026-04.")
+                  f"Using hardcoded fallback rates from 2026-05.")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

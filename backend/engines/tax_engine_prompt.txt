@@ -1,0 +1,34 @@
+You are building a tax engine module for the Intertemporal Capital Model (ICM), a Python/Flask lifetime financial simulator. The README.md describes the full project. Your task is to implement a production-ready tax engine for [COUNTRY NAME] covering tax year 2025.
+Interface contract (mandatory — do not deviate)
+The engine must expose exactly two public functions matching the interface used by every existing engine in the codebase:
+pythondef compute_net_monthly(
+    gross_monthly: float,
+    income_type: str,       # "EmployeeSalary" | "CivilServant" | "SelfEmployedIncome"
+    fraction: float = 1.0, # part-time fraction, 0 < fraction ≤ 1
+) -> float:
+    """Return the net monthly take-home amount after all taxes and social contributions."""
+
+def get_employer_social_contribution_rate(income_type: str) -> float:
+    """Return the employer social contribution rate as a decimal (e.g. 0.27 for 27%)."""
+Study tax_engine_be.py carefully — it is the reference implementation. Your engine must follow the same structure: constants block at the top with full source citations, helper functions for bracket calculations and social contributions, the two public functions, and no side effects or global state.
+What to implement for [COUNTRY NAME] 2025
+Research and implement accurately:
+
+Personal income tax — the full 2025 bracket schedule (rates, thresholds, and any applicable surcharges) for all three income types. Note any differences in how CivilServant income is taxed versus EmployeeSalary.
+Employee social contributions — the employee-side rates and any monthly/annual ceilings for pension, health, unemployment, and any other mandatory contributions. Apply separately per income type where the rules differ.
+Employer social contributions — the employer-side rate for each income type, returned by get_employer_social_contribution_rate().
+Self-employed social contributions — the mandatory social security contributions for SelfEmployedIncome, which typically differ structurally from employee contributions (often a flat rate on net professional income, not a salary).
+Standard deductions and allowances — apply any deductions that are automatic and universal (e.g. a standard professional expense deduction, basic personal allowance, employment bonus). Do not implement opt-in or means-tested credits that require personal data the ICM does not have.
+All monetary thresholds in EUR monthly — the ICM works in monthly gross amounts. Convert any annual figures by dividing by 12.
+
+Constants block requirements
+Every threshold, rate, and ceiling must be a named constant with an inline comment citing the specific legal source (statute name, article number, or official publication and date). No magic numbers anywhere in the logic.
+Deliverables
+Produce two files:
+
+backend/engines/tax/tax_engine_[cc].py — the engine itself, where [cc] is the ISO 3166-1 alpha-2 code in lowercase.
+tests/tax/test_tax_engine_[cc].py — a pytest test file following the structure of test_tax_engine_be.py. Include at minimum: one test per income type at a low, mid, and high gross salary; a test that net ≤ gross always holds; a test that the function is monotonically non-decreasing (higher gross → higher net); and one boundary test at each social contribution ceiling if applicable.
+One line addition to tax_engine_registry.py — add the new country code to the registry exactly as the existing entries are registered. Show the full updated _ENGINE_MAP dict.
+
+Accuracy standard
+Every figure must be sourced from the [COUNTRY NAME] tax authority's official 2025 publications or legislation in force as of 1 January 2025. Where a figure is uncertain or where you found conflicting sources, flag it with a # TODO: verify comment and state the conflict. Do not guess — a flagged uncertainty is better than a confident wrong number.
