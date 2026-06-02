@@ -1,0 +1,5035 @@
+{
+  "$schema": "icm_professions_bd/v2.0",
+  "metadata": {
+    "title": "ICM Bangladesh Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 59 Bangladeshi professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "BDT",
+    "country": "BD",
+    "country_name": "Bangladesh",
+    "generated_date": "2026-06-01",
+    "generator": "convert_profession_income_bd.py",
+    "total_professions": 59,
+    "income_type": "gross_monthly",
+    "income_definition": "Gross monthly salary in nominal BDT before personal income tax. For formal employees and civil servants: basic pay plus regular allowances (house rent, medical), excluding the separately-paid two annual festival (Eid) bonuses. For self-employed and informal workers: gross monthly business/labour income before income tax and business expenses. Production/overtime bonuses, tips and rations are excluded from the headline curve to preserve comparability with the Belgian gross-monthly convention.",
+    "occupation_taxonomy": "ISCO-08 (the field isco_08). Bangladesh's national classification is BSCO-2020, which is derived from ISCO-08; ISCO-08 codes are used here for model compatibility with the Belgian and Australian datasets.",
+    "data_sources": [
+      "Bangladesh National Pay Scale 2015 (8th Pay Scale), 20 grades, 5% annual increment",
+      "RMG minimum wage gazette (effective December 2023, Tk 12,500/month, basic Tk 6,700)",
+      "Minimum Wage Board transport sector gazette (driver scales)",
+      "BBS Labour Force Survey 2022 and 2024 (informality, average earnings)",
+      "BBS Quarterly Wage Rate Report Jul-Sep 2024 (agricultural daily wages)",
+      "Bangladesh Bank circulars (private bank entry floor Tk 39,000; support-staff floor Tk 24,000)",
+      "ILO / BILS surveys (informal employment, rickshaw pullers)",
+      "The Business Standard, BSS, Dhaka Tribune reporting (wage levels, RMG revision)",
+      "Payoneer Freelancer Income Report 2025; Oxford Internet Institute (freelancers)",
+      "Hays / industry salary surveys and crowd-sourced aggregators (triangulation only)",
+      "IMF / Statista / Trading Economics (CPI inflation), Bangladesh Bank (FX reference)"
+    ],
+    "cleaned_date": "2026-06-01",
+    "cleaned_by": "convert_profession_income_bd.py (integrated cleaning)",
+    "cleaning_notes": "age_of_start set to the first data anchor and age_of_retirement to the last data anchor (no fabricated terminal points); document-stated entry/retirement ages recorded in notes where they differ. Dual employment-type labels collapsed to a single canonical enum (alternative noted). Archetype labels corrected to the form that can represent the documented anchor shape for doctor, specialist and chartered accountant (peak-and-decline -> gamma_lognormal) and architect (monotone plateau -> concave_growth). career_span_years, total_growth_percent, income_growth_per_year and average_gross_monthly recomputed from the final anchors. fitted_curve parameters obtained by least-squares; r_squared reported as-is. Several informal/triangulated curves have r_squared below 0.95 because the source-assigned archetype form cannot capture their late-career decline; the anchor_points remain authoritative for those professions."
+  },
+  "bangladesh_parameters": {
+    "informal_sector": {
+      "share_of_workforce": 0.849,
+      "share_women": 0.966,
+      "share_youth_15_27": 0.927,
+      "note": "Per ILO citing BBS LFS 2022, ~60 million people (84.9% of the working population) are in informal employment with no pension, festival bonus, increment structure, or job security. Most informal/manual income curves are flat or hump-shaped, not the rising white-collar curves of developed economies."
+    },
+    "wage_indexation": {
+      "mechanism": "National Pay Scale 2015: automatic 5% annual increment (Grades 6-20; lower for top grades) applied on 1 July each fiscal year until the grade ceiling, then promotion. RMG minimum wage: 5% annual increment on the Dec-2023 base. No automatic indexation in the informal sector.",
+      "nps_annual_increment": 0.05,
+      "rmg_annual_increment": 0.05,
+      "cpi_inflation_2023": 0.0988,
+      "cpi_inflation_2025": 0.1005,
+      "cpi_inflation_2026_feb": 0.0913,
+      "note": "All figures are nominal 2025-2026 BDT. CPI inflation of ~9-10% exceeds the 5% NPS and RMG increments, so real lifetime curves are materially flatter than nominal. For forward projection, layer CPI/wage indexation on top rather than baking it into the curve."
+    },
+    "retirement": {
+      "public_sector_mandatory_age": 59,
+      "public_sector_mandatory_age_freedom_fighter": 60,
+      "public_university_teacher_age": 65,
+      "supreme_court_judge_age": 67,
+      "private_formal_typical_age": 60,
+      "self_employed_informal": "No mandatory retirement; work continues into the 60s, with physical-labour roles (rickshaw, construction, agriculture) effectively ending around 55-60.",
+      "government_entry_age_cap": 30,
+      "pending_reform_2026": "A 9th Pay Scale and a proposal to raise government entry to 35 and retirement to 65 were under discussion in 2025-2026 but not enacted as of this dataset.",
+      "note": "Profession-specific retirement ages reflect effective/typical retirement (set to the last data anchor), not a single statutory age."
+    },
+    "retirement_income_model": {
+      "description": "Stylised monthly retirement income (income_when_retired) by employment type, reflecting Bangladesh's fragmented system. income_when_retired = income_at_retirement * replacement_rate * min(career_span_years, cap_years) / cap_years.",
+      "civil_servant": {
+        "replacement_rate": 0.55,
+        "cap_years": 25,
+        "basis": "Government defined-benefit pension: up to 90% of last basic pay after 25 years of service; basic is ~60-65% of gross, so ~55% of gross-equivalent monthly pension."
+      },
+      "employee_salary": {
+        "replacement_rate": 0.15,
+        "cap_years": 30,
+        "basis": "No universal contributory state pension for private workers. Approximates the annuitised value of end-of-service gratuity (Labour Act 2006), provident fund where it exists, and the nascent (2023) Universal Pension Scheme. Informal employees receive far less in practice."
+      },
+      "self_employed_income": {
+        "replacement_rate": 0.1,
+        "cap_years": 30,
+        "basis": "Effectively no formal pension coverage; relies on personal savings, assets and family support."
+      },
+      "old_age_allowance_monthly": 600,
+      "note": "The means-tested Old Age Allowance (Boyoshko Bhata, ~Tk 600/month in 2024) exists for the poor elderly but is negligible and is not added to income_when_retired."
+    },
+    "minimum_wage": {
+      "rmg_minimum_monthly": 12500,
+      "rmg_basic_component": 6700,
+      "rmg_effective_from": "2023-12",
+      "rmg_previous_minimum": 8000,
+      "agriculture_domestic": "No statutory minimum wage.",
+      "agricultural_daily_wage_male_no_food_2024": 583,
+      "agricultural_daily_wage_female_no_food_2024": 425,
+      "note": "RMG minimum rose 56.25% (Tk 8,000 -> Tk 12,500) effective December 2023, with 5%/yr increment."
+    },
+    "national_wage_levels": {
+      "lfs_2024_salaried_average_monthly": 15554,
+      "lfs_2024_salaried_average_male": 16106,
+      "lfs_2024_salaried_average_female": 12681,
+      "aggregator_average_monthly": 26100,
+      "aggregator_median_monthly": 24100,
+      "note": "LFS captures lower-paid salaried workers economy-wide; aggregators skew urban/formal. The true central tendency lies between the two."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_civil_servant": 13.5,
+      "gross_annual_from_monthly_employee_formal": 13.2,
+      "gross_annual_from_monthly_employee_informal": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "salary_payments_per_year": 12,
+      "note": "Two festival (Eid) bonuses per year, each capped at one month's basic (Labour Act 2006 / Labour Rules 2015 Rule 111), plus a 20%-of-basic Pohela Boishakh allowance for government staff. Formal annual income is therefore ~13-14x monthly gross; informal workers (no bonus) ~12x. Bonuses are paid separately and are NOT baked into the monthly curve."
+    },
+    "regional_wage_multipliers": {
+      "dhaka": 1.03,
+      "chittagong": 0.99,
+      "rajshahi": 0.98,
+      "rural": 0.75,
+      "note": "Approximate, relative to the urban average. Reported monthly averages: Dhaka ~Tk 29,700, Chittagong ~Tk 28,700, Rajshahi ~Tk 28,400; rural wages are markedly lower. House-rent and informal earnings run 20-50% higher in Dhaka/Chittagong than in district towns."
+    },
+    "migrant_remittance_context": {
+      "typical_monthly_abroad_bdt": [
+        30000,
+        60000
+      ],
+      "note": "Overseas migrant workers (Gulf/Malaysia construction, domestic, semi-skilled) are a major economic flow rather than a domestic income curve and are excluded from the profession list. For lifecycle modelling they can be treated as an EMPLOYEESALARY/SELFEMPLOYEDINCOME hybrid with a sharp income step at departure (~age 22-25), a 5-15 year plateau abroad, and a return to lower domestic self-employment income."
+    },
+    "tax_notes": {
+      "individual_tax_free_threshold_annual_general_2024_25": 350000,
+      "individual_tax_free_threshold_annual_women_senior_2024_25": 400000,
+      "payg_resident_slabs_2024_25": [
+        {
+          "slab_bdt": 350000,
+          "rate": 0.0
+        },
+        {
+          "slab_bdt": 100000,
+          "rate": 0.05
+        },
+        {
+          "slab_bdt": 400000,
+          "rate": 0.1
+        },
+        {
+          "slab_bdt": 500000,
+          "rate": 0.15
+        },
+        {
+          "slab_bdt": 500000,
+          "rate": 0.2
+        },
+        {
+          "slab_bdt": "remaining",
+          "rate": 0.25
+        }
+      ],
+      "note": "Indicative NBR individual-tax structure for downstream net-income modelling only; NOT applied to the gross curves above. Thresholds and slabs change annually via the Finance Act/SRO and should be verified against the latest NBR notification for the relevant year."
+    },
+    "exchange_rate": {
+      "bdt_per_usd": 120,
+      "range_2025_2026": [
+        118,
+        122
+      ],
+      "note": "Bangladesh Bank reference range, 2025-2026."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with a natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Garment operator, textile worker, electrician, welder, mechanic, salesperson, freelancer"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Private bank officer, accountant, engineer, IT developer, NGO professional, architect"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-55, gradual decline. Common for self-employed and practice-based professions.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Farmer, shopkeeper, tailor, lawyer, chartered accountant, doctor (private practice), pharmacy owner"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within the career span due to physical demands. Common for manual/physical informal work.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Rickshaw puller, CNG driver, bus/truck driver, construction labourer, mason, agricultural day labourer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps; characteristic of National-Pay-Scale-regulated public-sector roles (5% annual increment + grade promotions, hard stop at 59).",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Government clerk, police constable, army soldier, govt teacher, govt nurse, university lecturer, railway worker, state-owned bank officer"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: roughly constant BDT/month increase per year of service; the flattest trajectory, typical of the lowest-paid roles.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Tea garden worker, domestic worker, security guard, community health worker, madrasa teacher"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Garment sewing operator",
+      "sector": "Garment / RMG",
+      "isco_08": "8153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 13000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 2700.0,
+      "income_growth_per_year": 0.024202,
+      "average_gross_monthly": 18555.56,
+      "total_growth_percent": 69.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 19500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 20661.75,
+            "c": 8032.62,
+            "k": 0.154692
+          },
+          "r_squared": 0.8311
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "RMG minimum wage gazette (Dec 2023, Tk12,500); Minimum Wage Board; Paylab/industry surveys",
+      "confidence": "high",
+      "notes": "Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Garment supervisor / line chief",
+      "sector": "Garment / RMG",
+      "isco_08": "3122",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 58,
+      "career_span_years": 33,
+      "income_at_start": 18000.0,
+      "income_at_peak": 42000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 6300.0,
+      "income_growth_per_year": 0.034473,
+      "average_gross_monthly": 34250.0,
+      "total_growth_percent": 133.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17376.12,
+            "b": 3562.6305,
+            "c": 0.5782
+          },
+          "r_squared": 0.9595
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "RMG minimum wage gazette (Dec 2023, Tk12,500); Minimum Wage Board; Paylab/industry surveys",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Textile mill worker",
+      "sector": "Garment / RMG",
+      "isco_08": "8152",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 12500.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 16500.0,
+      "income_when_retired": 2475.0,
+      "income_growth_per_year": 0.015629,
+      "average_gross_monthly": 16400.0,
+      "total_growth_percent": 52.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 16500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 18022.55,
+            "c": 5644.69,
+            "k": 0.152806
+          },
+          "r_squared": 0.8322
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "RMG minimum wage gazette (Dec 2023, Tk12,500); Minimum Wage Board; Paylab/industry surveys",
+      "confidence": "medium",
+      "notes": "Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Garment quality inspector",
+      "sector": "Garment / RMG",
+      "isco_08": "7543",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 13000.0,
+      "income_at_peak": 25000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 24000.0,
+      "income_when_retired": 3600.0,
+      "income_growth_per_year": 0.026502,
+      "average_gross_monthly": 21000.0,
+      "total_growth_percent": 92.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 24000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 26275.75,
+            "c": 13792.53,
+            "k": 0.074213
+          },
+          "r_squared": 0.9686
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "RMG minimum wage gazette (Dec 2023, Tk12,500); Minimum Wage Board; Paylab/industry surveys",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~57; field set to last data anchor at age 55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Farmer (smallholder)",
+      "sector": "Agriculture / Rural",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 8000.0,
+      "income_at_peak": 17000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 900.0,
+      "income_growth_per_year": 0.03061,
+      "average_gross_monthly": 12900.0,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 866.1,
+            "shape": 4.5022,
+            "scale": 5.0811,
+            "baseline": 8581.81
+          },
+          "r_squared": 0.9113
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BBS Quarterly Wage Report Jul-Sep 2024 (daily agri wage); ABARES/sector estimates",
+      "confidence": "low",
+      "notes": "Document states entry age ~18; curve anchored from first data point at age 20. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Agricultural day laborer",
+      "sector": "Agriculture / Rural",
+      "isco_08": "9211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 9000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 1275.0,
+      "income_growth_per_year": 0.017066,
+      "average_gross_monthly": 10500.0,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 16975.53,
+            "alpha": 1.0521,
+            "beta": 1.2879,
+            "baseline": 8738.4,
+            "span": 37.5
+          },
+          "r_squared": 0.9817
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BBS Quarterly Wage Report Jul-Sep 2024 (daily agri wage); ABARES/sector estimates",
+      "confidence": "high",
+      "notes": "Document states entry age ~15; curve anchored from first data point at age 18. Document states retirement age ~58; field set to last data anchor at age 55. Informal/casual employment: no festival bonus, provident fund, or pension in practice.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Fisherman",
+      "sector": "Agriculture / Rural",
+      "isco_08": "6222",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 9000.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 900.0,
+      "income_growth_per_year": 0.030505,
+      "average_gross_monthly": 12000.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 29116.75,
+            "alpha": 1.1335,
+            "beta": 1.0266,
+            "baseline": 8872.43,
+            "span": 42.5
+          },
+          "r_squared": 0.9984
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BBS Quarterly Wage Report Jul-Sep 2024 (daily agri wage); ABARES/sector estimates",
+      "confidence": "low",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Poultry / livestock farmer",
+      "sector": "Agriculture / Rural",
+      "isco_08": "6121",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 12000.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 1800.0,
+      "income_growth_per_year": 0.039416,
+      "average_gross_monthly": 20375.0,
+      "total_growth_percent": 116.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 9287.33,
+            "shape": 3.0499,
+            "scale": 6.2472,
+            "baseline": 12542.74
+          },
+          "r_squared": 0.9705
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BBS Quarterly Wage Report Jul-Sep 2024 (daily agri wage); ABARES/sector estimates",
+      "confidence": "low",
+      "notes": "Document states entry age ~22; curve anchored from first data point at age 25. Document states retirement age ~62; field set to last data anchor at age 60. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Tea garden worker",
+      "sector": "Agriculture / Rural",
+      "isco_08": "9211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 6000.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 975.0,
+      "income_growth_per_year": 0.009109,
+      "average_gross_monthly": 6600.0,
+      "total_growth_percent": 16.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 6338.14,
+            "b": 14.8783
+          },
+          "r_squared": 0.2806
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "BBS Quarterly Wage Report Jul-Sep 2024 (daily agri wage); ABARES/sector estimates",
+      "confidence": "medium",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Document states retirement age ~58; field set to last data anchor at age 55. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Rickshaw puller",
+      "sector": "Informal Urban",
+      "isco_08": "9331",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 12000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 800.0,
+      "income_growth_per_year": 0.015534,
+      "average_gross_monthly": 12062.5,
+      "total_growth_percent": 16.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 22786.25,
+            "alpha": 0.819,
+            "beta": 1.8609,
+            "baseline": 9899.21,
+            "span": 35.5
+          },
+          "r_squared": 0.727
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "high",
+      "notes": "Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "CNG / auto-rickshaw driver",
+      "sector": "Informal Urban",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 12000.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 1000.0,
+      "income_growth_per_year": 0.028286,
+      "average_gross_monthly": 13000.0,
+      "total_growth_percent": 25.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 19344.99,
+            "alpha": 0.8074,
+            "beta": 1.4614,
+            "baseline": 11020.22,
+            "span": 36.5
+          },
+          "r_squared": 0.8835
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Bus driver",
+      "sector": "Informal Urban",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 55,
+      "career_span_years": 30,
+      "income_at_start": 15000.0,
+      "income_at_peak": 21000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 2700.0,
+      "income_growth_per_year": 0.022685,
+      "average_gross_monthly": 19000.0,
+      "total_growth_percent": 40.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 24500.0,
+            "alpha": 1.0,
+            "beta": 1.0,
+            "baseline": 15000.0,
+            "span": 35.0
+          },
+          "r_squared": 1.0
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Truck driver",
+      "sector": "Informal Urban",
+      "isco_08": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 55,
+      "career_span_years": 30,
+      "income_at_start": 16000.0,
+      "income_at_peak": 23000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 2700.0,
+      "income_growth_per_year": 0.024489,
+      "average_gross_monthly": 20000.0,
+      "total_growth_percent": 43.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 176840.38,
+            "alpha": 1.6795,
+            "beta": 3.4228,
+            "baseline": 16004.17,
+            "span": 44.5961
+          },
+          "r_squared": 1.0
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Street vendor / hawker",
+      "sector": "Informal Urban",
+      "isco_08": "9520",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 9000.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 1100.0,
+      "income_growth_per_year": 0.035265,
+      "average_gross_monthly": 14444.44,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 10155.13,
+            "shape": 2.6101,
+            "scale": 7.1119,
+            "baseline": 9080.57
+          },
+          "r_squared": 0.9457
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "low",
+      "notes": "Document states entry age ~18; curve anchored from first data point at age 20. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Domestic worker / housemaid",
+      "sector": "Informal Urban",
+      "isco_08": "9111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 16,
+      "age_of_retirement": 55,
+      "career_span_years": 39,
+      "income_at_start": 4000.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 1200.0,
+      "income_growth_per_year": 0.036699,
+      "average_gross_monthly": 7722.22,
+      "total_growth_percent": 137.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5612.41,
+            "b": 110.397
+          },
+          "r_squared": 0.6128
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Document states entry age ~14; curve anchored from first data point at age 16. Document states retirement age ~60; field set to last data anchor at age 55. Informal/casual employment: no festival bonus, provident fund, or pension in practice. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Construction laborer (helper)",
+      "sector": "Informal Urban",
+      "isco_08": "9313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 12000.0,
+      "income_at_peak": 16000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 1500.0,
+      "income_growth_per_year": 0.024263,
+      "average_gross_monthly": 13750.0,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 28104.64,
+            "alpha": 0.9717,
+            "beta": 1.5811,
+            "baseline": 10989.03,
+            "span": 37.5
+          },
+          "r_squared": 0.9349
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Informal/casual employment: no festival bonus, provident fund, or pension in practice.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Mason / bricklayer",
+      "sector": "Informal Urban",
+      "isco_08": "7112",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 15000.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 1800.0,
+      "income_growth_per_year": 0.03183,
+      "average_gross_monthly": 20750.0,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 50910.99,
+            "alpha": 1.128,
+            "beta": 1.3615,
+            "baseline": 14997.44,
+            "span": 40.8491
+          },
+          "r_squared": 0.9991
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Skilled, frequently self-organised (SELFEMPLOYEDINCOME). Document states entry age ~18; curve anchored from first data point at age 20. Document states retirement age ~58; field set to last data anchor at age 55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Day laborer (general informal)",
+      "sector": "Informal Urban",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 9000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 1350.0,
+      "income_growth_per_year": 0.017066,
+      "average_gross_monthly": 10400.0,
+      "total_growth_percent": 33.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 15559.01,
+            "alpha": 1.0519,
+            "beta": 1.3329,
+            "baseline": 8976.95,
+            "span": 37.5
+          },
+          "r_squared": 0.9998
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Minimum Wage Board transport gazette; BILS rickshaw survey; BBS daily-wage data",
+      "confidence": "medium",
+      "notes": "Document states entry age ~15; curve anchored from first data point at age 18. Document states retirement age ~58; field set to last data anchor at age 55. Informal/casual employment: no festival bonus, provident fund, or pension in practice.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Electrician",
+      "sector": "Skilled Trades",
+      "isco_08": "7411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 14000.0,
+      "income_at_peak": 31000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 2500.0,
+      "income_growth_per_year": 0.032308,
+      "average_gross_monthly": 25111.11,
+      "total_growth_percent": 121.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 29184.25,
+            "c": 16217.23,
+            "k": 0.115961
+          },
+          "r_squared": 0.8569
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "medium",
+      "notes": "Works both as SELFEMPLOYEDINCOME tradesperson and EMPLOYEESALARY. Document states entry age ~18; curve anchored from first data point at age 20. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Plumber",
+      "sector": "Skilled Trades",
+      "isco_08": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 13000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 2500.0,
+      "income_growth_per_year": 0.031166,
+      "average_gross_monthly": 22875.0,
+      "total_growth_percent": 115.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 27766.45,
+            "c": 15474.65,
+            "k": 0.098084
+          },
+          "r_squared": 0.9351
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "low",
+      "notes": "Document states entry age ~18; curve anchored from first data point at age 20. Document states retirement age ~60; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Carpenter",
+      "sector": "Skilled Trades",
+      "isco_08": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 14000.0,
+      "income_at_peak": 25000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.029415,
+      "average_gross_monthly": 21125.0,
+      "total_growth_percent": 78.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 161655.69,
+            "alpha": 1.3898,
+            "beta": 2.9088,
+            "baseline": 14007.33,
+            "span": 59.7327
+          },
+          "r_squared": 0.9986
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "low",
+      "notes": "Document states entry age ~17; curve anchored from first data point at age 20. Document states retirement age ~60; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Welder",
+      "sector": "Skilled Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 15000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 26000.0,
+      "income_when_retired": 3900.0,
+      "income_growth_per_year": 0.035265,
+      "average_gross_monthly": 25000.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 26000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 29035.09,
+            "c": 14858.96,
+            "k": 0.122061
+          },
+          "r_squared": 0.888
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "low",
+      "notes": "Document states entry age ~18; curve anchored from first data point at age 20. Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Mechanic / auto repair",
+      "sector": "Skilled Trades",
+      "isco_08": "7231",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 10000.0,
+      "income_at_peak": 31000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 24000.0,
+      "income_when_retired": 2400.0,
+      "income_growth_per_year": 0.042794,
+      "average_gross_monthly": 24777.78,
+      "total_growth_percent": 210.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 29021.42,
+            "c": 19775.12,
+            "k": 0.121473
+          },
+          "r_squared": 0.8708
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "low",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Low-confidence curve: reasoned estimate, not measured age-disaggregated data. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Tailor",
+      "sector": "Skilled Trades",
+      "isco_08": "7531",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 8000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 1500.0,
+      "income_growth_per_year": 0.047055,
+      "average_gross_monthly": 17555.56,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 23132.82,
+            "shape": 2.1613,
+            "scale": 10.0114,
+            "baseline": 8066.37
+          },
+          "r_squared": 0.9889
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled daily-wage estimates; trade surveys (triangulated)",
+      "confidence": "low",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Document states retirement age ~62; field set to last data anchor at age 60. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Shopkeeper / small business owner",
+      "sector": "Services / Retail",
+      "isco_08": "5221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 12000.0,
+      "income_at_peak": 35000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.047641,
+      "average_gross_monthly": 25700.0,
+      "total_growth_percent": 191.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 16918.0,
+            "shape": 2.9555,
+            "scale": 7.3656,
+            "baseline": 13405.11
+          },
+          "r_squared": 0.9681
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Restaurant waiter",
+      "sector": "Services / Retail",
+      "isco_08": "5131",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 16,
+      "age_of_retirement": 50,
+      "career_span_years": 34,
+      "income_at_start": 7000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 1800.0,
+      "income_growth_per_year": 0.037155,
+      "average_gross_monthly": 11625.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 13409.61,
+            "c": 6719.64,
+            "k": 0.140161
+          },
+          "r_squared": 0.8933
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Document states retirement age ~55; field set to last data anchor at age 50. Low-confidence curve: reasoned estimate, not measured age-disaggregated data. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Cook / chef",
+      "sector": "Services / Retail",
+      "isco_08": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 9000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 4200.0,
+      "income_growth_per_year": 0.045601,
+      "average_gross_monthly": 23125.0,
+      "total_growth_percent": 233.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 32964.22,
+            "c": 24880.57,
+            "k": 0.061701
+          },
+          "r_squared": 0.9594
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Hotel staff",
+      "sector": "Services / Retail",
+      "isco_08": "5151",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 10000.0,
+      "income_at_peak": 26000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 3750.0,
+      "income_growth_per_year": 0.036023,
+      "average_gross_monthly": 20750.0,
+      "total_growth_percent": 160.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 9513.49,
+            "b": 2136.8235,
+            "c": 0.5895
+          },
+          "r_squared": 0.9202
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Security guard",
+      "sector": "Services / Retail",
+      "isco_08": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 11000.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 2550.0,
+      "income_growth_per_year": 0.022102,
+      "average_gross_monthly": 16333.33,
+      "total_growth_percent": 72.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 13066.67,
+            "b": 163.3333
+          },
+          "r_squared": 0.6454
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "medium",
+      "notes": "Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Barber / hairdresser",
+      "sector": "Services / Retail",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 9000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 1500.0,
+      "income_growth_per_year": 0.041465,
+      "average_gross_monthly": 17666.67,
+      "total_growth_percent": 144.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 17170.42,
+            "shape": 2.4351,
+            "scale": 8.9191,
+            "baseline": 9070.57
+          },
+          "r_squared": 0.9885
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Document states entry age ~16; curve anchored from first data point at age 18. Document states retirement age ~62; field set to last data anchor at age 60. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Salesperson (retail)",
+      "sector": "Services / Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 12000.0,
+      "income_at_peak": 27000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 3750.0,
+      "income_growth_per_year": 0.032969,
+      "average_gross_monthly": 22125.0,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 27738.78,
+            "c": 16412.13,
+            "k": 0.08752
+          },
+          "r_squared": 0.9563
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Sector salary surveys; Bangladesh Bank support-staff floor; aggregator triangulation",
+      "confidence": "low",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Doctor (MBBS general physician)",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 35000.0,
+      "income_at_peak": 150000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.051463,
+      "average_gross_monthly": 102222.22,
+      "total_growth_percent": 328.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 60712.11,
+            "shape": 3.2036,
+            "scale": 8.7077,
+            "baseline": 41315.32
+          },
+          "r_squared": 0.9864
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "National Pay Scale 2015 (govt grades); private-practice survey estimates",
+      "confidence": "medium",
+      "notes": "Govt entry is CIVILSERVANT (Grade 9, ~Tk22k basic); curve reflects dominant private chamber practice (SELFEMPLOYEDINCOME). Document states retirement age ~59; field set to last data anchor at age 65.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Specialist doctor (post-graduate)",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 32,
+      "age_of_retirement": 65,
+      "career_span_years": 33,
+      "income_at_start": 90000.0,
+      "income_at_peak": 380000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 300000.0,
+      "income_when_retired": 30000.0,
+      "income_growth_per_year": 0.064627,
+      "average_gross_monthly": 261250.0,
+      "total_growth_percent": 322.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 300000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 227360.46,
+            "shape": 2.8719,
+            "scale": 7.7843,
+            "baseline": 104467.02
+          },
+          "r_squared": 0.9884
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "National Pay Scale 2015 (govt grades); private-practice survey estimates",
+      "confidence": "low",
+      "notes": "Also salaried (EMPLOYEESALARY) in hospitals; curve reflects chamber/surgery practice. Document states retirement age ~68; field set to last data anchor at age 65. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Nurse",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 59,
+      "career_span_years": 36,
+      "income_at_start": 24000.0,
+      "income_at_peak": 68000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 37400.0,
+      "income_growth_per_year": 0.029352,
+      "average_gross_monthly": 47000.0,
+      "total_growth_percent": 183.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 24000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 68000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 68000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 148506.6,
+            "c": 125447.48,
+            "k": 0.012626
+          },
+          "logarithmic_r_squared": 0.9968,
+          "parameters": {
+            "y_max": 148506.6,
+            "c": 125447.48,
+            "k": 0.012626
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (govt grades); private-practice survey estimates",
+      "confidence": "medium",
+      "notes": "Govt scale (CIVILSERVANT, Grade 10); private-hospital nurses are EMPLOYEESALARY at lower pay.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Pharmacist",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 22000.0,
+      "income_at_peak": 68000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 10200.0,
+      "income_growth_per_year": 0.037073,
+      "average_gross_monthly": 51125.0,
+      "total_growth_percent": 209.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 20752.9,
+            "b": 4432.3209,
+            "c": 0.6852
+          },
+          "r_squared": 0.9706
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "National Pay Scale 2015 (govt grades); private-practice survey estimates",
+      "confidence": "low",
+      "notes": "Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Community health worker",
+      "sector": "Healthcare",
+      "isco_08": "3253",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 12000.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 23000.0,
+      "income_when_retired": 3450.0,
+      "income_growth_per_year": 0.028114,
+      "average_gross_monthly": 20000.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 23000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 14083.33,
+            "b": 338.0952
+          },
+          "r_squared": 0.8335
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "National Pay Scale 2015 (govt grades); private-practice survey estimates",
+      "confidence": "low",
+      "notes": "Employed by NGOs or government health programmes. Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data. Smoothed archetype fit is approximate (the triangulated anchors peak-and-decline more sharply than the archetype form allows); use anchor_points for late-career values.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Primary school teacher (govt)",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 59,
+      "career_span_years": 34,
+      "income_at_start": 18000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 27500.0,
+      "income_growth_per_year": 0.030505,
+      "average_gross_monthly": 34375.0,
+      "total_growth_percent": 177.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 22000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 27000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 32000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 50000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 50000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 300000.0,
+            "c": 282702.61,
+            "k": 0.003634
+          },
+          "logarithmic_r_squared": 0.9987,
+          "parameters": {
+            "y_max": 300000.0,
+            "c": 282702.61,
+            "k": 0.003634
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 grades; MPO pay structure; university EA grades",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Secondary school teacher (MPO non-govt)",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 60,
+      "career_span_years": 34,
+      "income_at_start": 20000.0,
+      "income_at_peak": 46000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 46000.0,
+      "income_when_retired": 6900.0,
+      "income_growth_per_year": 0.0248,
+      "average_gross_monthly": 34000.0,
+      "total_growth_percent": 130.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 46000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 23000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 28000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 46000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 46000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 73247.15,
+            "c": 53882.08,
+            "k": 0.020682
+          },
+          "logarithmic_r_squared": 0.9972,
+          "parameters": {
+            "y_max": 73247.15,
+            "c": 53882.08,
+            "k": 0.020682
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "National Pay Scale 2015 grades; MPO pay structure; university EA grades",
+      "confidence": "medium",
+      "notes": "MPO = government-subsidised non-government school; technically EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "College / university lecturer → professor",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 35000.0,
+      "income_at_peak": 130000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 130000.0,
+      "income_when_retired": 71500.0,
+      "income_growth_per_year": 0.036101,
+      "average_gross_monthly": 84222.22,
+      "total_growth_percent": 271.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 130000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 55000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 125000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 130000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 130000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 298222.72,
+            "c": 266205.19,
+            "k": 0.013051
+          },
+          "logarithmic_r_squared": 0.9935,
+          "parameters": {
+            "y_max": 298222.72,
+            "c": 266205.19,
+            "k": 0.013051
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 grades; MPO pay structure; university EA grades",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Madrasa teacher",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 12000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 30000.0,
+      "income_when_retired": 4500.0,
+      "income_growth_per_year": 0.029999,
+      "average_gross_monthly": 23500.0,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 30000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 13744.56,
+            "b": 530.9083
+          },
+          "r_squared": 0.9331
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "National Pay Scale 2015 grades; MPO pay structure; university EA grades",
+      "confidence": "low",
+      "notes": "MPO madrasa staff are EMPLOYEESALARY; qawmi (private) teachers are effectively SELFEMPLOYEDINCOME and far lower paid. Document states retirement age ~62; field set to last data anchor at age 60. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Government clerk (NPS Grade 14–16)",
+      "sector": "Government / Public",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 59,
+      "career_span_years": 34,
+      "income_at_start": 16000.0,
+      "income_at_peak": 42000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 23100.0,
+      "income_growth_per_year": 0.028791,
+      "average_gross_monthly": 29000.0,
+      "total_growth_percent": 162.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 16000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 19000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 23000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 27000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 31000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 42000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 42000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 252000.0,
+            "c": 236758.69,
+            "k": 0.00349
+          },
+          "logarithmic_r_squared": 0.9982,
+          "parameters": {
+            "y_max": 252000.0,
+            "c": 236758.69,
+            "k": 0.00349
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (8th Pay Scale) grades + 5% annual increment",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Police constable",
+      "sector": "Government / Public",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 59,
+      "career_span_years": 39,
+      "income_at_start": 15300.0,
+      "income_at_peak": 45000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 45000.0,
+      "income_when_retired": 24750.0,
+      "income_growth_per_year": 0.028048,
+      "average_gross_monthly": 30033.33,
+      "total_growth_percent": 194.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 15300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 45000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 15300.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 22000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 26000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 34000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 45000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 45000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 270000.0,
+            "c": 255739.06,
+            "k": 0.003244
+          },
+          "logarithmic_r_squared": 0.9979,
+          "parameters": {
+            "y_max": 270000.0,
+            "c": 255739.06,
+            "k": 0.003244
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (8th Pay Scale) grades + 5% annual increment",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Army soldier (sepoy)",
+      "sector": "Government / Public",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 18,
+      "age_of_retirement": 50,
+      "career_span_years": 32,
+      "income_at_start": 14000.0,
+      "income_at_peak": 45000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 45000.0,
+      "income_when_retired": 24750.0,
+      "income_growth_per_year": 0.037162,
+      "average_gross_monthly": 27875.0,
+      "total_growth_percent": 221.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 45000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 17000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 24000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 29000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 34000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 45000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 45000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 270000.0,
+            "c": 257393.34,
+            "k": 0.00407
+          },
+          "logarithmic_r_squared": 0.9932,
+          "parameters": {
+            "y_max": 270000.0,
+            "c": 257393.34,
+            "k": 0.00407
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (8th Pay Scale) grades + 5% annual increment",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~45; field set to last data anchor at age 50.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Bank officer (state-owned)",
+      "sector": "Government / Public",
+      "isco_08": "3312",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 59,
+      "career_span_years": 34,
+      "income_at_start": 30000.0,
+      "income_at_peak": 120000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 66000.0,
+      "income_growth_per_year": 0.041616,
+      "average_gross_monthly": 74000.0,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 65000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 120000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 120000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 720000.0,
+            "c": 694101.79,
+            "k": 0.004198
+          },
+          "logarithmic_r_squared": 0.9942,
+          "parameters": {
+            "y_max": 720000.0,
+            "c": 694101.79,
+            "k": 0.004198
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (8th Pay Scale) grades + 5% annual increment",
+      "confidence": "low",
+      "notes": "Paid on a CIVILSERVANT-equivalent bank pay scale. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Railway worker",
+      "sector": "Government / Public",
+      "isco_08": "8312",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 59,
+      "career_span_years": 37,
+      "income_at_start": 15000.0,
+      "income_at_peak": 46000.0,
+      "age_at_peak": 59,
+      "income_at_retirement": 46000.0,
+      "income_when_retired": 25300.0,
+      "income_growth_per_year": 0.03075,
+      "average_gross_monthly": 31625.0,
+      "total_growth_percent": 206.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 59,
+            "gross_monthly": 46000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 15000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 25000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 59,
+              "gross_monthly": 46000.0
+            }
+          ],
+          "ceiling_age": 59,
+          "ceiling_income": 46000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 276000.0,
+            "c": 262124.56,
+            "k": 0.00355
+          },
+          "logarithmic_r_squared": 0.9957,
+          "parameters": {
+            "y_max": 276000.0,
+            "c": 262124.56,
+            "k": 0.00355
+          }
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.5
+      },
+      "data_source": "National Pay Scale 2015 (8th Pay Scale) grades + 5% annual increment",
+      "confidence": "low",
+      "notes": "Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Bank officer (private)",
+      "sector": "White-Collar / Professional",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 39000.0,
+      "income_at_peak": 210000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 210000.0,
+      "income_when_retired": 31500.0,
+      "income_growth_per_year": 0.047876,
+      "average_gross_monthly": 124888.89,
+      "total_growth_percent": 438.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 210000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 34986.78,
+            "b": 6054.9354,
+            "c": 0.9544
+          },
+          "r_squared": 0.9909
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "high",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Accountant",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 18000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 15000.0,
+      "income_growth_per_year": 0.050214,
+      "average_gross_monthly": 61375.0,
+      "total_growth_percent": 455.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 16139.36,
+            "b": 2993.0378,
+            "c": 0.9531
+          },
+          "r_squared": 0.9897
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~60; field set to last data anchor at age 58.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Lawyer",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 35000.0,
+      "income_at_peak": 310000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 260000.0,
+      "income_when_retired": 26000.0,
+      "income_growth_per_year": 0.075416,
+      "average_gross_monthly": 200555.56,
+      "total_growth_percent": 785.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 260000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 177038.73,
+            "shape": 3.0655,
+            "scale": 9.8723,
+            "baseline": 45706.07
+          },
+          "r_squared": 0.9927
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "Chamber practice (SELFEMPLOYEDINCOME); firm-employed lawyers are EMPLOYEESALARY. Document states retirement age ~68; field set to last data anchor at age 65.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Engineer (civil / mechanical)",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 32000.0,
+      "income_at_peak": 150000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 150000.0,
+      "income_when_retired": 22500.0,
+      "income_growth_per_year": 0.043848,
+      "average_gross_monthly": 94444.44,
+      "total_growth_percent": 368.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 150000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 28770.4,
+            "b": 6125.2802,
+            "c": 0.8492
+          },
+          "r_squared": 0.9901
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Architect",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2161",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 22000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 180000.0,
+      "income_when_retired": 27000.0,
+      "income_growth_per_year": 0.070155,
+      "average_gross_monthly": 105777.78,
+      "total_growth_percent": 718.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 18283.07,
+            "b": 7033.7743,
+            "c": 0.8974
+          },
+          "r_squared": 0.9846
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "Salaried (EMPLOYEESALARY) early career; senior practitioners often SELFEMPLOYEDINCOME. Document states retirement age ~63; field set to last data anchor at age 60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "IT / software developer",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 30000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 33000.0,
+      "income_growth_per_year": 0.064243,
+      "average_gross_monthly": 143333.33,
+      "total_growth_percent": 633.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 22068.42,
+            "b": 17773.6043,
+            "c": 0.6944
+          },
+          "r_squared": 0.9689
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Graphic designer",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "income_at_start": 18000.0,
+      "income_at_peak": 68000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 10200.0,
+      "income_growth_per_year": 0.046899,
+      "average_gross_monthly": 49875.0,
+      "total_growth_percent": 277.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 78646.56,
+            "c": 62106.89,
+            "k": 0.058818
+          },
+          "r_squared": 0.9924
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "low",
+      "notes": "Mix of EMPLOYEESALARY and SELFEMPLOYEDINCOME (freelance). Document states retirement age ~60; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "NGO worker / development professional",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2422",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 58,
+      "career_span_years": 35,
+      "income_at_start": 30000.0,
+      "income_at_peak": 145000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 145000.0,
+      "income_when_retired": 21750.0,
+      "income_growth_per_year": 0.046044,
+      "average_gross_monthly": 89625.0,
+      "total_growth_percent": 383.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 145000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 28404.0,
+            "b": 3801.4268,
+            "c": 0.9735
+          },
+          "r_squared": 0.9953
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "medium",
+      "notes": "Document states retirement age ~60; field set to last data anchor at age 58.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Journalist",
+      "sector": "White-Collar / Professional",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 58,
+      "career_span_years": 34,
+      "income_at_start": 20000.0,
+      "income_at_peak": 92000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 92000.0,
+      "income_when_retired": 13800.0,
+      "income_growth_per_year": 0.045907,
+      "average_gross_monthly": 59375.0,
+      "total_growth_percent": 360.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 92000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 18654.61,
+            "b": 4092.7737,
+            "c": 0.8332
+          },
+          "r_squared": 0.9915
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "low",
+      "notes": "Document states retirement age ~60; field set to last data anchor at age 58. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Telecom / call center worker",
+      "sector": "White-Collar / Professional",
+      "isco_08": "4222",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "income_at_start": 18000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 48000.0,
+      "income_when_retired": 7200.0,
+      "income_growth_per_year": 0.043488,
+      "average_gross_monthly": 39500.0,
+      "total_growth_percent": 177.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 48000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 52478.36,
+            "c": 35467.34,
+            "k": 0.086049
+          },
+          "r_squared": 0.9833
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 13.2
+      },
+      "data_source": "Bangladesh Bank entry floor (Tk39,000); Hays/industry surveys; LFS 2024",
+      "confidence": "low",
+      "notes": "Document states retirement age ~58; field set to last data anchor at age 55. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Chartered accountant",
+      "sector": "Business / Self-Employed Professional",
+      "isco_08": "2411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 62,
+      "career_span_years": 35,
+      "income_at_start": 55000.0,
+      "income_at_peak": 270000.0,
+      "age_at_peak": 57,
+      "income_at_retirement": 260000.0,
+      "income_when_retired": 26000.0,
+      "income_growth_per_year": 0.054468,
+      "average_gross_monthly": 186875.0,
+      "total_growth_percent": 390.9,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 260000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 388877.65,
+            "shape": 1.9912,
+            "scale": 15.8004,
+            "baseline": 57171.56
+          },
+          "r_squared": 0.9983
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Professional body / practice surveys; Payoneer 2025 (freelancers)",
+      "confidence": "medium",
+      "notes": "Practice/partnership (SELFEMPLOYEDINCOME); also EMPLOYEESALARY in industry. Document states retirement age ~65; field set to last data anchor at age 62.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Real estate agent",
+      "sector": "Business / Self-Employed Professional",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 18000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 75000.0,
+      "income_when_retired": 7500.0,
+      "income_growth_per_year": 0.066072,
+      "average_gross_monthly": 66625.0,
+      "total_growth_percent": 427.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 75000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 66871.18,
+            "shape": 2.805,
+            "scale": 8.8301,
+            "baseline": 19838.11
+          },
+          "r_squared": 0.9915
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Professional body / practice surveys; Payoneer 2025 (freelancers)",
+      "confidence": "low",
+      "notes": "Document states retirement age ~62; field set to last data anchor at age 60. Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Pharmacy owner",
+      "sector": "Business / Self-Employed Professional",
+      "isco_08": "5221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 20000.0,
+      "income_at_peak": 72000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 52000.0,
+      "income_when_retired": 5200.0,
+      "income_growth_per_year": 0.052573,
+      "average_gross_monthly": 53222.22,
+      "total_growth_percent": 260.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 52000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 56774.57,
+            "shape": 2.5658,
+            "scale": 9.3523,
+            "baseline": 21851.86
+          },
+          "r_squared": 0.9859
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Professional body / practice surveys; Payoneer 2025 (freelancers)",
+      "confidence": "low",
+      "notes": "Low-confidence curve: reasoned estimate, not measured age-disaggregated data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "Freelancer (online / IT freelancing)",
+      "sector": "Business / Self-Employed Professional",
+      "isco_08": "2512",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 30000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 140000.0,
+      "income_when_retired": 14000.0,
+      "income_growth_per_year": 0.093724,
+      "average_gross_monthly": 131666.67,
+      "total_growth_percent": 500.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 169117.27,
+            "c": 147331.54,
+            "k": 0.141405
+          },
+          "r_squared": 0.9028
+        },
+        "currency": "BDT",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_festival_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Professional body / practice surveys; Payoneer 2025 (freelancers)",
+      "confidence": "medium",
+      "notes": "ISCO also 2166 (graphic/multimedia). Self-determined retirement.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}

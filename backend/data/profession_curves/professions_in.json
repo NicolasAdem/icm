@@ -1,0 +1,5096 @@
+{
+  "$schema": "icm_professions_in/v2.0",
+  "metadata": {
+    "title": "ICM Indian Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 56 Indian professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "INR",
+    "country": "IN",
+    "country_name": "India",
+    "generated_date": "2026-05-31",
+    "generator": "generate_professions_json.py (India adaptation)",
+    "total_professions": 56,
+    "income_type": "gross_monthly",
+    "income_definition": "Gross monthly income in INR before personal income tax. Government roles: basic pay (7th CPC matrix) + DA + HRA + Transport Allowance. Salaried private roles: annual CTC / 12 (CTC includes employer PF, gratuity, bonus; cash-in-hand ~10-15% lower). Self-employed/professional roles: gross monthly professional income before tax.",
+    "occupation_taxonomy": "NCO-2015 (India's National Classification of Occupations, ISCO-08 aligned). The field `isco_08` is preserved for model compatibility and populated with the NCO-2015 value; the explicit `nco_2015` field mirrors it. Several codes are best-effort and should be verified against the official NCO-2015 volume before publication.",
+    "data_sources": [
+      "PLFS Annual Report July 2023-June 2024 (NSO/MoSPI)",
+      "PLFS Annual Report Jan-Dec 2025 (PIB)",
+      "Economic Survey 2024-25 (Ministry of Finance)",
+      "7th Central Pay Commission pay matrix",
+      "UGC 7th CPC academic pay scales",
+      "2nd National Judicial Pay Commission",
+      "IBA 12th Bipartite Settlement (banking)",
+      "Department of Expenditure DA office memoranda 2024-2026",
+      "NSS 77th Round Situation Assessment of Agricultural Households (2021)",
+      "NABARD NAFIS",
+      "Bar Council of India circulars",
+      "ICAI / ICSI placement data",
+      "AmbitionBox, PayScale, Glassdoor, Indeed India, Levels.fyi",
+      "LIC agent earnings data (Finance Ministry, 2024)",
+      "Labour Bureau / state minimum-wage notifications"
+    ],
+    "cleaned_date": "2026-05-31",
+    "cleaned_by": "clean_profession_curves.py v1.0 (India adaptation)",
+    "cleaning_notes": "Anchor points parsed directly from source tables (8-9 points each, terminating at retirement age). career_span_years, total_growth_percent, income_growth_per_year (CAGR start->peak), and average_gross_monthly computed from anchors. income_when_retired computed via India retirement-income model (see indian_parameters). Curves fitted to the six shared archetype functional forms via least squares; r_squared reported. Confidence mapped to 3-bucket model scale with original 5-level label retained in confidence_detail."
+  },
+  "indian_parameters": {
+    "wage_indexation": {
+      "mechanism": "Dearness Allowance (DA), revised twice yearly (January & July) against the All-India CPI for Industrial Workers; the Indian analogue of Belgian health-index wage indexation.",
+      "da_time_series": {
+        "2024-07": 0.53,
+        "2025-01": 0.55,
+        "2025-07": 0.58,
+        "2026-01": 0.6
+      },
+      "note": "Government/PSU gross curves already embed DA at 2024-2025 levels (53-58%). For forward projection, re-base government basic-pay anchors as DA revises rather than baking further increases into the curve. When DA crosses 50%, certain allowances (HRA slabs, gratuity ceiling) auto-escalate."
+    },
+    "pay_commission": {
+      "current_framework": "7th Central Pay Commission (in force; all government curves use this).",
+      "eighth_cpc": {
+        "constituted": "2025-11-03",
+        "chairperson": "Justice Ranjana Prakash Desai",
+        "effective_date": "2026-01-01",
+        "report_due": "~2027",
+        "fitment_factor_estimates": "1.92x-2.86x (union demand up to 3.68x); all figures are projections, not yet official."
+      },
+      "note": "When the 8th CPC is officially notified, multiply the 11 step-function CIVILSERVANT basic-pay anchors by the confirmed fitment factor (expected +20-30%) and bump the dataset version."
+    },
+    "retirement": {
+      "central_govt_age": 60,
+      "many_state_psu_age": 58,
+      "high_court_judge_age": 62,
+      "supreme_court_judge_age": 65,
+      "ugc_professor_age": 65,
+      "defence_jawan_age": 42,
+      "informal_sector": "Often work to 65-70 (no fixed retirement).",
+      "note": "Profession-specific retirement ages in this dataset reflect the regime-typical exit age, not a single national figure."
+    },
+    "retirement_income_model": {
+      "description": "income_when_retired is an India-calibrated monthly retirement-income estimate (NOT copied from the Belgian pension model).",
+      "CIVILSERVANT": "OPS/UPS-style ~50% of basic+DA; modelled as 0.45 x income_at_retirement (gross includes ~15% HRA/TA), capped at INR 1,25,000/month.",
+      "EMPLOYEESALARY": "EPF corpus annuity + capped EPS (statutory max ~INR 7,500); modelled as 0.30 x career-average gross, EPS floor INR 3,000, cap INR 50,000/month.",
+      "SELFEMPLOYEDINCOME": "Largely self-funded (NPS/APY/PPF/savings), weak coverage; modelled as 0.15 x career-average gross, floor INR 2,000, cap INR 40,000/month.",
+      "caveat": "Replacement rates are stylised model assumptions for lifecycle simulation, not entitlements; informal-sector pension coverage in India is very low in practice."
+    },
+    "minimum_wage_note": "No single national minimum wage; set by state and skill category. Indicative Delhi 2024 monthly minimums: unskilled ~INR 18,066, semi-skilled ~INR 20,930, skilled ~INR 21,917.",
+    "income_multipliers": {
+      "gross_annual_from_monthly": 12.0,
+      "note": "No statutory 13th-month salary. For salaried private roles, source figures derive from annual CTC / 12 (CTC includes employer PF, gratuity and bonus, so cash-in-hand runs ~10-15% lower than the gross shown). Government gross already includes DA + HRA + Transport Allowance."
+    },
+    "epf_eps": {
+      "employer_epf_rate": 0.12,
+      "eps_monthly_pension_cap": 7500,
+      "wage_ceiling_monthly": 15000,
+      "note": "Organized-sector retirement saving (EPF 12% employer + 12% employee; of which 8.33% routes to EPS up to the wage ceiling). Captured per-profession in epf_employer_fraction (govt NPS employer share modelled at 0.14)."
+    },
+    "regional_multipliers": {
+      "metro_premium": "1.15-1.30 over tier-2 cities",
+      "urban_salaried_avg_monthly": 24434,
+      "rural_salaried_avg_monthly": 17033,
+      "note": "PLFS Apr-Jun 2024. Curves represent blended national figures; apply metro/rural multipliers for regional modelling."
+    },
+    "gender_gap_note": "Female earnings run ~25-35% below male across most categories (PLFS). Curves are gender-blended and skew slightly male.",
+    "informality_note": "PLFS Jul-2023-Jun-2024: 58.4% self-employed, 21.7% regular salaried, 19.8% casual. ~80-90% of employment is informal. A workforce-weighted population mean should be heavily weighted toward the low-wage informal roles in this dataset."
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Pharmacist, electrician, factory worker, retail salesperson, graphic designer"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Nurse, software engineer, civil engineer, data analyst, HR manager, journalist"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-55, gradual decline. Common for self-employed professionals.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Specialist doctor, dentist, chartered accountant, lawyer, architect, kirana owner"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Carpenter, mason, painter, welder, truck driver, hairdresser, agricultural labourer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete pay-matrix/promotion steps. Characteristic of 7th-CPC / pay-commission government and PSU roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Govt teacher, professor, judge, police constable, IAS/IPS, govt clerk, soldier, PSU bank employee"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant INR/month increase per year of service. Flattest trajectory; typical of low-wage informal roles.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "ASHA worker, domestic worker, security guard, small/marginal farmer"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse / Staff Nurse",
+      "name_hi": "नर्स / स्टाफ नर्स",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "nco_2015": "2221",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 22000.0,
+      "income_at_peak": 115000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 115000.0,
+      "income_when_retired": 20800.0,
+      "income_growth_per_year": 0.044484,
+      "average_gross_monthly": 69333.33,
+      "total_growth_percent": 422.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 115000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 21064.97,
+            "b": 3740.3884,
+            "c": 0.8895
+          },
+          "r_squared": 0.9991
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Level 7 (basic ₹44,900), PayScale, Vedantu/AutoHireBot. Govt enters Level 7; private fresher ₹18,000–25,000/mo.",
+      "confidence": "high",
+      "confidence_detail": "MEDIUM-HIGH",
+      "notes": "Source lists dual employment (EMPLOYEESALARY (private) / CIVILSERVANT (govt)); primary modelled type is EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 2,
+      "name": "Doctor / MBBS General Physician",
+      "name_hi": "डॉक्टर / चिकित्सक",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "nco_2015": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 62,
+      "career_span_years": 37,
+      "income_at_start": 60000.0,
+      "income_at_peak": 260000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 260000.0,
+      "income_when_retired": 117000.0,
+      "income_growth_per_year": 0.040427,
+      "average_gross_monthly": 168333.33,
+      "total_growth_percent": 333.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 260000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 56726.94,
+            "b": 18493.7958,
+            "c": 0.672
+          },
+          "r_squared": 0.996
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Level 10 (basic ₹56,100, gross ₹1.1–1.3 lakh), MoneyView, diginerve.",
+      "confidence": "high",
+      "confidence_detail": "MEDIUM-HIGH",
+      "notes": "Source lists dual employment (CIVILSERVANT (govt MO) / EMPLOYEESALARY); primary modelled type is CIVILSERVANT.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 3,
+      "name": "Specialist Doctor",
+      "name_hi": "विशेषज्ञ डॉक्टर",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "nco_2015": "2212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 120000.0,
+      "income_at_peak": 350000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 39562.5,
+      "income_growth_per_year": 0.05498,
+      "average_gross_monthly": 263750.0,
+      "total_growth_percent": 191.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 340000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 225545.65,
+            "shape": 2.6989,
+            "scale": 7.4272,
+            "baseline": 125977.55
+          },
+          "r_squared": 0.9895
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "futureMBBS, aspiromedu. Post MD/MS; senior consultants ₹2–3 lakh, super-specialists higher.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "Source lists dual employment (SELFEMPLOYEDINCOME / EMPLOYEESALARY); primary modelled type is SELFEMPLOYEDINCOME.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Pharmacist",
+      "name_hi": "फार्मासिस्ट",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "nco_2015": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 16000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 12225.0,
+      "income_growth_per_year": 0.036597,
+      "average_gross_monthly": 40750.0,
+      "total_growth_percent": 306.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 104655.31,
+            "c": 89533.33,
+            "k": 0.02152
+          },
+          "r_squared": 0.9975
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale entry ₹2.51 LPA, Indeed ₹15,717/mo, govt Railways 7th CPC Level 5 (basic ₹29,200).",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 5,
+      "name": "Physiotherapist",
+      "name_hi": "फिजियोथेरेपिस्ट",
+      "sector": "Healthcare",
+      "isco_08": "2264",
+      "nco_2015": "2264",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 18000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 17775.0,
+      "income_growth_per_year": 0.043577,
+      "average_gross_monthly": 59250.0,
+      "total_growth_percent": 427.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 16586.53,
+            "b": 4411.4879,
+            "c": 0.7969
+          },
+          "r_squared": 0.9944
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹19,757/mo, PayScale entry ₹2.93 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Source lists dual employment (EMPLOYEESALARY / SELFEMPLOYEDINCOME); primary modelled type is EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 6,
+      "name": "Dentist",
+      "name_hi": "दंत चिकित्सक",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "nco_2015": "2261",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 22000.0,
+      "income_at_peak": 140000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 13256.25,
+      "income_growth_per_year": 0.073771,
+      "average_gross_monthly": 88375.0,
+      "total_growth_percent": 536.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 57002.74,
+            "shape": 3.28,
+            "scale": 7.6246,
+            "baseline": 29103.57
+          },
+          "r_squared": 0.9796
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Policybazaar, AmbitionBox general dentist avg ₹2.6 LPA, PrepMed. Fresher ₹15,000–35,000; own clinic/MDS ₹1–4 lakh.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "ASHA Community Health Worker",
+      "name_hi": "आशा कार्यकर्ता",
+      "sector": "Healthcare",
+      "isco_08": "3253",
+      "nco_2015": "3253",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 6000.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 4950.0,
+      "income_growth_per_year": 0.02041,
+      "average_gross_monthly": 9250.0,
+      "total_growth_percent": 83.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 6978.7,
+            "b": 125.3133
+          },
+          "r_squared": 0.8702
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PIB/Lok Sabha replies, The Wire, collegesearch. Incentive-based ₹5,000–15,000/mo; state top-ups (AP ₹10,000 fixed, Kerala +₹6,000, Telangana +₹6,750; UP base ₹750+incentives).",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 8,
+      "name": "Primary School Teacher — Government",
+      "name_hi": "प्राथमिक शिक्षक / PRT",
+      "sector": "Education",
+      "isco_08": "2341",
+      "nco_2015": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 52000.0,
+      "income_at_peak": 135000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 135000.0,
+      "income_when_retired": 60750.0,
+      "income_growth_per_year": 0.02612,
+      "average_gross_monthly": 89000.0,
+      "total_growth_percent": 159.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 118000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 135000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 92000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 118000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 135000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 135000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 675000.0,
+            "c": 627188.74,
+            "k": 0.003886
+          },
+          "logarithmic_r_squared": 0.9913,
+          "parameters": {
+            "y_max": 675000.0,
+            "c": 627188.74,
+            "k": 0.003886
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Pay Level 6 (basic ₹35,400), Schoolites. DA+HRA bring entry gross ~₹66,000–72,000 (X-city).",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 9,
+      "name": "Secondary / Higher-Secondary Teacher — Government",
+      "name_hi": "माध्यमिक शिक्षक / TGT-PGT",
+      "sector": "Education",
+      "isco_08": "2330",
+      "nco_2015": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 62000.0,
+      "income_at_peak": 160000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 72000.0,
+      "income_growth_per_year": 0.027457,
+      "average_gross_monthly": 108625.0,
+      "total_growth_percent": 158.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 62000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 115000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 145000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 160000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 160000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 800000.0,
+            "c": 742327.83,
+            "k": 0.004127
+          },
+          "logarithmic_r_squared": 0.9952,
+          "parameters": {
+            "y_max": 800000.0,
+            "c": 742327.83,
+            "k": 0.004127
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Level 7 (TGT basic ₹44,900) / Level 8 (PGT basic ₹47,600), Testbook.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 10,
+      "name": "University Professor — UGC",
+      "name_hi": "विश्वविद्यालय प्रोफेसर",
+      "sector": "Education",
+      "isco_08": "2310",
+      "nco_2015": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 90000.0,
+      "income_at_peak": 260000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 260000.0,
+      "income_when_retired": 117000.0,
+      "income_growth_per_year": 0.030775,
+      "average_gross_monthly": 179375.0,
+      "total_growth_percent": 188.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 245000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 260000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 135000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 170000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 225000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 245000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 260000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 260000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 670406.77,
+            "c": 586123.23,
+            "k": 0.010531
+          },
+          "logarithmic_r_squared": 0.9934,
+          "parameters": {
+            "y_max": 670406.77,
+            "c": 586123.23,
+            "k": 0.010531
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "UGC 7th CPC pay scales. Assistant Professor Academic Level 10 entry ₹57,700 → AL11 ₹68,900 → AL12 ₹79,800 → Associate AL13A ₹1,31,400 → Professor AL14 ₹1,44,200.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 11,
+      "name": "Software Engineer / Developer",
+      "name_hi": "सॉफ्टवेयर इंजीनियर",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "nco_2015": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 45000.0,
+      "income_at_peak": 450000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 450000.0,
+      "income_when_retired": 50000.0,
+      "income_growth_per_year": 0.085711,
+      "average_gross_monthly": 274375.0,
+      "total_growth_percent": 900.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 420000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 450000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 19799.53,
+            "b": 39986.042,
+            "c": 0.6896
+          },
+          "r_squared": 0.934
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AmbitionBox avg ₹5.3 LPA, salaryinhand, Levels.fyi. Fresher ₹4–8 LPA; 5 yrs ₹18–35 LPA (product); senior ₹50 LPA+.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 12,
+      "name": "IT Services Engineer — TCS/Infosys-type",
+      "name_hi": "आईटी सर्विसेज इंजीनियर",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "nco_2015": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 26000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 42600.0,
+      "income_growth_per_year": 0.059752,
+      "average_gross_monthly": 142000.0,
+      "total_growth_percent": 861.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 15157.67,
+            "b": 13080.5635,
+            "c": 0.8158
+          },
+          "r_squared": 0.9595
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Levels.fyi TCS median ₹6.58 LPA, Glassdoor Infosys fresher ₹2.75 LPA. Fresher CTC ₹3.1–3.6 LPA (in-hand ₹22–28k/mo); mid ₹6–10 LPA; senior ₹22–35 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 13,
+      "name": "Civil Engineer",
+      "name_hi": "सिविल इंजीनियर",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "nco_2015": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 22000.0,
+      "income_at_peak": 135000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 135000.0,
+      "income_when_retired": 24600.0,
+      "income_growth_per_year": 0.048901,
+      "average_gross_monthly": 82000.0,
+      "total_growth_percent": 513.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 127000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 135000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 16311.91,
+            "b": 9045.2106,
+            "c": 0.7331
+          },
+          "r_squared": 0.9626
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale entry ₹2.48 LPA, Indeed ₹24,141/mo, senior ~₹15.28 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 14,
+      "name": "Mechanical Engineer",
+      "name_hi": "मैकेनिकल इंजीनियर",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "nco_2015": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 20000.0,
+      "income_at_peak": 82000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 82000.0,
+      "income_when_retired": 16650.0,
+      "income_growth_per_year": 0.037829,
+      "average_gross_monthly": 55500.0,
+      "total_growth_percent": 310.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 82000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17966.2,
+            "b": 7262.3237,
+            "c": 0.6202
+          },
+          "r_squared": 0.974
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale early career ₹3.98 LPA, Indeed ₹23,860/mo, senior 10–20 yrs ₹6.54 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 15,
+      "name": "Data Analyst",
+      "name_hi": "डेटा विश्लेषक",
+      "sector": "Engineering & Tech",
+      "isco_08": "2511",
+      "nco_2015": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 35000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 40687.5,
+      "income_growth_per_year": 0.050938,
+      "average_gross_monthly": 135625.0,
+      "total_growth_percent": 528.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 27696.86,
+            "b": 16985.1611,
+            "c": 0.6979
+          },
+          "r_squared": 0.9658
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor avg ₹6.87 LPA (Mar 2026), Indeed ₹6.54 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 16,
+      "name": "Accountant",
+      "name_hi": "अकाउंटेंट",
+      "sector": "Finance",
+      "isco_08": "3313",
+      "nco_2015": "3313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 18000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 13087.5,
+      "income_growth_per_year": 0.034367,
+      "average_gross_monthly": 43625.0,
+      "total_growth_percent": 261.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 79585.95,
+            "c": 62848.04,
+            "k": 0.040491
+          },
+          "r_squared": 0.9961
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale / Indeed India accountant.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 17,
+      "name": "Bank Employee — PSU Clerk-to-Officer",
+      "name_hi": "बैंक कर्मचारी",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "nco_2015": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 38000.0,
+      "income_at_peak": 170000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 170000.0,
+      "income_when_retired": 30300.0,
+      "income_growth_per_year": 0.041323,
+      "average_gross_monthly": 101000.0,
+      "total_growth_percent": 347.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 170000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 150000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 170000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 170000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 850000.0,
+            "c": 817061.86,
+            "k": 0.004999
+          },
+          "logarithmic_r_squared": 0.9962,
+          "parameters": {
+            "y_max": 850000.0,
+            "c": 817061.86,
+            "k": 0.004999
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IBPS 12th Bipartite Settlement (effective 01.11.2022); clerk basic ₹24,050 (scale to ₹64,480 over ~20 yrs), PO/JMGS-I basic ₹48,480.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 18,
+      "name": "Chartered Accountant — Self-employed Practice",
+      "name_hi": "चार्टर्ड अकाउंटेंट",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "nco_2015": "2411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 70000.0,
+      "income_at_peak": 480000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 350000.0,
+      "income_when_retired": 40000.0,
+      "income_growth_per_year": 0.080055,
+      "average_gross_monthly": 306250.0,
+      "total_growth_percent": 585.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 420000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 480000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 460000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 350000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 213806.29,
+            "shape": 3.247,
+            "scale": 8.0702,
+            "baseline": 86244.44
+          },
+          "r_squared": 0.9918
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ICAI placement avg ₹12.49 LPA (highest domestic ₹26.7 LPA), capsacademy. Fresher ₹55,000–1,00,000/mo; mid ₹1.5–2.5 lakh; senior partner ₹60 LPA–1 Cr+.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "LIC Insurance Agent",
+      "name_hi": "एलआईसी एजेंट",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "nco_2015": "3321",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 8000.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 2681.25,
+      "income_growth_per_year": 0.037299,
+      "average_gross_monthly": 17875.0,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 25060.02,
+            "c": 17617.98,
+            "k": 0.066427
+          },
+          "r_squared": 0.9613
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "LIC data to Finance Ministry (reported Aug 2024) — national average ~₹15,000/mo (state spread ₹10,328 Himachal to ₹20,446 Andaman); ~13.9 lakh agents.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Lawyer / Advocate",
+      "name_hi": "वकील / अधिवक्ता",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "nco_2015": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 68,
+      "career_span_years": 44,
+      "income_at_start": 18000.0,
+      "income_at_peak": 300000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 24618.75,
+      "income_growth_per_year": 0.086267,
+      "average_gross_monthly": 164125.0,
+      "total_growth_percent": 1566.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 54492.59,
+            "shape": 4.0435,
+            "scale": 8.0771,
+            "baseline": 29002.25
+          },
+          "r_squared": 0.9954
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Bar Council of India recommended junior stipend ₹20,000 urban / ₹15,000 rural (Circular BCI:D:5383/2024), Indeed junior ₹17,116/mo; established seniors ₹2–5 lakh+/mo.",
+      "confidence": "low",
+      "confidence_detail": "LOW",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Judge — Judicial Service",
+      "name_hi": "न्यायाधीश",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "nco_2015": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 62,
+      "career_span_years": 34,
+      "income_at_start": 118000.0,
+      "income_at_peak": 280000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 280000.0,
+      "income_when_retired": 125000.0,
+      "income_growth_per_year": 0.025741,
+      "average_gross_monthly": 204375.0,
+      "total_growth_percent": 137.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 118000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 172000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 280000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 118000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 145000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 172000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 220000.0
+            },
+            {
+              "age": 53,
+              "gross_monthly": 240000.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 260000.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 280000.0
+            }
+          ],
+          "ceiling_age": 62,
+          "ceiling_income": 280000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 573526.63,
+            "c": 455612.64,
+            "k": 0.012701
+          },
+          "logarithmic_r_squared": 0.9989,
+          "parameters": {
+            "y_max": 573526.63,
+            "c": 455612.64,
+            "k": 0.012701
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "2nd National Judicial Pay Commission. Civil Judge Jr basic ₹77,840 → Sr ₹1,11,000 → District Judge ₹1,44,840 (range to ₹2,24,100); District Judge can elevate to High Court.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 22,
+      "name": "Company Secretary",
+      "name_hi": "कंपनी सचिव",
+      "sector": "Legal",
+      "isco_08": "2619",
+      "nco_2015": "2619",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 30000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 190000.0,
+      "income_when_retired": 33937.5,
+      "income_growth_per_year": 0.05261,
+      "average_gross_monthly": 113125.0,
+      "total_growth_percent": 533.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 190000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 26920.64,
+            "b": 8031.7635,
+            "c": 0.8541
+          },
+          "r_squared": 0.9913
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AmbitionBox/Internshala fresher ~₹3 LPA, ICSI; experienced 5–10 yrs ₹11–17 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 23,
+      "name": "Electrician",
+      "name_hi": "इलेक्ट्रीशियन",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "nco_2015": "7411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 10000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 3487.5,
+      "income_growth_per_year": 0.041528,
+      "average_gross_monthly": 23250.0,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 30277.48,
+            "c": 20974.53,
+            "k": 0.096172
+          },
+          "r_squared": 0.9796
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹17,438/mo (industrial ₹24,669/mo), Glassdoor range ₹16k–55k/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Source lists dual employment (SELFEMPLOYEDINCOME / EMPLOYEESALARY); primary modelled type is SELFEMPLOYEDINCOME.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Plumber",
+      "name_hi": "प्लंबर",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "nco_2015": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 10000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 26000.0,
+      "income_when_retired": 3243.75,
+      "income_growth_per_year": 0.03887,
+      "average_gross_monthly": 21625.0,
+      "total_growth_percent": 180.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 26000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 28424.47,
+            "c": 19202.84,
+            "k": 0.08784
+          },
+          "r_squared": 0.9724
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹17,683/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Carpenter",
+      "name_hi": "बढ़ई",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "nco_2015": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 11000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 3225.0,
+      "income_growth_per_year": 0.038079,
+      "average_gross_monthly": 21500.0,
+      "total_growth_percent": 154.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 55331.95,
+            "alpha": 1.4267,
+            "beta": 0.7956,
+            "baseline": 14870.22,
+            "span": 40
+          },
+          "r_squared": 0.8411
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed / Labour Bureau daily wage ₹500–1,200/day.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Mason / Bricklayer",
+      "name_hi": "राजमिस्त्री",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "nco_2015": "7112",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 12000.0,
+      "income_at_peak": 29000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 3375.0,
+      "income_growth_per_year": 0.035926,
+      "average_gross_monthly": 22500.0,
+      "total_growth_percent": 141.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 62078.89,
+            "alpha": 1.5846,
+            "beta": 0.8446,
+            "baseline": 15884.23,
+            "span": 37
+          },
+          "r_squared": 0.8471
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Labour Bureau daily wage; Delhi skilled minimum wage ₹21,917/mo (Oct 2024).",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Painter",
+      "name_hi": "पेंटर",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "nco_2015": "7131",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 11000.0,
+      "income_at_peak": 25000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 2962.5,
+      "income_growth_per_year": 0.033384,
+      "average_gross_monthly": 19750.0,
+      "total_growth_percent": 127.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 51060.42,
+            "alpha": 1.6128,
+            "beta": 0.8444,
+            "baseline": 14390.75,
+            "span": 37
+          },
+          "r_squared": 0.8304
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹19,175/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Welder",
+      "name_hi": "वेल्डर",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "nco_2015": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 12000.0,
+      "income_at_peak": 31000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 21000.0,
+      "income_when_retired": 7087.5,
+      "income_growth_per_year": 0.038693,
+      "average_gross_monthly": 23625.0,
+      "total_growth_percent": 158.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 31000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 21000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 116246.3,
+            "alpha": 1.8617,
+            "beta": 1.227,
+            "baseline": 16317.65,
+            "span": 40
+          },
+          "r_squared": 0.8509
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹18,111/mo (certified/industrial higher).",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 29,
+      "name": "Construction Labourer / Daily-Wage Worker",
+      "name_hi": "निर्माण मजदूर / दिहाड़ी मजदूर",
+      "sector": "Construction & Trades",
+      "isco_08": "9312",
+      "nco_2015": "9312",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 58,
+      "career_span_years": 42,
+      "income_at_start": 8000.0,
+      "income_at_peak": 16000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.037155,
+      "average_gross_monthly": 12750.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 49370.98,
+            "alpha": 1.2405,
+            "beta": 1.4499,
+            "baseline": 8500.83,
+            "span": 42
+          },
+          "r_squared": 0.9897
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PLFS casual ₹417/day rural (Apr–Jun 2024), Delhi unskilled minimum wage ₹18,066/mo (Oct 2024).",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Factory Worker",
+      "name_hi": "कारखाना मजदूर",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "nco_2015": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 11000.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 23000.0,
+      "income_when_retired": 5962.5,
+      "income_growth_per_year": 0.027267,
+      "average_gross_monthly": 19875.0,
+      "total_growth_percent": 118.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 23000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 24559.31,
+            "c": 13893.62,
+            "k": 0.084591
+          },
+          "r_squared": 0.9826
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹14,680/mo, PayScale avg ₹2.5 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 31,
+      "name": "Machine Operator",
+      "name_hi": "मशीन ऑपरेटर",
+      "sector": "Manufacturing",
+      "isco_08": "8121",
+      "nco_2015": "8121",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 13000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 29000.0,
+      "income_when_retired": 7237.5,
+      "income_growth_per_year": 0.029256,
+      "average_gross_monthly": 24125.0,
+      "total_growth_percent": 130.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 29000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 31731.34,
+            "c": 19373.3,
+            "k": 0.066847
+          },
+          "r_squared": 0.9809
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹17,355/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 32,
+      "name": "Quality Controller / QC Inspector",
+      "name_hi": "गुणवत्ता निरीक्षक",
+      "sector": "Manufacturing",
+      "isco_08": "7543",
+      "nco_2015": "7543",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 58,
+      "career_span_years": 37,
+      "income_at_start": 18000.0,
+      "income_at_peak": 65000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 65000.0,
+      "income_when_retired": 13537.5,
+      "income_growth_per_year": 0.035312,
+      "average_gross_monthly": 45125.0,
+      "total_growth_percent": 261.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 65000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17144.03,
+            "b": 3331.3413,
+            "c": 0.7459
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale / Indeed India QC inspector.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 33,
+      "name": "Garment / Textile Worker",
+      "name_hi": "दर्जी / कपड़ा मजदूर",
+      "sector": "Manufacturing",
+      "isco_08": "8153",
+      "nco_2015": "8153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 11000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 27000.0,
+      "income_when_retired": 6637.5,
+      "income_growth_per_year": 0.032742,
+      "average_gross_monthly": 22125.0,
+      "total_growth_percent": 154.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 27000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 29731.33,
+            "c": 19373.3,
+            "k": 0.066847
+          },
+          "r_squared": 0.9809
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Paycheck.in ₹16,723–28,465/mo, SalaryExpert avg ₹3.38 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 34,
+      "name": "Truck Driver",
+      "name_hi": "ट्रक चालक",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "nco_2015": "8332",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 58,
+      "career_span_years": 38,
+      "income_at_start": 14000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 6637.5,
+      "income_growth_per_year": 0.032008,
+      "average_gross_monthly": 22125.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 86231.91,
+            "alpha": 1.8571,
+            "beta": 1.2119,
+            "baseline": 16884.04,
+            "span": 38
+          },
+          "r_squared": 0.876
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹18,315/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Source lists dual employment (EMPLOYEESALARY / SELFEMPLOYEDINCOME); primary modelled type is EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 35,
+      "name": "Auto-Rickshaw / Taxi Driver",
+      "name_hi": "ऑटो / टैक्सी चालक",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "nco_2015": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 62,
+      "career_span_years": 42,
+      "income_at_start": 15000.0,
+      "income_at_peak": 28000.0,
+      "age_at_peak": 36,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 3431.25,
+      "income_growth_per_year": 0.039781,
+      "average_gross_monthly": 22875.0,
+      "total_growth_percent": 86.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 71175.28,
+            "alpha": 1.2592,
+            "beta": 1.3236,
+            "baseline": 16458.63,
+            "span": 42
+          },
+          "r_squared": 0.9652
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Astro Motors ₹28,000–45,000/mo (metros), Quora practitioner reports; small towns ₹6,000–12,000.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Bus Driver — State Transport / Private",
+      "name_hi": "बस चालक",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "nco_2015": "8331",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 28000.0,
+      "income_at_peak": 72000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 72000.0,
+      "income_when_retired": 32400.0,
+      "income_growth_per_year": 0.025166,
+      "average_gross_monthly": 49625.0,
+      "total_growth_percent": 157.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 39000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 72000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 28000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 39000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 46000.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 66000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 72000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 72000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 360000.0,
+            "c": 332929.2,
+            "k": 0.003752
+          },
+          "logarithmic_r_squared": 0.9988,
+          "parameters": {
+            "y_max": 360000.0,
+            "c": 332929.2,
+            "k": 0.003752
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Level 3 basic ₹21,700 (gross ~₹36,456), Indeed private ₹15,332/mo.",
+      "confidence": "high",
+      "confidence_detail": "MEDIUM-HIGH",
+      "notes": "Source lists dual employment (CIVILSERVANT (STC) / EMPLOYEESALARY); primary modelled type is CIVILSERVANT.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 37,
+      "name": "Police Constable",
+      "name_hi": "पुलिस सिपाही",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "nco_2015": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 38000.0,
+      "income_at_peak": 92000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 92000.0,
+      "income_when_retired": 41400.0,
+      "income_growth_per_year": 0.022931,
+      "average_gross_monthly": 63500.0,
+      "total_growth_percent": 142.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 92000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 43000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 37,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 54,
+              "gross_monthly": 84000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 92000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 92000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 460000.0,
+            "c": 424086.97,
+            "k": 0.003572
+          },
+          "logarithmic_r_squared": 0.9962,
+          "parameters": {
+            "y_max": 460000.0,
+            "c": 424086.97,
+            "k": 0.003572
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Pay Level 3 basic ₹21,700; gross with allowances ~₹38,000–47,000 (X-class ~₹45,725).",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 38,
+      "name": "IAS / IPS — Group-A Civil Servant Officer",
+      "name_hi": "आईएएस / आईपीएस अधिकारी",
+      "sector": "Public Sector",
+      "isco_08": "1112",
+      "nco_2015": "1112",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 100000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 112500.0,
+      "income_growth_per_year": 0.029999,
+      "average_gross_monthly": 195000.0,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 29,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 165000.0
+            },
+            {
+              "age": 39,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 225000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 240000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 250000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 250000.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 250000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 289168.53,
+            "c": 194776.54,
+            "k": 0.05018
+          },
+          "logarithmic_r_squared": 0.9889,
+          "parameters": {
+            "y_max": 289168.53,
+            "c": 194776.54,
+            "k": 0.05018
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Pay Level 10 basic ₹56,100 (gross ~₹1.0–1.5 lakh entry); apex Cabinet Secretary Level 18 ₹2,50,000 basic.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 39,
+      "name": "Government Clerk — Group-C",
+      "name_hi": "सरकारी क्लर्क / LDC-UDC",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "nco_2015": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 35000.0,
+      "income_at_peak": 92000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 92000.0,
+      "income_when_retired": 41400.0,
+      "income_growth_per_year": 0.025759,
+      "average_gross_monthly": 63000.0,
+      "total_growth_percent": 162.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 67000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 92000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 27,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 67000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 84000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 92000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 92000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 460000.0,
+            "c": 425891.39,
+            "k": 0.003757
+          },
+          "logarithmic_r_squared": 0.9984,
+          "parameters": {
+            "y_max": 460000.0,
+            "c": 425891.39,
+            "k": 0.003757
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Level 2 (LDC basic ₹19,900) / Level 4 (UDC basic ₹25,500); X-class gross ~₹39,970 at entry.",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 40,
+      "name": "Postal Worker / Gramin Dak Sevak",
+      "name_hi": "डाकिया / जीडीएस",
+      "sector": "Public Sector",
+      "isco_08": "4412",
+      "nco_2015": "4412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 12000.0,
+      "income_at_peak": 37000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 37000.0,
+      "income_when_retired": 16650.0,
+      "income_growth_per_year": 0.02855,
+      "average_gross_monthly": 26250.0,
+      "total_growth_percent": 208.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 37000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 16000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 21000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 26000.0
+            },
+            {
+              "age": 44,
+              "gross_monthly": 30000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 33000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 35000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 37000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 37000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 57613.05,
+            "c": 46200.1,
+            "k": 0.020578
+          },
+          "logarithmic_r_squared": 0.9968,
+          "parameters": {
+            "y_max": 57613.05,
+            "c": 46200.1,
+            "k": 0.020578
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "India Post 7th CPC TRCA; GDS/ABPM ₹10,000–24,470/mo, BPM ₹12,000–29,380/mo; departmental postman at Level 3.",
+      "confidence": "high",
+      "confidence_detail": "MEDIUM-HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 41,
+      "name": "Defence Soldier / Jawan / Sepoy",
+      "name_hi": "जवान / सैनिक",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "nco_2015": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 18,
+      "age_of_retirement": 42,
+      "career_span_years": 24,
+      "income_at_start": 32000.0,
+      "income_at_peak": 62000.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 62000.0,
+      "income_when_retired": 27900.0,
+      "income_growth_per_year": 0.027942,
+      "average_gross_monthly": 48625.0,
+      "total_growth_percent": 93.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 47000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 57000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 62000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 18,
+              "gross_monthly": 32000.0
+            },
+            {
+              "age": 22,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 42000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 47000.0
+            },
+            {
+              "age": 34,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 38,
+              "gross_monthly": 57000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 62000.0
+            }
+          ],
+          "ceiling_age": 42,
+          "ceiling_income": 62000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 310000.0,
+            "c": 278289.37,
+            "k": 0.004791
+          },
+          "logarithmic_r_squared": 0.9994,
+          "parameters": {
+            "y_max": 310000.0,
+            "c": 278289.37,
+            "k": 0.004791
+          }
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "7th CPC Defence Pay Level 3 basic ₹21,700 + Military Service Pay ₹5,200 + DA + field allowances. Early retirement (~17–19 yrs service / age 42 for sepoy).",
+      "confidence": "high",
+      "confidence_detail": "HIGH",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.14
+    },
+    {
+      "id": 42,
+      "name": "Domestic Worker / Maid",
+      "name_hi": "घरेलू कामगार / बाई",
+      "sector": "Services",
+      "isco_08": "9111",
+      "nco_2015": "9111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 6000.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.034519,
+      "average_gross_monthly": 12125.0,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 11319.13,
+            "alpha": 0.5175,
+            "beta": 0.05,
+            "baseline": 5940.39,
+            "span": 47
+          },
+          "r_squared": 0.926
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "SalaryExpert ₹2.37 LPA, informal market estimates (per-household ₹2,000–4,000 × multiple homes).",
+      "confidence": "low",
+      "confidence_detail": "LOW",
+      "notes": "Curve archetype reclassified from source 'near_linear' to 'hump_shaped' to match non-monotonic anchor data (income declines after an interior peak).",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Security Guard",
+      "name_hi": "सुरक्षा गार्ड",
+      "sector": "Services",
+      "isco_08": "5414",
+      "nco_2015": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 13000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 51,
+      "income_at_retirement": 21000.0,
+      "income_when_retired": 5737.5,
+      "income_growth_per_year": 0.017691,
+      "average_gross_monthly": 19125.0,
+      "total_growth_percent": 69.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 21000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 14789.04,
+            "b": 211.5103
+          },
+          "r_squared": 0.8373
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹15,082/mo, PayScale ₹1.97 LPA, Delhi semi-skilled minimum wage ₹20,930/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 44,
+      "name": "Retail Salesperson / Shop Assistant",
+      "name_hi": "दुकान सहायक / सेल्समैन",
+      "sector": "Services",
+      "isco_08": "5223",
+      "nco_2015": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 11000.0,
+      "income_at_peak": 33000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 33000.0,
+      "income_when_retired": 7425.0,
+      "income_growth_per_year": 0.03284,
+      "average_gross_monthly": 24750.0,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 33000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 37947.38,
+            "c": 27852.87,
+            "k": 0.048362
+          },
+          "r_squared": 0.9875
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed / PayScale India retail.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 45,
+      "name": "Hotel / Hospitality Staff",
+      "name_hi": "होटल कर्मचारी",
+      "sector": "Services",
+      "isco_08": "5120",
+      "nco_2015": "5120",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 13000.0,
+      "income_at_peak": 68000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 12412.5,
+      "income_growth_per_year": 0.04118,
+      "average_gross_monthly": 41375.0,
+      "total_growth_percent": 423.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 11547.43,
+            "b": 2392.2413,
+            "c": 0.8622
+          },
+          "r_squared": 0.9914
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "indicative entry ₹12,000–25,000/mo (varies by star rating), progression to supervisory/management.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 46,
+      "name": "Hairdresser / Barber",
+      "name_hi": "नाई / हेयरड्रेसर",
+      "sector": "Services",
+      "isco_08": "5141",
+      "nco_2015": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 62,
+      "career_span_years": 44,
+      "income_at_start": 10000.0,
+      "income_at_peak": 35000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 3787.5,
+      "income_growth_per_year": 0.051387,
+      "average_gross_monthly": 25250.0,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 172529.7,
+            "alpha": 1.9778,
+            "beta": 1.2772,
+            "baseline": 15664.7,
+            "span": 44
+          },
+          "r_squared": 0.8539
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed barber ₹19,097/mo; senior stylists/salon owners ₹30,000–1,00,000+/mo with commissions.",
+      "confidence": "low",
+      "confidence_detail": "LOW-MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Real Estate Agent",
+      "name_hi": "प्रॉपर्टी डीलर / रियल एस्टेट एजेंट",
+      "sector": "Services",
+      "isco_08": "3334",
+      "nco_2015": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 18000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 60000.0,
+      "income_when_retired": 9993.75,
+      "income_growth_per_year": 0.077406,
+      "average_gross_monthly": 66625.0,
+      "total_growth_percent": 455.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 60000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 54094.41,
+            "shape": 3.0435,
+            "scale": 7.565,
+            "baseline": 21344.82
+          },
+          "r_squared": 0.9877
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed ₹23,759/mo, PayScale avg ₹4.25 LPA; commission-based, highly variable.",
+      "confidence": "low",
+      "confidence_detail": "LOW",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Graphic Designer",
+      "name_hi": "ग्राफिक डिज़ाइनर",
+      "sector": "Creative",
+      "isco_08": "2166",
+      "nco_2015": "2166",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 18000.0,
+      "income_at_peak": 78000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 78000.0,
+      "income_when_retired": 15862.5,
+      "income_growth_per_year": 0.038314,
+      "average_gross_monthly": 52875.0,
+      "total_growth_percent": 333.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 78000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 93518.94,
+            "c": 77249.08,
+            "k": 0.045733
+          },
+          "r_squared": 0.9924
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AmbitionBox avg ₹3.9 LPA, PayScale ₹3.62 LPA, Indeed ₹18,779/mo.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Source lists dual employment (EMPLOYEESALARY / SELFEMPLOYEDINCOME); primary modelled type is EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 49,
+      "name": "Journalist",
+      "name_hi": "पत्रकार",
+      "sector": "Creative",
+      "isco_08": "2642",
+      "nco_2015": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 22000.0,
+      "income_at_peak": 120000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 22762.5,
+      "income_growth_per_year": 0.045655,
+      "average_gross_monthly": 75875.0,
+      "total_growth_percent": 445.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 115000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 19728.26,
+            "b": 4642.9535,
+            "c": 0.8592
+          },
+          "r_squared": 0.9906
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale / Indeed India journalist. Note: PLFS-linked analysis shows real incomes for some skilled occupations (incl. some media roles) stagnated/fell 2012–2024.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 50,
+      "name": "Architect",
+      "name_hi": "वास्तुकार",
+      "sector": "Creative",
+      "isco_08": "2161",
+      "nco_2015": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 25000.0,
+      "income_at_peak": 140000.0,
+      "age_at_peak": 52,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 14156.25,
+      "income_growth_per_year": 0.06346,
+      "average_gross_monthly": 94375.0,
+      "total_growth_percent": 460.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 71319.95,
+            "shape": 3.0993,
+            "scale": 8.354,
+            "baseline": 29949.18
+          },
+          "r_squared": 0.9907
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale India architect.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Source lists dual employment (SELFEMPLOYEDINCOME / EMPLOYEESALARY); primary modelled type is SELFEMPLOYEDINCOME.",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "HR Manager",
+      "name_hi": "एचआर मैनेजर",
+      "sector": "Management",
+      "isco_08": "1212",
+      "nco_2015": "1212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 35000.0,
+      "income_at_peak": 225000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 225000.0,
+      "income_when_retired": 42937.5,
+      "income_growth_per_year": 0.053047,
+      "average_gross_monthly": 143125.0,
+      "total_growth_percent": 542.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 215000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 225000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 29092.35,
+            "b": 11344.3478,
+            "c": 0.8127
+          },
+          "r_squared": 0.9829
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AmbitionBox avg ₹7 LPA, Indeed ₹31,235/mo; senior 8–12 yrs ₹13–25 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 52,
+      "name": "Project Manager",
+      "name_hi": "प्रोजेक्ट मैनेजर",
+      "sector": "Management",
+      "isco_08": "1213",
+      "nco_2015": "1213",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 60,
+      "career_span_years": 32,
+      "income_at_start": 70000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 50000.0,
+      "income_growth_per_year": 0.040582,
+      "average_gross_monthly": 178125.0,
+      "total_growth_percent": 257.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 245000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 64936.62,
+            "b": 19529.8316,
+            "c": 0.6687
+          },
+          "r_squared": 0.9814
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AmbitionBox avg ₹18.4 LPA, Glassdoor ₹15.25 LPA, Indeed ₹11.23 LPA.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.12
+    },
+    {
+      "id": 53,
+      "name": "Small Business / Kirana Shop Owner",
+      "name_hi": "किराना दुकानदार / छोटा व्यापारी",
+      "sector": "Management",
+      "isco_08": "5221",
+      "nco_2015": "5221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 68,
+      "career_span_years": 43,
+      "income_at_start": 18000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 38000.0,
+      "income_when_retired": 6187.5,
+      "income_growth_per_year": 0.049762,
+      "average_gross_monthly": 41250.0,
+      "total_growth_percent": 205.6,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 38000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 57334.83,
+            "shape": 2.1804,
+            "scale": 10.5442,
+            "baseline": 18816.96
+          },
+          "r_squared": 0.9894
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PLFS self-employed avg ₹13,279/mo (Economic Survey 2024-25); profitable shops ₹30,000–1,00,000/mo (anecdotal, highly variable).",
+      "confidence": "low",
+      "confidence_detail": "LOW",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Independent Consultant",
+      "name_hi": "स्वतंत्र सलाहकार",
+      "sector": "Management",
+      "isco_08": "2421",
+      "nco_2015": "2421",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "income_at_start": 60000.0,
+      "income_at_peak": 280000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 200000.0,
+      "income_when_retired": 30187.5,
+      "income_growth_per_year": 0.080066,
+      "average_gross_monthly": 201250.0,
+      "total_growth_percent": 366.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 308844.93,
+            "shape": 2.3104,
+            "scale": 8.8669,
+            "baseline": 63519.44
+          },
+          "r_squared": 0.9942
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "indicative senior-professional benchmarks (consulting/advisory).",
+      "confidence": "low",
+      "confidence_detail": "LOW",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Farmer — Small / Marginal Landholding",
+      "name_hi": "किसान",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "nco_2015": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 7000.0,
+      "income_at_peak": 13000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.022355,
+      "average_gross_monthly": 10625.0,
+      "total_growth_percent": 85.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12500.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 40516.52,
+            "alpha": 1.8024,
+            "beta": 1.2631,
+            "baseline": 7973.79,
+            "span": 50
+          },
+          "r_squared": 0.9339
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NSS 77th Round Report No. 587 (NSO/MoSPI, Sep 2021) — average monthly income per agricultural household rose from ₹6,426 (2012-13) to ₹10,218 (2018-19); NABARD NAFIS. Note: income is per household, not per individual; figures below reflect a single principal cultivator's attributed income.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "Income is per agricultural HOUSEHOLD (NSS SAS definition), attributed to a single principal cultivator; not strictly per-individual. Curve archetype reclassified from source 'near_linear' to 'hump_shaped' to match non-monotonic anchor data (income declines after an interior peak).",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Agricultural Labourer",
+      "name_hi": "खेत मजदूर",
+      "sector": "Agriculture",
+      "isco_08": "9211",
+      "nco_2015": "9211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 65,
+      "career_span_years": 49,
+      "income_at_start": 6000.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 2000.0,
+      "income_growth_per_year": 0.032416,
+      "average_gross_monthly": 8937.5,
+      "total_growth_percent": 83.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 27553.83,
+            "alpha": 1.1199,
+            "beta": 1.4172,
+            "baseline": 6254.64,
+            "span": 49
+          },
+          "r_squared": 0.9941
+        },
+        "currency": "INR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "dearness_allowance_included": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PLFS casual rural ₹417/day (Apr–Jun 2024), Labour Bureau rural wage data. Seasonal/irregular.",
+      "confidence": "medium",
+      "confidence_detail": "MEDIUM",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0,
+      "epf_employer_fraction": 0.0
+    }
+  ]
+}

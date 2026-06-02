@@ -36,10 +36,6 @@ Release status (Raichu / Pikachu)
         CH  Switzerland     AVAILABLE
         IT  Italy           AVAILABLE  (tax year 2025, L. 207/2024)
 
-    Phase 2 — Eastern Europe expansion  (AVAILABLE — implemented and tested)
-        RU  Russia          AVAILABLE  (tax year 2025; five-bracket NDFL scale
-                                        per Federal Law No. 176-FZ of 12.07.2024)
-
     Phase 3 — Tier 2 + US       (NOT YET AVAILABLE — files pending)
         ES  Spain           proxy → BE engine used as fallback
         PL  Poland          proxy → BE engine used as fallback
@@ -50,11 +46,6 @@ Release status (Raichu / Pikachu)
     They appear only in SUPPORTED_COUNTRIES so the API accepts them and
     routes them to the Belgian proxy engine.  has_dedicated_engine() will
     correctly return False for them until their engine files are created.
-
-    NOTE on RU: The Russian engine operates in RUB.  All monetary constants
-    (NDFL brackets, social ceilings, SE fixed contributions) are denominated
-    in RUB.  The ICM must handle RUB↔EUR conversion upstream or set
-    tax_engine_ru._EUR_TO_RUB to the appropriate exchange rate.
 """
 
 from __future__ import annotations
@@ -82,8 +73,8 @@ _REGISTRY: dict[str, str] = {
     "CH": "engines.tax.tax_engine_ch",   # Switzerland
     "GB": "engines.tax.tax_engine_gb",   # United Kingdom  (Pikachu fix — engine existed but was omitted)
     "IT": "engines.tax.tax_engine_it",   # Italy           — tax year 2025, L. 207/2024
-    # ── Phase 2 — Eastern Europe expansion ─────────────────────────────────
-    "RU": "engines.tax.tax_engine_ru",   # Russia          — tax year 2025, Federal Law 176-FZ; operates in RUB
+    "JP": "engines.tax.tax_engine_jp",   # Japan           — tax year 2025 / 令和7年, JPY-native
+    "ID": "engines.tax.tax_engine_id",   # Indonesia       — tax year 2025, IDR-native (UU HPP, PP 58/2023)
     # Phase 3: NOT in registry — engine files not yet created.
     # Add each code here when its tax_engine_XX.py file is implemented.
 }
@@ -93,8 +84,7 @@ SUPPORTED_COUNTRIES: list[str] = [
     # Phase 1 — dedicated engine available
     "BE", "NL", "DE", "FR", "LU", "DK",
     "GB", "SE", "NO", "AT", "CH", "IT",
-    # Phase 2 — dedicated engine available
-    "RU",
+    "JP", "ID",
     # Phase 3 — proxy (BE engine used as fallback)
     "ES", "PL", "IE", "US",
 ]
@@ -122,14 +112,14 @@ def get_tax_engine(country_code: str) -> types.ModuleType:
     Parameters
     ----------
     country_code : str
-        ISO 3166-1 alpha-2 code, e.g. "BE", "NL", "RU".  Case-insensitive.
+        ISO 3166-1 alpha-2 code, e.g. "BE", "NL".  Case-insensitive.
 
     Returns
     -------
     module
         Exposes at minimum:
             compute_net_monthly(gross_monthly, income_type, fraction_of_time) -> float
-            get_employer_social_contribution_rate(income_type) -> float
+            breakdown(gross_monthly, income_type) -> dict
 
     Raises
     ------

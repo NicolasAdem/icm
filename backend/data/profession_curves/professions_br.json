@@ -1,0 +1,5781 @@
+{
+  "$schema": "icm_professions_br/v2.0",
+  "metadata": {
+    "title": "ICM Brazilian Profession Income Curve Dataset",
+    "description": "Empirically grounded income lifecycle curves for 59 Brazilian professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
+    "currency": "BRL",
+    "country": "BR",
+    "country_name": "Brazil",
+    "generated_date": "2026-06-02",
+    "generator": "convert_profession_income_br.py",
+    "total_professions": 59,
+    "income_type": "gross_monthly",
+    "income_definition": "Base monthly gross income in BRL at 2025 levels. For CLT employees and statutory civil servants: gross monthly salary before IRPF income tax and the employee INSS contribution. For self-employed (autonomos/liberal professions): gross professional income before IRPF and INSS-Carne contributions. Figures are the BASE MONTHLY gross and are NOT annualised — Brazil pays the 13o salario, so annual gross is approximately 13.33x the monthly base (12 months + 13o + 1/3 vacation bonus). Do NOT multiply by 12.",
+    "occupation_taxonomy": "CBO 2002 (Classificacao Brasileira de Ocupacoes — the Brazilian national classification). The field `isco_08` is preserved for model compatibility and is populated with the CBO value; the explicit `cbo` field mirrors it. Some CBO codes are family-level (e.g. 8211, 9113, 9144) rather than the exact 6-digit occupation and should be verified before final use.",
+    "data_sources": [
+      "salario.com.br / Portal Salario (CAGED/eSocial trailing-12-month averages; Junior/Pleno/Senior and Nivel I/II/III bands)",
+      "Lei 14.434/2022 (national nursing floor: nurse R$4.750, technician R$3.325, auxiliary R$2.375)",
+      "MEC Portaria 77/2025 (PSPN teaching floor R$4.867,77) and Portaria 82/2026 (R$5.130,63)",
+      "Lei 4.950-A (engineering/veterinary SMP; STF 2022 froze automatic indexation)",
+      "Decreto 12.797/2025 (minimum wage R$1.621 from 1 Jan 2026)",
+      "IBGE PNAD Continua 2025 (average income; digital-platforms module Oct 2025)",
+      "FENABAN/CONTRAF national banking CCT; Banco do Brasil ACT",
+      "PGPE federal salary tables (tecnico/analista); Banco Central (BCB) tables",
+      "State PM/Bombeiro editais 2025 (e.g. SP soldier entry R$5.056)",
+      "TJ-SP / TJ-SC / TRF magistracy subsidio tables; CNJ ceiling",
+      "FENAM medical reference floor 2025; Demografia Medica 2025",
+      "CBIC 2024 (construction wage distribution)"
+    ],
+    "cleaned_date": null,
+    "cleaned_by": null,
+    "cleaning_notes": "Initial generation. ~2/3 of per-age cells are archetype-interpolated from sourced start/peak/confirmed-band anchors (flagged '~' in the source report); start, peak and confirmed CAGED/floor cells are sourced. Self-employed/liberal rows are Medium-to-Low confidence and carry the widest variance_band_sd_fraction."
+  },
+  "brazilian_parameters": {
+    "wage_indexation": {
+      "mechanism": "No automatic wage indexation. The federal minimum wage is reset annually by decree (valorisation = prior-year INPC + real GDP growth from two years prior); sectoral floors move via annual CCTs/dissidios coletivos. Curves are anchored at 2025 nominal BRL.",
+      "minimum_wage_2025_monthly": 1518.0,
+      "minimum_wage_2026_monthly": 1621.0,
+      "minimum_wage_2026_source": "Decreto 12.797/2025 (+6,79%)",
+      "sao_paulo_regional_floor_2025_monthly": 1804.0,
+      "note": "For forward projection, layer INPC/minimum-wage valorisation on top of the real career curve rather than baking it into the curve."
+    },
+    "retirement": {
+      "reform": "EC 103/2019 (Previdencia reform)",
+      "rgps_general_male": 65,
+      "rgps_general_female": 62,
+      "rgps_min_contribution_years_male": 20,
+      "rgps_min_contribution_years_female": 15,
+      "teacher_basic_education_male": 60,
+      "teacher_basic_education_female": 57,
+      "rural_worker_male": 60,
+      "rural_worker_female": 60,
+      "police_security_special_typical": "52-55 with 25-30y service",
+      "rpps_civil_servant": "broadly converges to 65M/62F with career-specific minimum service",
+      "note": "Per-profession `age_of_retirement` equals the last income-curve anchor (so career_span and the hump/gamma span math stay internally consistent); the statutory male/female ages and the regime are in `legal_retirement_age_male/female` and `retirement_regime`. Liberal professionals (doctors, lawyers) frequently work past the legal minimum into their 70s."
+    },
+    "rgps_pension_formula": {
+      "benefit_coefficient": "0.60 + 0.02 per contribution-year above 20 (men) / 15 (women), capped at 1.0",
+      "inss_benefit_ceiling_2025_monthly": 8157.41,
+      "minimum_benefit_monthly": 1518.0,
+      "note": "income_when_retired is a simplified estimate: teto-capped average base x coefficient, floored at the minimum wage. RPPS/special-regime civil servants modeled at a higher replacement of final salary bounded by the federal pay ceiling."
+    },
+    "thirteenth_salary": {
+      "exists": true,
+      "description": "13o salario paid to virtually all CLT and statutory workers; vacation carries an extra 1/3 (terco de ferias).",
+      "income_multipliers": {
+        "gross_annual_from_monthly_employee": 13.333,
+        "gross_annual_from_monthly_civil_servant": 13.333,
+        "gross_annual_from_monthly_self_employed": 12.0,
+        "note": "Employee/civil servant: 12 + 13o + 1/3 ferias = ~13.333. Self-employed autonomos: no 13o salario."
+      }
+    },
+    "fgts": {
+      "employer_monthly_deposit_fraction": 0.08,
+      "applies_to": "CLT employees (EMPLOYEESALARY) and CLT public companies; NOT statutory civil servants or autonomos",
+      "note": "FGTS is an employer deposit ON TOP of the gross salary into a worker fund (closest Brazilian analog to the Belgian employer wedge). It is documented here rather than per-profession; group_insurance_employer_fraction is set to 0.0 for all rows."
+    },
+    "regional_wage_multipliers": {
+      "sao_paulo_southeast": 1.22,
+      "centre_west": 1.05,
+      "south": 1.05,
+      "north": 0.78,
+      "northeast": 0.7,
+      "note": "Approximate multipliers vs the national habitual labour income (R$3.560/month, PNAD 2025). Northeast R$2.475, North R$2.777. Practical model ranges: SP/Southeast 1.15-1.30x; Northeast 0.70-0.85x."
+    },
+    "inequality": {
+      "household_per_capita_gini_2025": 0.511,
+      "gini_2024": 0.504,
+      "gini_2019": 0.543,
+      "average_income_all_sources_2025_monthly": 3367.0,
+      "average_habitual_labour_income_2025_monthly": 3560.0,
+      "note": "Extreme dispersion justifies the wide variance_band_sd_fraction on self-employed/liberal professions (CAGED captures only their formal-CLT minority)."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skilled trades and many CLT employees.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Nursing technician, plumber, welder, cook, postal worker, machine operator"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Civil engineer, software developer, accountant, administrator, pharmacist"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak ~48-55, gradual decline. Common for self-employed/liberal professions.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Doctor, specialist physician, dentist, lawyer, cattle rancher"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer, painter, carpenter, farm worker, delivery rider, hairdresser"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority/career-plan steps. Characteristic of statutory civil-service and CCT-tabled roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Public teacher, judge, military/civil police, federal servant, bank employee"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant BRL/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Retail salesperson, warehouse worker, truck driver, domestic worker, production-line worker"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Nurse",
+      "name_pt": "Enfermeiro/a",
+      "sector": "Healthcare",
+      "isco_08": "2235-05",
+      "cbo": "2235-05",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 4750.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 7000.0,
+      "income_when_retired": 4900.0,
+      "income_growth_per_year": 0.010535,
+      "average_gross_monthly": 6155.0,
+      "total_growth_percent": 47.4,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4750.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 4750.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4900.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5400.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6600.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6900.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 7000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 7000.0,
+          "logarithmic_approximation": {
+            "y_max": 7384.99,
+            "c": 2719.29,
+            "k": 0.052686
+          },
+          "logarithmic_r_squared": 0.9942,
+          "parameters": {
+            "y_max": 7384.99,
+            "c": 2719.29,
+            "k": 0.052686
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Lei 14.434/2022 nursing floor R$4.750; CAGED national avg R$4.438; SP avg R$6.198 (P25 R$4.440, P75 R$8.880)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "Split ~60% public/SUS statutory (step-function), ~40% CLT (logarithmic). Modeled as the dominant public-statutory track. National legal floor (piso) R$4.750 per Lei 14.434/2022.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Nursing technician",
+      "name_pt": "Técnico/a de enfermagem",
+      "sector": "Healthcare",
+      "isco_08": "3222-05",
+      "cbo": "3222-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2300.0,
+      "income_at_peak": 3600.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3600.0,
+      "income_when_retired": 3214.1,
+      "income_growth_per_year": 0.013264,
+      "average_gross_monthly": 3214.1,
+      "total_growth_percent": 56.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2491.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3550.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3711.78,
+            "c": 1486.19,
+            "k": 0.073058
+          },
+          "r_squared": 0.9862
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Lei 14.434/2022 floor (70% of nurse floor) R$3.325; CAGED avg R$2.491; Nivel I ~R$2.200, III ~R$3.600",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Many paid below the R$3.325 floor pending CCT enforcement; CAGED average shown as anchor at 25.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Doctor (general practitioner)",
+      "name_pt": "Médico/a clínico geral",
+      "sector": "Healthcare",
+      "isco_08": "2251-25",
+      "cbo": "2251-25",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 9100.0,
+      "income_at_peak": 18500.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.028786,
+      "average_gross_monthly": 14788.89,
+      "total_growth_percent": 103.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 17500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 3609.19,
+            "shape": 3.4911,
+            "scale": 6.8892,
+            "baseline": 9663.96
+          },
+          "r_squared": 0.9762
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED CLT avg R$10.137 (24h/wk); FENAM ref floor R$10.991,19 (2025, 20h/wk); Demografia Medica 2025",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Predominantly self-employed/private practice (also CLT/public). CAGED captures only the CLT minority; true private-practice income higher and far more dispersed. Often work to 70+.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Specialist physician",
+      "name_pt": "Médico/a especialista",
+      "sector": "Healthcare",
+      "isco_08": "2251-70",
+      "cbo": "2251-70",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 13500.0,
+      "income_at_peak": 29000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 7667.97,
+      "income_growth_per_year": 0.035366,
+      "average_gross_monthly": 22500.0,
+      "total_growth_percent": 114.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 13500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 29000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 27000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 12124.55,
+            "shape": 2.8808,
+            "scale": 6.6596,
+            "baseline": 14543.69
+          },
+          "r_squared": 0.9778
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED 'Medico Generalista' avg R$14.272; surgical/procedural specialties R$25.000-40.000+ private (Demografia Medica 2025)",
+      "confidence": "low",
+      "variance_band_sd_fraction": 0.5,
+      "notes": "Single most dispersed/least-certain category. Surgeons and procedural specialists frequently exceed R$25k-40k. Effective retirement often 68+; widest variance band.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Dentist",
+      "name_pt": "Dentista / Cirurgião-dentista",
+      "sector": "Healthcare",
+      "isco_08": "2232-08",
+      "cbo": "2232-08",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 4000.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 7644.44,
+      "income_growth_per_year": 0.04205,
+      "average_gross_monthly": 7644.44,
+      "total_growth_percent": 137.5,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 7738.19,
+            "shape": 2.3424,
+            "scale": 9.1721,
+            "baseline": 4089.69
+          },
+          "r_squared": 0.9724
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED CLT avg R$5.760 (33h/wk); private-practice income higher and dispersed",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Predominantly self-employed private practice. CAGED CLT average understates true distribution.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Pharmacist",
+      "name_pt": "Farmacêutico/a",
+      "sector": "Healthcare",
+      "isco_08": "2234-05",
+      "cbo": "2234-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3900.0,
+      "income_at_peak": 6900.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 6900.0,
+      "income_when_retired": 5988.89,
+      "income_growth_per_year": 0.015975,
+      "average_gross_monthly": 5988.89,
+      "total_growth_percent": 76.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3782.3,
+            "b": 541.1642,
+            "c": 0.493
+          },
+          "r_squared": 0.9712
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED average around R$5.000s; retail-pharmacy entry lower, industry/clinical higher",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Retail vs industry/clinical split drives dispersion.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Veterinarian",
+      "name_pt": "Médico/a veterinário/a",
+      "sector": "Healthcare",
+      "isco_08": "2233-05",
+      "cbo": "2233-05",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3800.0,
+      "income_at_peak": 6700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 5200.0,
+      "income_when_retired": 5711.11,
+      "income_growth_per_year": 0.022051,
+      "average_gross_monthly": 5711.11,
+      "total_growth_percent": 76.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 4143.79,
+            "shape": 2.2985,
+            "scale": 9.6709,
+            "baseline": 3850.55
+          },
+          "r_squared": 0.9686
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED avg R$4.907 (40h/wk); Lei 4.950-A SMP applies to veterinarians",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Mixed self-employed clinic owners and CLT employees.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Psychologist",
+      "name_pt": "Psicólogo/a",
+      "sector": "Healthcare",
+      "isco_08": "2515-10",
+      "cbo": "2515-10",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3800.0,
+      "income_at_peak": 6600.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 5633.33,
+      "income_growth_per_year": 0.018573,
+      "average_gross_monthly": 5633.33,
+      "total_growth_percent": 73.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 4829.23,
+            "shape": 2.0161,
+            "scale": 13.7387,
+            "baseline": 3855.35
+          },
+          "r_squared": 0.9926
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED avg R$4.229 (34h/wk); Junior R$3.820, Pleno R$5.094, Senior R$6.580",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Mix of private practice (self-employed) and CLT/clinic employment.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Physiotherapist",
+      "name_pt": "Fisioterapeuta",
+      "sector": "Healthcare",
+      "isco_08": "2236-05",
+      "cbo": "2236-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3000.0,
+      "income_at_peak": 5100.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5000.0,
+      "income_when_retired": 4466.67,
+      "income_growth_per_year": 0.017264,
+      "average_gross_monthly": 4466.67,
+      "total_growth_percent": 70.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5100.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2901.34,
+            "b": 403.0306,
+            "c": 0.4774
+          },
+          "r_squared": 0.9482
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED average in the R$3.000s (30h/wk hospital)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Hospital CLT and private clinic self-employment both common.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Nursing auxiliary",
+      "name_pt": "Auxiliar de enfermagem",
+      "sector": "Healthcare",
+      "isco_08": "3222-30",
+      "cbo": "3222-30",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2375.0,
+      "income_at_peak": 3050.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 3050.0,
+      "income_when_retired": 2767.5,
+      "income_growth_per_year": 0.006273,
+      "average_gross_monthly": 2767.5,
+      "total_growth_percent": 28.4,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2375.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3050.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2398.64,
+            "b": 16.3939
+          },
+          "r_squared": 0.9724
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Lei 14.434/2022 floor (50% of nurse floor) R$2.375",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Legal floor R$2.375; flat near-linear progression.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Basic-education teacher (public)",
+      "name_pt": "Professor/a da educação básica",
+      "sector": "Education",
+      "isco_08": "2312-05",
+      "cbo": "2312-05",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "legal_retirement_age_male": 60,
+      "legal_retirement_age_female": 57,
+      "retirement_regime": "teacher_minus5",
+      "income_at_start": 4868.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 6650.0,
+      "income_growth_per_year": 0.018746,
+      "average_gross_monthly": 6924.22,
+      "total_growth_percent": 95.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 4868.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 4868.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4950.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6100.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8900.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9500.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 9500.0,
+          "logarithmic_approximation": {
+            "y_max": 28500.0,
+            "c": 23784.22,
+            "k": 0.006095
+          },
+          "logarithmic_r_squared": 0.9957,
+          "parameters": {
+            "y_max": 28500.0,
+            "c": 23784.22,
+            "k": 0.006095
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "National teaching floor PSPN: MEC Portaria 77/2025 R$4.867,77 (2025, 40h); Portaria 82/2026 R$5.130,63 (2026, +5,4%)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "CBO family 2312/2313/3312. Career progression by steps/titulos; states/municipalities add level increments. Teacher -5y retirement rule (60M/57F).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Primary teacher (private CLT)",
+      "name_pt": "Professor/a (rede privada)",
+      "sector": "Education",
+      "isco_08": "3312-05",
+      "cbo": "3312-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "legal_retirement_age_male": 60,
+      "legal_retirement_age_female": 57,
+      "retirement_regime": "teacher_minus5",
+      "income_at_start": 2800.0,
+      "income_at_peak": 4100.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4100.0,
+      "income_when_retired": 3266.0,
+      "income_growth_per_year": 0.01065,
+      "average_gross_monthly": 3550.0,
+      "total_growth_percent": 46.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 5165.57,
+            "c": 2373.19,
+            "k": 0.02285
+          },
+          "r_squared": 0.9977
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$3.324 (30h/wk); piso ~R$2.796, teto ~R$5.288",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Private-school CLT track; flatter than public statutory career.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "University professor",
+      "name_pt": "Professor/a do ensino superior",
+      "sector": "Education",
+      "isco_08": "2344-10",
+      "cbo": "2344-10",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RPPS_civil_servant",
+      "income_at_start": 5000.0,
+      "income_at_peak": 17000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 17000.0,
+      "income_when_retired": 11900.0,
+      "income_growth_per_year": 0.035583,
+      "average_gross_monthly": 12062.5,
+      "total_growth_percent": 240.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 17000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 14000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 15500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 16500.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 17000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 17000.0,
+          "logarithmic_approximation": {
+            "y_max": 23222.84,
+            "c": 18611.64,
+            "k": 0.033329
+          },
+          "logarithmic_r_squared": 0.9932,
+          "parameters": {
+            "y_max": 23222.84,
+            "c": 18611.64,
+            "k": 0.033329
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED R$4.994 (practice-teaching) to R$15.379 (senior); federal carreira do magisterio superior by titulacao/classe",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "CBO family 2344/2345. Modeled on the dominant public federal (RPPS) track; private (EmployeeSalary) also exists. Progression by titulacao and classe.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Civil engineer",
+      "name_pt": "Engenheiro/a civil",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142-05",
+      "cbo": "2142-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 7500.0,
+      "income_at_peak": 16000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 15500.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.02396,
+      "average_gross_monthly": 13230.0,
+      "total_growth_percent": 113.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 12600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6899.56,
+            "b": 2035.7355,
+            "c": 0.4191
+          },
+          "r_squared": 0.9612
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Lei 4.950-A SMP nominally ~R$9.108 (frozen by STF 2022; MP 1.334/2026 proposes R$9.726/6h); CAGED avg R$9.516; SP Junior R$9.449, Pleno R$12.629, Senior R$16.321",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Curve reflects market CAGED averages, not the (frozen) nominal SMP legal floor. Also practiced self-employed.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Software developer",
+      "name_pt": "Desenvolvedor/a / Programador/a",
+      "sector": "Engineering & Tech",
+      "isco_08": "3171-10",
+      "cbo": "3171-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 5000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.030649,
+      "average_gross_monthly": 9560.0,
+      "total_growth_percent": 140.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 4436.57,
+            "b": 1243.4071,
+            "c": 0.4925
+          },
+          "r_squared": 0.8798
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$5.907; Junior R$5.461, Pleno R$7.339, Senior R$9.497; SP Senior R$12.073",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Fast Junior->Senior progression; mild late plateau/decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Systems analyst",
+      "name_pt": "Analista de sistemas",
+      "sector": "Engineering & Tech",
+      "isco_08": "2124-05",
+      "cbo": "2124-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 6000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.026004,
+      "average_gross_monthly": 10050.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5296.78,
+            "b": 1957.9426,
+            "c": 0.3367
+          },
+          "r_squared": 0.8998
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED average around R$8.000s; profile age 28",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Comparable trajectory to software developer; slightly higher floor.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Electrical engineer",
+      "name_pt": "Engenheiro/a eletricista",
+      "sector": "Engineering & Tech",
+      "isco_08": "2143-05",
+      "cbo": "2143-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 7500.0,
+      "income_at_peak": 16000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 15500.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.02846,
+      "average_gross_monthly": 13400.0,
+      "total_growth_percent": 113.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 14500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 15500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 16000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 15500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6738.25,
+            "b": 2352.561,
+            "c": 0.3882
+          },
+          "r_squared": 0.9428
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Lei 4.950-A SMP applies as for civil engineer; CAGED averages comparable to civil engineering",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Energy/utilities sector tends to pay a premium over generic engineering.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Bank employee",
+      "name_pt": "Bancário/a (escriturário)",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "4132-25",
+      "cbo": "4132-25",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3400.0,
+      "income_at_peak": 6400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 6400.0,
+      "income_when_retired": 5560.0,
+      "income_growth_per_year": 0.022051,
+      "average_gross_monthly": 5560.0,
+      "total_growth_percent": 88.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 6400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 6400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 3400.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 4000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 6300.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 6400.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 6400.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 6400.0,
+          "logarithmic_approximation": {
+            "y_max": 6655.12,
+            "c": 3393.03,
+            "k": 0.077013
+          },
+          "logarithmic_r_squared": 0.9859,
+          "parameters": {
+            "y_max": 6655.12,
+            "c": 3393.03,
+            "k": 0.077013
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED Escriturario de Banco avg R$4.785 (32h/wk; floor ~R$3.334, teto ~R$6.356); BB ACT entry R$4.414; FENABAN/CONTRAF CCT +4,64% (2024), INPC+0,6% (2025)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Career plan + national banking CCT drives a step-like progression to a teto.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Accountant",
+      "name_pt": "Contador/a / Contabilista",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "2522-10",
+      "cbo": "2522-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 4150.0,
+      "income_at_peak": 8200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 6755.0,
+      "income_growth_per_year": 0.02151,
+      "average_gross_monthly": 6755.0,
+      "total_growth_percent": 97.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 4150.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 7600.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3893.67,
+            "b": 706.3491,
+            "c": 0.5053
+          },
+          "r_squared": 0.9595
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$5.461 (43h/wk; floor ~R$4.143, teto ~R$9.201)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Also widely practiced self-employed (escritorio de contabilidade).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Lawyer",
+      "name_pt": "Advogado/a",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "2410-15",
+      "cbo": "2410-15",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 5000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 8157.41,
+      "income_growth_per_year": 0.034245,
+      "average_gross_monthly": 9444.44,
+      "total_growth_percent": 140.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 6347.68,
+            "shape": 2.7335,
+            "scale": 8.9544,
+            "baseline": 5286.53
+          },
+          "r_squared": 0.9746
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED CLT avg R$6.244; Junior R$5.938, Pleno R$7.945, Senior R$10.299; corporate avg R$8.928",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Predominantly self-employed (autonomo/sociedade). Highly dispersed; often work to 70+.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Judge",
+      "name_pt": "Juiz/a (magistrado)",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "2422-05",
+      "cbo": "2422-05",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 65,
+      "career_span_years": 35,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RPPS_civil_servant",
+      "income_at_start": 34100.0,
+      "income_at_peak": 41500.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 41500.0,
+      "income_when_retired": 29050.0,
+      "income_growth_per_year": 0.005627,
+      "average_gross_monthly": 38450.0,
+      "total_growth_percent": 21.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 34100.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 35500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 39500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 41500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 34100.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 35500.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 37000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 38500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 39500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 40500.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 41000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 41500.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 41500.0,
+          "logarithmic_approximation": {
+            "y_max": 44789.65,
+            "c": 10845.39,
+            "k": 0.035269
+          },
+          "logarithmic_r_squared": 0.9968,
+          "parameters": {
+            "y_max": 44789.65,
+            "c": 10845.39,
+            "k": 0.035269
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Initial subsidio juiz substituto R$34.083 (TJ-SP) to R$37.766 (TRF); desembargador ~R$37.590-41.800 near CNJ ceiling (estadual teto = 90,25% of STF minister subsidio)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "Subsidio por entrancia (substituto -> titular -> desembargador). Among the highest statutory incomes; bounded by the constitutional teto.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Administrator/manager",
+      "name_pt": "Administrador/a de empresas",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "2521-05",
+      "cbo": "2521-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3500.0,
+      "income_at_peak": 10200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 7790.0,
+      "income_growth_per_year": 0.033991,
+      "average_gross_monthly": 7790.0,
+      "total_growth_percent": 191.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2980.34,
+            "b": 1287.3538,
+            "c": 0.4791
+          },
+          "r_squared": 0.9259
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands (Junior/Pleno/Senior)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Wide company-size dispersion; figures represent a mid-market manager trajectory.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Retail-store manager",
+      "name_pt": "Lojista / Gerente de loja",
+      "sector": "Finance, Legal & Business",
+      "isco_08": "1414-10",
+      "cbo": "1414-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2200.0,
+      "income_at_peak": 4000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3900.0,
+      "income_when_retired": 3488.89,
+      "income_growth_per_year": 0.020128,
+      "average_gross_monthly": 3488.89,
+      "total_growth_percent": 81.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 2079.92,
+            "b": 489.7662,
+            "c": 0.3876
+          },
+          "r_squared": 0.9509
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "SP Nivel I R$2.083, II R$2.771, III R$3.587; piso SP R$2.225",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Commission/bonus can add materially in some retail segments.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Bricklayer/mason",
+      "name_pt": "Pedreiro",
+      "sector": "Construction & Trades",
+      "isco_08": "7152-10",
+      "cbo": "7152-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1900.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 2810.0,
+      "income_growth_per_year": 0.028158,
+      "average_gross_monthly": 2810.0,
+      "total_growth_percent": 84.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 16408.87,
+            "alpha": 1.8445,
+            "beta": 1.7648,
+            "baseline": 2115.32,
+            "span": 47
+          },
+          "r_squared": 0.9529
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$2.423; Nivel I R$2.201, II R$2.935, III R$3.792; autonomo diaria R$180-250; CBIC 2024",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Peaks ~40 then physical decline. CBIC 2024: 61% of construction workers earn 1-2 minimum wages. Often self-employed (empreiteiro).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Electrician",
+      "name_pt": "Eletricista",
+      "sector": "Construction & Trades",
+      "isco_08": "7156-10",
+      "cbo": "7156-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1900.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 3070.0,
+      "income_growth_per_year": 0.023775,
+      "average_gross_monthly": 3070.0,
+      "total_growth_percent": 84.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3431.14,
+            "c": 1606.94,
+            "k": 0.107781
+          },
+          "r_squared": 0.9329
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Installer base ~R$1.934 (Glassdoor R$2.000); skilled/industrial higher; autonomo R$80-150/h",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Industrial/skilled electricians earn well above the installer base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Plumber",
+      "name_pt": "Encanador / Bombeiro hidráulico",
+      "sector": "Construction & Trades",
+      "isco_08": "7241-10",
+      "cbo": "7241-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2200.0,
+      "income_at_peak": 3900.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3700.0,
+      "income_when_retired": 3370.0,
+      "income_growth_per_year": 0.01864,
+      "average_gross_monthly": 3370.0,
+      "total_growth_percent": 77.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3800.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4002.93,
+            "c": 1923.63,
+            "k": 0.065499
+          },
+          "r_squared": 0.9502
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$2.497; Nivel I R$2.486, II R$3.318, III R$4.288",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Commonly also self-employed (autonomo).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Painter",
+      "name_pt": "Pintor de obras",
+      "sector": "Construction & Trades",
+      "isco_08": "7166-10",
+      "cbo": "7166-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1900.0,
+      "income_at_peak": 2800.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2100.0,
+      "income_when_retired": 2415.0,
+      "income_growth_per_year": 0.018637,
+      "average_gross_monthly": 2415.0,
+      "total_growth_percent": 47.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7644.28,
+            "alpha": 1.6073,
+            "beta": 1.676,
+            "baseline": 2004.2,
+            "span": 46
+          },
+          "r_squared": 0.9713
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Physical decline after ~40; mix of CLT and self-employed.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Carpenter",
+      "name_pt": "Carpinteiro",
+      "sector": "Construction & Trades",
+      "isco_08": "7155-10",
+      "cbo": "7155-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2000.0,
+      "income_at_peak": 3100.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2300.0,
+      "income_when_retired": 2620.0,
+      "income_growth_per_year": 0.021089,
+      "average_gross_monthly": 2620.0,
+      "total_growth_percent": 55.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2300.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 12216.44,
+            "alpha": 1.8262,
+            "beta": 1.9102,
+            "baseline": 2160.39,
+            "span": 46
+          },
+          "r_squared": 0.9403
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Peaks ~40 then physical decline; mix of CLT and self-employed.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Welder",
+      "name_pt": "Soldador",
+      "sector": "Construction & Trades",
+      "isco_08": "7243-15",
+      "cbo": "7243-15",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2300.0,
+      "income_at_peak": 4100.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3800.0,
+      "income_when_retired": 3600.0,
+      "income_growth_per_year": 0.023393,
+      "average_gross_monthly": 3600.0,
+      "total_growth_percent": 78.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4043.88,
+            "c": 1835.23,
+            "k": 0.105997
+          },
+          "r_squared": 0.9418
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands; industrial welders above general trades; offshore/specialized much higher",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Offshore/coded welding can be a large premium not captured by the CAGED base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Construction labourer",
+      "name_pt": "Servente de obras / Ajudante",
+      "sector": "Construction & Trades",
+      "isco_08": "7170-20",
+      "cbo": "7170-20",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1550.0,
+      "income_at_peak": 2050.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 1650.0,
+      "income_when_retired": 1830.0,
+      "income_growth_per_year": 0.012789,
+      "average_gross_monthly": 1830.0,
+      "total_growth_percent": 32.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1650.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 4573.45,
+            "alpha": 1.624,
+            "beta": 1.7972,
+            "baseline": 1605.63,
+            "span": 47
+          },
+          "r_squared": 0.9737
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CBIC 2024: most earn 1-2 minimum wages (R$1.518-3.036); servente entry near floor",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Entry near minimum wage; physically limited career with mild late decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Construction foreman",
+      "name_pt": "Mestre de obras",
+      "sector": "Construction & Trades",
+      "isco_08": "7102-05",
+      "cbo": "7102-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 35,
+      "age_of_retirement": 65,
+      "career_span_years": 30,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 3500.0,
+      "income_at_peak": 5400.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 5200.0,
+      "income_when_retired": 3851.43,
+      "income_growth_per_year": 0.021919,
+      "average_gross_monthly": 4814.29,
+      "total_growth_percent": 54.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 5200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5400.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 5200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3361.6,
+            "b": 594.2037,
+            "c": 0.3745
+          },
+          "r_squared": 0.9244
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Entered mid-career after trade experience; supervisory role partially offsets physical decline of the trades.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Urban bus driver",
+      "name_pt": "Motorista de ônibus urbano",
+      "sector": "Transport & Logistics",
+      "isco_08": "7824-10",
+      "cbo": "7824-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2750.0,
+      "income_at_peak": 3300.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3250.0,
+      "income_when_retired": 3094.44,
+      "income_growth_per_year": 0.006096,
+      "average_gross_monthly": 3094.44,
+      "total_growth_percent": 20.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2850.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2950.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3050.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3250.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3427.78,
+            "c": 703.64,
+            "k": 0.045805
+          },
+          "r_squared": 0.9652
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$2.910 (floor ~R$3.308, teto ~R$3.703)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "CCT-driven, narrow band; near-linear with a late plateau.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Truck driver",
+      "name_pt": "Caminhoneiro / Motorista de caminhão",
+      "sector": "Transport & Logistics",
+      "isco_08": "7825-10",
+      "cbo": "7825-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2600.0,
+      "income_at_peak": 3150.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 2944.44,
+      "income_growth_per_year": 0.006417,
+      "average_gross_monthly": 2944.44,
+      "total_growth_percent": 21.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2661.11,
+            "b": 14.1667
+          },
+          "r_squared": 0.8927
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$2.673 (employed); autonomo owner-operators vary widely with freight rates",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Employed-CLT figures; autonomous owner-operators (caminhoneiros autonomos) much more variable.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Intercity bus driver",
+      "name_pt": "Motorista de ônibus rodoviário",
+      "sector": "Transport & Logistics",
+      "isco_08": "7824-05",
+      "cbo": "7824-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2750.0,
+      "income_at_peak": 4700.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4700.0,
+      "income_when_retired": 3671.23,
+      "income_growth_per_year": 0.01689,
+      "average_gross_monthly": 3905.56,
+      "total_growth_percent": 70.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4600.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 2918.59,
+            "b": 56.9404
+          },
+          "r_squared": 0.941
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$2.828; Nivel I R$2.717, II R$3.621, III R$4.678",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Steeper near-linear seniority growth than urban driving (long-distance premium).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "App/taxi driver",
+      "name_pt": "Motorista de aplicativo",
+      "sector": "Transport & Logistics",
+      "isco_08": "7823-05",
+      "cbo": "7823-05",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2700.0,
+      "income_at_peak": 2800.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 2400.0,
+      "income_when_retired": 2705.56,
+      "income_growth_per_year": 0.0073,
+      "average_gross_monthly": 2705.56,
+      "total_growth_percent": 3.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 570.43,
+            "alpha": 0.1,
+            "beta": 0.4289,
+            "baseline": 2382.92,
+            "span": 40
+          },
+          "r_squared": 0.9793
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IBGE PNAD Continua digital-platforms module (Oct 2025): avg R$2.766/month (mean week 45,9h)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Informal autonomo, no fixed retirement age; flat earnings with mild late decline. Gross before vehicle/fuel costs.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Delivery rider",
+      "name_pt": "Motoboy / Entregador",
+      "sector": "Transport & Logistics",
+      "isco_08": "5191-10",
+      "cbo": "5191-10",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1800.0,
+      "income_at_peak": 2200.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 1400.0,
+      "income_when_retired": 1861.11,
+      "income_growth_per_year": 0.01841,
+      "average_gross_monthly": 1861.11,
+      "total_growth_percent": 22.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2100.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1297.37,
+            "alpha": 0.1733,
+            "beta": 0.9173,
+            "baseline": 1386.54,
+            "span": 41
+          },
+          "r_squared": 0.9743
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "IBGE PNAD digital-platforms module: platform motorcyclists avg R$2.119/month (28,2% above non-platform R$1.653)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Informal; physically limited, earnings decline with age. Modeled earning tail ends ~60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Warehouse worker",
+      "name_pt": "Auxiliar de logística / Estoquista",
+      "sector": "Transport & Logistics",
+      "isco_08": "4141-05",
+      "cbo": "4141-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1600.0,
+      "income_at_peak": 2350.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2250.0,
+      "income_when_retired": 2135.0,
+      "income_growth_per_year": 0.012478,
+      "average_gross_monthly": 2135.0,
+      "total_growth_percent": 46.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2358.47,
+            "c": 794.97,
+            "k": 0.080538
+          },
+          "r_squared": 0.9605
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Low-slope near-linear; entry just above minimum wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Military police officer (soldier)",
+      "name_pt": "Policial militar (soldado)",
+      "sector": "Public Sector & Security",
+      "isco_08": "5161-05",
+      "cbo": "5161-05",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "legal_retirement_age_male": 55,
+      "legal_retirement_age_female": 52,
+      "retirement_regime": "police_special",
+      "income_at_start": 5050.0,
+      "income_at_peak": 12500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12500.0,
+      "income_when_retired": 11250.0,
+      "income_growth_per_year": 0.027016,
+      "average_gross_monthly": 8756.25,
+      "total_growth_percent": 147.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 5050.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 5050.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 7000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11500.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 12500.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 12500.0,
+          "logarithmic_approximation": {
+            "y_max": 37500.0,
+            "c": 32602.64,
+            "k": 0.00781
+          },
+          "logarithmic_r_squared": 0.9988,
+          "parameters": {
+            "y_max": 37500.0,
+            "c": 32602.64,
+            "k": 0.00781
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "SP entry R$5.056 (2025 edital: basico R$2.135 + RETP R$2.135 + insalubridade R$786); national PM gross avg ~R$8.629; range Piaui R$5.362 to Goias R$13.326",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.3,
+      "notes": "Special police regime: retirement commonly ~52-55 with 25-30y service. >2x interstate dispersion; SP/mid reference used.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Civil police investigator",
+      "name_pt": "Policial civil / Investigador",
+      "sector": "Public Sector & Security",
+      "isco_08": "5172-10",
+      "cbo": "5172-10",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 55,
+      "career_span_years": 30,
+      "legal_retirement_age_male": 55,
+      "legal_retirement_age_female": 52,
+      "retirement_regime": "police_special",
+      "income_at_start": 5000.0,
+      "income_at_peak": 10800.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 10800.0,
+      "income_when_retired": 9720.0,
+      "income_growth_per_year": 0.026003,
+      "average_gross_monthly": 7828.57,
+      "total_growth_percent": 116.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 5800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7800.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 10800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 5800.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7800.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 10800.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 10800.0,
+          "logarithmic_approximation": {
+            "y_max": 32400.0,
+            "c": 27594.46,
+            "k": 0.007945
+          },
+          "logarithmic_r_squared": 0.9965,
+          "parameters": {
+            "y_max": 32400.0,
+            "c": 27594.46,
+            "k": 0.007945
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Entry generally R$4.700-6.400 depending on state; delegado higher",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.3,
+      "notes": "Special regime ~55. Delegado (chief) careers pay materially more than investigator.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Federal civil servant (mid-level)",
+      "name_pt": "Servidor público federal (técnico)",
+      "sector": "Public Sector & Security",
+      "isco_08": "4110-10",
+      "cbo": "4110-10",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RPPS_civil_servant",
+      "income_at_start": 3730.0,
+      "income_at_peak": 4920.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 4920.0,
+      "income_when_retired": 3444.0,
+      "income_growth_per_year": 0.006947,
+      "average_gross_monthly": 4427.78,
+      "total_growth_percent": 31.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 3730.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 4100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 4300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 4920.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 3730.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 3900.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 4100.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 4300.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 4500.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 4700.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 4900.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 4920.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 4920.0,
+          "logarithmic_approximation": {
+            "y_max": 5706.43,
+            "c": 2018.25,
+            "k": 0.025502
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 5706.43,
+            "c": 2018.25,
+            "k": 0.025502
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "PGPE tecnico/assistente initial R$3.728, top R$4.920; regulatory agencies higher (BCB tecnico R$7.454)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "Generic PGPE plano de carreira; regulatory-agency posts pay well above this base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Federal civil servant (higher-level)",
+      "name_pt": "Servidor público federal (analista)",
+      "sector": "Public Sector & Security",
+      "isco_08": "2521-10",
+      "cbo": "2521-10",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RPPS_civil_servant",
+      "income_at_start": 5490.0,
+      "income_at_peak": 9730.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 9730.0,
+      "income_when_retired": 6811.0,
+      "income_growth_per_year": 0.015174,
+      "average_gross_monthly": 7935.56,
+      "total_growth_percent": 77.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 5490.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 6800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9730.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 27,
+              "gross_monthly": 5490.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 6800.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 8200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 8800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9300.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9600.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 9730.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 9730.0,
+          "logarithmic_approximation": {
+            "y_max": 11658.92,
+            "c": 6231.04,
+            "k": 0.032804
+          },
+          "logarithmic_r_squared": 0.997,
+          "parameters": {
+            "y_max": 11658.92,
+            "c": 6231.04,
+            "k": 0.032804
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "PGPE analista initial R$5.489, top R$9.728; regulatory agencies materially higher (BCB analista/auditor R$18.034)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.15,
+      "notes": "Generic PGPE analista track; agency/auditor careers (e.g. BCB, RFB) pay far more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Postal worker",
+      "name_pt": "Carteiro (Correios)",
+      "sector": "Public Sector & Security",
+      "isco_08": "5153-10",
+      "cbo": "5153-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2000.0,
+      "income_at_peak": 3500.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 3500.0,
+      "income_when_retired": 3010.0,
+      "income_growth_per_year": 0.016118,
+      "average_gross_monthly": 3010.0,
+      "total_growth_percent": 75.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3768.04,
+            "c": 1819.14,
+            "k": 0.049684
+          },
+          "r_squared": 0.9917
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Correios entry roughly R$2.000s + benefits with plano de carreira increments",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Correios is a CLT public company (RGPS); plano de carreira gives step-like increments to a plateau.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Firefighter",
+      "name_pt": "Bombeiro militar",
+      "sector": "Public Sector & Security",
+      "isco_08": "5171-10",
+      "cbo": "5171-10",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 21,
+      "age_of_retirement": 55,
+      "career_span_years": 34,
+      "legal_retirement_age_male": 55,
+      "legal_retirement_age_female": 52,
+      "retirement_regime": "police_special",
+      "income_at_start": 4800.0,
+      "income_at_peak": 12200.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 12200.0,
+      "income_when_retired": 10980.0,
+      "income_growth_per_year": 0.027816,
+      "average_gross_monthly": 8450.0,
+      "total_growth_percent": 154.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 4800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7900.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 9100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 21,
+              "gross_monthly": 4800.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 5500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6700.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 7900.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 9100.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 10200.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 11200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 12200.0
+            }
+          ],
+          "ceiling_age": 55,
+          "ceiling_income": 12200.0,
+          "logarithmic_approximation": {
+            "y_max": 36600.0,
+            "c": 31990.16,
+            "k": 0.007931
+          },
+          "logarithmic_r_squared": 0.9986,
+          "parameters": {
+            "y_max": 36600.0,
+            "c": 31990.16,
+            "k": 0.007931
+          }
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Comparable to PM soldier structure (postos/graduacoes)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.3,
+      "notes": "Military firefighter special regime ~52-55, structure parallel to the PM.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Retail salesperson",
+      "name_pt": "Vendedor/a (comércio varejista)",
+      "sector": "Services & Retail",
+      "isco_08": "5211-10",
+      "cbo": "5211-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1650.0,
+      "income_at_peak": 3100.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 2675.0,
+      "income_growth_per_year": 0.020551,
+      "average_gross_monthly": 2675.0,
+      "total_growth_percent": 87.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3122.81,
+            "c": 1553.38,
+            "k": 0.077945
+          },
+          "r_squared": 0.9553
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "National Nivel I ~R$1.600-2.050; SP I R$2.052, II R$2.738, III R$3.542; piso SP R$2.090",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Commission can add materially above the base shown.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Hairdresser",
+      "name_pt": "Cabeleireiro/a",
+      "sector": "Services & Retail",
+      "isco_08": "5161-10",
+      "cbo": "5161-10",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1750.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3000.0,
+      "income_when_retired": 2835.0,
+      "income_growth_per_year": 0.022386,
+      "average_gross_monthly": 2835.0,
+      "total_growth_percent": 94.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 2437.33,
+            "alpha": 0.7077,
+            "beta": 0.1,
+            "baseline": 1673.5,
+            "span": 45
+          },
+          "r_squared": 0.9427
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED CLT avg R$1.788; Nivel I R$2.011, II R$2.688, III R$3.487; autonomos with clientele earn more",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.4,
+      "notes": "Predominantly self-employed; income builds with clientele then tapers. CAGED CLT average understates autonomos.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Waiter",
+      "name_pt": "Garçom/Garçonete",
+      "sector": "Services & Retail",
+      "isco_08": "5134-05",
+      "cbo": "5134-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1550.0,
+      "income_at_peak": 2050.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 1950.0,
+      "income_when_retired": 1915.0,
+      "income_growth_per_year": 0.010409,
+      "average_gross_monthly": 1915.0,
+      "total_growth_percent": 32.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1850.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2050.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1950.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2041.18,
+            "c": 517.32,
+            "k": 0.090231
+          },
+          "r_squared": 0.9233
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Near minimum wage + gorjetas (service charge/tips)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Base near minimum; tips (gorjetas) are an unmodeled variable supplement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Cook",
+      "name_pt": "Cozinheiro/a",
+      "sector": "Services & Retail",
+      "isco_08": "5132-05",
+      "cbo": "5132-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1700.0,
+      "income_at_peak": 2800.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2700.0,
+      "income_when_retired": 2495.0,
+      "income_growth_per_year": 0.016227,
+      "average_gross_monthly": 2495.0,
+      "total_growth_percent": 64.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2650.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2750.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2838.24,
+            "c": 1187.87,
+            "k": 0.077709
+          },
+          "r_squared": 0.9712
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Head/chef de cozinha roles in fine dining pay above this base.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Domestic worker",
+      "name_pt": "Empregado/a doméstico/a",
+      "sector": "Services & Retail",
+      "isco_08": "5121-05",
+      "cbo": "5121-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1518.0,
+      "income_at_peak": 1820.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 1800.0,
+      "income_when_retired": 1700.8,
+      "income_growth_per_year": 0.005198,
+      "average_gross_monthly": 1700.8,
+      "total_growth_percent": 19.9,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1518.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1820.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 1536.4,
+            "b": 7.3067
+          },
+          "r_squared": 0.9221
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Floor near minimum wage; many earn exactly the minimum",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Formalised under LC 150/2015; most earn at or just above the minimum wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Security guard",
+      "name_pt": "Vigilante / Segurança",
+      "sector": "Services & Retail",
+      "isco_08": "5173-10",
+      "cbo": "5173-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 21,
+      "age_of_retirement": 65,
+      "career_span_years": 44,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1800.0,
+      "income_at_peak": 2550.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 2450.0,
+      "income_when_retired": 2335.0,
+      "income_growth_per_year": 0.012083,
+      "average_gross_monthly": 2335.0,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2450.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2539.31,
+            "c": 762.42,
+            "k": 0.100263
+          },
+          "r_squared": 0.975
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Private security CCT floors; armed/financial-sector posts pay a premium.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Cleaner",
+      "name_pt": "Auxiliar de limpeza / Faxineiro/a",
+      "sector": "Services & Retail",
+      "isco_08": "5143-20",
+      "cbo": "5143-20",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1518.0,
+      "income_at_peak": 1750.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 1700.0,
+      "income_when_retired": 1665.8,
+      "income_growth_per_year": 0.004752,
+      "average_gross_monthly": 1665.8,
+      "total_growth_percent": 15.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 1518.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1550.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1600.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1650.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1720.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1750.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1720.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1751.75,
+            "c": 252.56,
+            "k": 0.066631
+          },
+          "r_squared": 0.9175
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands; floor near minimum wage",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Flat trajectory at/just above minimum wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Administrative assistant",
+      "name_pt": "Auxiliar administrativo",
+      "sector": "Services & Retail",
+      "isco_08": "4110-05",
+      "cbo": "4110-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1700.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3200.0,
+      "income_when_retired": 2940.0,
+      "income_growth_per_year": 0.022611,
+      "average_gross_monthly": 2940.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3410.32,
+            "c": 1781.48,
+            "k": 0.087363
+          },
+          "r_squared": 0.9684
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Generic escriturario/admin average ~R$2.877",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Common entry white-collar role; progression to analyst/coordinator lifts a minority above this band.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Production-line worker",
+      "name_pt": "Auxiliar/Operador de produção",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "7842-05",
+      "cbo": "7842-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1900.0,
+      "income_at_peak": 2550.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2500.0,
+      "income_when_retired": 2320.0,
+      "income_growth_per_year": 0.008207,
+      "average_gross_monthly": 2320.0,
+      "total_growth_percent": 34.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2250.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2350.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2550.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 2500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 2686.55,
+            "c": 824.45,
+            "k": 0.042558
+          },
+          "r_squared": 0.9727
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED avg R$1.966 (floor ~R$1.912, teto ~R$2.616; very large sample, 2,36M movements)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Shift premiums (adicional noturno/periculosidade) can add to the base shown.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 53,
+      "name": "Machine operator",
+      "name_pt": "Operador/a de máquinas industriais",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "8211-10",
+      "cbo": "8211-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2000.0,
+      "income_at_peak": 3350.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3250.0,
+      "income_when_retired": 2975.0,
+      "income_growth_per_year": 0.017342,
+      "average_gross_monthly": 2975.0,
+      "total_growth_percent": 67.5,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3350.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3250.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3403.61,
+            "c": 1478.89,
+            "k": 0.082982
+          },
+          "r_squared": 0.9712
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands (CBO family 8211)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "CBO is family-level (8211); verify exact 6-digit occupation before finalising.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 54,
+      "name": "Industrial mechanic",
+      "name_pt": "Mecânico/a industrial",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "9113-05",
+      "cbo": "9113-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2200.0,
+      "income_at_peak": 4050.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 3850.0,
+      "income_when_retired": 3540.0,
+      "income_growth_per_year": 0.02055,
+      "average_gross_monthly": 3540.0,
+      "total_growth_percent": 84.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3600.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4050.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3900.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3850.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 4047.62,
+            "c": 1934.48,
+            "k": 0.094891
+          },
+          "r_squared": 0.9645
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands (CBO family 9113)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Maintenance/industrial mechanics earn above auto mechanics. CBO family-level (9113).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 55,
+      "name": "Auto mechanic",
+      "name_pt": "Mecânico/a de automóveis",
+      "sector": "Manufacturing & Industry",
+      "isco_08": "9144-05",
+      "cbo": "9144-05",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 65,
+      "career_span_years": 46,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 1900.0,
+      "income_at_peak": 3400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 3100.0,
+      "income_when_retired": 2980.0,
+      "income_growth_per_year": 0.022634,
+      "average_gross_monthly": 2980.0,
+      "total_growth_percent": 78.9,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 1900.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2800.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3400.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3300.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3200.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 3334.92,
+            "c": 1522.36,
+            "k": 0.102699
+          },
+          "r_squared": 0.9192
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "salario.com.br CAGED bands (CBO family 9144)",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Often also self-employed (oficina propria). CBO family-level (9144).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 56,
+      "name": "Farm worker",
+      "name_pt": "Trabalhador/a rural",
+      "sector": "Agriculture",
+      "isco_08": "6231-10",
+      "cbo": "6231-10",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 60,
+      "legal_retirement_age_female": 60,
+      "retirement_regime": "rural",
+      "income_at_start": 1700.0,
+      "income_at_peak": 2500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2000.0,
+      "income_when_retired": 2183.33,
+      "income_growth_per_year": 0.017685,
+      "average_gross_monthly": 2183.33,
+      "total_growth_percent": 47.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1950.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2450.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 2150.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 5949.51,
+            "alpha": 1.8939,
+            "beta": 1.3701,
+            "baseline": 1844.97,
+            "span": 42
+          },
+          "r_squared": 0.903
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "CAGED Nivel I R$1.950, II R$2.600, III R$3.358 (national); MG lower (R$1.723/2.302/2.971)",
+      "confidence": "high",
+      "variance_band_sd_fraction": 0.2,
+      "notes": "Rural regime 60/60. Physically demanding; mild peak ~40 then decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 57,
+      "name": "Farmer (smallholder)",
+      "name_pt": "Agricultor/a familiar",
+      "sector": "Agriculture",
+      "isco_08": "6120-05",
+      "cbo": "6120-05",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "legal_retirement_age_male": 60,
+      "legal_retirement_age_female": 60,
+      "retirement_regime": "rural",
+      "income_at_start": 1400.0,
+      "income_at_peak": 2300.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 1600.0,
+      "income_when_retired": 1911.11,
+      "income_growth_per_year": 0.022822,
+      "average_gross_monthly": 1911.11,
+      "total_growth_percent": 64.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 1400.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 1700.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2200.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 2000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1800.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 7319.93,
+            "alpha": 1.7645,
+            "beta": 1.4894,
+            "baseline": 1501.39,
+            "span": 42
+          },
+          "r_squared": 0.9639
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "CAGED-employed 'Agricultor Polivalente' floor ~R$1.878; smallholder net income often below minimum wage and seasonal",
+      "confidence": "low",
+      "variance_band_sd_fraction": 0.5,
+      "notes": "Conta-propria; highly variable and seasonal, often below minimum wage. Rural regime 60/60; wide variance band.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 58,
+      "name": "Agricultural machine operator",
+      "name_pt": "Operador/a de máquinas agrícolas",
+      "sector": "Agriculture",
+      "isco_08": "6410-15",
+      "cbo": "6410-15",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 60,
+      "legal_retirement_age_female": 60,
+      "retirement_regime": "rural",
+      "income_at_start": 2300.0,
+      "income_at_peak": 3150.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 2900.0,
+      "income_when_retired": 2911.11,
+      "income_growth_per_year": 0.015849,
+      "average_gross_monthly": 2911.11,
+      "total_growth_percent": 37.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 2300.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 2600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 2900.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3150.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3100.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2900.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 1186.55,
+            "alpha": 0.4134,
+            "beta": 0.1,
+            "baseline": 2232.33,
+            "span": 40
+          },
+          "r_squared": 0.8997
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.333
+      },
+      "data_source": "Floor ~R$2.282, teto ~R$3.138",
+      "confidence": "medium",
+      "variance_band_sd_fraction": 0.25,
+      "notes": "Agribusiness mechanisation role; rural regime applies (doc notes 60/65 mix).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 59,
+      "name": "Cattle rancher/agribusiness owner",
+      "name_pt": "Pecuarista / Produtor rural",
+      "sector": "Agriculture",
+      "isco_08": "6110-05",
+      "cbo": "6110-05",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "legal_retirement_age_male": 65,
+      "legal_retirement_age_female": 62,
+      "retirement_regime": "RGPS_general",
+      "income_at_start": 2500.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 6722.22,
+      "income_growth_per_year": 0.052573,
+      "average_gross_monthly": 6722.22,
+      "total_growth_percent": 260.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 3500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 6416.37,
+            "shape": 2.7216,
+            "scale": 9.7964,
+            "baseline": 2638.62
+          },
+          "r_squared": 0.9975
+        },
+        "currency": "BRL",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_13th_salary": false,
+        "includes_vacation_bonus": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Employed 'Produtor Rural na Agropecuaria' near floor; agribusiness owners' income depends on land/herd scale",
+      "confidence": "low",
+      "variance_band_sd_fraction": 0.5,
+      "notes": "Empresario rural; extremely wide variance driven by land/herd scale. Widest band.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
+}
