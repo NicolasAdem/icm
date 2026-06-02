@@ -20,32 +20,11 @@ Adding a new country (one-line change)
     Done.  The API, validator, and frontend already accept the new code
     once it appears in SUPPORTED_COUNTRIES.
 
-Release status (Raichu / Pikachu)
------------------------------------
-    Phase 1 — Northwestern core  (AVAILABLE — implemented and tested)
-        BE  Belgium         AVAILABLE  (reference implementation, AJ 2025)
-        NL  Netherlands     AVAILABLE
-        DE  Germany         AVAILABLE
-        FR  France          AVAILABLE
-        LU  Luxembourg      AVAILABLE
-        DK  Denmark         AVAILABLE
-        GB  United Kingdom  AVAILABLE
-        SE  Sweden          AVAILABLE
-        NO  Norway          AVAILABLE
-        AT  Austria         AVAILABLE
-        CH  Switzerland     AVAILABLE
-        IT  Italy           AVAILABLE  (tax year 2025, L. 207/2024)
-
-    Phase 3 — Tier 2 + US       (NOT YET AVAILABLE — files pending)
-        ES  Spain           proxy → BE engine used as fallback
-        PL  Poland          proxy → BE engine used as fallback
-        IE  Ireland         proxy → BE engine used as fallback
-        US  United States   proxy → BE engine used as fallback
-
-    NOTE: Phase 3 country codes intentionally absent from _REGISTRY.
-    They appear only in SUPPORTED_COUNTRIES so the API accepts them and
-    routes them to the Belgian proxy engine.  has_dedicated_engine() will
-    correctly return False for them until their engine files are created.
+Release status
+--------------
+    All tax_engine_XX.py files in this package are registered as dedicated
+    engines. Countries without a module can still be added to
+    SUPPORTED_COUNTRIES as proxy-served codes if needed.
 """
 
 from __future__ import annotations
@@ -57,10 +36,8 @@ import types
 log = logging.getLogger("icm")
 
 # ── Registry: ISO-3166-1 alpha-2 code → dotted module path ───────────────────
-# Only add a code here once its engine module is FULLY IMPLEMENTED AND TESTED.
-# Phase 3 codes are intentionally absent — they have no engine file yet.
+# Only add a code here once its engine module exists and is ready to serve.
 _REGISTRY: dict[str, str] = {
-    # ── Phase 1 — Northwestern core (all implemented) ──────────────────────
     "BE": "engines.tax.tax_engine_be",   # Belgium       — reference implementation
     "NL": "engines.tax.tax_engine_nl",   # Netherlands
     "DE": "engines.tax.tax_engine_de",   # Germany
@@ -75,21 +52,36 @@ _REGISTRY: dict[str, str] = {
     "IT": "engines.tax.tax_engine_it",   # Italy           — tax year 2025, L. 207/2024
     "JP": "engines.tax.tax_engine_jp",   # Japan           — tax year 2025 / 令和7年, JPY-native
     "ID": "engines.tax.tax_engine_id",   # Indonesia       — tax year 2025, IDR-native (UU HPP, PP 58/2023)
-    # Phase 3: NOT in registry — engine files not yet created.
-    # Add each code here when its tax_engine_XX.py file is implemented.
+    "ES": "engines.tax.tax_engine_es",   # Spain
+    "PL": "engines.tax.tax_engine_pl",   # Poland
+    "IE": "engines.tax.tax_engine_ie",   # Ireland
+    "US": "engines.tax.tax_engine_us",   # United States
+    "AU": "engines.tax.tax_engine_au",   # Australia
+    "BD": "engines.tax.tax_engine_bd",   # Bangladesh
+    "BR": "engines.tax.tax_engine_br",   # Brazil
+    "CN": "engines.tax.tax_engine_cn",   # China
+    "FI": "engines.tax.tax_engine_fi",   # Finland
+    "HR": "engines.tax.tax_engine_hr",   # Croatia
+    "IN": "engines.tax.tax_engine_in",   # India
+    "MX": "engines.tax.tax_engine_mx",   # Mexico
+    "NG": "engines.tax.tax_engine_ng",   # Nigeria
+    "NZ": "engines.tax.tax_engine_nz",   # New Zealand
+    "PK": "engines.tax.tax_engine_pk",   # Pakistan
+    "RU": "engines.tax.tax_engine_ru",   # Russia
+    "TR": "engines.tax.tax_engine_tr",   # Turkey
 }
 
-# All country codes the API will accept (proxy-served when not in _REGISTRY).
+# All country codes the API will accept.
 SUPPORTED_COUNTRIES: list[str] = [
-    # Phase 1 — dedicated engine available
     "BE", "NL", "DE", "FR", "LU", "DK",
     "GB", "SE", "NO", "AT", "CH", "IT",
-    "JP", "ID",
-    # Phase 3 — proxy (BE engine used as fallback)
+    "JP", "ID", "AU", "BD", "BR", "CN",
     "ES", "PL", "IE", "US",
+    "FI", "HR", "IN", "MX", "NG", "NZ",
+    "PK", "RU", "TR",
 ]
 
-# Codes with a real, validated tax engine (strict subset of SUPPORTED_COUNTRIES).
+# Codes with a real, validated tax engine.
 COUNTRIES_WITH_ENGINE: list[str] = list(_REGISTRY.keys())
 
 # Fallback engine — Belgian reference implementation used as proxy.
@@ -163,7 +155,7 @@ def has_dedicated_engine(country_code: str) -> bool:
 
 
 def list_supported_countries() -> list[str]:
-    """Return all ISO codes the API accepts (including proxy-served countries)."""
+    """Return all ISO codes the API accepts."""
     return list(SUPPORTED_COUNTRIES)
 
 
