@@ -85,6 +85,10 @@ Primary sources (all official / authority publications, in force for TY2025):
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->NZD conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "NZD"
+
 # ── Constants: New Zealand tax parameters, Tax Year 2025 ──────────────────────
 # Every figure below is a named constant citing its specific legal source.
 

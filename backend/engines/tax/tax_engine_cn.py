@@ -54,6 +54,10 @@ Changelog
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->CNY conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "CNY"
+
 # ── Reference exchange rate (informational only — not used in calculations) ──
 # 2025 calendar-year average: 1 EUR = 8.1234 CNY (exchange-rates.org, 2025).
 # ICM converts currency externally; do not use this inside the engine.

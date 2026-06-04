@@ -3,7 +3,8 @@ ICM Currency Conversion Middleware
 ====================================
 Provides live EUR conversion rates for all non-EUR profession curve files
 (CH/CHF, DK/DKK, GB/GBP, NO/NOK, SE/SEK, plus AU/AUD, CN/CNY, JP/JPY,
-NZ/NZD, PL/PLN, RU/RUB, TR/TRY, US/USD) via the ECB-backed Frankfurter API,
+NZ/NZD, PL/PLN, RU/RUB, TR/TRY, US/USD, plus ID/IDR, IN/INR, BR/BRL,
+MX/MXN, NG/NGN, PK/PKR, BD/BDT) via the ECB-backed Frankfurter API,
 with hardcoded fallback rates when the API is unreachable.
 
 RUB note: the ECB suspended publication of the EUR/RUB reference rate on
@@ -92,6 +93,15 @@ FALLBACK_RATES_PER_EUR = {
     "USD": 1.1761,    # 1 EUR = 1.1761 USD  →  1 USD ≈ 0.850 EUR
     # Added 2026-05 — NOT ECB-published (suspended 2022-03-01); approximate
     "RUB": 85.00,     # 1 EUR ≈ 85 RUB     →  1 RUB ≈ 0.0118 EUR  (non-ECB source)
+    # Added 2026-06 — ECB-published (live-refreshed by _fetch_live_rates)
+    "IDR": 20850.0,   # 1 EUR = 20,850 IDR   ->  1 IDR ~ 0.0000480 EUR
+    "INR": 111.0,     # 1 EUR = 111.00 INR    ->  1 INR ~ 0.00901 EUR
+    "BRL": 5.9,       # 1 EUR = 5.9000 BRL    ->  1 BRL ~ 0.1695 EUR
+    "MXN": 20.41,     # 1 EUR = 20.4100 MXN   ->  1 MXN ~ 0.0490 EUR
+    # Added 2026-06 — NOT ECB-published; static fallback only
+    "NGN": 1595.0,    # 1 EUR ~ 1,595 NGN     ->  1 NGN ~ 0.000627 EUR  (CBN official; non-ECB; parallel rate differs)
+    "PKR": 323.0,     # 1 EUR ~ 323.00 PKR    ->  1 PKR ~ 0.003096 EUR  (non-ECB source)
+    "BDT": 142.84,    # 1 EUR ~ 142.84 BDT    ->  1 BDT ~ 0.007001 EUR  (non-ECB source)
 }
 
 # Income fields that contain monetary values and should be converted

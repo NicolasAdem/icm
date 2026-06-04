@@ -58,6 +58,11 @@ NOT modelled (would require personal data the ICM does not carry):
     - NPD / USN / patent regimes (those do not pay NDFL on business income)
 """
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->RUB conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "RUB"
+
+
 # ── 2025 Russian tax constants ────────────────────────────────────────────────
 
 # Currency / conversion

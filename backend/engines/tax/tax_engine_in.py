@@ -59,6 +59,10 @@ Public API
 """
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->INR conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "INR"
+
 # ── Income-tax constants — NEW REGIME, FY 2025-26 (AY 2026-27) ───────────────
 # Section 115BAC(1A) of the Income-tax Act 1961, Table substituted by the
 # Finance Act 2025 (Act No. 7 of 2025). Slabs on TOTAL income, in INR/year.

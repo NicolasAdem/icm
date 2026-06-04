@@ -86,6 +86,14 @@ class Utils:
         "TRY": 53.3534,
         "USD": 1.1761,
         "RUB": 85.00,    # non-ECB source; approximate
+        # Added 2026-06 (keep in sync with currency_middleware.FALLBACK_RATES_PER_EUR)
+        "IDR": 20850.0,
+        "INR": 111.0,
+        "BRL": 5.9,
+        "MXN": 20.41,
+        "NGN": 1595.0,    # non-ECB; approximate
+        "PKR": 323.0,    # non-ECB; approximate
+        "BDT": 142.84,    # non-ECB; approximate
     }
 
     # ------------------------------------------------------------------ #

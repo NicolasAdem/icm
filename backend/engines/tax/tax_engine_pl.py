@@ -62,6 +62,11 @@ Modelling notes & simplifications
     require personal data the ICM does not have and are NOT implemented.
 """
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->PLN conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "PLN"
+
+
 # ── Currency conversion ───────────────────────────────────────────────────────
 # The ICM works in EUR-monthly; Polish law is in PLN.  Convert at the boundary.
 # TODO: verify — PLN/EUR floats daily; this is a representative 2025 average.

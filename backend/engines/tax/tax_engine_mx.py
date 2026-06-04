@@ -49,6 +49,10 @@ Transparency / testing helpers (not part of the registry contract)
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->MXN conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "MXN"
+
 # ── UMA 2025 — master constant for all UMA-linked caps ────────────────────────
 # Unidad de Medida y Actualización. INEGI, "Valor de la UMA 2025", published in
 # the Diario Oficial de la Federación on 10-Jan-2025; effective 1-Feb-2025

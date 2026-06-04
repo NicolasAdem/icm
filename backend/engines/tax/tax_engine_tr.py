@@ -42,6 +42,10 @@ Public API
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->TRY conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "TRY"
+
 # ── Currency conversion ───────────────────────────────────────────────────────
 # The ICM works in EUR; Turkish tax law is in TRY.  We use the TCMB (Turkish
 # Central Bank) 2025 indicative annual average EUR/TRY rate.

@@ -79,6 +79,10 @@ Public API
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->PKR conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "PKR"
+
 # ══════════════════════════════════════════════════════════════════════════════
 # 2025 (TY2025 / Finance Act 2024) Pakistan tax constants — all amounts in PKR
 # ══════════════════════════════════════════════════════════════════════════════

@@ -79,6 +79,10 @@ Public API (matches the ICM tax-engine interface contract)
 
 from __future__ import annotations
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->USD conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "USD"
+
 # ══════════════════════════════════════════════════════════════════════════
 #  CONSTANTS — every figure cited to its legal / official source
 # ══════════════════════════════════════════════════════════════════════════

@@ -66,6 +66,11 @@ Supplementary (transparency / unit-testing, mirrors tax_engine_be.breakdown)
     _apply_tax_brackets(taxable_annual)                                  -> float  (internal)
 """
 
+# Currency this engine computes in. The simulator reads this and applies
+# EUR<->AUD conversion around compute_net_monthly (see Utils.convert_currency_amount).
+ENGINE_CURRENCY: str = "AUD"
+
+
 # ── FY2024-25 Australian tax constants ────────────────────────────────────────
 # Every figure cites its statutory / ATO source inline.  No magic numbers below.
 
