@@ -1,16 +1,4650 @@
 {
-  "$schema": "icm_professions/v2.0",
-  "stub": true,
+  "$schema": "icm_professions_pk/v2.0",
   "metadata": {
     "title": "ICM Pakistani Profession Income Curve Dataset",
-    "description": "Placeholder profession income curve dataset for Pakistan. Replace professions with converted research data before enabling the country in production.",
-    "version": "0.0.0",
-    "reference_year": null,
+    "description": "Empirically grounded income lifecycle curves for 50 Pakistani professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
     "currency": "PKR",
     "country": "PK",
     "country_name": "Pakistan",
-    "source_research_file": "Pakistan_Profession_Income_Curves.md",
-    "income_type": "gross_monthly"
+    "generated_date": "2026-06-04",
+    "generator": "convert_profession_income_pk.py",
+    "total_professions": 50,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil-servant gross monthly salary including BPS/scale allowances (HRA, medical, conveyance), before personal income tax, paid 12×/year. Self-employed/informal: gross professional or net daily-wage income after business/operating costs, before income tax, divided by 12. All figures nominal PKR, 2024-2026 budget window.",
+    "data_sources": [
+      "Pakistan Bureau of Statistics Labour Force Survey 2024-25",
+      "Basic Pay Scale (BPS) revised chart 2024 + Finance Division OM 10 Jul 2024 (Adhoc Relief Allowance-2024)",
+      "HEC Tenure-Track System salary scales (2021, frozen)",
+      "ICAP articleship & qualified-CA benchmarks",
+      "EOBI Board of Trustees briefing 28 Apr 2025 (minimum pension PKR 11,500 eff. 1 Jan 2025)",
+      "Federal/provincial minimum-wage notifications (PKR 37,000 federal / 40,000 provincial)",
+      "Punjab/Sindh police & SI pay scales",
+      "SalaryExplorer, Indeed, PayScale, Glassdoor, SalaryExpert, Paylab (Pakistan)",
+      "SDPI living-wage research 2024 (PKR 51,076/month)"
+    ],
+    "national_benchmarks_note": "PBS LFS 2024-25: mean paid-employee wage PKR 39,042/month; median PKR 33,600; formal-sector mean PKR 54,038; informal-sector mean PKR 30,834. 80.8% of employment is informal (21st ICLS).",
+    "cleaned_date": "2026-06-04",
+    "cleaned_by": "convert_profession_income_pk.py v1.0",
+    "cleaning_notes": "Built directly from sourced anchor points. age_of_start aligned to first anchor age (University Professor 30->28 lecturer step; Chartered Accountant 26->23 articleship). age_of_retirement aligned to last anchor age. ISCO-08 codes and name_ur (Urdu) added during conversion (not present in source). income_when_retired computed via Pakistan pension model (see pakistan_parameters.retirement_income_model). Domestic Worker/Ag-Laborer fitted as hump_shaped to match the sourced interior peak (source header labelled it near-linear/flat)."
   },
-  "professions": []
+  "pakistan_parameters": {
+    "labour_market": {
+      "informal_share_21st_iccls": 0.808,
+      "informal_share_13th_iccls_nonagri": 0.721,
+      "note": "Bifurcated market: clean BPS step-functions for the ~19% formal/public sector; flat or hump-shaped curves for the informal majority. Low-confidence informal curves should carry wide variance bands."
+    },
+    "bps_system": {
+      "grades": 22,
+      "bps1_basic_floor_2024": 13550,
+      "bps22_basic_ceiling_2024": 244130,
+      "adhoc_relief_allowance_2024_bps1_16": 0.25,
+      "adhoc_relief_allowance_2024_bps17_22": 0.2,
+      "gross_to_basic_multiplier_range": [
+        1.7,
+        2.2
+      ],
+      "note": "Government Basic Pay Scale. Gross materially exceeds basic via House Rent (30-45% of basic), Medical, Conveyance and grade allowances. CIVILSERVANT income figures here are gross (allowance-inclusive); promotions produce discrete steps."
+    },
+    "minimum_wage": {
+      "federal_ict_2024_25_monthly": 37000,
+      "federal_unchanged_2025_26": true,
+      "provincial_floor_2025_monthly": 40000,
+      "sindh_skilled_monthly": 45910,
+      "living_wage_sdpi_2024_monthly": 51076,
+      "note": "Enforcement is weak; brick-kiln, agriculture and garment wages frequently fall below the minimum. Living wage sits ~38% above the federal minimum."
+    },
+    "inflation_cpi": {
+      "2020_21": 0.089,
+      "2021_22": 0.2918,
+      "2023_24": 0.2341,
+      "2024_25": 0.0449,
+      "note": "PBS CPI. Figures are NOMINAL 2024-2026 PKR; apply an explicit inflation re-basing parameter for projection. Do not mix nominal years."
+    },
+    "retirement": {
+      "civil_service_mandatory_age": 60,
+      "women_eobi_superannuation_age": 55,
+      "military_officer_typical_age": 56,
+      "self_employed_effective_age": "varies (professionals work past 60; physical trades effectively retire 55-60)",
+      "note": "Profession-specific retirement ages reflect effective/typical retirement, not a single statutory age."
+    },
+    "eobi_pension": {
+      "coverage": "private-sector establishments with 5+ employees",
+      "employer_contribution_rate": 0.05,
+      "employee_contribution_rate": 0.01,
+      "contribution_base": "minimum wage (not actual wage)",
+      "formula": "(average insurable monthly wage * insurable years) / 50",
+      "minimum_contribution_years": 15,
+      "minimum_pension_monthly_2025": 11500,
+      "note": "Because contributions are levied on the minimum wage, EOBI pensions are low and largely independent of actual salary. Government employees have a separate (post-1 Jul 2024 partly contributory) scheme."
+    },
+    "retirement_income_model": {
+      "description": "income_when_retired (gross PKR/month) is computed per employment type, reflecting Pakistan's bifurcated retirement system rather than a single replacement rate.",
+      "civil_servant": {
+        "rule": "max(15000, 0.40 * income_at_retirement * min(1, career_years/30))",
+        "rationale": "Defined-benefit govt pension ~70% of last basic pay at 30 years; basic is ~52-59% of gross, so ~0.40 of final gross."
+      },
+      "employee_salary": {
+        "rule": "max(11500, 0.20 * average_gross_monthly * min(1, career_years/35))",
+        "rationale": "EOBI pension (levied on minimum wage) is low and near-flat; annuitised provident fund/gratuity adds a limited salary-linked top-up. Floored at the EOBI minimum pension."
+      },
+      "self_employed_income": {
+        "rule": "max(11500, 0.10 * average_gross_monthly)",
+        "rationale": "Largely uncovered by any formal scheme; informal savings/family support only. Floored at the EOBI minimum pension as a notional floor."
+      }
+    },
+    "bonus_conventions": {
+      "eid_festival_bonus": "customary ~1 month basic pay in much of the formal private sector (not statutory, not universal); banks/MNCs add performance bonuses.",
+      "note": "Monthly income figures here EXCLUDE bonuses; gross_annual_multiplier is set to 12.0. Add the customary bonus separately if annualising formal-sector pay."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "No statutory 13th-month salary in Pakistan. Annual = monthly × 12. The customary Eid bonus (≈1 month basic) is documented under bonus_conventions and not baked into these multipliers."
+    },
+    "regional_wage_multipliers": {
+      "karachi": 1.25,
+      "lahore": 1.2,
+      "islamabad": 1.2,
+      "other_urban": 1.0,
+      "rural": 0.8,
+      "note": "Approximate. Major cities pay a 20-40% premium for white-collar work (Karachi leads finance/corporate/CA). Figures in this dataset are national/urban-typical. Apply multipliers for regional modelling."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skilled trades and many private employees with a natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Electrician, plumber, carpenter, welder, mechanic, chef, barber, tailor, airline pilot"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar professionals with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, civil/telecom engineer, pharmacist, chartered accountant, bank officer, journalist"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-55, gradual decline. Common for self-employed professionals and informal business owners.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Specialist/private doctor, govt doctor->consultant, lawyer, IT freelancer, shopkeeper, real estate agent"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within career span due to physical demands or market forces.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Mason, construction laborer, painter, brick kiln worker, truck/bus/rickshaw driver, farmer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete BPS seniority steps and promotion jumps. Characteristic of barema/BPS-regulated public-sector roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Govt teacher (PST/SST), university professor (TTS), CSS officer, army officer, police, govt clerk, govt nurse/engineer"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant PKR/month increase per year of service. Flattest trajectory; common in low-skill formal service/retail.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Private school teacher, factory worker, garment worker, call center agent, retail salesperson, hotel receptionist"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Doctor (Government Medical Officer → Consultant)",
+      "name_ur": "سرکاری ڈاکٹر",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 65000.0,
+      "income_at_peak": 410000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 410000.0,
+      "income_when_retired": 164000.0,
+      "income_growth_per_year": 0.054031,
+      "average_gross_monthly": 244222.22,
+      "total_growth_percent": 530.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 123000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 410000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 461139.87,
+            "shape": 2.3648,
+            "scale": 14.9316,
+            "baseline": 80034.82
+          },
+          "r_squared": 0.9948
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "House Officer/MO stipends (KPK), PG trainee & govt consultant scales",
+      "confidence": "medium-high",
+      "variance_band_pct": 18,
+      "notes": "Govt service: House Officer → Medical Officer → PG trainee → consultant. Gross incl. allowances. Peak as senior consultant near retirement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Specialist Doctor / Private Consultant",
+      "name_ur": "ماہر ڈاکٹر",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 90000.0,
+      "income_at_peak": 700000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 600000.0,
+      "income_when_retired": 45222.22,
+      "income_growth_per_year": 0.073295,
+      "average_gross_monthly": 452222.22,
+      "total_growth_percent": 677.8,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 680000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 600000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 405289.8,
+            "shape": 3.0508,
+            "scale": 9.6424,
+            "baseline": 110915.17
+          },
+          "r_squared": 0.9964
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Private specialist/consultant ranges; cardiologist & own-clinic figures",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Builds private practice; peak ~55 then tapers. Very wide specialty variance (apply variance band).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Nurse (Government, BPS-16)",
+      "name_ur": "نرس",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 60000.0,
+      "income_at_peak": 160000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 64000.0,
+      "income_growth_per_year": 0.026863,
+      "average_gross_monthly": 110000.0,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 82000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 125000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 140000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 150000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 160000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 160000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 411160.6,
+            "c": 350897.57,
+            "k": 0.009192
+          },
+          "logarithmic_r_squared": 0.9985,
+          "parameters": {
+            "y_max": 411160.6,
+            "c": 350897.57,
+            "k": 0.009192
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-16 basic + allowances (govt notification)",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "BPS-16 step progression with allowances. High-confidence statutory scale.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Pharmacist",
+      "name_ur": "فارماسسٹ",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 45000.0,
+      "income_at_peak": 145000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 145000.0,
+      "income_when_retired": 20333.33,
+      "income_growth_per_year": 0.033036,
+      "average_gross_monthly": 101666.67,
+      "total_growth_percent": 222.2,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 145000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 40988.61,
+            "b": 9888.803,
+            "c": 0.6751
+          },
+          "r_squared": 0.9807
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed/Paylab aggregator data (PharmD)",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Fresh PharmD to experienced/hospital pharmacist. Moderate ceiling.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 5,
+      "name": "Government School Teacher (Primary/PST, BPS-14)",
+      "name_ur": "سرکاری پرائمری استاد",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 45000.0,
+      "income_at_peak": 115000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 115000.0,
+      "income_when_retired": 46000.0,
+      "income_growth_per_year": 0.025683,
+      "average_gross_monthly": 79777.78,
+      "total_growth_percent": 155.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 108000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 115000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 50000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 80000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 100000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 108000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 115000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 115000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 294097.03,
+            "c": 249091.1,
+            "k": 0.009036
+          },
+          "logarithmic_r_squared": 0.9994,
+          "parameters": {
+            "y_max": 294097.03,
+            "c": 249091.1,
+            "k": 0.009036
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-14 basic range + allowances (govt notification)",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "PST on BPS-14 step scale with allowances. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Government Secondary School Teacher (SST, BPS-16/17)",
+      "name_ur": "سرکاری ثانوی استاد",
+      "sector": "Education",
+      "isco_08": "2330",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 60000.0,
+      "income_at_peak": 165000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 165000.0,
+      "income_when_retired": 66000.0,
+      "income_growth_per_year": 0.029325,
+      "average_gross_monthly": 111666.67,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 165000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 95000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 125000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 140000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 155000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 165000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 165000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 430562.89,
+            "c": 370960.05,
+            "k": 0.009701
+          },
+          "logarithmic_r_squared": 0.999,
+          "parameters": {
+            "y_max": 430562.89,
+            "c": 370960.05,
+            "k": 0.009701
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-17 basic range + allowances (govt notification)",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "SST on BPS-16/17 step scale. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "University Professor (HEC Tenure-Track System)",
+      "name_ur": "یونیورسٹی پروفیسر",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 65,
+      "career_span_years": 37,
+      "income_at_start": 90000.0,
+      "income_at_peak": 480000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 480000.0,
+      "income_when_retired": 192000.0,
+      "income_growth_per_year": 0.046282,
+      "average_gross_monthly": 312625.0,
+      "total_growth_percent": 433.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 175500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 263250.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 394875.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 460000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 480000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 175500.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 210000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 263250.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 310000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 394875.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 430000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 460000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 480000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 480000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 727329.02,
+            "c": 616103.15,
+            "k": 0.025718
+          },
+          "logarithmic_r_squared": 0.9829,
+          "parameters": {
+            "y_max": 727329.02,
+            "c": 616103.15,
+            "k": 0.025718
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "HEC TTS minimums (set 2021, frozen); lecturer BPS-18 entry",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "Lecturer (28) → Assistant (30) → Associate (40) → Professor (50) TTS jumps. Start aligned to first anchor (lecturer, 28); header stated 30. TTS scale frozen since 2021 (understated).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Private School Teacher",
+      "name_ur": "نجی اسکول استاد",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 30000.0,
+      "income_at_peak": 92000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 92000.0,
+      "income_when_retired": 13044.44,
+      "income_growth_per_year": 0.029928,
+      "average_gross_monthly": 65222.22,
+      "total_growth_percent": 206.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 92000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 34250.7,
+            "b": 1699.6566
+          },
+          "r_squared": 0.9737
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Private-institution salary range (wide by tier)",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Low-tier near minimum wage; modest near-linear progression.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 9,
+      "name": "Civil Servant (CSS Officer, BPS-17 → BPS-21)",
+      "name_ur": "سی ایس ایس افسر",
+      "sector": "Public Sector",
+      "isco_08": "1112",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 90000.0,
+      "income_at_peak": 470000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 470000.0,
+      "income_when_retired": 188000.0,
+      "income_growth_per_year": 0.046985,
+      "average_gross_monthly": 271111.11,
+      "total_growth_percent": 422.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 260000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 470000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 120000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 160000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 210000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 260000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 320000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 380000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 430000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 470000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 470000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2350000.0,
+            "c": 2274375.44,
+            "k": 0.005366
+          },
+          "logarithmic_r_squared": 0.9964,
+          "parameters": {
+            "y_max": 2350000.0,
+            "c": 2274375.44,
+            "k": 0.005366
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-17 to BPS-21 basic scales + executive allowances",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "CSS cadre rising BPS-17→21 with executive allowances. Highest-confidence segment.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Army Officer (Captain → Colonel)",
+      "name_ur": "فوجی افسر",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 56,
+      "career_span_years": 34,
+      "income_at_start": 70000.0,
+      "income_at_peak": 270000.0,
+      "age_at_peak": 56,
+      "income_at_retirement": 270000.0,
+      "income_when_retired": 108000.0,
+      "income_growth_per_year": 0.040502,
+      "average_gross_monthly": 166250.0,
+      "total_growth_percent": 285.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 270000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 70000.0
+            },
+            {
+              "age": 26,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 120000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 150000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 180000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 210000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 240000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 270000.0
+            }
+          ],
+          "ceiling_age": 56,
+          "ceiling_income": 270000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 1248673.9,
+            "c": 1181010.01,
+            "k": 0.005568
+          },
+          "logarithmic_r_squared": 0.9993,
+          "parameters": {
+            "y_max": 1248673.9,
+            "c": 1181010.01,
+            "k": 0.005568
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-equivalent rank pay (2nd Lt→Colonel); Glassdoor all-in",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Rank-based step jumps. Heavy non-cash benefits (housing/plots) not captured. Early retirement (~56) typical.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Police Constable (BPS-7)",
+      "name_ur": "پولیس کانسٹیبل",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 45000.0,
+      "income_at_peak": 82000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 82000.0,
+      "income_when_retired": 32800.0,
+      "income_growth_per_year": 0.015916,
+      "average_gross_monthly": 63111.11,
+      "total_growth_percent": 82.2,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 53000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 82000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 45000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 48000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 53000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 58000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 63000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 73000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 78000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 82000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 82000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 410000.0,
+            "c": 365125.49,
+            "k": 0.002847
+          },
+          "logarithmic_r_squared": 0.9998,
+          "parameters": {
+            "y_max": 410000.0,
+            "c": 365125.49,
+            "k": 0.002847
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Punjab Constable BPS-7 basic + allowances",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "BPS-7 step scale with allowances. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Police Sub-Inspector (BPS-14)",
+      "name_ur": "سب انسپیکٹر پولیس",
+      "sector": "Public Sector",
+      "isco_08": "3355",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 60000.0,
+      "income_at_peak": 140000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 140000.0,
+      "income_when_retired": 56000.0,
+      "income_growth_per_year": 0.024504,
+      "average_gross_monthly": 102375.0,
+      "total_growth_percent": 133.3,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 98000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 122000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 132000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 140000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 72000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 85000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 98000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 122000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 132000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 140000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 140000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 312297.52,
+            "c": 253236.12,
+            "k": 0.011188
+          },
+          "logarithmic_r_squared": 0.999,
+          "parameters": {
+            "y_max": 312297.52,
+            "c": 253236.12,
+            "k": 0.011188
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Punjab SI BPS-14 basic + perks",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "BPS-14 step scale with perks. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Clerk / Junior Government Staff (BPS-5 to BPS-11)",
+      "name_ur": "سرکاری کلرک",
+      "sector": "Public Sector",
+      "isco_08": "4110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 38000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 38000.0,
+      "income_growth_per_year": 0.023172,
+      "average_gross_monthly": 67444.44,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 38000.0
+            },
+            {
+              "age": 25,
+              "gross_monthly": 44000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 52000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 60000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 68000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 76000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 84000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 95000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 95000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 343589.4,
+            "c": 306828.69,
+            "k": 0.005389
+          },
+          "logarithmic_r_squared": 0.9977,
+          "parameters": {
+            "y_max": 343589.4,
+            "c": 306828.69,
+            "k": 0.005389
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "BPS-5 basic + allowances",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "Lower-grade clerical step scale. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Software Developer / Engineer",
+      "name_ur": "سافٹ ویئر ڈیولپر",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 80000.0,
+      "income_at_peak": 490000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 490000.0,
+      "income_when_retired": 65400.0,
+      "income_growth_per_year": 0.056457,
+      "average_gross_monthly": 327000.0,
+      "total_growth_percent": 512.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 480000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 490000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 490000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 59766.73,
+            "b": 48948.385,
+            "c": 0.6268
+          },
+          "r_squared": 0.9611
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed/Glassdoor software engineer aggregates",
+      "confidence": "medium-high",
+      "variance_band_pct": 18,
+      "notes": "Steep early growth, plateau at senior level. Export/USD-linked firms pay higher.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 15,
+      "name": "IT Freelancer (Upwork/Fiverr)",
+      "name_ur": "آئی ٹی فری لانسر",
+      "sector": "Engineering & Tech",
+      "isco_08": "2519",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 21,
+      "age_of_retirement": 60,
+      "career_span_years": 39,
+      "income_at_start": 40000.0,
+      "income_at_peak": 520000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 460000.0,
+      "income_when_retired": 33333.33,
+      "income_growth_per_year": 0.099657,
+      "average_gross_monthly": 333333.33,
+      "total_growth_percent": 1200.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 21,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 420000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 520000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 460000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 761991.57,
+            "shape": 2.1754,
+            "scale": 12.8966,
+            "baseline": 50780.42
+          },
+          "r_squared": 0.9985
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Upwork/Fiverr/Indeed freelancer ranges (USD-denominated)",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "USD-denominated; builds client base then plateaus/declines. Wide band (low confidence).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Civil Engineer",
+      "name_ur": "سول انجینئر",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 41000.0,
+      "income_at_peak": 120000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 18695.56,
+      "income_growth_per_year": 0.028664,
+      "average_gross_monthly": 93477.78,
+      "total_growth_percent": 192.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 56600.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 80500.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 98200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 104000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 113000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 118000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 38837.51,
+            "b": 16241.488,
+            "c": 0.4578
+          },
+          "r_squared": 0.9711
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Salaryexplorer median + tenure brackets",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Multiple sourced tenure brackets; concave growth to a ceiling.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 17,
+      "name": "Telecom Engineer",
+      "name_ur": "ٹیلی کام انجینئر",
+      "sector": "Engineering & Tech",
+      "isco_08": "2153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 60000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 250000.0,
+      "income_when_retired": 35844.44,
+      "income_growth_per_year": 0.03827,
+      "average_gross_monthly": 179222.22,
+      "total_growth_percent": 316.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 225000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 248000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 53257.65,
+            "b": 23779.685,
+            "c": 0.6042
+          },
+          "r_squared": 0.9724
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Comparable to civil/electrical engineering ranges",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Triangulated from comparable engineering roles.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 18,
+      "name": "Electrical/Mechanical Engineer (Govt, BPS-17)",
+      "name_ur": "سرکاری انجینئر",
+      "sector": "Engineering & Tech",
+      "isco_08": "2151",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 90000.0,
+      "income_at_peak": 420000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 420000.0,
+      "income_when_retired": 168000.0,
+      "income_growth_per_year": 0.042512,
+      "average_gross_monthly": 248333.33,
+      "total_growth_percent": 366.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 155000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 235000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 340000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 390000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 420000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 28,
+              "gross_monthly": 120000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 155000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 195000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 235000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 290000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 340000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 390000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 420000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 420000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2100000.0,
+            "c": 2026812.96,
+            "k": 0.005122
+          },
+          "logarithmic_r_squared": 0.9941,
+          "parameters": {
+            "y_max": 2100000.0,
+            "c": 2026812.96,
+            "k": 0.005122
+          }
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PEC-registered WAPDA/utility engineer, BPS-17 basic",
+      "confidence": "high",
+      "variance_band_pct": 10,
+      "notes": "Public-utility engineer on BPS-17 step scale. High-confidence statutory data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Chartered Accountant (ICAP)",
+      "name_ur": "چارٹرڈ اکاؤنٹنٹ",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 40000.0,
+      "income_at_peak": 1800000.0,
+      "age_at_peak": 62,
+      "income_at_retirement": 1800000.0,
+      "income_when_retired": 166000.0,
+      "income_growth_per_year": 0.102529,
+      "average_gross_monthly": 830000.0,
+      "total_growth_percent": 4400.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1000000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1400000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1700000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 1800000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 3973.0,
+            "b": 30996.402,
+            "c": 1.1286
+          },
+          "r_squared": 0.9819
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ICAP articleship stipend; qualified CA → CFO ranges",
+      "confidence": "medium-high",
+      "variance_band_pct": 18,
+      "notes": "Articleship (23) → qualified CA → manager → CFO. Start aligned to first anchor (articleship, 23); header stated 26. Very high ceiling at CFO level.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 20,
+      "name": "Accountant (non-chartered, B.Com/ACCA-part)",
+      "name_ur": "اکاؤنٹنٹ",
+      "sector": "Finance",
+      "isco_08": "3313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 35000.0,
+      "income_at_peak": 182000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 182000.0,
+      "income_when_retired": 24111.11,
+      "income_growth_per_year": 0.044341,
+      "average_gross_monthly": 120555.56,
+      "total_growth_percent": 420.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 182000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 28262.03,
+            "b": 11179.426,
+            "c": 0.7473
+          },
+          "r_squared": 0.9676
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PayScale accountant ranges",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Entry to experienced non-chartered accountant. Moderate ceiling.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 21,
+      "name": "Bank Officer (OG-III → OG-I)",
+      "name_ur": "بینک افسر",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 65000.0,
+      "income_at_peak": 300000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 300000.0,
+      "income_when_retired": 38555.56,
+      "income_growth_per_year": 0.042201,
+      "average_gross_monthly": 192777.78,
+      "total_growth_percent": 361.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 300000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 57010.52,
+            "b": 13925.341,
+            "c": 0.8101
+          },
+          "r_squared": 0.9854
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "NBP OG-III gross; PayScale bank officer (noisy)",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Officer grade progression OG-III→OG-I. Karachi/corporate pays higher.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 22,
+      "name": "Bank Branch Manager",
+      "name_ur": "بینک برانچ مینیجر",
+      "sector": "Finance",
+      "isco_08": "1346",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 35,
+      "age_of_retirement": 60,
+      "career_span_years": 25,
+      "income_at_start": 110000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 25160.71,
+      "income_growth_per_year": 0.028114,
+      "average_gross_monthly": 176125.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 177000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 217000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 107813.87,
+            "b": 11934.648,
+            "c": 0.7109
+          },
+          "r_squared": 0.9876
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Salaryexplorer median + tenure brackets",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Mid-career entry role (start ~35). Sourced tenure brackets.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 23,
+      "name": "Lawyer (Junior Associate → Senior Advocate)",
+      "name_ur": "وکیل",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 40000.0,
+      "income_at_peak": 850000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 800000.0,
+      "income_when_retired": 45055.56,
+      "income_growth_per_year": 0.094057,
+      "average_gross_monthly": 450555.56,
+      "total_growth_percent": 2025.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 800000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 633099.22,
+            "shape": 2.8991,
+            "scale": 13.1296,
+            "baseline": 65545.86
+          },
+          "r_squared": 0.9947
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Junior to Supreme Court advocate ranges",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Builds practice/reputation; peak ~55-58 then slight taper. Very wide variance by specialty.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Corporate In-House Counsel",
+      "name_ur": "کارپوریٹ وکیل",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 26,
+      "age_of_retirement": 60,
+      "career_span_years": 34,
+      "income_at_start": 100000.0,
+      "income_at_peak": 700000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 700000.0,
+      "income_when_retired": 81600.0,
+      "income_growth_per_year": 0.058902,
+      "average_gross_monthly": 420000.0,
+      "total_growth_percent": 600.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 480000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 580000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 660000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 700000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 91647.32,
+            "b": 29383.738,
+            "c": 0.8711
+          },
+          "r_squared": 0.9951
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Mid to senior banking/telecom counsel ranges",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Salaried in-house counsel; concave growth to senior level.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 25,
+      "name": "Electrician",
+      "name_ur": "الیکٹریشن",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 32000.0,
+      "income_at_peak": 88000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 82000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.038177,
+      "average_gross_monthly": 69333.33,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 82000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 90091.59,
+            "c": 60385.6,
+            "k": 0.088108
+          },
+          "r_squared": 0.9733
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Glassdoor (noisy) + typical skilled-trade range",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Skill-based saturation; mild late decline (physical). Wide band (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Plumber",
+      "name_ur": "پلمبر",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 32000.0,
+      "income_at_peak": 78000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.03355,
+      "average_gross_monthly": 61888.89,
+      "total_growth_percent": 143.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 62000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 78000.0,
+            "c": 48288.31,
+            "k": 0.092682
+          },
+          "r_squared": 0.9542
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled trade, near electrician",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Skill-based saturation; mild late decline. Wide band (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Mason (Raj/Mistri)",
+      "name_ur": "راج مستری",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 35000.0,
+      "income_at_peak": 58000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 42000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.030157,
+      "average_gross_monthly": 49777.78,
+      "total_growth_percent": 65.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 42000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 86625.85,
+            "alpha": 1.0693,
+            "beta": 1.0408,
+            "baseline": 38460.23,
+            "span": 37
+          },
+          "r_squared": 0.9493
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed mason average; daily-wage",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Physical-labour hump peaking ~35-40 then decline. Daily-wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Carpenter",
+      "name_ur": "بڑھئی",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 33000.0,
+      "income_at_peak": 72000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 64000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.029316,
+      "average_gross_monthly": 58888.89,
+      "total_growth_percent": 118.2,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 66000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 64000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 72000.0,
+            "c": 40348.63,
+            "k": 0.099124
+          },
+          "r_squared": 0.9473
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled trade estimate",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Skill-based saturation; mild late decline. Wide band (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Welder",
+      "name_ur": "ویلڈر",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 35000.0,
+      "income_at_peak": 76000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 12511.11,
+      "income_growth_per_year": 0.029134,
+      "average_gross_monthly": 62555.56,
+      "total_growth_percent": 117.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 76000.0,
+            "c": 42280.39,
+            "k": 0.102596
+          },
+          "r_squared": 0.9528
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Skilled trade estimate",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Skill-based saturation; mild late decline. Wide band (informal).",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 30,
+      "name": "Construction Laborer (unskilled)",
+      "name_ur": "تعمیراتی مزدور",
+      "sector": "Construction & Trades",
+      "isco_08": "9313",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 55,
+      "career_span_years": 39,
+      "income_at_start": 28000.0,
+      "income_at_peak": 41000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 28000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.020275,
+      "average_gross_monthly": 35222.22,
+      "total_growth_percent": 46.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 41000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 28000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 57883.89,
+            "alpha": 1.0473,
+            "beta": 1.1277,
+            "baseline": 28026.98,
+            "span": 39
+          },
+          "r_squared": 0.9989
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed laborer average; daily-wage near/below minimum",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Unskilled daily-wage hump peaking ~35 then decline. Near/below minimum wage.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Painter",
+      "name_ur": "پینٹر",
+      "sector": "Construction & Trades",
+      "isco_08": "7131",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 32000.0,
+      "income_at_peak": 56000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 40000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.033466,
+      "average_gross_monthly": 47111.11,
+      "total_growth_percent": 75.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 54000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 40000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 99062.99,
+            "alpha": 1.1234,
+            "beta": 1.1749,
+            "baseline": 35974.85,
+            "span": 37
+          },
+          "r_squared": 0.9306
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Trade estimate; daily-wage",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Physical-labour hump peaking ~35 then decline. Wide band (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Factory Worker (formal)",
+      "name_ur": "فیکٹری ورکر",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 40000.0,
+      "income_at_peak": 80000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 80000.0,
+      "income_when_retired": 12488.89,
+      "income_growth_per_year": 0.01664,
+      "average_gross_monthly": 62444.44,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 58000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 80000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 42129.37,
+            "b": 1004.5915
+          },
+          "r_squared": 0.9745
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Manufacturing role ranges (hrbs); entry near minimum",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Formal-sector worker, near-linear modest growth. Entry near minimum wage.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 33,
+      "name": "Garment Worker",
+      "name_ur": "گارمنٹس ورکر",
+      "sector": "Manufacturing",
+      "isco_08": "8153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 16,
+      "age_of_retirement": 55,
+      "career_span_years": 39,
+      "income_at_start": 32000.0,
+      "income_at_peak": 49000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 48000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.014801,
+      "average_gross_monthly": 43444.44,
+      "total_growth_percent": 53.1,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 32000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 43000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 46000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 49000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 48000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 35352.6,
+            "b": 423.4104
+          },
+          "r_squared": 0.8497
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Textile sector; many below minimum wage",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Largest manufacturing employer; flat near-linear, many below minimum wage.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 34,
+      "name": "Brick Kiln Worker",
+      "name_ur": "بھٹہ مزدور",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 14,
+      "age_of_retirement": 55,
+      "career_span_years": 41,
+      "income_at_start": 22000.0,
+      "income_at_peak": 36000.0,
+      "age_at_peak": 30,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.031258,
+      "average_gross_monthly": 29666.67,
+      "total_growth_percent": 63.6,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 14,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 18,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 33000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 69557.16,
+            "alpha": 1.0227,
+            "beta": 1.3039,
+            "baseline": 22030.0,
+            "span": 41
+          },
+          "r_squared": 0.9979
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Bonded/informal piece-rate; family-based",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Bonded/informal piece-rate hump; frequently below minimum wage. Weakest data.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Mechanic (Auto)",
+      "name_ur": "مکینک",
+      "sector": "Manufacturing",
+      "isco_08": "7231",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 58,
+      "career_span_years": 42,
+      "income_at_start": 28000.0,
+      "income_at_peak": 78000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.035959,
+      "average_gross_monthly": 62222.22,
+      "total_growth_percent": 178.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 78000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 76000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 78000.0,
+            "c": 51898.55,
+            "k": 0.097945
+          },
+          "r_squared": 0.965
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Auto-mechanic trade estimate",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Skill-based saturation; mild late decline. Wide band (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Truck Driver",
+      "name_ur": "ٹرک ڈرائیور",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 45000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 72000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.04536,
+      "average_gross_monthly": 79555.56,
+      "total_growth_percent": 122.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 72000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 266639.62,
+            "alpha": 1.6535,
+            "beta": 1.0473,
+            "baseline": 57624.47,
+            "span": 36
+          },
+          "r_squared": 0.8563
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed average; SalaryExpert entry/senior brackets",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Earnings peak ~40-45 then decline (health/endurance). Often owner-operator.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Bus Driver",
+      "name_ur": "بس ڈرائیور",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 58,
+      "career_span_years": 34,
+      "income_at_start": 44000.0,
+      "income_at_peak": 85000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 64000.0,
+      "income_when_retired": 13427.3,
+      "income_growth_per_year": 0.031852,
+      "average_gross_monthly": 69111.11,
+      "total_growth_percent": 93.2,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 64000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 214462.69,
+            "alpha": 1.8027,
+            "beta": 1.0721,
+            "baseline": 53373.99,
+            "span": 34
+          },
+          "r_squared": 0.8541
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed/PayScale/SalaryExpert ranges",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Earnings peak ~45 then decline. Salaried (transport company).",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 38,
+      "name": "Rickshaw / Taxi (Ride-hail) Driver",
+      "name_ur": "رکشہ/ٹیکسی ڈرائیور",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 58,
+      "career_span_years": 38,
+      "income_at_start": 35000.0,
+      "income_at_peak": 60000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 38000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.036586,
+      "average_gross_monthly": 49222.22,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 44000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 38000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 137290.14,
+            "alpha": 1.2312,
+            "beta": 1.3005,
+            "baseline": 36575.07,
+            "span": 38
+          },
+          "r_squared": 0.9881
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Informal self-employed; net after fuel",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Net-of-fuel informal earnings; peak ~35-40 then decline. Wide band.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Call Center Agent",
+      "name_ur": "کال سینٹر ایجنٹ",
+      "sector": "Hospitality & Retail",
+      "isco_08": "4222",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 38000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 15177.78,
+      "income_growth_per_year": 0.028031,
+      "average_gross_monthly": 75888.89,
+      "total_growth_percent": 163.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 82000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 98000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 45215.34,
+            "b": 1840.413
+          },
+          "r_squared": 0.9216
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "remotepeople average; team-lead progression",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Near-linear with promotion to team lead. Export/BPO firms pay more.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 40,
+      "name": "Retail Salesperson / Shop Assistant",
+      "name_ur": "سیلز مین",
+      "sector": "Hospitality & Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 37000.0,
+      "income_at_peak": 95000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 95000.0,
+      "income_when_retired": 13200.0,
+      "income_growth_per_year": 0.023854,
+      "average_gross_monthly": 66000.0,
+      "total_growth_percent": 156.8,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 42000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 92000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 95000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 35532.34,
+            "b": 1585.0229
+          },
+          "r_squared": 0.987
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Retail front-line ranges (hrbs); store-ops progression",
+      "confidence": "medium",
+      "variance_band_pct": 22,
+      "notes": "Front-line to store-operations near-linear growth.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 41,
+      "name": "Hotel Receptionist",
+      "name_ur": "ہوٹل ریسپشنسٹ",
+      "sector": "Hospitality & Retail",
+      "isco_08": "4224",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 58,
+      "career_span_years": 38,
+      "income_at_start": 40000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 15111.11,
+      "income_growth_per_year": 0.024406,
+      "average_gross_monthly": 75555.56,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 88000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 94000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 98000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 43407.94,
+            "b": 1634.6246
+          },
+          "r_squared": 0.9786
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hospitality front-desk estimate",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Near-linear progression in hospitality.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 42,
+      "name": "Chef / Cook",
+      "name_ur": "باورچی",
+      "sector": "Hospitality & Retail",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 35000.0,
+      "income_at_peak": 160000.0,
+      "age_at_peak": 58,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 21022.22,
+      "income_growth_per_year": 0.038727,
+      "average_gross_monthly": 105111.11,
+      "total_growth_percent": 357.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 35000.0
+          },
+          {
+            "age": 22,
+            "gross_monthly": 48000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 135000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 158000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 269023.21,
+            "c": 239901.56,
+            "k": 0.021859
+          },
+          "r_squared": 0.981
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Hotel cook to head-chef range",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Low start to head-chef (upscale hotel) saturation.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 43,
+      "name": "Barber / Hairdresser",
+      "name_ur": "نائی",
+      "sector": "Hospitality & Retail",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 60,
+      "career_span_years": 44,
+      "income_at_start": 25000.0,
+      "income_at_peak": 74000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 68000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.038129,
+      "average_gross_monthly": 58666.67,
+      "total_growth_percent": 196.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 68000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 72000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 73000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 68000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 74298.35,
+            "c": 50825.63,
+            "k": 0.094538
+          },
+          "r_squared": 0.9733
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Informal; own-shop owners earn more",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Skill/clientele saturation; mild late decline. Own-shop earns more.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Tailor (Darzi)",
+      "name_ur": "درزی",
+      "sector": "Hospitality & Retail",
+      "isco_08": "7531",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 62,
+      "career_span_years": 46,
+      "income_at_start": 25000.0,
+      "income_at_peak": 84000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 78000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.042677,
+      "average_gross_monthly": 64333.33,
+      "total_growth_percent": 236.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 52000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 64000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 74000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 84000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 78000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 86165.75,
+            "c": 63501.11,
+            "k": 0.079983
+          },
+          "r_squared": 0.9732
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Informal; master tailor with own shop; seasonal (Eid) peaks",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Skill/clientele saturation; seasonal peaks. Mild late decline.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Shopkeeper / Small Retailer",
+      "name_ur": "دکاندار",
+      "sector": "Business & Self-Employed",
+      "isco_08": "5221",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 40000.0,
+      "income_at_peak": 140000.0,
+      "age_at_peak": 47,
+      "income_at_retirement": 115000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.051387,
+      "average_gross_monthly": 105555.56,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 115000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 156778.98,
+            "shape": 2.1849,
+            "scale": 12.4471,
+            "baseline": 41922.96
+          },
+          "r_squared": 0.9969
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Owner net income; builds with customer base",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Net income builds with customer base; peak ~47-52 then taper. Wide range.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Real Estate Agent / Property Dealer",
+      "name_ur": "پراپرٹی ڈیلر",
+      "sector": "Business & Self-Employed",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 45000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 150000.0,
+      "income_when_retired": 13680.0,
+      "income_growth_per_year": 0.064124,
+      "average_gross_monthly": 136800.0,
+      "total_growth_percent": 344.4,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 66200.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 150000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 27482.54,
+            "shape": 4.0783,
+            "scale": 6.3279,
+            "baseline": 55437.49
+          },
+          "r_squared": 0.9866
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed/Salaryexplorer median + tenure brackets; commission-based",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Commission-based (1-2%/deal); peak ~48 then taper. Highly variable.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Journalist",
+      "name_ur": "صحافی",
+      "sector": "Business & Self-Employed",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 45000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 220000.0,
+      "income_when_retired": 27333.33,
+      "income_growth_per_year": 0.042647,
+      "average_gross_monthly": 136666.67,
+      "total_growth_percent": 388.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 45000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 195000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 220000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 39342.34,
+            "b": 7547.954,
+            "c": 0.8892
+          },
+          "r_squared": 0.9884
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Entry reporter to senior editor/anchor estimate",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "Concave growth from reporter to senior editor/anchor.",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 48,
+      "name": "Airline Pilot (PIA / Commercial)",
+      "name_ur": "پائلٹ",
+      "sector": "Business & Self-Employed",
+      "isco_08": "3153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 180000.0,
+      "income_at_peak": 920000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 920000.0,
+      "income_when_retired": 130444.44,
+      "income_growth_per_year": 0.052304,
+      "average_gross_monthly": 652222.22,
+      "total_growth_percent": 411.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 920000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 920000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 1067256.32,
+            "c": 922982.97,
+            "k": 0.058184
+          },
+          "r_squared": 0.9868
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "First Officer base + allowances; senior/wide-body captain ranges",
+      "confidence": "low-medium",
+      "variance_band_pct": 38,
+      "notes": "First Officer to senior captain saturation. Base vs flying-hour totals diverge (opaque).",
+      "group_insurance_employer_fraction": 0.05
+    },
+    {
+      "id": 49,
+      "name": "Farmer (Small Landholder)",
+      "name_ur": "کسان",
+      "sector": "Agriculture & Informal",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 18000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.030505,
+      "average_gross_monthly": 25222.22,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 24,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 28000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 26000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 23000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 62790.08,
+            "alpha": 1.1077,
+            "beta": 1.4953,
+            "baseline": 19107.71,
+            "span": 47
+          },
+          "r_squared": 0.9739
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "PBS LFS skilled agricultural worker avg; small-farmer cluster",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Seasonal net income; peak ~35-40 then slow decline. Weakest data (informal).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Domestic Worker / Agricultural Laborer (Informal Daily-Wage)",
+      "name_ur": "گھریلو ملازم / مزدور",
+      "sector": "Agriculture & Informal",
+      "isco_08": "9111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 15,
+      "age_of_retirement": 60,
+      "career_span_years": 45,
+      "income_at_start": 18000.0,
+      "income_at_peak": 38000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 32000.0,
+      "income_when_retired": 11500,
+      "income_growth_per_year": 0.03034,
+      "average_gross_monthly": 31888.89,
+      "total_growth_percent": 111.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 15,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 20,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 34000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 37000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 38000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 36000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 32000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 124451.42,
+            "alpha": 1.9223,
+            "beta": 1.2871,
+            "baseline": 24454.73,
+            "span": 45
+          },
+          "r_squared": 0.7266
+        },
+        "currency": "PKR",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "ERI domestic-helper avg; ag-laborer daily-wage",
+      "confidence": "low",
+      "variance_band_pct": 45,
+      "notes": "Informal daily-wage; gentle rise to ~40-45 then decline. Often below minimum wage. Document labels this near-linear/flat; the sourced anchors show an interior peak with terminal decline, so hump_shaped fits the data better.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
 }

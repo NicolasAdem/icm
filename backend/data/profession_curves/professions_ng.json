@@ -1,16 +1,5157 @@
 {
-  "$schema": "icm_professions/v2.0",
-  "stub": true,
+  "$schema": "icm_professions_ng/v2.0",
   "metadata": {
     "title": "ICM Nigerian Profession Income Curve Dataset",
-    "description": "Placeholder profession income curve dataset for Nigeria. Replace professions with converted research data before enabling the country in production.",
-    "version": "0.0.0",
-    "reference_year": null,
+    "description": "Empirically grounded income lifecycle curves for 56 Nigerian professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
     "currency": "NGN",
     "country": "NG",
     "country_name": "Nigeria",
-    "source_research_file": "Nigeria_Profession_Income_Curves.md",
-    "income_type": "gross_monthly"
+    "generated_date": "2026-06-03",
+    "generator": "convert_profession_income_ng.py",
+    "total_professions": 56,
+    "income_type": "gross_monthly",
+    "income_definition": "Gross monthly income in current nominal Naira (2025-2026), BEFORE PAYE personal income tax. For CIVILSERVANT roles, figures lean toward take-home including housing/transport/hazard/peculiar allowances (which can add 40-50% over 'basic') as flagged per profession; the Contributory Pension Scheme employer contribution (10%) is paid ON TOP of these figures. For EMPLOYEESALARY, gross before PAYE; formal private sectors (banking, telecom, oil & gas) commonly add a 13th-month salary. For SELFEMPLOYEDINCOME, gross business/professional income before tax and after typical operating costs, divided to a monthly equivalent. Casual day-rates and shift/overtime premiums are folded into the monthly anchors where the source reported them.",
+    "occupation_taxonomy": "ISCO-08 (4-digit unit groups). The source Nigerian document contained NO occupation codes; the isco_08 values here were assigned during conversion by mapping each title to its closest ISCO-08 unit group and should be reviewed before any code-dependent use.",
+    "data_sources": [
+      "NSIWC public-sector salary structures: CONMESS, CONHESS, CONPSS, CONUASS, CONPASS (July-2024 minimum-wage revision)",
+      "National Minimum Wage (Amendment) Act 2024 (N70,000/month)",
+      "Nigeria Tax Act 2025 (effective 1 January 2026)",
+      "PenCom / Pension Reform Act 2014 (Contributory Pension Scheme)",
+      "Moniepoint Informal Economy Report 2024 (with SMEDAN)",
+      "NESG 'From Hustle to Decent Work'; NBS 2024 labour data",
+      "World Bank 'The Long Shadow of Informality'",
+      "Punch, Guardian Nigeria (artisan/informal day-rates)",
+      "Jobberman, MySalaryScale, Paylab, WorldSalaries, Glassdoor (aggregators, down-weighted where implausible)",
+      "Young Architects Forum 2025 survey; ICAN/ARCON professional benchmarks",
+      "IOC / NNPC oil & gas and MTN/Airtel/Glo telecom compensation benchmarks"
+    ],
+    "cleaned_date": "2026-06-03",
+    "cleaned_by": "convert_profession_income_ng.py v1.0",
+    "cleaning_notes": "Dual employment-type labels in the source were resolved to a single primary type matching the curve shape (recorded per-profession in 'notes'). career_span_years = retirement - start. income_growth_per_year is the geometric annual rate from start to peak. average_gross_monthly is the mean of the anchor points. income_when_retired applies a Nigeria-specific replacement rate by employment type (see nigerian_parameters.pension). One terminal anchor (Market Trader, age 70) was added to reach the stated retirement age. ISCO-08 codes assigned during conversion. All figures nominal NGN 2025-2026."
   },
-  "professions": []
+  "nigerian_parameters": {
+    "wage_setting": {
+      "national_minimum_wage_monthly": 70000,
+      "effective_from": "2024-05-01 (signed 29 July 2024)",
+      "previous_minimum_wage_monthly": 30000,
+      "review_cycle_years": 3,
+      "next_review_due": 2027,
+      "note": "Public-sector grade/step structures (CONMESS, CONHESS, CONPSS, CONUASS, CONPASS, police/military scales) were re-based after the July-2024 minimum-wage review. Curves are nominal; re-baseline when the 2027 review lands."
+    },
+    "pension": {
+      "scheme": "Contributory Pension Scheme (CPS), Pension Reform Act 2014, administered by PenCom",
+      "employee_contribution": 0.08,
+      "employer_contribution": 0.1,
+      "minimum_combined_contribution": 0.18,
+      "employer_only_alternative": 0.2,
+      "mandatory_employer_threshold_staff": 15,
+      "structure": "Defined-contribution Retirement Savings Account (RSA); benefit via programmed withdrawal or annuity.",
+      "informal_coverage": "~80% of the workforce is informal with no formal pension; the Micro Pension Plan is voluntary with negligible uptake.",
+      "group_life_insurance": "Employers must maintain group life cover of at least 3x annual emolument (premium ~1% of salary).",
+      "assumed_replacement_rates": {
+        "CIVILSERVANT": 0.45,
+        "EMPLOYEESALARY": 0.3,
+        "SELFEMPLOYEDINCOME": 0.12
+      },
+      "note": "income_when_retired = income_at_retirement x replacement_rate. Replacement rates are MODELLING ASSUMPTIONS reflecting DC realities and informal-sector coverage gaps, not statutory entitlements."
+    },
+    "retirement_ages": {
+      "core_civil_service": "60 years of age OR 35 years of service, whichever first (PSR 2008)",
+      "teachers": "65 / 40 years of service (2022 Act)",
+      "university_lecturers_professors": 70,
+      "judges": "65 (lower courts) to 70 (appellate/Supreme Court)",
+      "health_workers": "65 (consultants 70)",
+      "police_customs_military": "60 / 35 years (rank-dependent for military)",
+      "informal_self_employed_effective": "65-75+ (work continues well past statutory ages)"
+    },
+    "taxation": {
+      "regime": "Nigeria Tax Act 2025 (signed June 2025, effective 1 January 2026)",
+      "personal_income_tax_range": [
+        0.0,
+        0.25
+      ],
+      "annual_exemption_threshold": 800000,
+      "minimum_wage_paye_exempt": true,
+      "rent_relief": "20% of annual rent, capped N500,000/yr (replaces the abolished Consolidated Relief Allowance)",
+      "note": "Figures in this dataset are gross (pre-PAYE). Apply tax bands downstream, not in the curve."
+    },
+    "inflation_context": {
+      "headline_peak": {
+        "value": 0.348,
+        "period": "2024-12"
+      },
+      "food_inflation_peak_yoy": 0.3984,
+      "eased_to": {
+        "value": 0.1506,
+        "period": "2026-02",
+        "note": "after CPI rebasing"
+      },
+      "note": "All figures are nominal NGN. Plan annual nominal re-baselining."
+    },
+    "informality": {
+      "informal_employment_share_worldbank": 0.804,
+      "informal_workers_share_nesg_nbs_2024": 0.93,
+      "moniepoint_2024": {
+        "businesses_about_250k_monthly_profit": 0.794,
+        "businesses_under_500k_monthly_profit": 0.9,
+        "businesses_over_2_5m_monthly_profit": 0.013,
+        "businesses_over_1m_monthly_revenue": 0.723
+      },
+      "note": "Informal-sector income is undeclared, seasonal and volatile; SELFEMPLOYEDINCOME curves carry a +/-30-50% variance band and 'low' confidence."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee_formal_private": 13.0,
+      "gross_annual_from_monthly_civil_servant": 12.0,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "note": "Banks, telecoms and oil & gas commonly pay a 13th-month salary (multiplier 13.0). Civil-service allowances are already embedded in the monthly figures, so a 12.0 multiplier avoids double counting. Self-employed: 12.0."
+    },
+    "regional_wage_note": "Lagos, Abuja and Port Harcourt pay materially more than other states; figures lean to urban/national-average levels. No fixed regional multipliers are published, so none are encoded.",
+    "remote_usd_earners_note": "Software developers, data analysts and similar tech roles paid in USD can earn 2-4x the local NGN anchors, widening the upper tail beyond the figures shown."
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth flattening to a plateau. Skill-based salaried roles with a natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Bank teller, factory supervisor, journalist, chef, flight attendant"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. White-collar careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Software developer, oil & gas engineer, bank officer, accountant, pilot"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, mid-to-late peak, gradual decline. Self-employed professionals.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Private doctor, lawyer, architect, real estate agent"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within the career span due to physical demands or market forces. Physical trades and informal work.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Bricklayer, commercial driver, market trader, tailor, farmer, mechanic"
+    },
+    "step_function": {
+      "description": "Piecewise-linear with discrete seniority steps. Barema-style public-sector grade/step structures.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Public doctor, nurse, teacher, lecturer, civil servant, police, soldier, judge"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant NGN/month increase per year of service. Flattest trajectory.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Security guard, factory worker, shop attendant"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Doctor (public, CONMESS)",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 263000.0,
+      "income_at_peak": 1230000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 1230000.0,
+      "income_when_retired": 553500.0,
+      "income_growth_per_year": 0.040347,
+      "average_gross_monthly": 810333.33,
+      "total_growth_percent": 367.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 263000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1050000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1230000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 263000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 500000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 650000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 850000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1050000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1150000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1200000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1230000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 1230000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2134480.18,
+            "c": 1900860.11,
+            "k": 0.020723
+          },
+          "logarithmic_r_squared": 0.9817,
+          "parameters": {
+            "y_max": 2134480.18,
+            "c": 1900860.11,
+            "k": 0.020723
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Revised CONMESS 2026 (ClinikEHR); NSIWC",
+      "confidence": "high",
+      "notes": "Public medical officer pay on the CONMESS grade/step scale. Consultants may serve to 70.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 2,
+      "name": "Doctor (private practice / own clinic)",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 70,
+      "career_span_years": 40,
+      "income_at_start": 400000.0,
+      "income_at_peak": 4000000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 2500000.0,
+      "income_when_retired": 300000.0,
+      "income_growth_per_year": 0.096478,
+      "average_gross_monthly": 2466666.67,
+      "total_growth_percent": 900.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 800000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1500000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 2500000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3500000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4000000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 3800000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 3200000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 2500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 468260.01,
+            "shape": 4.3028,
+            "scale": 5.9108,
+            "baseline": 557079.6
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Triangulated private/locum estimates (Punch, Guardian, aggregators)",
+      "confidence": "moderate",
+      "notes": "Private/locum income for established consultants; high variance (+/-30-50%).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Nurse / Registered Nurse (public, CONHESS)",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 170000.0,
+      "income_at_peak": 500000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 500000.0,
+      "income_when_retired": 225000.0,
+      "income_growth_per_year": 0.026019,
+      "average_gross_monthly": 364444.44,
+      "total_growth_percent": 194.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 470000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 490000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 170000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 230000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 280000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 330000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 380000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 430000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 470000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 490000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 500000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 500000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 833329.42,
+            "c": 673704.87,
+            "k": 0.017944
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 833329.42,
+            "c": 673704.87,
+            "k": 0.017944
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NSIWC CONHESS (secondary sources)",
+      "confidence": "moderate",
+      "notes": "Take-home including allowances on CONHESS scale.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 4,
+      "name": "Midwife (public, CONHESS)",
+      "sector": "Healthcare",
+      "isco_08": "2222",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 170000.0,
+      "income_at_peak": 500000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 500000.0,
+      "income_when_retired": 225000.0,
+      "income_growth_per_year": 0.026019,
+      "average_gross_monthly": 364444.44,
+      "total_growth_percent": 194.1,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 470000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 490000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 170000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 230000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 280000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 330000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 380000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 430000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 470000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 490000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 500000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 500000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 833329.42,
+            "c": 673704.87,
+            "k": 0.017944
+          },
+          "logarithmic_r_squared": 0.9911,
+          "parameters": {
+            "y_max": 833329.42,
+            "c": 673704.87,
+            "k": 0.017944
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NSIWC CONHESS (secondary sources)",
+      "confidence": "moderate",
+      "notes": "Same CONHESS scale as registered nurse; take-home incl. allowances.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 5,
+      "name": "Pharmacist (public/private)",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 150000.0,
+      "income_at_peak": 650000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 650000.0,
+      "income_when_retired": 195000.0,
+      "income_growth_per_year": 0.036412,
+      "average_gross_monthly": 431111.11,
+      "total_growth_percent": 333.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 380000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 520000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 580000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 620000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 650000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 140304.89,
+            "b": 22871.5,
+            "c": 0.8482
+          },
+          "r_squared": 0.9928
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregator + NSIWC blend",
+      "confidence": "moderate",
+      "notes": "Source lists EMPLOYEESALARY/CIVILSERVANT; primary set to EMPLOYEESALARY (private pay dominates the upper range).",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 6,
+      "name": "Lab Technician / Medical Laboratory Scientist",
+      "sector": "Healthcare",
+      "isco_08": "3212",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 160000.0,
+      "income_at_peak": 363000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 363000.0,
+      "income_when_retired": 163350.0,
+      "income_growth_per_year": 0.023017,
+      "average_gross_monthly": 290375.0,
+      "total_growth_percent": 126.9,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 363000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 160000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 210000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 250000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 300000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 330000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 350000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 360000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 363000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 363000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 424522.13,
+            "c": 271088.54,
+            "k": 0.045921
+          },
+          "logarithmic_r_squared": 0.9877,
+          "parameters": {
+            "y_max": 424522.13,
+            "c": 271088.54,
+            "k": 0.045921
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NSIWC CONHESS (secondary sources)",
+      "confidence": "moderate",
+      "notes": "CONHESS take-home; private/oil-and-gas labs pay materially higher.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 7,
+      "name": "Dentist (public, CONMESS)",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 263000.0,
+      "income_at_peak": 1230000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 1230000.0,
+      "income_when_retired": 553500.0,
+      "income_growth_per_year": 0.040347,
+      "average_gross_monthly": 810333.33,
+      "total_growth_percent": 367.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 263000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1050000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1230000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 26,
+              "gross_monthly": 263000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 500000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 650000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 850000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1050000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1150000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1200000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1230000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 1230000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2134480.18,
+            "c": 1900860.11,
+            "k": 0.020723
+          },
+          "logarithmic_r_squared": 0.9817,
+          "parameters": {
+            "y_max": 2134480.18,
+            "c": 1900860.11,
+            "k": 0.020723
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "CONMESS 2026; NSIWC",
+      "confidence": "moderate",
+      "notes": "Same CONMESS scale as public doctor.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 8,
+      "name": "Primary/Secondary School Teacher (public)",
+      "sector": "Education",
+      "isco_08": "2341",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 65,
+      "career_span_years": 42,
+      "income_at_start": 90000.0,
+      "income_at_peak": 420000.0,
+      "age_at_peak": 65,
+      "income_at_retirement": 420000.0,
+      "income_when_retired": 189000.0,
+      "income_growth_per_year": 0.037358,
+      "average_gross_monthly": 271111.11,
+      "total_growth_percent": 366.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 420000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 140000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 180000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 230000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 280000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 330000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 370000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 420000.0
+            }
+          ],
+          "ceiling_age": 65,
+          "ceiling_income": 420000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 1383755.84,
+            "c": 1303954.33,
+            "k": 0.007514
+          },
+          "logarithmic_r_squared": 0.9932,
+          "parameters": {
+            "y_max": 1383755.84,
+            "c": 1303954.33,
+            "k": 0.007514
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "State teaching-service salary scales (secondary)",
+      "confidence": "moderate",
+      "notes": "Statutory retirement 65 / 40 years service (2022 Act).",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 9,
+      "name": "University Lecturer (CONUASS)",
+      "sector": "Education",
+      "isco_08": "2310",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 28,
+      "age_of_retirement": 70,
+      "career_span_years": 42,
+      "income_at_start": 250000.0,
+      "income_at_peak": 1250000.0,
+      "age_at_peak": 70,
+      "income_at_retirement": 1250000.0,
+      "income_when_retired": 562500.0,
+      "income_growth_per_year": 0.039064,
+      "average_gross_monthly": 811111.11,
+      "total_growth_percent": 400.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 28,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1000000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1100000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 1250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 28,
+              "gross_monthly": 250000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 550000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 700000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 850000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1000000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1100000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1200000.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 1250000.0
+            }
+          ],
+          "ceiling_age": 70,
+          "ceiling_income": 1250000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2984368.83,
+            "c": 2767425.51,
+            "k": 0.011647
+          },
+          "logarithmic_r_squared": 0.9935,
+          "parameters": {
+            "y_max": 2984368.83,
+            "c": 2767425.51,
+            "k": 0.011647
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "CONUASS (University of Ibadan)",
+      "confidence": "high",
+      "notes": "Take-home incl. allowances and Earned Academic Allowances; retires at 70.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 10,
+      "name": "Private Tutor / Lesson Teacher",
+      "sector": "Education",
+      "isco_08": "2359",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 60000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 180000.0,
+      "income_when_retired": 21600.0,
+      "income_growth_per_year": 0.047496,
+      "average_gross_monthly": 156000.0,
+      "total_growth_percent": 266.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 180000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 526850.4,
+            "alpha": 1.1753,
+            "beta": 0.6233,
+            "baseline": 59308.99,
+            "span": 43
+          },
+          "r_squared": 0.9961
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Estimated",
+      "confidence": "low",
+      "notes": "Informal tutoring income; sparse anchors.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Civil Servant (general, CONPSS)",
+      "sector": "Public Sector",
+      "isco_08": "2422",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 90000.0,
+      "income_at_peak": 340000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 340000.0,
+      "income_when_retired": 153000.0,
+      "income_growth_per_year": 0.038706,
+      "average_gross_monthly": 225000.0,
+      "total_growth_percent": 277.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 210000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 290000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 340000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 170000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 210000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 250000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 290000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 320000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 340000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 340000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 775016.31,
+            "c": 688190.01,
+            "k": 0.013487
+          },
+          "logarithmic_r_squared": 0.9978,
+          "parameters": {
+            "y_max": 775016.31,
+            "c": 688190.01,
+            "k": 0.013487
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NSIWC CONPSS",
+      "confidence": "high",
+      "notes": "Graduate GL07 entry to GL15 management; retire 60 / 35 years service.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 12,
+      "name": "Police Officer (NPF)",
+      "sector": "Public Sector",
+      "isco_08": "5412",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 75000.0,
+      "income_at_peak": 500000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 500000.0,
+      "income_when_retired": 225000.0,
+      "income_growth_per_year": 0.051191,
+      "average_gross_monthly": 241875.0,
+      "total_growth_percent": 566.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 75000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 110000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 140000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 180000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 230000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 300000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 500000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 500000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2500000.0,
+            "c": 2483469.62,
+            "k": 0.004809
+          },
+          "logarithmic_r_squared": 0.909,
+          "parameters": {
+            "y_max": 2500000.0,
+            "c": 2483469.62,
+            "k": 0.004809
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NPF salary structure (secondary)",
+      "confidence": "moderate",
+      "notes": "Constable to senior officer track; retire 60 / 35 years service.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 13,
+      "name": "Soldier / Army Officer",
+      "sector": "Public Sector",
+      "isco_08": "0110",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 120000.0,
+      "income_at_peak": 1400000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1400000.0,
+      "income_when_retired": 630000.0,
+      "income_growth_per_year": 0.066787,
+      "average_gross_monthly": 652500.0,
+      "total_growth_percent": 1066.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1400000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 120000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 200000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 300000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 450000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 650000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 900000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1200000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1400000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 1400000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 7000000.0,
+            "c": 7075781.42,
+            "k": 0.005505
+          },
+          "logarithmic_r_squared": 0.9261,
+          "parameters": {
+            "y_max": 7000000.0,
+            "c": 7075781.42,
+            "k": 0.005505
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Military salary structure (secondary)",
+      "confidence": "moderate",
+      "notes": "Commissioned-officer track. Source notes enlistment from age 20; age_of_start set to 22 to match the start of the officer-track income series (post-commissioning). Rank-dependent retirement.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 14,
+      "name": "Customs Officer (NCS, CONPASS)",
+      "sector": "Public Sector",
+      "isco_08": "3351",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 90000.0,
+      "income_at_peak": 500000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 500000.0,
+      "income_when_retired": 225000.0,
+      "income_growth_per_year": 0.047437,
+      "average_gross_monthly": 271250.0,
+      "total_growth_percent": 455.6,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 90000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 130000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 170000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 220000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 280000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 350000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 430000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 500000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 500000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2500000.0,
+            "c": 2451632.81,
+            "k": 0.005043
+          },
+          "logarithmic_r_squared": 0.9642,
+          "parameters": {
+            "y_max": 2500000.0,
+            "c": 2451632.81,
+            "k": 0.005043
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "NCS CONPASS (secondary)",
+      "confidence": "moderate",
+      "notes": "Allowances can nearly double take-home; figures are take-home-leaning.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 15,
+      "name": "Tax Officer (FIRS / State IRS)",
+      "sector": "Public Sector",
+      "isco_08": "3352",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 150000.0,
+      "income_at_peak": 850000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 850000.0,
+      "income_when_retired": 382500.0,
+      "income_growth_per_year": 0.049363,
+      "average_gross_monthly": 500000.0,
+      "total_growth_percent": 466.7,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 850000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 150000.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 250000.0
+            },
+            {
+              "age": 35,
+              "gross_monthly": 350000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 450000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 550000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 650000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 750000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 850000.0
+            }
+          ],
+          "ceiling_age": 60,
+          "ceiling_income": 850000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 4250000.0,
+            "c": 4120404.98,
+            "k": 0.005227
+          },
+          "logarithmic_r_squared": 0.9978,
+          "parameters": {
+            "y_max": 4250000.0,
+            "c": 4120404.98,
+            "k": 0.005227
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "FIRS pay band estimates",
+      "confidence": "low-moderate",
+      "notes": "Source lists CIVILSERVANT/EMPLOYEESALARY; primary CIVILSERVANT. FIRS pays above standard CONPSS.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 16,
+      "name": "Security Guard",
+      "sector": "Public Sector",
+      "isco_08": "5414",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 60000.0,
+      "income_at_peak": 100000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 30000.0,
+      "income_growth_per_year": 0.017173,
+      "average_gross_monthly": 85000.0,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 65000.0,
+            "b": 1142.8571
+          },
+          "r_squared": 0.9458
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Market estimates",
+      "confidence": "moderate",
+      "notes": "Flat low-wage trajectory.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 17,
+      "name": "Software Developer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2512",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 250000.0,
+      "income_at_peak": 2000000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2000000.0,
+      "income_when_retired": 600000.0,
+      "income_growth_per_year": 0.05781,
+      "average_gross_monthly": 1293750.0,
+      "total_growth_percent": 700.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1300000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1600000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1800000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1900000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 204257.76,
+            "b": 109753.43,
+            "c": 0.7919
+          },
+          "r_squared": 0.9767
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators; Jobberman/Moniepoint reports",
+      "confidence": "moderate-high",
+      "notes": "Remote (USD-paid) developers can earn 2-4x these local figures.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 18,
+      "name": "Data Analyst",
+      "sector": "Engineering & Tech",
+      "isco_08": "2511",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 200000.0,
+      "income_at_peak": 1250000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1250000.0,
+      "income_when_retired": 375000.0,
+      "income_growth_per_year": 0.050776,
+      "average_gross_monthly": 837500.0,
+      "total_growth_percent": 525.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1000000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1250000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 181581.89,
+            "b": 78852.18,
+            "c": 0.7358
+          },
+          "r_squared": 0.9875
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators",
+      "confidence": "moderate",
+      "notes": "Remote/USD upside widens the upper tail.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 19,
+      "name": "Oil & Gas / Petroleum Engineer (IOC)",
+      "sector": "Engineering & Tech",
+      "isco_08": "2146",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 700000.0,
+      "income_at_peak": 4500000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4500000.0,
+      "income_when_retired": 1350000.0,
+      "income_growth_per_year": 0.053047,
+      "average_gross_monthly": 2737500.0,
+      "total_growth_percent": 542.9,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 1800000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 2500000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 3800000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4500000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 605178.59,
+            "b": 135496.3,
+            "c": 0.951
+          },
+          "r_squared": 0.9895
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "IOC compensation benchmarks",
+      "confidence": "high",
+      "notes": "IOC track shown; NNPC pays lower, offshore higher.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 20,
+      "name": "Telecom Engineer (MTN/Airtel/Glo)",
+      "sector": "Engineering & Tech",
+      "isco_08": "2153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 200000.0,
+      "income_at_peak": 2000000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2000000.0,
+      "income_when_retired": 600000.0,
+      "income_growth_per_year": 0.064209,
+      "average_gross_monthly": 1146875.0,
+      "total_growth_percent": 900.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 775000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 1000000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1300000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1600000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1800000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 183163.29,
+            "b": 48218.17,
+            "c": 1.0117
+          },
+          "r_squared": 0.997
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Telecom operator pay data",
+      "confidence": "moderate-high",
+      "notes": "Over 84% of MTN staff reported earning N1m+/month.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 21,
+      "name": "Civil Engineer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2142",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 150000.0,
+      "income_at_peak": 1400000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1400000.0,
+      "income_when_retired": 420000.0,
+      "income_growth_per_year": 0.064009,
+      "average_gross_monthly": 775000.0,
+      "total_growth_percent": 833.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1300000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1400000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 132698.01,
+            "b": 23280.28,
+            "c": 1.1278
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators",
+      "confidence": "moderate",
+      "notes": "Source lists EMPLOYEESALARY/SELFEMPLOYEDINCOME; primary EMPLOYEESALARY.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 22,
+      "name": "Mechanical / Electrical Engineer",
+      "sector": "Engineering & Tech",
+      "isco_08": "2144",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 150000.0,
+      "income_at_peak": 1400000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1400000.0,
+      "income_when_retired": 420000.0,
+      "income_growth_per_year": 0.064009,
+      "average_gross_monthly": 775000.0,
+      "total_growth_percent": 833.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1300000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1400000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 132698.01,
+            "b": 23280.28,
+            "c": 1.1278
+          },
+          "r_squared": 0.9937
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators",
+      "confidence": "low-moderate",
+      "notes": "Anchors mirrored from civil engineer per source.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 23,
+      "name": "Bank Officer / Banking Officer",
+      "sector": "Finance",
+      "isco_08": "3312",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 220000.0,
+      "income_at_peak": 2000000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 2000000.0,
+      "income_when_retired": 600000.0,
+      "income_growth_per_year": 0.061471,
+      "average_gross_monthly": 1090000.0,
+      "total_growth_percent": 809.1,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1500000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1800000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 2000000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 205902.77,
+            "b": 23284.05,
+            "c": 1.2109
+          },
+          "r_squared": 0.9974
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Bank pay structures (e.g. GTBank entry N209k)",
+      "confidence": "high",
+      "notes": "Formal banks typically pay a 13th-month salary and bonuses.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 24,
+      "name": "Bank Teller",
+      "sector": "Finance",
+      "isco_08": "4211",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 100000.0,
+      "income_at_peak": 350000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 350000.0,
+      "income_when_retired": 105000.0,
+      "income_growth_per_year": 0.034438,
+      "average_gross_monthly": 261250.0,
+      "total_growth_percent": 250.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 270000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 320000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 340000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 350000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 407882.46,
+            "c": 309920.58,
+            "k": 0.046752
+          },
+          "r_squared": 0.9991
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Bank pay data (often contract/entry)",
+      "confidence": "moderate",
+      "notes": "Many tellers are on contract terms.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 25,
+      "name": "Accountant",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 140000.0,
+      "income_at_peak": 1000000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1000000.0,
+      "income_when_retired": 300000.0,
+      "income_growth_per_year": 0.056133,
+      "average_gross_monthly": 608750.0,
+      "total_growth_percent": 614.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 950000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1000000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 124971.58,
+            "b": 32143.71,
+            "c": 0.9369
+          },
+          "r_squared": 0.9908
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators; ICAN-qualified premium",
+      "confidence": "moderate-high",
+      "notes": "Chartered (ICAN) accountants reach the upper band.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 26,
+      "name": "Insurance Agent",
+      "sector": "Finance",
+      "isco_08": "3321",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 120000.0,
+      "income_at_peak": 450000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 400000.0,
+      "income_when_retired": 48000.0,
+      "income_growth_per_year": 0.068321,
+      "average_gross_monthly": 342500.0,
+      "total_growth_percent": 275.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 420000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 400000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 419351.61,
+            "alpha": 0.5875,
+            "beta": 0.028,
+            "baseline": 110269.65,
+            "span": 35
+          },
+          "r_squared": 0.9211
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Estimates",
+      "confidence": "low",
+      "notes": "Source lists SELFEMPLOYEDINCOME/EMPLOYEESALARY; primary SELFEMPLOYEDINCOME (commission-driven).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Marketing Executive",
+      "sector": "Finance",
+      "isco_08": "2431",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 150000.0,
+      "income_at_peak": 950000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 950000.0,
+      "income_when_retired": 285000.0,
+      "income_growth_per_year": 0.051153,
+      "average_gross_monthly": 618750.0,
+      "total_growth_percent": 533.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 900000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 950000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 129840.46,
+            "b": 44864.85,
+            "c": 0.8213
+          },
+          "r_squared": 0.9813
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators",
+      "confidence": "low-moderate",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 28,
+      "name": "Human Resources Officer",
+      "sector": "Finance",
+      "isco_08": "2423",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 60,
+      "career_span_years": 36,
+      "income_at_start": 150000.0,
+      "income_at_peak": 950000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 950000.0,
+      "income_when_retired": 285000.0,
+      "income_growth_per_year": 0.05261,
+      "average_gross_monthly": 621250.0,
+      "total_growth_percent": 533.3,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 450000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 850000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 920000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 950000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 130878.24,
+            "b": 52264.13,
+            "c": 0.7863
+          },
+          "r_squared": 0.9836
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Aggregators",
+      "confidence": "low-moderate",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 29,
+      "name": "Lawyer (private practice / firm associate)",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 65,
+      "career_span_years": 39,
+      "income_at_start": 80000.0,
+      "income_at_peak": 1800000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1700000.0,
+      "income_when_retired": 204000.0,
+      "income_growth_per_year": 0.095898,
+      "average_gross_monthly": 1058888.89,
+      "total_growth_percent": 2150.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 500000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 800000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1500000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1700000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1800000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1700000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 1866248.79,
+            "shape": 2.5751,
+            "scale": 13.7532,
+            "baseline": 136115.2
+          },
+          "r_squared": 0.9962
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Bar/associate pay estimates",
+      "confidence": "moderate",
+      "notes": "Source lists SELFEMPLOYEDINCOME/EMPLOYEESALARY; primary SELFEMPLOYEDINCOME. SAN earnings far exceed this.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Magistrate / Judge",
+      "sector": "Legal",
+      "isco_08": "2612",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 35,
+      "age_of_retirement": 70,
+      "career_span_years": 35,
+      "income_at_start": 400000.0,
+      "income_at_peak": 1600000.0,
+      "age_at_peak": 70,
+      "income_at_retirement": 1600000.0,
+      "income_when_retired": 720000.0,
+      "income_growth_per_year": 0.040403,
+      "average_gross_monthly": 1062500.0,
+      "total_growth_percent": 300.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 35,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 800000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1000000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1400000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1500000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 1600000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 35,
+              "gross_monthly": 400000.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 600000.0
+            },
+            {
+              "age": 45,
+              "gross_monthly": 800000.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 1000000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 1200000.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 1400000.0
+            },
+            {
+              "age": 65,
+              "gross_monthly": 1500000.0
+            },
+            {
+              "age": 70,
+              "gross_monthly": 1600000.0
+            }
+          ],
+          "ceiling_age": 70,
+          "ceiling_income": 1600000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 2954376.34,
+            "c": 2574295.03,
+            "k": 0.018939
+          },
+          "logarithmic_r_squared": 0.9965,
+          "parameters": {
+            "y_max": 2954376.34,
+            "c": 2574295.03,
+            "k": 0.018939
+          }
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": true,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Judicial salary estimates",
+      "confidence": "low-moderate",
+      "notes": "Lower courts retire 65, appellate/Supreme Court 70.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 31,
+      "name": "Bricklayer / Mason",
+      "sector": "Construction & Trades",
+      "isco_08": "7112",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 70000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.046433,
+      "average_gross_monthly": 144444.44,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 516189.21,
+            "alpha": 1.2451,
+            "beta": 1.094,
+            "baseline": 85119.11,
+            "span": 42
+          },
+          "r_squared": 0.9643
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Punch 2024 (~N5,000/day skilled)",
+      "confidence": "low-moderate",
+      "notes": "Physical-labour hump; declines with age.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Carpenter",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 70000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.046433,
+      "average_gross_monthly": 144444.44,
+      "total_growth_percent": 171.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 516189.21,
+            "alpha": 1.2451,
+            "beta": 1.094,
+            "baseline": 85119.11,
+            "span": 42
+          },
+          "r_squared": 0.9643
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "~N5,000/day skilled",
+      "confidence": "low",
+      "notes": "Anchors mirrored from bricklayer per source.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Welder",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 60000.0,
+      "income_at_peak": 150000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 85000.0,
+      "income_when_retired": 10200.0,
+      "income_growth_per_year": 0.042529,
+      "average_gross_monthly": 112777.78,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 85000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 596116.12,
+            "alpha": 1.606,
+            "beta": 1.4181,
+            "baseline": 72989.5,
+            "span": 42
+          },
+          "r_squared": 0.9484
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "WorldSalaries (~N63k-123k/month)",
+      "confidence": "low",
+      "notes": "Source lists SELFEMPLOYEDINCOME/EMPLOYEESALARY; primary SELFEMPLOYEDINCOME.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Electrician",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 80000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 14400.0,
+      "income_growth_per_year": 0.04138,
+      "average_gross_monthly": 143888.89,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 409467.95,
+            "alpha": 1.3054,
+            "beta": 1.0761,
+            "baseline": 99774.08,
+            "span": 40
+          },
+          "r_squared": 0.9007
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "~N100k-155k/month; ~N5,000/day skilled",
+      "confidence": "low-moderate",
+      "notes": "Source lists hump/log; modelled as hump_shaped (late-career decline).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Plumber",
+      "sector": "Construction & Trades",
+      "isco_08": "7126",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 80000.0,
+      "income_at_peak": 180000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 14400.0,
+      "income_growth_per_year": 0.04138,
+      "average_gross_monthly": 143888.89,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 175000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 409467.95,
+            "alpha": 1.3054,
+            "beta": 1.0761,
+            "baseline": 99774.08,
+            "span": 40
+          },
+          "r_squared": 0.9007
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Comparable to electrician",
+      "confidence": "low",
+      "notes": "Anchors mirrored from electrician per source.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Construction Worker (labourer)",
+      "sector": "Construction & Trades",
+      "isco_08": "9313",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 50000.0,
+      "income_at_peak": 85000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 55000.0,
+      "income_when_retired": 16500.0,
+      "income_growth_per_year": 0.031706,
+      "average_gross_monthly": 70000.0,
+      "total_growth_percent": 70.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 75000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 65000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 55000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 162910.51,
+            "alpha": 1.1631,
+            "beta": 1.2334,
+            "baseline": 52563.37,
+            "span": 37
+          },
+          "r_squared": 0.9824
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Unskilled ~N2,000/day",
+      "confidence": "low",
+      "notes": "Source lists EMPLOYEESALARY/SELFEMPLOYEDINCOME; primary EMPLOYEESALARY. Early physical exit at 55.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 37,
+      "name": "Architect",
+      "sector": "Construction & Trades",
+      "isco_08": "2161",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 150000.0,
+      "income_at_peak": 1250000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 1200000.0,
+      "income_when_retired": 144000.0,
+      "income_growth_per_year": 0.062451,
+      "average_gross_monthly": 833333.33,
+      "total_growth_percent": 733.3,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 750000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 950000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 1100000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 1250000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 1200000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 2398132.84,
+            "shape": 1.6737,
+            "scale": 23.0432,
+            "baseline": 166453.32
+          },
+          "r_squared": 0.9968
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Young Architects Forum 2025 survey; ARCON",
+      "confidence": "moderate",
+      "notes": "Source lists EMPLOYEESALARY/SELFEMPLOYEDINCOME; primary SELFEMPLOYEDINCOME (own-practice, peak-then-decline).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Factory Worker",
+      "sector": "Manufacturing",
+      "isco_08": "9329",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 70000.0,
+      "income_at_peak": 160000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 48000.0,
+      "income_growth_per_year": 0.020882,
+      "average_gross_monthly": 122000.0,
+      "total_growth_percent": 128.6,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 76000.0,
+            "b": 2300.0
+          },
+          "r_squared": 0.9653
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Market estimates (N70k-150k)",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 39,
+      "name": "Factory Supervisor / Production Officer",
+      "sector": "Manufacturing",
+      "isco_08": "3122",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 150000.0,
+      "income_at_peak": 550000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 550000.0,
+      "income_when_retired": 165000.0,
+      "income_growth_per_year": 0.03782,
+      "average_gross_monthly": 408750.0,
+      "total_growth_percent": 266.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 350000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 430000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 480000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 520000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 540000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 550000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 620703.99,
+            "c": 479081.22,
+            "k": 0.059148
+          },
+          "r_squared": 0.9963
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Market estimates",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 40,
+      "name": "Commercial Driver (bus/taxi)",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 65,
+      "career_span_years": 43,
+      "income_at_start": 90000.0,
+      "income_at_peak": 190000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 10800.0,
+      "income_growth_per_year": 0.042386,
+      "average_gross_monthly": 144444.44,
+      "total_growth_percent": 111.1,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 523419.36,
+            "alpha": 1.0869,
+            "beta": 1.4126,
+            "baseline": 91206.01,
+            "span": 43
+          },
+          "r_squared": 0.9888
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Estimates",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "Keke (Tricycle) / Okada Rider",
+      "sector": "Transport",
+      "isco_08": "8321",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 120000.0,
+      "income_at_peak": 230000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 110000.0,
+      "income_when_retired": 13200.0,
+      "income_growth_per_year": 0.039012,
+      "average_gross_monthly": 176666.67,
+      "total_growth_percent": 91.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 110000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 768359.64,
+            "alpha": 1.1899,
+            "beta": 1.6206,
+            "baseline": 115665.29,
+            "span": 42
+          },
+          "r_squared": 0.9938
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "N8,000-15,000/day gross; ~N100k-350k/month profit",
+      "confidence": "low-moderate",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Truck / Haulage Driver",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 120000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 160000.0,
+      "income_when_retired": 19200.0,
+      "income_growth_per_year": 0.050148,
+      "average_gross_monthly": 197500.0,
+      "total_growth_percent": 108.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 160000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 593110.74,
+            "alpha": 1.2613,
+            "beta": 1.2231,
+            "baseline": 140150.09,
+            "span": 35
+          },
+          "r_squared": 0.9318
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Estimates",
+      "confidence": "low",
+      "notes": "Source lists EMPLOYEESALARY/SELFEMPLOYEDINCOME; primary SELFEMPLOYEDINCOME (owner-operator pattern).",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Market Trader",
+      "sector": "Informal & Retail",
+      "isco_08": "5211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 80000.0,
+      "income_at_peak": 250000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 110000.0,
+      "income_when_retired": 13200.0,
+      "income_growth_per_year": 0.058626,
+      "average_gross_monthly": 178181.82,
+      "total_growth_percent": 212.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 110000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 888195.67,
+            "alpha": 1.1298,
+            "beta": 1.4956,
+            "baseline": 96710.85,
+            "span": 50
+          },
+          "r_squared": 0.9809
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Moniepoint Informal Economy Report 2024 (~N250k/month profit)",
+      "confidence": "low",
+      "notes": "Note: source anchors stop at 65 (160k->130k); a 70 anchor (110k) added to reach stated retirement.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Shop Attendant / Retail Salesperson",
+      "sector": "Informal & Retail",
+      "isco_08": "5223",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 55000.0,
+      "income_at_peak": 110000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 110000.0,
+      "income_when_retired": 33000.0,
+      "income_growth_per_year": 0.022611,
+      "average_gross_monthly": 89285.71,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 85000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 95000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 110000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 65173.34,
+            "b": 1339.5765
+          },
+          "r_squared": 0.857
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Market estimates (N40k-100k)",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 45,
+      "name": "Tailor / Seamstress",
+      "sector": "Informal & Retail",
+      "isco_08": "7531",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 65,
+      "career_span_years": 45,
+      "income_at_start": 70000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 110000.0,
+      "income_when_retired": 13200.0,
+      "income_growth_per_year": 0.053893,
+      "average_gross_monthly": 149000.0,
+      "total_growth_percent": 185.7,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 110000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 621486.67,
+            "alpha": 1.2313,
+            "beta": 1.3374,
+            "baseline": 90893.29,
+            "span": 45
+          },
+          "r_squared": 0.9302
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Paylab (among lowest-paid)",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Hairdresser",
+      "sector": "Informal & Retail",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 19,
+      "age_of_retirement": 60,
+      "career_span_years": 41,
+      "income_at_start": 80000.0,
+      "income_at_peak": 240000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 140000.0,
+      "income_when_retired": 16800.0,
+      "income_growth_per_year": 0.053707,
+      "average_gross_monthly": 182222.22,
+      "total_growth_percent": 200.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 240000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 230000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 140000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 729565.53,
+            "alpha": 1.3371,
+            "beta": 1.1687,
+            "baseline": 109972.8,
+            "span": 41
+          },
+          "r_squared": 0.9103
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Salon gross N300k-1m+/month before costs",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Barber",
+      "sector": "Informal & Retail",
+      "isco_08": "5141",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 90000.0,
+      "income_at_peak": 220000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 130000.0,
+      "income_when_retired": 15600.0,
+      "income_growth_per_year": 0.053984,
+      "average_gross_monthly": 172222.22,
+      "total_growth_percent": 144.4,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 180000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 130000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 634716.44,
+            "alpha": 1.2388,
+            "beta": 1.3005,
+            "baseline": 110490.51,
+            "span": 42
+          },
+          "r_squared": 0.9398
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "N120k-250k/month busy",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Auto Mechanic",
+      "sector": "Informal & Retail",
+      "isco_08": "7231",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 60000.0,
+      "income_at_peak": 200000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 120000.0,
+      "income_when_retired": 14400.0,
+      "income_growth_per_year": 0.056251,
+      "average_gross_monthly": 150000.0,
+      "total_growth_percent": 233.3,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 60000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 190000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 120000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 740754.1,
+            "alpha": 1.5633,
+            "beta": 1.2261,
+            "baseline": 89760.27,
+            "span": 42
+          },
+          "r_squared": 0.8812
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "N45k-200k/month",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "POS Agent / Mobile Money Operator",
+      "sector": "Informal & Retail",
+      "isco_08": "4211",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 80000.0,
+      "income_at_peak": 170000.0,
+      "age_at_peak": 35,
+      "income_at_retirement": 100000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.051535,
+      "average_gross_monthly": 136666.67,
+      "total_growth_percent": 112.5,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 100000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 344034.75,
+            "alpha": 0.9349,
+            "beta": 1.1692,
+            "baseline": 90236.61,
+            "span": 40
+          },
+          "r_squared": 0.9723
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "1.3m+ registered POS agents",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Farmer (smallholder)",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 70000.0,
+      "income_at_peak": 170000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 70000.0,
+      "income_when_retired": 8400.0,
+      "income_growth_per_year": 0.045364,
+      "average_gross_monthly": 124090.91,
+      "total_growth_percent": 142.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 140000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 130000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 110000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 70000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 574800.74,
+            "alpha": 1.0952,
+            "beta": 1.5297,
+            "baseline": 70984.55,
+            "span": 50
+          },
+          "r_squared": 0.9973
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Paylab agriculture (N140k-348k incl. farm employees); smallholder net lower",
+      "confidence": "low",
+      "notes": "Seasonal, weather-dependent; smallholder net well below commercial-farm figures.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 51,
+      "name": "Fisherman",
+      "sector": "Agriculture",
+      "isco_08": "6222",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 65,
+      "career_span_years": 47,
+      "income_at_start": 70000.0,
+      "income_at_peak": 170000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 85000.0,
+      "income_when_retired": 10200.0,
+      "income_growth_per_year": 0.041156,
+      "average_gross_monthly": 129500.0,
+      "total_growth_percent": 142.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 70000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 165000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 170000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 160000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 145000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 125000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 85000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 498941.91,
+            "alpha": 1.1484,
+            "beta": 1.3393,
+            "baseline": 78200.91,
+            "span": 47
+          },
+          "r_squared": 0.9838
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Estimates",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 52,
+      "name": "Chef / Cook",
+      "sector": "Agriculture",
+      "isco_08": "3434",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 90000.0,
+      "income_at_peak": 370000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 360000.0,
+      "income_when_retired": 108000.0,
+      "income_growth_per_year": 0.048251,
+      "average_gross_monthly": 281111.11,
+      "total_growth_percent": 311.1,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 150000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 220000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 360000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 360000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 406995.71,
+            "c": 330213.92,
+            "k": 0.064431
+          },
+          "r_squared": 0.9792
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Hotel chefs N100k-400k",
+      "confidence": "low",
+      "notes": "Source lists EMPLOYEESALARY/SELFEMPLOYEDINCOME; primary EMPLOYEESALARY (hotel/restaurant employment).",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 53,
+      "name": "Journalist",
+      "sector": "Professional Services",
+      "isco_08": "2642",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 100000.0,
+      "income_at_peak": 430000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 430000.0,
+      "income_when_retired": 129000.0,
+      "income_growth_per_year": 0.040209,
+      "average_gross_monthly": 316250.0,
+      "total_growth_percent": 330.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 100000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 330000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 370000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 420000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 430000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 501922.16,
+            "c": 407438.42,
+            "k": 0.049704
+          },
+          "r_squared": 0.9964
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Market estimates (N80k-400k)",
+      "confidence": "low",
+      "notes": "",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 54,
+      "name": "Pilot (commercial airline)",
+      "sector": "Professional Services",
+      "isco_08": "3153",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 60,
+      "career_span_years": 35,
+      "income_at_start": 700000.0,
+      "income_at_peak": 4800000.0,
+      "age_at_peak": 60,
+      "income_at_retirement": 4800000.0,
+      "income_when_retired": 1440000.0,
+      "income_growth_per_year": 0.056549,
+      "average_gross_monthly": 3050000.0,
+      "total_growth_percent": 585.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 700000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 1200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 2000000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 3000000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3800000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 4300000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 4600000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 4800000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 544488.79,
+            "b": 269393.97,
+            "c": 0.7967
+          },
+          "r_squared": 0.9735
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "Airline pay bands (FO to Captain)",
+      "confidence": "moderate",
+      "notes": "International captains can exceed N5m/month.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 55,
+      "name": "Flight Attendant / Air Hostess",
+      "sector": "Professional Services",
+      "isco_08": "5111",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 55,
+      "career_span_years": 33,
+      "income_at_start": 120000.0,
+      "income_at_peak": 320000.0,
+      "age_at_peak": 55,
+      "income_at_retirement": 320000.0,
+      "income_when_retired": 96000.0,
+      "income_growth_per_year": 0.030168,
+      "average_gross_monthly": 254285.71,
+      "total_growth_percent": 166.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 200000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 280000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 300000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 310000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 320000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 355190.35,
+            "c": 237614.35,
+            "k": 0.060624
+          },
+          "r_squared": 0.9955
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": true,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 13,
+        "gross_annual_multiplier": 13.0,
+        "pension_employer_contribution_on_top": true
+      },
+      "data_source": "N100k-300k/month",
+      "confidence": "low-moderate",
+      "notes": "Early effective retirement (55) typical for cabin crew.",
+      "group_insurance_employer_fraction": 0.01
+    },
+    {
+      "id": 56,
+      "name": "Real Estate Agent",
+      "sector": "Professional Services",
+      "isco_08": "3334",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 120000.0,
+      "income_at_peak": 650000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 450000.0,
+      "income_when_retired": 54000.0,
+      "income_growth_per_year": 0.088145,
+      "average_gross_monthly": 465555.56,
+      "total_growth_percent": 441.7,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 120000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 250000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 400000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 550000.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 650000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 600000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 520000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 450000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 715702.53,
+            "shape": 2.3677,
+            "scale": 9.5414,
+            "baseline": 131544.67
+          },
+          "r_squared": 0.9943
+        },
+        "currency": "NGN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_allowances_in_anchors": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0,
+        "pension_employer_contribution_on_top": false
+      },
+      "data_source": "Commission-driven estimates",
+      "confidence": "low",
+      "notes": "Volatile, commission-based income.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
 }

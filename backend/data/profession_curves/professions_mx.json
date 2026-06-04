@@ -1,16 +1,4031 @@
 {
-  "$schema": "icm_professions/v2.0",
-  "stub": true,
+  "$schema": "icm_professions_mx/v2.0",
   "metadata": {
     "title": "ICM Mexican Profession Income Curve Dataset",
-    "description": "Placeholder profession income curve dataset for Mexico. Replace professions with converted research data before enabling the country in production.",
-    "version": "0.0.0",
-    "reference_year": null,
+    "description": "Empirically grounded income lifecycle curves for 50 Mexican professions, designed for the Intertemporal Capital Model simulation engine.",
+    "version": "2.0.0",
+    "reference_year": 2025,
     "currency": "MXN",
     "country": "MX",
     "country_name": "Mexico",
-    "source_research_file": "Mexico_Profession_Income_Curves.md",
-    "income_type": "gross_monthly"
+    "generated_date": "2026-06-03",
+    "generator": "convert_mx.py",
+    "total_professions": 50,
+    "income_type": "gross_monthly",
+    "income_definition": "Employee/civil-servant gross monthly salary (sueldo bruto) before ISR income tax and the employee IMSS contribution, and before the mandatory aguinaldo (Christmas bonus, >=15 days) which is paid separately and captured in gross_annual_multiplier. Self-employed/own-account: gross professional or business income before ISR and expenses, divided by 12. Figures are ordinary monthly pay; tips, overtime and commission variance are excluded to preserve comparability with the Belgian gross-monthly convention. Note: many headline INEGI/Data Mexico occupation averages include informal and part-time workers and so understate formal career-track pay; where a formal-track figure was available (IMCO Compara Carreras 2025, tabuladores, sector surveys) it was preferred for the curve backbone.",
+    "occupation_taxonomy": "Mexico's national statistical classification is SINCO (used by INEGI/ENOE/Data Mexico). For model compatibility the field `isco_08` is populated with the genuine ISCO-08 (2008) code that best maps to each occupation, and the `data_mexico_group` field preserves the ENOE/Data Mexico occupation-group label that the underlying figures were drawn from.",
+    "data_sources": [
+      "Data Mexico (INEGI / ENOE occupation averages and average age, 1T 2025; some 3T 2024)",
+      "IMCO Compara Carreras 2025 (degree-holder full-time entry/progression)",
+      "CONASAMI minimum-wage resolution (DOF 9 Dec 2025): 2026 general MXN 315.04/day, ZLFN MXN 440.87/day",
+      "Salarios minimos profesionales 2025/2026 (61 trades)",
+      "IMSS / ISSSTE / SEP-SNTE / UAM tabuladores (2024-2025)",
+      "AMIR specialty-medicine survey; Alecto / Cronoshare / Jobted / Glassdoor / Indeed aggregates (cross-checks)",
+      "Psacharopoulos & Patrinos (2018) Returns to investment in education (Mincer returns)",
+      "OECD Pensions at a Glance 2023 (Mexico replacement-rate projection ~55.5%)",
+      "Pension para el Bienestar de las Personas Adultas Mayores 2026 (Secretaria del Bienestar)",
+      "IMF WP 2024/053; 2020/2024 AFORE pension reforms (contribution 6.5%->15% by 2030; MGP; Solidary Supplement)"
+    ],
+    "cleaned_date": null,
+    "cleaned_by": null,
+    "cleaning_notes": "Initial generation from Mexico_Profession_Income_Curves.md. Source provided Start/Mid/Peak anchors and a peak age per profession (not a full age table); intermediate anchor points are linear interpolations of the source's own anchors, with archetype-appropriate post-peak behaviour (plateau for professional/public curves; decline to ~80-84% of peak for hump_shaped and gamma_lognormal). Curve parameters fitted by least squares. Run clean_profession_curves.py for terminal-anchor / span normalisation if integrating alongside the Belgian dataset."
   },
-  "professions": []
+  "mexican_parameters": {
+    "wage_indexation": {
+      "mechanism": "Annual minimum-wage fixing by CONASAMI (effective 1 January) plus collective/tabulador revisions. The 2026 general rise was 13% (MIR of MXN 17.01 + 6.5% fixation).",
+      "minimum_wage_2026_monthly": 9582.47,
+      "minimum_wage_2026_daily": 315.04,
+      "minimum_wage_2025_monthly": 8480.17,
+      "zlfn_border_minimum_2026_monthly": 13409.8,
+      "zlfn_border_premium": 0.4,
+      "note": "Curves are anchored at nominal MXN, mostly 1T 2025 reference (some 3T 2024); minimum-wage figures are 2025-2026. For forward projection, layer CPI / minimum-wage indexation on top rather than baking it into the curve."
+    },
+    "retirement": {
+      "imss_cesantia_edad_avanzada_age": 60,
+      "imss_vejez_age": 65,
+      "statutory_normal_retirement_age": 65,
+      "modeled_retirement_range": [
+        60,
+        67
+      ],
+      "effective_average_formal": 64.0,
+      "effective_average_informal_self_employed": 68.0,
+      "physical_trades_effective_exit": 57.0,
+      "minimum_contribution_weeks_2025": 850,
+      "minimum_contribution_weeks_target_2031": 1000,
+      "note": "Profession-specific retirement ages in this dataset reflect typical/effective (de-facto) exit, not the statutory IMSS qualification age. Informal and own-account workers (54.4% of the employed population, TIL1 March 2025) frequently work past 65."
+    },
+    "pension_system": {
+      "structure": "Mixed: (1) universal non-contributory Pension para el Bienestar for all aged 65+; (2) contributory AFORE individual accounts (post-1 Jul 1997 entrants), with a Guaranteed Minimum Pension (MGP) and, since the 2024 reform, a Solidary Supplement topping low earners up toward 100% of final salary, capped at the average IMSS salary.",
+      "welfare_pension_2026_monthly": 3200.0,
+      "welfare_pension_2026_bimonthly": 6400.0,
+      "mujeres_bienestar_60_64_monthly": 1550.0,
+      "afore_contribution_rate_2025": 0.0833,
+      "afore_contribution_rate_target_2030": 0.15,
+      "oecd_projected_avg_replacement_rate": 0.555,
+      "solidary_supplement_cap_2024_monthly": 16777.68,
+      "note": "income_when_retired in this dataset uses a Mexican replacement model: formal employees ~55% of final salary, civil servants ~60%, both floored at the welfare pension and capped at the average-IMSS-salary ceiling (civil servants 1.5x to reflect more generous public/ISSSTE schemes). Self-employed and predominantly-informal own-account roles fall back to the universal welfare pension only, since they typically make no contributory savings -- a deliberate, documented modeling assumption."
+    },
+    "income_multipliers": {
+      "gross_annual_from_monthly_employee": 12.6,
+      "gross_annual_from_monthly_civil_servant": 12.7,
+      "gross_annual_from_monthly_self_employed": 12.0,
+      "aguinaldo_minimum_days": 15,
+      "prima_vacacional_rate": 0.25,
+      "vacation_minimum_days_year1": 12,
+      "salary_payments_per_year": 12,
+      "note": "Mexico pays 12 monthly salaries (NO 13th month). Mandatory aguinaldo of >=15 days' pay plus a 25% prima vacacional on statutory vacation days (>=12 days from the 2023 'vacaciones dignas' reform) add roughly 0.6 month/year, baked into the 12.6 employee multiplier. Self-employed have no mandated benefits."
+    },
+    "regional_wage_multipliers": {
+      "zlfn_northern_border": 1.4,
+      "ciudad_de_mexico": 1.25,
+      "nuevo_leon": 1.2,
+      "jalisco": 1.05,
+      "national_average": 1.0,
+      "chiapas_oaxaca_guerrero": 0.8,
+      "note": "Approximate, relative to national average. The northern Free Zone (ZLFN) carries a statutory ~40% minimum-wage premium; the profession figures above represent national averages. Apply the ZLFN toggle for border modeling."
+    },
+    "informality_note": {
+      "informal_labour_rate_til1_mar_2025": 0.544,
+      "informal_sector_tosi1_mar_2025": 0.291,
+      "note": "54.4% of the employed population was in informal labour as of March 2025. Many Data Mexico occupation averages therefore include informal/part-time workers and understate formal career-track pay; employment_type SELFEMPLOYEDINCOME is used in this dataset for predominantly own-account or >~70%-informal roles, which drives the welfare-floor pension and the 12.0 annual multiplier."
+    }
+  },
+  "curve_archetypes": {
+    "logarithmic": {
+      "description": "Exponential saturation: steep early growth, flattening to plateau. Common for skill-based roles with a natural ceiling.",
+      "function": "y_max - c * exp(-k * (age - start_age))",
+      "parameters_schema": [
+        "y_max",
+        "c",
+        "k"
+      ],
+      "typical_professions": "Software developer, plumber, welder, cook, pharmacist"
+    },
+    "concave_growth": {
+      "description": "Power-law growth: sustained but decelerating. Common for white-collar/professional careers with continuous advancement.",
+      "function": "a + b * (age - start_age)^c",
+      "parameters_schema": [
+        "a",
+        "b",
+        "c"
+      ],
+      "typical_professions": "Accountant, civil engineer, doctor, journalist, manager"
+    },
+    "gamma_lognormal": {
+      "description": "Gamma-shaped: slow start building reputation/clientele, peak at 45-55, gradual decline. Common for self-employed practitioners.",
+      "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+      "parameters_schema": [
+        "amplitude",
+        "shape",
+        "scale",
+        "baseline"
+      ],
+      "typical_professions": "Specialist physician, dentist"
+    },
+    "hump_shaped": {
+      "description": "Beta-like: rises then declines within the career span due to physical demands and early de-facto exit.",
+      "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+      "parameters_schema": [
+        "amplitude",
+        "alpha",
+        "beta",
+        "baseline",
+        "span"
+      ],
+      "typical_professions": "Construction labourer, miner, fisherman, agricultural labourer"
+    },
+    "step_function": {
+      "description": "Piecewise linear with discrete seniority steps (quinquenios). Characteristic of tabulador-regulated public-sector roles.",
+      "function": "Breakpoint table + logarithmic continuous approximation",
+      "parameters_schema": [
+        "breakpoints[]",
+        "ceiling_age",
+        "ceiling_income"
+      ],
+      "typical_professions": "Teacher, public nurse, police officer, pilot"
+    },
+    "near_linear": {
+      "description": "Simple linear growth: ~constant MXN/month increase per year of service. Flattest trajectory; typical of low-skill/flat-profile roles.",
+      "function": "a + b * (age - start_age)",
+      "parameters_schema": [
+        "a",
+        "b"
+      ],
+      "typical_professions": "Retail salesperson, factory operator, bus driver, real estate agent"
+    }
+  },
+  "professions": [
+    {
+      "id": 1,
+      "name": "Cleaner / Domestic Worker",
+      "name_es": "Empleada/o doméstica/o, personal de limpieza",
+      "sector": "Personal & Domestic Services",
+      "isco_08": "9111",
+      "data_mexico_group": "Trabajadores domésticos",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 67,
+      "career_span_years": 49,
+      "income_at_start": 6000.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.022703,
+      "average_gross_monthly": 9901.5,
+      "total_growth_percent": 83.3,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 8250.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9962.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 11334.84,
+            "c": 5435.11,
+            "k": 0.075069
+          },
+          "r_squared": 0.9858
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Indeed empleada doméstica ~MXN 9,529 (2025); 2026 professional minimum MXN 342.47/day; IMSS registration mandatory since 2022.",
+      "confidence": "lower",
+      "notes": "Predominantly informal; rises from minimum-wage entry then flattens. Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Security Guard",
+      "name_es": "Vigilante / Guardia de seguridad",
+      "sector": "Security",
+      "isco_08": "5414",
+      "data_mexico_group": "Vigilantes y guardias",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 63,
+      "career_span_years": 43,
+      "income_at_start": 6000.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 4675.0,
+      "income_growth_per_year": 0.012083,
+      "average_gross_monthly": 7538.5,
+      "total_growth_percent": 41.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6464.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 7267.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10970.38,
+            "c": 5121.39,
+            "k": 0.019347
+          },
+          "r_squared": 0.9374
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Vigilantes y Guardias' 1T2025 avg MXN 6,650, avg age 44.8; Indeed ~MXN 8,483.",
+      "confidence": "medium",
+      "notes": "Flat profile; peak band 45-54.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 3,
+      "name": "Agricultural Labourer (Jornalero)",
+      "name_es": "Jornalero / Trabajador agrícola",
+      "sector": "Agriculture",
+      "isco_08": "9211",
+      "data_mexico_group": "Trabajadores en actividades agrícolas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 16,
+      "age_of_retirement": 68,
+      "career_span_years": 52,
+      "income_at_start": 2500.0,
+      "income_at_peak": 3700.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 2960.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.01361,
+      "average_gross_monthly": 3158.25,
+      "total_growth_percent": 48.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 16,
+            "gross_monthly": 2500.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 2869.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 3231.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 3700.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 3507.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 3346.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 3153.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 2960.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 172312.79,
+            "alpha": 2.6002,
+            "beta": 5.4938,
+            "baseline": 2524.95,
+            "span": 92.26
+          },
+          "r_squared": 0.9732
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Trabajadores en Actividades Agricolas' 1T2025 avg MXN 2,750-3,090, avg age 49.1; 82-83% informal.",
+      "confidence": "medium",
+      "notes": "Very low, flat with slight late decline; ~82% informal, no pension, works late.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 4,
+      "name": "Farmer (Own-account)",
+      "name_es": "Agricultor por cuenta propia",
+      "sector": "Agriculture",
+      "isco_08": "6111",
+      "data_mexico_group": "Trabajadores agropecuarios por cuenta propia",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 20,
+      "age_of_retirement": 70,
+      "career_span_years": 50,
+      "income_at_start": 3000.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 4800.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.023374,
+      "average_gross_monthly": 4800.0,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 3000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 5580.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 5220.0
+          },
+          {
+            "age": 70,
+            "gross_monthly": 4800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 110952.41,
+            "alpha": 1.9972,
+            "beta": 3.7152,
+            "baseline": 3027.43,
+            "span": 90.47
+          },
+          "r_squared": 0.9812
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico agricolas/ganaderas.",
+      "confidence": "lower",
+      "notes": "Own-account; flat-to-rising with late decline. Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 5,
+      "name": "Fisherman (Pescador)",
+      "name_es": "Pescador",
+      "sector": "Agriculture & Fishing",
+      "isco_08": "6222",
+      "data_mexico_group": "Trabajadores en actividades pesqueras",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 4000.0,
+      "income_at_peak": 7000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 5600.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.025763,
+      "average_gross_monthly": 5742.86,
+      "total_growth_percent": 75.0,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 4955.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 6045.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 6510.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 6090.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 5600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 449595.55,
+            "alpha": 2.0598,
+            "beta": 7.9992,
+            "baseline": 4027.71,
+            "span": 115.46
+          },
+          "r_squared": 0.9794
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Trabajadores en Actividades Pesqueras' 1T2025 (~75-84% informal); peak band 35-44.",
+      "confidence": "lower",
+      "notes": "High variance, physical, early exit ~60. Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 6,
+      "name": "Waiter (Mesero)",
+      "name_es": "Mesero",
+      "sector": "Hospitality",
+      "isco_08": "5131",
+      "data_mexico_group": "Meseros",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 4500.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 4400.0,
+      "income_growth_per_year": 0.018733,
+      "average_gross_monthly": 6533.6,
+      "total_growth_percent": 77.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 6668.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 14139.76,
+            "c": 9705.98,
+            "k": 0.013257
+          },
+          "r_squared": 0.9842
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Meseros' 1T2025 avg MXN 5,230, avg age 30.2; QRoo MXN 10,200; men 45-54 MXN 7,960; 68% informal.",
+      "confidence": "medium",
+      "notes": "Flat, mild concave; tips not captured. Early exit ~55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 7,
+      "name": "Cashier (Cajero)",
+      "name_es": "Cajero",
+      "sector": "Retail",
+      "isco_08": "5230",
+      "data_mexico_group": "Cajeros, cobradores y pagadores",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 5500.0,
+      "income_at_peak": 7500.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 7500.0,
+      "income_when_retired": 4125.0,
+      "income_growth_per_year": 0.014198,
+      "average_gross_monthly": 6843.14,
+      "total_growth_percent": 36.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 25,
+            "gross_monthly": 5837.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 6565.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 7500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 8107.46,
+            "c": 2755.88,
+            "k": 0.046537
+          },
+          "r_squared": 0.9285
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Cajeros, Cobradores y Pagadores' 1T2025 avg MXN 6,030, avg age 33.6; 71% women.",
+      "confidence": "medium",
+      "notes": "Flat short ladder. Peak ~40 then plateau. Estimated peak [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 8,
+      "name": "Retail Salesperson / Shopkeeper",
+      "name_es": "Comerciante en establecimientos / Vendedor",
+      "sector": "Retail",
+      "isco_08": "5223",
+      "data_mexico_group": "Comerciantes en establecimientos",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 63,
+      "career_span_years": 45,
+      "income_at_start": 4000.0,
+      "income_at_peak": 6000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 6000.0,
+      "income_when_retired": 3300.0,
+      "income_growth_per_year": 0.013607,
+      "average_gross_monthly": 5235.5,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 4373.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 5040.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 6000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 4030.59,
+            "b": 50.5557
+          },
+          "r_squared": 0.9192
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Comerciantes en Establecimientos' 1T2025 avg MXN 4,500, avg age 47.9; broad sales group MXN 4,560, age 40.4.",
+      "confidence": "medium",
+      "notes": "Flat near-linear profile.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 9,
+      "name": "Hairdresser / Stylist (Peluquero)",
+      "name_es": "Peluquero / Estilista / Barbero",
+      "sector": "Personal & Domestic Services",
+      "isco_08": "5141",
+      "data_mexico_group": "Peluqueros, barberos, estilistas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 63,
+      "career_span_years": 45,
+      "income_at_start": 4500.0,
+      "income_at_peak": 6500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 6500.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.013713,
+      "average_gross_monthly": 5861.14,
+      "total_growth_percent": 44.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 4500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 4922.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 5606.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 6500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 7254.8,
+            "c": 2878.09,
+            "k": 0.035698
+          },
+          "r_squared": 0.941
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Peluqueros, Barberos, Estilistas' 1T2025 avg MXN 5,110, avg age 37.7; ~82% informal.",
+      "confidence": "lower",
+      "notes": "~82% informal own-account. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 10,
+      "name": "Call Centre Agent",
+      "name_es": "Agente de call center / telemarketing",
+      "sector": "Services",
+      "isco_08": "4222",
+      "data_mexico_group": "Empleados de centros de atención telefónica",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 55,
+      "career_span_years": 37,
+      "income_at_start": 7000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 33,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 6600.0,
+      "income_growth_per_year": 0.036586,
+      "average_gross_monthly": 10694.25,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 23,
+            "gross_monthly": 8429.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 10125.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 44,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12391.0,
+            "c": 5659.06,
+            "k": 0.104542
+          },
+          "r_squared": 0.9513
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Aggregator estimates.",
+      "confidence": "lower",
+      "notes": "Flat, short ladder, high churn (exit ~40). Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 11,
+      "name": "Construction Labourer (Albanil)",
+      "name_es": "Albañil / Peón de construcción",
+      "sector": "Construction",
+      "isco_08": "7112",
+      "data_mexico_group": "Albañiles, mamposteros y afines",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 17,
+      "age_of_retirement": 58,
+      "career_span_years": 41,
+      "income_at_start": 7000.0,
+      "income_at_peak": 17000.0,
+      "age_at_peak": 43,
+      "income_at_retirement": 13600.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.034716,
+      "average_gross_monthly": 12835.5,
+      "total_growth_percent": 142.9,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 17,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 26,
+            "gross_monthly": 10462.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 13538.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 17000.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15413.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 13600.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 175195.86,
+            "alpha": 1.8716,
+            "beta": 2.4092,
+            "baseline": 7071.6,
+            "span": 63.74
+          },
+          "r_squared": 0.9836
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Cronoshare 2025; profesional minimum albanileria MXN 321.63/day.",
+      "confidence": "medium",
+      "notes": "Ayudante->oficial->maestro de obra (18,000-30,000). Rise then physical decline & early exit ~55-60.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 12,
+      "name": "Plumber (Plomero)",
+      "name_es": "Plomero / Fontanero",
+      "sector": "Construction",
+      "isco_08": "7126",
+      "data_mexico_group": "Plomeros e instaladores de tubería",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 6100.0,
+      "income_at_peak": 11700.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11700.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.020562,
+      "average_gross_monthly": 9781.5,
+      "total_growth_percent": 91.8,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 6100.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 7860.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 9629.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11700.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 11700.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11700.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 15913.16,
+            "c": 9951.76,
+            "k": 0.022756
+          },
+          "r_squared": 0.9778
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Jobted 2026 (sin exp 6,170; 4-9 yrs 8,480; 10-20 yrs 9,990; 20+ 11,670).",
+      "confidence": "medium",
+      "notes": "Rise-then-plateau by experience band.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 13,
+      "name": "Electrician (Electricista)",
+      "name_es": "Electricista",
+      "sector": "Construction & Trades",
+      "isco_08": "7411",
+      "data_mexico_group": "Electricistas y trabajadores afines",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 8000.0,
+      "income_at_peak": 22000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 22000.0,
+      "income_when_retired": 12100.0,
+      "income_growth_per_year": 0.034295,
+      "average_gross_monthly": 16991.0,
+      "total_growth_percent": 175.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11571.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 16375.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 22000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 22000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7675.64,
+            "b": 830.5124,
+            "c": 0.7885
+          },
+          "r_squared": 0.9531
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Cronoshare 2025; +15-40% with DC-3/NOM certifications.",
+      "confidence": "medium",
+      "notes": "Steeper concave with certifications; industrial/supervisor peak 20,000-28,000.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 14,
+      "name": "Welder (Soldador)",
+      "name_es": "Soldador",
+      "sector": "Construction & Trades",
+      "isco_08": "7212",
+      "data_mexico_group": "Soldadores y oxicortadores",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 39,
+      "income_at_start": 7000.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 6600.0,
+      "income_growth_per_year": 0.020947,
+      "average_gross_monthly": 10371.0,
+      "total_growth_percent": 71.4,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 8852.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 10374.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 13244.28,
+            "c": 6361.53,
+            "k": 0.048826
+          },
+          "r_squared": 0.9772
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Soldadores y Oxicortadores' 1T2025 avg MXN 9,470, avg age 41; 99% men.",
+      "confidence": "medium",
+      "notes": "Rise-then-plateau. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 15,
+      "name": "Carpenter (Carpintero)",
+      "name_es": "Carpintero / Ebanista",
+      "sector": "Construction & Trades",
+      "isco_08": "7115",
+      "data_mexico_group": "Carpinteros y ebanistas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 5220.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.013431,
+      "average_gross_monthly": 6942.67,
+      "total_growth_percent": 53.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 5220.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 5784.0
+          },
+          {
+            "age": 39,
+            "gross_monthly": 6652.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5151.49,
+            "b": 75.1542
+          },
+          "r_squared": 0.9555
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Carpinteros/Ebanistas' 1T2025 avg MXN 6,040, avg age 45.4.",
+      "confidence": "medium",
+      "notes": "Flat-to-mild-rise (furniture); construction carpenter higher ~15,200.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 16,
+      "name": "Mechanic (Mecanico Automotriz)",
+      "name_es": "Mecánico automotriz",
+      "sector": "Construction & Trades",
+      "isco_08": "7231",
+      "data_mexico_group": "Mecánicos de vehículos de motor",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 18,
+      "age_of_retirement": 60,
+      "career_span_years": 42,
+      "income_at_start": 6920.0,
+      "income_at_peak": 11420.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 11420.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.018727,
+      "average_gross_monthly": 9900.67,
+      "total_growth_percent": 65.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 6920.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 8360.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9864.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 11420.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 11420.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 11420.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12675.38,
+            "c": 5901.87,
+            "k": 0.043769
+          },
+          "r_squared": 0.969
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Aggregators; profesional minimum MXN 332.17/day.",
+      "confidence": "medium",
+      "notes": "Rise-then-plateau; independent shops higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 17,
+      "name": "Factory / Machine Operator",
+      "name_es": "Operador de maquinaria industrial",
+      "sector": "Manufacturing",
+      "isco_08": "8189",
+      "data_mexico_group": "Operadores de instalaciones y maquinaria industrial",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 18,
+      "age_of_retirement": 58,
+      "career_span_years": 40,
+      "income_at_start": 5500.0,
+      "income_at_peak": 8500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 8500.0,
+      "income_when_retired": 4675.0,
+      "income_growth_per_year": 0.016254,
+      "average_gross_monthly": 7472.33,
+      "total_growth_percent": 54.5,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 18,
+            "gross_monthly": 5500.0
+          },
+          {
+            "age": 27,
+            "gross_monthly": 6414.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 7420.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 8500.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 8500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 5754.98,
+            "b": 80.5009
+          },
+          "r_squared": 0.9183
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Operadores de Instalaciones y Maquinaria Industrial' 1T2025 avg MXN 6,820, avg age 38; 13% informal.",
+      "confidence": "medium",
+      "notes": "Flat-to-mild-rise; step in unionized plants. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 18,
+      "name": "Miner (Minero)",
+      "name_es": "Minero",
+      "sector": "Mining",
+      "isco_08": "8111",
+      "data_mexico_group": "Trabajadores en la extracción minera",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 20,
+      "age_of_retirement": 55,
+      "career_span_years": 35,
+      "income_at_start": 8000.0,
+      "income_at_peak": 16300.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 13040.0,
+      "income_when_retired": 7172.0,
+      "income_growth_per_year": 0.028878,
+      "average_gross_monthly": 12553.33,
+      "total_growth_percent": 103.8,
+      "income_curve": {
+        "archetype": "hump_shaped",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 10333.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 12977.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 16300.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 14670.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 13040.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start) / span)^alpha * (1 - (age - start) / span)^beta",
+          "parameters": {
+            "amplitude": 68369.08,
+            "alpha": 2.0062,
+            "beta": 1.2812,
+            "baseline": 8123.24,
+            "span": 42.05
+          },
+          "r_squared": 0.979
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico Mineria sector 1T2025 avg MXN 11,500; metallic-mining industry MXN 16,300.",
+      "confidence": "medium",
+      "notes": "Rise-then-plateau; physical, early exit ~55.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 19,
+      "name": "Truck / Cargo Driver",
+      "name_es": "Chofer de carga",
+      "sector": "Transport",
+      "isco_08": "8332",
+      "data_mexico_group": "Conductores de camiones de carga",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 6000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 5500.0,
+      "income_growth_per_year": 0.028786,
+      "average_gross_monthly": 8853.71,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 7320.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 8656.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 10395.05,
+            "c": 4551.56,
+            "k": 0.087082
+          },
+          "r_squared": 0.9641
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Conductores de Camiones de Carga' 1T2025 avg MXN 7,760, avg age 41.",
+      "confidence": "medium",
+      "notes": "Rise-then-plateau, peak band 35-44. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 20,
+      "name": "Bus / Passenger Driver",
+      "name_es": "Chofer de pasajeros",
+      "sector": "Transport",
+      "isco_08": "8331",
+      "data_mexico_group": "Conductores de autobuses y camiones de pasajeros",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 6500.0,
+      "income_at_peak": 9500.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9500.0,
+      "income_when_retired": 5225.0,
+      "income_growth_per_year": 0.017399,
+      "average_gross_monthly": 8400.83,
+      "total_growth_percent": 46.2,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7130.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 8275.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 9500.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9500.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 6744.6,
+            "b": 90.3399
+          },
+          "r_squared": 0.8755
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Conductores de Autobuses de Pasajeros' 3T2024 avg ~MXN 7,400, avg age 44.9.",
+      "confidence": "medium",
+      "notes": "Flat-to-mild-rise. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Taxi / Rideshare Driver",
+      "name_es": "Conductor de taxi / plataforma",
+      "sector": "Transport",
+      "isco_08": "8322",
+      "data_mexico_group": "Conductores de transporte terrestre con motor",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 25,
+      "age_of_retirement": 65,
+      "career_span_years": 40,
+      "income_at_start": 6000.0,
+      "income_at_peak": 9000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 9000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.02048,
+      "average_gross_monthly": 8102.43,
+      "total_growth_percent": 50.0,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 6894.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 7823.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 9000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 6555.23,
+            "b": 77.36
+          },
+          "r_squared": 0.8057
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Conductores de Transporte Terrestre con Motor' 1T2025 avg MXN 7,150, avg age 41.6; 59% informal.",
+      "confidence": "medium",
+      "notes": "Own-account, flat. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 22,
+      "name": "Registered Nurse (Licenciatura)",
+      "name_es": "Enfermera general (licenciatura)",
+      "sector": "Healthcare",
+      "isco_08": "2221",
+      "data_mexico_group": "Médicos, enfermeras y otros especialistas (público)",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 8000.0,
+      "income_at_peak": 19000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 19000.0,
+      "income_when_retired": 11400.0,
+      "income_growth_per_year": 0.032556,
+      "average_gross_monthly": 15470.83,
+      "total_growth_percent": 137.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 12125.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 15700.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 19000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 19000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 12125.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 15700.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 19000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 19000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 19000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 19000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 21596.42,
+            "c": 13834.62,
+            "k": 0.049197
+          },
+          "logarithmic_r_squared": 0.9805,
+          "parameters": {
+            "y_max": 21596.42,
+            "c": 13834.62,
+            "k": 0.049197
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico 'Medicos, Enfermeras y otros Especialistas' 1T2025 avg MXN 9,480, age 41.5; UAM tabulador MXN 13,484-14,026.",
+      "confidence": "medium",
+      "notes": "Public tabulador step + concave private. Peak band 45-54.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 23,
+      "name": "Nurse Technician",
+      "name_es": "Enfermera técnica",
+      "sector": "Healthcare",
+      "isco_08": "3221",
+      "data_mexico_group": "Enfermeras y técnicos en medicina",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 20,
+      "age_of_retirement": 60,
+      "career_span_years": 40,
+      "income_at_start": 6500.0,
+      "income_at_peak": 9200.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 9200.0,
+      "income_when_retired": 5520.0,
+      "income_growth_per_year": 0.011647,
+      "average_gross_monthly": 8168.83,
+      "total_growth_percent": 41.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 20,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 6954.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 7959.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 9200.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 9200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 20,
+              "gross_monthly": 6500.0
+            },
+            {
+              "age": 30,
+              "gross_monthly": 6954.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 7959.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 9200.0
+            },
+            {
+              "age": 60,
+              "gross_monthly": 9200.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 9200.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 16223.92,
+            "c": 9872.76,
+            "k": 0.00944
+          },
+          "logarithmic_r_squared": 0.9527,
+          "parameters": {
+            "y_max": 16223.92,
+            "c": 9872.76,
+            "k": 0.00944
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico 'Enfermeras y Tecnicos en Medicina' 1T2025 avg MXN 7,090, avg age 40.8.",
+      "confidence": "medium",
+      "notes": "Step/flat public tabulador.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 24,
+      "name": "Doctor / General Physician",
+      "name_es": "Médico general",
+      "sector": "Healthcare",
+      "isco_08": "2211",
+      "data_mexico_group": "Médicos generales y especialistas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 26,
+      "age_of_retirement": 68,
+      "career_span_years": 42,
+      "income_at_start": 12000.0,
+      "income_at_peak": 30000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 30000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.038917,
+      "average_gross_monthly": 24425.57,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 26,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 16364.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 22615.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 30000.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 30000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 11432.62,
+            "b": 2147.806,
+            "c": 0.6084
+          },
+          "r_squared": 0.9152
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 1T2025 avg MXN 8,910 (incl. informal, low); IMSS tabulador Medico ~22,337; IMCO recien egresado MXN 25,732.",
+      "confidence": "medium",
+      "notes": "DM understates (informal). Public-A peak 30,000+, private much higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 25,
+      "name": "Specialist Physician",
+      "name_es": "Médico especialista",
+      "sector": "Healthcare",
+      "isco_08": "2212",
+      "data_mexico_group": "Médicos generales y especialistas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 31,
+      "age_of_retirement": 68,
+      "career_span_years": 37,
+      "income_at_start": 25000.0,
+      "income_at_peak": 80000.0,
+      "age_at_peak": 53,
+      "income_at_retirement": 67200.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.054293,
+      "average_gross_monthly": 57989.5,
+      "total_growth_percent": 220.0,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 31,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 40556.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 61154.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 80000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 74027.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 67200.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 63325.32,
+            "shape": 2.5027,
+            "scale": 10.0107,
+            "baseline": 25697.82
+          },
+          "r_squared": 0.9846
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "AMIR (public MXN 32,000-50,000); IMCO specialty medicine MXN 43,587.",
+      "confidence": "medium",
+      "notes": "Steep concave/gamma; private peak 60,000-100,000+. Wide variance.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 26,
+      "name": "Dentist (Dentista)",
+      "name_es": "Dentista / Odontólogo",
+      "sector": "Healthcare",
+      "isco_08": "2261",
+      "data_mexico_group": "Dentistas (consultorios dentales)",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 65,
+      "career_span_years": 41,
+      "income_at_start": 9000.0,
+      "income_at_peak": 21800.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 18312.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.043028,
+      "average_gross_monthly": 17128.14,
+      "total_growth_percent": 142.2,
+      "income_curve": {
+        "archetype": "gamma_lognormal",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 13200.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 17473.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 21800.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 20579.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 19533.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 18312.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "baseline + amplitude * ((age - start_age) / scale)^shape * exp(-(age - start_age) / scale)",
+          "parameters": {
+            "amplitude": 21341.98,
+            "shape": 2.0657,
+            "scale": 12.0638,
+            "baseline": 9066.49
+          },
+          "r_squared": 0.9846
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico Consultorios Dentales 1T2025 avg MXN 8,350, age 40.8; IMCO Estomatologia/Odontologia MXN 21,804.",
+      "confidence": "medium",
+      "notes": "Builds practice; concave/gamma peak ~45.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 27,
+      "name": "Pharmacist (Quimico Farmaceutico)",
+      "name_es": "Químico farmacéutico",
+      "sector": "Healthcare",
+      "isco_08": "2262",
+      "data_mexico_group": "Químicos farmacéuticos",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 62,
+      "career_span_years": 38,
+      "income_at_start": 6500.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 42,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 6600.0,
+      "income_growth_per_year": 0.034648,
+      "average_gross_monthly": 10266.71,
+      "total_growth_percent": 84.6,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 6500.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 7767.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 9600.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12867.54,
+            "c": 6711.35,
+            "k": 0.070717
+          },
+          "r_squared": 0.9373
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Data Mexico 'Quimicos Farmaceuticos' 3T2024 avg MXN 8,400, age 38.6.",
+      "confidence": "lower",
+      "notes": "Mild concave; distinct from low-skill pharmacy clerk (~6,000). Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Veterinarian (Veterinario)",
+      "name_es": "Veterinario / Zootecnista",
+      "sector": "Healthcare & Agriculture",
+      "isco_08": "2250",
+      "data_mexico_group": "Veterinarios y zootecnistas",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 13000.0,
+      "income_at_peak": 24000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 24000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.029626,
+      "average_gross_monthly": 20620.71,
+      "total_growth_percent": 84.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 13000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 15800.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 19545.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 24000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 24000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 12667.49,
+            "b": 1619.2168,
+            "c": 0.563
+          },
+          "r_squared": 0.9095
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Veterinarios y Zootecnistas' 1T2025 avg MXN 7,780 (incl. informal); Cronoshare net ~MXN 17,500.",
+      "confidence": "medium",
+      "notes": "Concave; DM understates. Representative formal track used.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 29,
+      "name": "Social Worker (Trabajador Social)",
+      "name_es": "Trabajador social",
+      "sector": "Public & Social Services",
+      "isco_08": "2635",
+      "data_mexico_group": "Especialistas en trabajo social",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 5000.0,
+      "income_at_peak": 8000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 8000.0,
+      "income_when_retired": 4800.0,
+      "income_growth_per_year": 0.018978,
+      "average_gross_monthly": 6924.17,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 5000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 5705.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 6840.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 8000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 5000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 5705.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 6840.0
+            },
+            {
+              "age": 48,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 8000.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 8000.0
+            }
+          ],
+          "ceiling_age": 48,
+          "ceiling_income": 8000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 9203.09,
+            "c": 4349.0,
+            "k": 0.038666
+          },
+          "logarithmic_r_squared": 0.9548,
+          "parameters": {
+            "y_max": 9203.09,
+            "c": 4349.0,
+            "k": 0.038666
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico 'Especialistas en Trabajo Social' 1T2025 avg MXN 5,970.",
+      "confidence": "medium",
+      "notes": "Step/flat public. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 30,
+      "name": "Primary School Teacher",
+      "name_es": "Maestro de primaria",
+      "sector": "Education",
+      "isco_08": "2341",
+      "data_mexico_group": "Profesores de enseñanza primaria",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 11000.0,
+      "income_at_peak": 20000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 20000.0,
+      "income_when_retired": 12000.0,
+      "income_growth_per_year": 0.022389,
+      "average_gross_monthly": 16925.83,
+      "total_growth_percent": 81.8,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 13769.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 16786.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 20000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 13769.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 16786.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 20000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 20000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 20000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 23356.76,
+            "c": 12650.72,
+            "k": 0.038638
+          },
+          "logarithmic_r_squared": 0.9693,
+          "parameters": {
+            "y_max": 23356.76,
+            "c": 12650.72,
+            "k": 0.038638
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "SEP/SNTE tabulador; DM 'Profesores de Ensenanza Primaria' 1T2025 avg MXN 7,020 (incl. private/part-time).",
+      "confidence": "medium",
+      "notes": "SEP entry 8,000-14,000; >20,000 with seniority/plaza; +40% with master's. Step/tabulador.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 31,
+      "name": "Preschool Teacher (Educadora)",
+      "name_es": "Educadora de preescolar",
+      "sector": "Education",
+      "isco_08": "2342",
+      "data_mexico_group": "Profesores de enseñanza preescolar",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 7500.0,
+      "income_at_peak": 12000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 12000.0,
+      "income_when_retired": 7200.0,
+      "income_growth_per_year": 0.01756,
+      "average_gross_monthly": 10351.5,
+      "total_growth_percent": 60.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7500.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 8538.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 10071.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 12000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 23,
+              "gross_monthly": 7500.0
+            },
+            {
+              "age": 32,
+              "gross_monthly": 8538.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 10071.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 12000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 12000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 12000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 14881.18,
+            "c": 7599.58,
+            "k": 0.027962
+          },
+          "logarithmic_r_squared": 0.9523,
+          "parameters": {
+            "y_max": 14881.18,
+            "c": 7599.58,
+            "k": 0.027962
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico 'Ensenanza Preescolar' 1T2025 avg MXN 6,430, age 38.5.",
+      "confidence": "medium",
+      "notes": "Step tabulador. Peak band 45-54.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 32,
+      "name": "Secondary School Teacher",
+      "name_es": "Maestro de secundaria",
+      "sector": "Education",
+      "isco_08": "2330",
+      "data_mexico_group": "Profesores de enseñanza secundaria",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 9000.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 10800.0,
+      "income_growth_per_year": 0.027018,
+      "average_gross_monthly": 14653.83,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 11077.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 13846.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 24,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 11077.0
+            },
+            {
+              "age": 41,
+              "gross_monthly": 13846.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 18000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 18000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 18000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 24209.89,
+            "c": 15666.98,
+            "k": 0.027391
+          },
+          "logarithmic_r_squared": 0.9464,
+          "parameters": {
+            "y_max": 24209.89,
+            "c": 15666.98,
+            "k": 0.027391
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico nivel basico/secundaria 1T2025 avg ~MXN 8,230.",
+      "confidence": "medium",
+      "notes": "Step tabulador. Peak band 45-54.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 33,
+      "name": "University Professor",
+      "name_es": "Profesor universitario",
+      "sector": "Education",
+      "isco_08": "2310",
+      "data_mexico_group": "Profesores universitarios y de enseñanza superior",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 30,
+      "age_of_retirement": 68,
+      "career_span_years": 38,
+      "income_at_start": 9000.0,
+      "income_at_peak": 19800.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 19800.0,
+      "income_when_retired": 11880.0,
+      "income_growth_per_year": 0.042371,
+      "average_gross_monthly": 16331.43,
+      "total_growth_percent": 120.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 15120.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 19800.0
+          },
+          {
+            "age": 55,
+            "gross_monthly": 19800.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 19800.0
+          },
+          {
+            "age": 68,
+            "gross_monthly": 19800.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 30,
+              "gross_monthly": 9000.0
+            },
+            {
+              "age": 36,
+              "gross_monthly": 11000.0
+            },
+            {
+              "age": 43,
+              "gross_monthly": 15120.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 19800.0
+            },
+            {
+              "age": 55,
+              "gross_monthly": 19800.0
+            },
+            {
+              "age": 62,
+              "gross_monthly": 19800.0
+            },
+            {
+              "age": 68,
+              "gross_monthly": 19800.0
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 19800.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 21867.16,
+            "c": 13645.79,
+            "k": 0.063706
+          },
+          "logarithmic_r_squared": 0.932,
+          "parameters": {
+            "y_max": 21867.16,
+            "c": 13645.79,
+            "k": 0.063706
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "Data Mexico 'Profesores Universitarios y de Ensenanza Superior' 1T2025 avg MXN 10,500, age 46.9; men MXN 12,200.",
+      "confidence": "medium",
+      "notes": "Step + concave from SNI bonuses. CDMX peak ~19,800.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 34,
+      "name": "Accountant (Contador)",
+      "name_es": "Contador / Auditor",
+      "sector": "Finance",
+      "isco_08": "2411",
+      "data_mexico_group": "Contadores y auditores",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 9000.0,
+      "income_at_peak": 25000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 25000.0,
+      "income_when_retired": 13750.0,
+      "income_growth_per_year": 0.041713,
+      "average_gross_monthly": 18956.67,
+      "total_growth_percent": 177.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 11905.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 17835.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 25000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8401.32,
+            "b": 1205.6,
+            "c": 0.7417
+          },
+          "r_squared": 0.9177
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Observatorio/IMCO avg MXN 13,357; posgrado MXN 29,031 (+133%); DM 'Contadores y Auditores' 1T2025 avg MXN 8,120.",
+      "confidence": "medium",
+      "notes": "Concave; own practice far higher. Graduate degree adds ~133%.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 35,
+      "name": "Lawyer (Abogado)",
+      "name_es": "Abogado",
+      "sector": "Legal",
+      "isco_08": "2611",
+      "data_mexico_group": "Abogados",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 66,
+      "career_span_years": 42,
+      "income_at_start": 9000.0,
+      "income_at_peak": 18400.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 18400.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.03464,
+      "average_gross_monthly": 16133.62,
+      "total_growth_percent": 104.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 9000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 12452.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 15617.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 18400.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 18400.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 18400.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 18400.0
+          },
+          {
+            "age": 66,
+            "gross_monthly": 18400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 8833.24,
+            "b": 2263.8689,
+            "c": 0.4121
+          },
+          "r_squared": 0.9253
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DM 'Abogados' 1T2025 avg MXN 8,130, age 40.4; IMCO Derecho recien egresado MXN 23,991; DM men 35-44 MXN 18,400.",
+      "confidence": "medium",
+      "notes": "Concave; elite firms far higher. Wide variance.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 36,
+      "name": "Civil Engineer",
+      "name_es": "Ingeniero civil",
+      "sector": "Engineering",
+      "isco_08": "2142",
+      "data_mexico_group": "Ingenieros civiles y en construcción",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 18000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 55000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.04764,
+      "average_gross_monthly": 41557.0,
+      "total_growth_percent": 205.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 26727.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 39615.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 55000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 16904.52,
+            "b": 3551.5075,
+            "c": 0.6773
+          },
+          "r_squared": 0.9241
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Cronoshare 2025; IMCO Ing. Civil MXN 25,259; director 70,000-120,000.",
+      "confidence": "medium",
+      "notes": "Concave; junior 15,000-25,000, director peak much higher. Representative track used.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 37,
+      "name": "Architect (Arquitecto)",
+      "name_es": "Arquitecto",
+      "sector": "Engineering & Design",
+      "isco_08": "2161",
+      "data_mexico_group": "Arquitectos",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 24,
+      "age_of_retirement": 63,
+      "career_span_years": 39,
+      "income_at_start": 19770.0,
+      "income_at_peak": 32100.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 32100.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.023349,
+      "average_gross_monthly": 28214.14,
+      "total_growth_percent": 62.4,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 24,
+            "gross_monthly": 19770.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 22549.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 26780.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 32100.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 32100.0
+          },
+          {
+            "age": 57,
+            "gross_monthly": 32100.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 32100.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 19342.73,
+            "b": 1654.2938,
+            "c": 0.5906
+          },
+          "r_squared": 0.9022
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "UNIR/Glassdoor; IMCO Arquitectura MXN 24,834.",
+      "confidence": "medium",
+      "notes": "Concave; top sectors peak ~32,100.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 38,
+      "name": "Software Developer",
+      "name_es": "Desarrollador de software",
+      "sector": "Technology",
+      "isco_08": "2512",
+      "data_mexico_group": "Desarrolladores y analistas de software",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 20000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.055378,
+      "average_gross_monthly": 41355.14,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 20000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 30286.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 39200.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 52903.91,
+            "c": 34074.16,
+            "k": 0.090968
+          },
+          "r_squared": 0.9611
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Desarrolladores y Analistas de Software' 1T2025 avg MXN 8,410 (incl. all); Indeed MXN 16,517; IMCO TIC MXN 25,761.",
+      "confidence": "medium",
+      "notes": "Steep concave, early plateau ~40; dollar-remote higher. Formal track used.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 39,
+      "name": "Data Analyst",
+      "name_es": "Analista de datos",
+      "sector": "Technology",
+      "isco_08": "2511",
+      "data_mexico_group": "Analistas de sistemas y datos",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 60,
+      "career_span_years": 37,
+      "income_at_start": 25000.0,
+      "income_at_peak": 90000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 90000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.07826,
+      "average_gross_monthly": 70020.43,
+      "total_growth_percent": 260.0,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 25000.0
+          },
+          {
+            "age": 29,
+            "gross_monthly": 42143.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 63000.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 90000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 90000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 98608.61,
+            "c": 77306.94,
+            "k": 0.079558
+          },
+          "r_squared": 0.942
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Glassdoor avg MXN 19,367; TripleTen junior 35,000 / mid 55,000 / senior 90,000.",
+      "confidence": "medium",
+      "notes": "Steep concave, early plateau. Senior peak ~90,000.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 40,
+      "name": "Graphic Designer",
+      "name_es": "Diseñador gráfico",
+      "sector": "Design & Media",
+      "isco_08": "2166",
+      "data_mexico_group": "Diseñadores gráficos y multimedia",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 22,
+      "age_of_retirement": 60,
+      "career_span_years": 38,
+      "income_at_start": 8000.0,
+      "income_at_peak": 18000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 18000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.046082,
+      "average_gross_monthly": 15057.14,
+      "total_growth_percent": 125.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 8000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 14400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 47,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 60,
+            "gross_monthly": 18000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7757.28,
+            "b": 2139.4232,
+            "c": 0.4615
+          },
+          "r_squared": 0.9068
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Aggregator estimates.",
+      "confidence": "lower",
+      "notes": "Mild concave. Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 41,
+      "name": "HR Manager",
+      "name_es": "Gerente de Recursos Humanos",
+      "sector": "Management",
+      "isco_08": "1212",
+      "data_mexico_group": "Directores y gerentes en RRHH",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 32,
+      "age_of_retirement": 63,
+      "career_span_years": 31,
+      "income_at_start": 18000.0,
+      "income_at_peak": 50000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 50000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.065936,
+      "average_gross_monthly": 38500.0,
+      "total_growth_percent": 177.8,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 37500.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 50000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 50000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 17012.37,
+            "b": 5586.1372,
+            "c": 0.5495
+          },
+          "r_squared": 0.9022
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Directores y Gerentes en Admin/RRHH/Mercadotecnia' 1T2025 avg MXN 12,500, age 43.8.",
+      "confidence": "lower",
+      "notes": "Enters mid-career after analyst years. Seniors > DM average. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 42,
+      "name": "Marketing Manager",
+      "name_es": "Gerente de mercadotecnia",
+      "sector": "Management",
+      "isco_08": "1221",
+      "data_mexico_group": "Directores y gerentes de ventas y mercadotecnia",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 32,
+      "age_of_retirement": 63,
+      "career_span_years": 31,
+      "income_at_start": 18000.0,
+      "income_at_peak": 55000.0,
+      "age_at_peak": 48,
+      "income_at_retirement": 55000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.072305,
+      "average_gross_monthly": 41312.5,
+      "total_growth_percent": 205.6,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 32,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 25500.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 39375.0
+          },
+          {
+            "age": 48,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 55000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 55000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 16681.96,
+            "b": 5862.3572,
+            "c": 0.5801
+          },
+          "r_squared": 0.8936
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Same DM director group MXN 12,500, age 43.8.",
+      "confidence": "lower",
+      "notes": "Enters mid-career. Peak estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 43,
+      "name": "Journalist (Periodista)",
+      "name_es": "Periodista / Redactor",
+      "sector": "Design & Media",
+      "isco_08": "2642",
+      "data_mexico_group": "Periodistas y redactores",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 62,
+      "career_span_years": 39,
+      "income_at_start": 7000.0,
+      "income_at_peak": 14000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 14000.0,
+      "income_when_retired": 7700.0,
+      "income_growth_per_year": 0.032008,
+      "average_gross_monthly": 11909.14,
+      "total_growth_percent": 100.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7000.0
+          },
+          {
+            "age": 30,
+            "gross_monthly": 8909.0
+          },
+          {
+            "age": 38,
+            "gross_monthly": 11455.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 51,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 14000.0
+          },
+          {
+            "age": 62,
+            "gross_monthly": 14000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 6811.98,
+            "b": 1032.861,
+            "c": 0.5604
+          },
+          "r_squared": 0.9247
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Periodistas y Redactores' 1T2025 avg MXN 8,060, age 41.3; IMCO Comunicacion MXN 20,596.",
+      "confidence": "medium",
+      "notes": "Mild concave; IMCO degree higher. Representative track used.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 44,
+      "name": "Airline Pilot",
+      "name_es": "Piloto aviador",
+      "sector": "Aviation",
+      "isco_08": "3153",
+      "data_mexico_group": "Pilotos y oficiales de aeronaves",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 25,
+      "age_of_retirement": 63,
+      "career_span_years": 38,
+      "income_at_start": 40000.0,
+      "income_at_peak": 105000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 105000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.039358,
+      "average_gross_monthly": 82649.67,
+      "total_growth_percent": 162.5,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 25,
+            "gross_monthly": 40000.0
+          },
+          {
+            "age": 33,
+            "gross_monthly": 58667.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 82231.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 105000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 105000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 25,
+              "gross_monthly": 40000.0
+            },
+            {
+              "age": 33,
+              "gross_monthly": 58667.0
+            },
+            {
+              "age": 42,
+              "gross_monthly": 82231.0
+            },
+            {
+              "age": 50,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 56,
+              "gross_monthly": 105000.0
+            },
+            {
+              "age": 63,
+              "gross_monthly": 105000.0
+            }
+          ],
+          "ceiling_age": 50,
+          "ceiling_income": 105000.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 127123.6,
+            "c": 89493.31,
+            "k": 0.043232
+          },
+          "logarithmic_r_squared": 0.9669,
+          "parameters": {
+            "y_max": 127123.6,
+            "c": 89493.31,
+            "k": 0.043232
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "Glassdoor avg MXN 43,333; Aeromexico base+bonus 53,000-83,000; Mexicana captain 105,000.",
+      "confidence": "lower",
+      "notes": "Step (seniority/hours) + concave. Regional entry estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 45,
+      "name": "Flight Attendant (Sobrecargo)",
+      "name_es": "Sobrecargo / Azafata",
+      "sector": "Aviation",
+      "isco_08": "5111",
+      "data_mexico_group": "Azafatas y sobrecargos",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 22,
+      "age_of_retirement": 53,
+      "career_span_years": 31,
+      "income_at_start": 12000.0,
+      "income_at_peak": 56000.0,
+      "age_at_peak": 40,
+      "income_at_retirement": 56000.0,
+      "income_when_retired": 17364.0,
+      "income_growth_per_year": 0.089349,
+      "average_gross_monthly": 38733.33,
+      "total_growth_percent": 366.7,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 12000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 18000.0
+          },
+          {
+            "age": 34,
+            "gross_monthly": 34400.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 46,
+            "gross_monthly": 56000.0
+          },
+          {
+            "age": 53,
+            "gross_monthly": 56000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 9871.81,
+            "b": 4230.2851,
+            "c": 0.7334
+          },
+          "r_squared": 0.8876
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Azafatas y Sobrecargos' 1T2025 avg MXN 9,050 (volatile), age 32.1; Glassdoor avg MXN 23,000; Mexicana peak 56,000.",
+      "confidence": "lower",
+      "notes": "Step/concave by seniority; early exit ~50-55. Small-sample volatility.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 46,
+      "name": "Real Estate Agent",
+      "name_es": "Agente inmobiliario",
+      "sector": "Real Estate",
+      "isco_08": "3334",
+      "data_mexico_group": "Agentes de bienes raíces",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 27,
+      "age_of_retirement": 65,
+      "career_span_years": 38,
+      "income_at_start": 6000.0,
+      "income_at_peak": 11000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 11000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.026704,
+      "average_gross_monthly": 9105.33,
+      "total_growth_percent": 83.3,
+      "income_curve": {
+        "archetype": "near_linear",
+        "anchor_points": [
+          {
+            "age": 27,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 35,
+            "gross_monthly": 7025.0
+          },
+          {
+            "age": 42,
+            "gross_monthly": 8607.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 11000.0
+          },
+          {
+            "age": 65,
+            "gross_monthly": 11000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)",
+          "parameters": {
+            "a": 6279.87,
+            "b": 147.4153
+          },
+          "r_squared": 0.886
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "Data Mexico 'Agentes de Bienes Raices' 1T2025 avg MXN 7,410, avg age 46.2.",
+      "confidence": "medium",
+      "notes": "Commission-based, own-account, high variance. Flat-to-mild-rise.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 47,
+      "name": "Police Officer (Policia)",
+      "name_es": "Policía / Agente de tránsito",
+      "sector": "Public Safety",
+      "isco_08": "5412",
+      "data_mexico_group": "Policías y agentes de tránsito",
+      "employment_type": "CIVILSERVANT",
+      "age_of_start": 22,
+      "age_of_retirement": 58,
+      "career_span_years": 36,
+      "income_at_start": 6000.0,
+      "income_at_peak": 14400.0,
+      "age_at_peak": 49,
+      "income_at_retirement": 14400.0,
+      "income_when_retired": 8640.0,
+      "income_growth_per_year": 0.032956,
+      "average_gross_monthly": 11502.83,
+      "total_growth_percent": 140.0,
+      "income_curve": {
+        "archetype": "step_function",
+        "anchor_points": [
+          {
+            "age": 22,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 31,
+            "gross_monthly": 8455.0
+          },
+          {
+            "age": 40,
+            "gross_monthly": 11362.0
+          },
+          {
+            "age": 49,
+            "gross_monthly": 14400.0
+          },
+          {
+            "age": 54,
+            "gross_monthly": 14400.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 14400.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "piecewise_linear (breakpoints) + logarithmic_approximation",
+          "breakpoints": [
+            {
+              "age": 22,
+              "gross_monthly": 6000.0
+            },
+            {
+              "age": 31,
+              "gross_monthly": 8455.0
+            },
+            {
+              "age": 40,
+              "gross_monthly": 11362.0
+            },
+            {
+              "age": 49,
+              "gross_monthly": 14400.0
+            },
+            {
+              "age": 54,
+              "gross_monthly": 14400.0
+            },
+            {
+              "age": 58,
+              "gross_monthly": 14400.0
+            }
+          ],
+          "ceiling_age": 49,
+          "ceiling_income": 14400.0,
+          "r_squared": 1.0,
+          "piecewise_r_squared": 1.0,
+          "logarithmic_approximation": {
+            "y_max": 20240.46,
+            "c": 14481.97,
+            "k": 0.02807
+          },
+          "logarithmic_r_squared": 0.9755,
+          "parameters": {
+            "y_max": 20240.46,
+            "c": 14481.97,
+            "k": 0.02807
+          }
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.7
+      },
+      "data_source": "DM 'Policias y Agentes de Transito' 1T2025 avg MXN 6,620, age 40.5; Nuevo Leon MXN 14,400, Sinaloa MXN 14,200.",
+      "confidence": "medium",
+      "notes": "Step/flat, varies hugely by state. Higher-paying state (NL) used as peak.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 48,
+      "name": "Chef / Cook (Cocinero)",
+      "name_es": "Cocinero / Chef",
+      "sector": "Hospitality",
+      "isco_08": "5120",
+      "data_mexico_group": "Cocineros",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 19,
+      "age_of_retirement": 58,
+      "career_span_years": 39,
+      "income_at_start": 6000.0,
+      "income_at_peak": 10000.0,
+      "age_at_peak": 45,
+      "income_at_retirement": 10000.0,
+      "income_when_retired": 5500.0,
+      "income_growth_per_year": 0.019841,
+      "average_gross_monthly": 8495.67,
+      "total_growth_percent": 66.7,
+      "income_curve": {
+        "archetype": "logarithmic",
+        "anchor_points": [
+          {
+            "age": 19,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 28,
+            "gross_monthly": 6832.0
+          },
+          {
+            "age": 36,
+            "gross_monthly": 8142.0
+          },
+          {
+            "age": 45,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 52,
+            "gross_monthly": 10000.0
+          },
+          {
+            "age": 58,
+            "gross_monthly": 10000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "y_max - c * exp(-k * (age - start_age))",
+          "parameters": {
+            "y_max": 12963.18,
+            "c": 7183.7,
+            "k": 0.025969
+          },
+          "r_squared": 0.9434
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Cocineros' 1T2025 avg MXN 7,110, age 39.4; profesional minimum MXN 325.71/day.",
+      "confidence": "medium",
+      "notes": "Mild concave; specialized chef higher.",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 49,
+      "name": "Small Business Owner / Shopkeeper",
+      "name_es": "Comerciante por cuenta propia",
+      "sector": "Business",
+      "isco_08": "5221",
+      "data_mexico_group": "Comerciantes por cuenta propia",
+      "employment_type": "SELFEMPLOYEDINCOME",
+      "age_of_start": 30,
+      "age_of_retirement": 67,
+      "career_span_years": 37,
+      "income_at_start": 6000.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 3200.0,
+      "income_growth_per_year": 0.04688,
+      "average_gross_monthly": 12328.57,
+      "total_growth_percent": 150.0,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 30,
+            "gross_monthly": 6000.0
+          },
+          {
+            "age": 37,
+            "gross_monthly": 8800.0
+          },
+          {
+            "age": 43,
+            "gross_monthly": 11500.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 61,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 67,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 5791.35,
+            "b": 1508.4274,
+            "c": 0.5318
+          },
+          "r_squared": 0.9209
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.0
+      },
+      "data_source": "DM comerciantes (employees) MXN 4,500, age 47.9; owners higher/variable.",
+      "confidence": "lower",
+      "notes": "Idiosyncratic, very high variance. Flat-to-rising. Curve estimated [est].",
+      "group_insurance_employer_fraction": 0.0
+    },
+    {
+      "id": 50,
+      "name": "Professional Generalist (Baseline)",
+      "name_es": "Profesionista y técnico promedio",
+      "sector": "Professional (baseline)",
+      "isco_08": "2419",
+      "data_mexico_group": "Profesionistas y técnicos",
+      "employment_type": "EMPLOYEESALARY",
+      "age_of_start": 23,
+      "age_of_retirement": 63,
+      "career_span_years": 40,
+      "income_at_start": 7520.0,
+      "income_at_peak": 15000.0,
+      "age_at_peak": 50,
+      "income_at_retirement": 15000.0,
+      "income_when_retired": 8250.0,
+      "income_growth_per_year": 0.025903,
+      "average_gross_monthly": 12479.67,
+      "total_growth_percent": 99.5,
+      "income_curve": {
+        "archetype": "concave_growth",
+        "anchor_points": [
+          {
+            "age": 23,
+            "gross_monthly": 7520.0
+          },
+          {
+            "age": 32,
+            "gross_monthly": 9929.0
+          },
+          {
+            "age": 41,
+            "gross_monthly": 12429.0
+          },
+          {
+            "age": 50,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 56,
+            "gross_monthly": 15000.0
+          },
+          {
+            "age": 63,
+            "gross_monthly": 15000.0
+          }
+        ],
+        "fitted_curve": {
+          "function": "a + b * (age - start_age)^c",
+          "parameters": {
+            "a": 7386.82,
+            "b": 777.6002,
+            "c": 0.645
+          },
+          "r_squared": 0.9538
+        },
+        "currency": "MXN",
+        "reference_year": 2025,
+        "includes_13th_month": false,
+        "includes_holiday_pay": false,
+        "includes_aguinaldo": false,
+        "salary_payments_per_year": 12,
+        "gross_annual_multiplier": 12.6
+      },
+      "data_source": "DM 'Profesionistas y Tecnicos' 1T2025 avg MXN 7,520, avg age 40.1; peak band 45-54.",
+      "confidence": "medium",
+      "notes": "All-professional baseline reference for the model.",
+      "group_insurance_employer_fraction": 0.0
+    }
+  ]
 }
