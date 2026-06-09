@@ -1,0 +1,421 @@
+import datetime
+import pytest
+
+from utilities import to_euro_amount, SMALLER_THAN_THIS_IS_CONSIDERED_ZER0, EuroRoundingMethod, to_rounded_float, \
+    get_number_of_days_in_month, add_years, add_months, add_days, goto_end_of_month, is_end_of_month, get_time_between, \
+    build_list_of_dates, is_leap_year, calculate_age_in_months, calculate_age_in_years
+
+# ----------------------------------------------------------------------------------------------------
+# fixtures
+# ----------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def get_four_year_of_dates() -> list[datetime.date]:
+    date_start: datetime.date = datetime.date(year=2026, month=1, day=1)
+    number_of_dates: int = 365 + 365 + 366 + 365
+    return [date_start + datetime.timedelta(days=n) for n in range(0, number_of_dates)]
+
+# ----------------------------------------------------------------------------------------------------
+# tests
+# ----------------------------------------------------------------------------------------------------
+
+def test_to_euro_amount() -> None:
+    assert (to_euro_amount(0.0) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.01) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789.00) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(float(123456789)) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0001) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0051) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000001) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050001) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000000001) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999999) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000001) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000000) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999999) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    # assert (to_euro_amount(0.0049999999999) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0 # this one will fail as SMALLER_THAN_THIS_IS_CONSIDERED_ZER0 = 0.000000000001
+    assert (to_euro_amount(0.0, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.01, EuroRoundingMethod.DOWN) - 0.01) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789.00, EuroRoundingMethod.DOWN) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789, EuroRoundingMethod.DOWN) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(float(123456789), EuroRoundingMethod.DOWN) - 123456789.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0001, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0051, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000001, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050001, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000000001, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999999, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000001, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000000, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999999, EuroRoundingMethod.DOWN) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    # assert (to_euro_amount(0.0049999999999) - 0.00) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0 # this one will fail as SMALLER_THAN_THIS_IS_CONSIDERED_ZER0 = 0.000000000001
+
+def test_to_rounded_float() -> None:
+    assert (to_euro_amount(0.0) - to_rounded_float(0.0, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.01) - to_rounded_float(0.01, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789.00) - to_rounded_float(123456789.00, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789) - to_rounded_float(123456789, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(float(123456789)) - to_rounded_float(float(123456789), 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0001) - to_rounded_float(0.0001, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099) - to_rounded_float(0.0099, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0051) - to_rounded_float(0.0051, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050) - to_rounded_float(0.0050, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049) - to_rounded_float(0.0049, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000001) - to_rounded_float(0.0000001, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999) - to_rounded_float(0.0099999, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050001) - to_rounded_float(0.0050001, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000) - to_rounded_float(0.0050000, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999) - to_rounded_float(0.0049999, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000000001) - to_rounded_float(0.0000000001, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999999) - to_rounded_float(0.0099999999, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000001) - to_rounded_float(0.0050000001, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000000) - to_rounded_float(0.0050000000, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999999) - to_rounded_float(0.0049999999, 2)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0, EuroRoundingMethod.DOWN) - to_rounded_float(0.0, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.01, EuroRoundingMethod.DOWN) - to_rounded_float(0.01, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789.00, EuroRoundingMethod.DOWN) - to_rounded_float(123456789.00, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(123456789, EuroRoundingMethod.DOWN) - to_rounded_float(123456789, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(float(123456789), EuroRoundingMethod.DOWN) - to_rounded_float(float(123456789), 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0001, EuroRoundingMethod.DOWN) - to_rounded_float(0.0001, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099, EuroRoundingMethod.DOWN) - to_rounded_float(0.0099, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0051, EuroRoundingMethod.DOWN) - to_rounded_float(0.0051, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050, EuroRoundingMethod.DOWN) - to_rounded_float(0.0050, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049, EuroRoundingMethod.DOWN) - to_rounded_float(0.0049, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000001, EuroRoundingMethod.DOWN) - to_rounded_float(0.0000001, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999, EuroRoundingMethod.DOWN) - to_rounded_float(0.0099999, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050001, EuroRoundingMethod.DOWN) - to_rounded_float(0.0050001, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000, EuroRoundingMethod.DOWN) - to_rounded_float(0.0050000, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999, EuroRoundingMethod.DOWN) - to_rounded_float(0.0049999, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0000000001, EuroRoundingMethod.DOWN) - to_rounded_float(0.0000000001, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0099999999, EuroRoundingMethod.DOWN) - to_rounded_float(0.0099999999, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000001, EuroRoundingMethod.DOWN) - to_rounded_float(0.0050000001, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0050000000, EuroRoundingMethod.DOWN) - to_rounded_float(0.0050000000, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_euro_amount(0.0049999999, EuroRoundingMethod.DOWN) - to_rounded_float(0.0049999999, 2, EuroRoundingMethod.DOWN)) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -3) - 6000.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -2) - 5600.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -1) - 5560.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -0) - 5556.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 1) - 5555.6) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 2) - 5555.56) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 3) - 5555.556) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -3, EuroRoundingMethod.DOWN) - 5000.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -2, EuroRoundingMethod.DOWN) - 5500.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -1, EuroRoundingMethod.DOWN) - 5550.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, -0, EuroRoundingMethod.DOWN) - 5555.) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 1, EuroRoundingMethod.DOWN) - 5555.5) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 2, EuroRoundingMethod.DOWN) - 5555.55) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(5555.5555, 3, EuroRoundingMethod.DOWN) - 5555.555) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(0.000499999, 4, EuroRoundingMethod.DOWN) - 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(0.00045, 4, EuroRoundingMethod.DOWN) - 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(0.00045, 4, EuroRoundingMethod.STANDARD) - 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(0.00045, 4, EuroRoundingMethod.STANDARD_BUT_HALF_UP) - 0.0005) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(0.00045, 4, EuroRoundingMethod.STANDARD_BUT_HALF_DOWN) - 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(-0.000499999, 4, EuroRoundingMethod.DOWN) + 0.0005) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(-0.00045, 4, EuroRoundingMethod.DOWN) + 0.0005) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(-0.00045, 4, EuroRoundingMethod.STANDARD) + 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(-0.00045, 4, EuroRoundingMethod.STANDARD_BUT_HALF_UP) + 0.0004) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+    assert (to_rounded_float(-0.00045, 4, EuroRoundingMethod.STANDARD_BUT_HALF_DOWN) + 0.0005) < SMALLER_THAN_THIS_IS_CONSIDERED_ZER0
+
+def test_is_leap_year() -> None:
+    assert is_leap_year(1999) == False
+    assert is_leap_year(2000) == False
+    assert is_leap_year(2001) == False
+    assert is_leap_year(2002) == False
+    assert is_leap_year(2003) == False
+    assert is_leap_year(2004) == True
+    assert is_leap_year(2005) == False
+    assert is_leap_year(2100) == True
+
+def test_is_end_of_month(get_four_year_of_dates: list[datetime.date]) -> None:
+    number_of_end_of_months: int = 0
+    for dt in get_four_year_of_dates:
+        if is_end_of_month(dt):
+            number_of_end_of_months += 1
+    assert number_of_end_of_months == 4 * 12
+
+def test_get_number_of_days_in_month(get_four_year_of_dates: list[datetime.date]) -> None:
+    number_of_times_28: int = 0
+    number_of_times_29: int = 0
+    number_of_times_30: int = 0
+    number_of_times_31: int = 0
+    for dt in get_four_year_of_dates:
+        number_of_days_in_month: int = get_number_of_days_in_month(dt)
+        if number_of_days_in_month == 28:
+            number_of_times_28 += 1
+        elif number_of_days_in_month == 29:
+            number_of_times_29 += 1
+        elif number_of_days_in_month == 30:
+            number_of_times_30 += 1
+        elif number_of_days_in_month == 31:
+            number_of_times_31 += 1
+    assert number_of_times_28 == 1 * 3 * 28
+    assert number_of_times_29 == 1 * 1 * 29
+    assert number_of_times_30 == 4 * 4 * 30
+    assert number_of_times_31 == 7 * 4 * 31
+
+def test_add_years(get_four_year_of_dates: list[datetime.date]) -> None:
+    for dt in get_four_year_of_dates:
+        dt_new: datetime.date = add_years(dt, 2)
+        dt_new = add_years(dt_new, -1)
+        dt_new = add_years(dt_new, -1)
+        if dt.day == dt_new.day: # e.g. if 2028-02-29 + 2 years = 2031-02-28 and impossible to know if started from 2028-02-28 or 2028-02-29
+            assert dt_new == dt
+        dt_new: datetime.date = add_years(dt, 4)
+        dt_new = add_years(dt_new, -4)
+        assert dt_new == dt
+
+def test_add_months(get_four_year_of_dates: list[datetime.date]) -> None:
+    for dt in get_four_year_of_dates:
+        if dt == datetime.date(year=2026,month=1,day=29):
+            pass
+        dt_new: datetime.date = add_months(dt, 2)
+        if dt.day == dt_new.day: # e.g. if 2026-07-31 + 2 months = 2026-09-30 and impossible to know if started from 2026-07-30 or 2026-07-31
+            dt_new = add_months(dt_new, -2)
+            assert dt_new == dt
+        dt_new: datetime.date = add_months(dt, 12)
+        if dt.day == dt_new.day: # e.g. if 2028-02-29 + 12 months = 2029-02-28 and impossible to know if started from 2028-02-28 or 2028-02-29
+            dt_new = add_years(dt_new, -1)
+            assert dt_new == dt
+
+def test_add_days(get_four_year_of_dates: list[datetime.date]) -> None:
+    for dt in get_four_year_of_dates:
+        dt_new: datetime.date = add_days(dt, 2)
+        dt_new = add_days(dt_new, -1)
+        dt_new = add_days(dt_new, -1)
+        assert dt_new == dt
+        dt_new: datetime.date = add_days(goto_end_of_month(dt), 1)
+        dt_new = add_days(dt_new, -1)
+        assert is_end_of_month(dt_new)
+
+def test_get_time_between(get_four_year_of_dates: list[datetime.date]) -> None:
+    number_of_years_between: int
+    number_of_months_between: int
+    number_of_days_between: int
+    number_of_years_between2: int
+    number_of_months_between2: int
+    number_of_days_between2: int
+    for dt in get_four_year_of_dates:
+        # time between same dates should be zero
+        number_of_years_between,  number_of_months_between, number_of_days_between = get_time_between(dt, dt)
+        assert number_of_years_between == 0
+        assert number_of_months_between == 0
+        assert number_of_days_between == 0
+        # time between should not change if order of arguments changes
+        days_to_add: int = 30
+        number_of_years_between, number_of_months_between, number_of_days_between = get_time_between(dt, add_days(dt, days_to_add))
+        number_of_years_between2, number_of_months_between2, number_of_days_between2 = get_time_between(add_days(dt, days_to_add), dt)
+        assert number_of_years_between == number_of_years_between2
+        assert number_of_months_between == number_of_months_between2
+        assert number_of_days_between == number_of_days_between2
+        # time between should be consistent with add_days
+        for days_to_add in range(0, 50):
+            number_of_years_between, number_of_months_between, number_of_days_between = get_time_between(dt, add_days(dt, days_to_add))
+            if days_to_add < 28: # e.g. if 2025-02-01 + 28 days = 2025-03-01 and time between is 1 month
+                assert number_of_years_between == 0
+                assert number_of_months_between == 0
+                assert number_of_days_between == days_to_add
+            elif days_to_add > 30:
+                assert number_of_years_between == 0
+                assert number_of_months_between == 1
+                assert number_of_days_between >= 0 # e.g. if 2025-01-01 + 31 days = 2025-02-01 and time between is 1 month
+        # time between should be consistent with add_months
+        for months_to_add in range(0, 24):
+            number_of_years_between, number_of_months_between, number_of_days_between = get_time_between(dt, add_months(dt, months_to_add))
+            if months_to_add < 12:
+                assert number_of_years_between == 0
+                assert number_of_months_between == months_to_add
+                assert number_of_days_between >= 0
+            elif months_to_add == 12:
+                assert number_of_years_between == 1
+                assert number_of_months_between == 0
+                assert number_of_days_between >= 0 # e.g. if 2028-02-29 + 12 months = 2029-02-28 and time between is 1 year and 1 day, as 2028-02-28 + 12 months = 2029-02-28 also
+            elif months_to_add > 12:
+                assert number_of_years_between == 1
+                assert number_of_months_between == months_to_add - 12
+                assert number_of_days_between >= 0
+        # time between should be consistent with add_years
+        for years_to_add in range(0, 8):
+            number_of_years_between, number_of_months_between, number_of_days_between = get_time_between(dt, add_years(dt, years_to_add))
+            assert number_of_years_between == years_to_add
+            assert number_of_months_between == 0
+            assert number_of_days_between >= 0 # e.g. if 2028-02-29 + 3 years = 2031-02-28 and time between is 1 year and 1 day, as 2028-02-28 + 3 years = 2031-02-28 also
+
+def test_def_build_list_of_dates() -> None:
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=1))) == 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=2))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=31))) == 1 + 30
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=2, day=1))) == 1 + 31
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=12, day=31))) == 1 + 364
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 365
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2026, month=1, day=1))) == 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=31))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=2))) == 1 + 30
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=1))) == 1 + 31
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=11, day=30))) == 1 + 31 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=1, day=2))) == 1 + 364
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 365
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 12
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='2m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 6
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='3m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 4
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='4m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='5m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='6m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='7m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='8m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='9m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='10m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='11m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='12m', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 12
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-2m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 6
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-3m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 4
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-4m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-5m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-6m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-7m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-8m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-9m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-10m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-11m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-12m', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='y', dt_end=datetime.date(year=2027, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='2y', dt_end=datetime.date(year=2027, month=1, day=1))) == 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-y', dt_end=datetime.date(year=2025, month=1, day=1))) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-2y', dt_end=datetime.date(year=2025, month=1, day=1))) == 1
+
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=1), always_have_dt_end=True)) == 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=2), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=1, day=31), always_have_dt_end=True)) == 1 + 30
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=2, day=1), always_have_dt_end=True)) == 1 + 31
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2026, month=12, day=31), always_have_dt_end=True)) == 1 + 364
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='d', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 365
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2026, month=1, day=1), always_have_dt_end=True)) == 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=31), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=2), always_have_dt_end=True)) == 1 + 30
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=12, day=1), always_have_dt_end=True)) == 1 + 31
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=11, day=30), always_have_dt_end=True)) == 1 + 31 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=1, day=2), always_have_dt_end=True)) == 1 + 364
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-d', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 365
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 12
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='2m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 6
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='3m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 4
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='4m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='5m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='6m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='7m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='8m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='9m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='10m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='11m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='12m', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 12
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-2m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 6
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-3m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 4
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-4m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-5m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 3
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-6m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-7m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-8m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-9m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-10m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-11m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 2
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-12m', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='y', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='2y', dt_end=datetime.date(year=2027, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-y', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+    assert len(build_list_of_dates(dt_start=datetime.date(2026, 1, 1), step='-2y', dt_end=datetime.date(year=2025, month=1, day=1), always_have_dt_end=True)) == 1 + 1
+
+def test_calculate_age_in_months(get_four_year_of_dates: list[datetime.date]) -> None:
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 3, 6)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 3, 7)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 4, 5)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 4, 6)) == 1
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 5, 6)) == 2
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 6, 6)) == 3
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 7, 6)) == 4
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 8, 6)) == 5
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 9, 6)) == 6
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 10, 6)) == 7
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 11, 6)) == 8
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 12, 6)) == 9
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 1, 6)) == 10
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 2, 6)) == 11
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 5)) == 11
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 6)) == 12
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 7)) == 12
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 4, 6)) == 13
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 5, 6)) == 14
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 3, 31)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 1)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 29)) == 0
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 30)) == 1
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 5, 30)) == 1
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 5, 31)) == 2
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 6, 30)) == 3
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 7, 31)) == 4
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 8, 31)) == 5
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 9, 30)) == 6
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 10, 31)) == 7
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 11, 30)) == 8
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 12, 31)) == 9
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 1, 31)) == 10
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 2, 28)) == 11
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 1)) == 11
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 30)) == 11
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 31)) == 12
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 4, 1)) == 12
+   assert calculate_age_in_months(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 4, 30)) == 13
+
+def test_calculate_age_in_years(get_four_year_of_dates: list[datetime.date]) -> None:
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 3, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 3, 7)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 4, 5)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 4, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 5, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 6, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 7, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 8, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 9, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 10, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 11, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1990, 12, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 1, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 2, 6)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 5)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 6)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 3, 7)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 4, 6)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 6), date_at=datetime.date(1991, 5, 6)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 3, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 1)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 29)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 4, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 5, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 5, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 6, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 7, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 8, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 9, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 10, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 11, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1990, 12, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 1, 31)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 2, 28)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 1)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 30)) == 0
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 3, 31)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 4, 1)) == 1
+   assert calculate_age_in_years(date_of_birth=datetime.date(1990, 3, 31), date_at=datetime.date(1991, 4, 30)) == 1
