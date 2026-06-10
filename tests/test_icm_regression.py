@@ -275,6 +275,28 @@ class TestFixtureSchema(unittest.TestCase):
         self.assertGreater(before_score, after_score,
             "Before-score should exceed After-score: the mortgage reduces CLV")
 
+    def test_fixture_before_trajectory_shape(self):
+        """
+        The golden fixture itself must show the known-correct Before shape:
+        accumulation while working, strictly decreasing drawdown after
+        retirement, and no ruin.  Mirrors
+        TestSimulationRegression.test_before_wealth_trajectory_after_retirement
+        (see its docstring for the economics) so a bad regeneration of
+        output1.json is caught even when the model stack is not importable.
+        """
+        expected = _load_expected()
+        assets = lambda label: expected[label]["TotalBalanceOfAssets"]
+        self.assertLess(assets("BeforeAtAge60"), assets("BeforeAtEventRetirement"))
+        seq = ["BeforeAtEventRetirement", "BeforeAtAge70",
+               "BeforeAtAge80", "BeforeAtEventDeath"]
+        for earlier, later in zip(seq, seq[1:]):
+            with self.subTest(from_=earlier, to=later):
+                self.assertGreater(assets(earlier), assets(later))
+        for label, row in expected.items():
+            if label.startswith("Before"):
+                with self.subTest(label=label):
+                    self.assertGreater(row["TotalBalanceOfAssets"], 0.0)
+
     def test_acquired_score_equals_assets(self):
         """
         In the Acquired result the Score is equal to TotalBalanceOfAssets
@@ -468,25 +490,82 @@ class TestSimulationRegression(unittest.TestCase):
             f"Before-score ({before:.2f}) should exceed After-score ({after:.2f}): "
             "the mortgage is a cost, so CLV must fall")
 
-    def test_before_wealth_grows_after_retirement(self):
+    def test_before_wealth_trajectory_after_retirement(self):
         """
-        After retirement the Before portfolio should keep growing (no
-        new liabilities, savings continue to compound).  Check that
-        BeforeAtAge70 ≥ BeforeAtAge60 and BeforeAtAge80 ≥ BeforeAtAge70.
+        Trajectory-shape invariant for the golden client.
+
+        REPLACES the former test_before_wealth_grows_after_retirement, whose
+        premise ("no new liabilities, savings continue to compound, therefore
+        wealth grows") was wrong twice over:
+
+        1.  It contradicted this very suite.  test_total_balance_of_assets_all_snapshots
+            pins BeforeAtAge70 = 157,258.41 and BeforeAtAge80 = 95,676.59 to
+            within +/- 1 EUR -- the golden trajectory it enforces IS a drawdown.
+            With both tests present the suite could never be fully green.
+        2.  It ignored that the ICM simulates consumption.  The golden client
+            (Belgian private-sector employee, EUR 2,150 gross/month) has a
+            pension below his inflation-compounded (~2 %/yr) cost of living,
+            so post-retirement the model must show a steady, bounded drawdown
+            of savings (~EUR 440/month at 68 rising to ~EUR 510/month by 80)
+            while untouched investments keep compounding (15,767.36 -> 22,241.46
+            over age 70->80 matches pure 3.5 %/yr compounding to 4 cents).
+            A retiree whose wealth always grows regardless of pension adequacy
+            would be the actual model defect.
+
+        What we assert instead -- the known-correct shape for this client:
+          * Accumulation while working: Age60 < AtEventRetirement.
+          * Steady drawdown afterwards: Retirement > Age70 > Age80 > Death.
+          * No ruin: every Before* snapshot stays strictly positive (the
+            client dies with assets remaining).  A sign error in pension or
+            cost-to-live handling breaches this immediately.
+        Event snapshots (Retirement/Death) are skipped if absent -- see NOTE
+        S42 on conditional event-snapshot emission.
         """
-        checkpoints = [
-            ("BeforeAtAge60", "BeforeAtAge70"),
-            ("BeforeAtAge70", "BeforeAtAge80"),
-        ]
-        for earlier_label, later_label in checkpoints:
-            earlier = self.actual.get(earlier_label, {}).get("TotalBalanceOfAssets", 0.0)
-            later   = self.actual.get(later_label,   {}).get("TotalBalanceOfAssets", 0.0)
-            with self.subTest(from_=earlier_label, to=later_label):
-                self.assertGreaterEqual(
-                    later, earlier,
-                    f"Wealth should grow post-retirement: "
-                    f"{earlier_label}={earlier:.2f} → {later_label}={later:.2f}"
+        def assets(label):
+            row = self.actual.get(label)
+            return None if row is None else row.get("TotalBalanceOfAssets")
+
+        # Accumulation while still working (Age60 -> retirement event).
+        at_60, at_retirement = assets("BeforeAtAge60"), assets("BeforeAtEventRetirement")
+        if at_60 is not None and at_retirement is not None:
+            with self.subTest(phase="accumulation", from_="BeforeAtAge60",
+                              to="BeforeAtEventRetirement"):
+                self.assertLess(
+                    at_60, at_retirement,
+                    "Wealth must grow while the client is still working: "
+                    f"Age60={at_60:.2f} -> Retirement={at_retirement:.2f}",
                 )
+
+        # Drawdown after retirement: strictly decreasing along available checkpoints.
+        checkpoints: list[tuple[str, float]] = []
+        for label in ("BeforeAtEventRetirement", "BeforeAtAge70",
+                      "BeforeAtAge80", "BeforeAtEventDeath"):
+            value = assets(label)
+            if value is not None:
+                checkpoints.append((label, value))
+        self.assertGreaterEqual(
+            len(checkpoints), 2,
+            "Not enough post-retirement snapshots to test the drawdown shape: "
+            f"{[label for label, _ in checkpoints]}",
+        )
+        for (earlier_label, earlier), (later_label, later) in zip(checkpoints, checkpoints[1:]):
+            with self.subTest(phase="drawdown", from_=earlier_label, to=later_label):
+                self.assertGreater(
+                    earlier, later,
+                    "Post-retirement the golden client's pension is below his "
+                    "inflation-adjusted cost of living, so wealth must draw down: "
+                    f"{earlier_label}={earlier:.2f} -> {later_label}={later:.2f}",
+                )
+
+        # No ruin: the client must die with assets remaining.
+        for label, row in self.actual.items():
+            if label.startswith("Before"):
+                with self.subTest(phase="no_ruin", label=label):
+                    self.assertGreater(
+                        row["TotalBalanceOfAssets"], 0.0,
+                        f"[{label}] golden client must never be ruined: "
+                        f"assets={row['TotalBalanceOfAssets']:.2f}",
+                    )
 
     def test_group_insurance_zeroed_at_retirement(self):
         """

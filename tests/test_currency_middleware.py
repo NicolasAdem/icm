@@ -44,7 +44,7 @@ import pytest
 # via conftest.py.  The currency_middleware module lives at:
 #   backend/data/currency_middleware.py
 # ---------------------------------------------------------------------------
-from data.currency_middleware import (
+from backend.data.currency_middleware import (
     CurrencyConverter,
     FALLBACK_RATES_PER_EUR,
     INCOME_FIELDS,
@@ -216,16 +216,25 @@ class TestToEur:
         c = _make_converter_no_network()
         assert c.to_eur(500.0, "eur") == 500.0
 
-    @pytest.mark.parametrize(
-        "currency",
-        ["CHF", "DKK", "GBP", "NOK", "SEK",          # original five
-         "AUD", "CNY", "JPY", "NZD", "PLN", "TRY", "USD", "RUB"],  # added 2026-05
-    )
+    # Derive the sweep from the table itself: every currency ever added to
+    # FALLBACK_RATES_PER_EUR is automatically covered — a hardcoded list here
+    # silently stops covering new currencies (this previously omitted the
+    # entire 2026-06 batch: IDR, INR, BRL, MXN, NGN, PKR, BDT).
+    @pytest.mark.parametrize("currency", sorted(FALLBACK_RATES_PER_EUR))
     def test_supported_currencies_return_float(self, currency):
         c = _make_converter_no_network()
         result = c.to_eur(1_000.0, currency)
         assert isinstance(result, float)
         assert result > 0
+
+    @pytest.mark.parametrize("currency", sorted(FALLBACK_RATES_PER_EUR))
+    def test_one_eur_worth_of_native_converts_to_exactly_one_eur(self, currency):
+        """Exactness check for every supported currency: converting exactly
+        `rate` native units (the amount worth 1 EUR by definition) must give
+        exactly 1.00 EUR. Catches any inverted-rate or wrong-direction bug
+        per currency, not just for the hand-picked ones."""
+        c = _make_converter_no_network()
+        assert c.to_eur(FALLBACK_RATES_PER_EUR[currency], currency) == 1.0
 
     def test_gbp_to_eur_value(self):
         """1 GBP → 1 / 0.838 EUR ≈ 1.1933 EUR at fallback rate."""
@@ -249,8 +258,14 @@ class TestToEur:
 
     def test_unknown_currency_error_lists_supported(self):
         c = _make_converter_no_network()
+        # Use ISO 4217 "XXX" (the reserved 'no currency' code) — unlike a real
+        # currency (this test previously used INR, which the 2026-06 expansion
+        # legitimately added to the table, silently breaking the test), XXX can
+        # never become a supported profession currency. Guard the premise so a
+        # future table change fails loudly here instead of "DID NOT RAISE".
+        assert "XXX" not in FALLBACK_RATES_PER_EUR
         with pytest.raises(ValueError) as exc_info:
-            c.to_eur(500.0, "INR")
+            c.to_eur(500.0, "XXX")
         # The error message must enumerate the supported currencies; pick one
         # that is in the table to assert against.
         assert "CHF" in str(exc_info.value)
@@ -635,6 +650,7 @@ class TestFallbackPath:
 _PROFESSION_CURVE_CURRENCIES = {
     "CHF", "DKK", "GBP", "NOK", "SEK",                           # already supported
     "AUD", "CNY", "JPY", "NZD", "PLN", "RUB", "TRY", "USD",      # added 2026-05
+    "IDR", "INR", "BRL", "MXN", "NGN", "PKR", "BDT",             # added 2026-06
 }
 
 
@@ -753,7 +769,7 @@ class TestSingleton:
 
     def test_get_converter_returns_same_instance(self):
         """Two calls to get_converter() must return the identical object."""
-        import data.currency_middleware as _mod
+        import backend.data.currency_middleware as _mod
 
         # Reset the module-level singleton so the test is self-contained
         original = _mod._singleton
@@ -768,7 +784,7 @@ class TestSingleton:
             _mod._singleton = original
 
     def test_get_converter_is_currency_converter_instance(self):
-        import data.currency_middleware as _mod
+        import backend.data.currency_middleware as _mod
         original = _mod._singleton
         _mod._singleton = None
         try:
@@ -780,7 +796,7 @@ class TestSingleton:
 
     def test_singleton_thread_safety(self):
         """Concurrent first-access from multiple threads must produce one instance."""
-        import data.currency_middleware as _mod
+        import backend.data.currency_middleware as _mod
 
         original = _mod._singleton
         _mod._singleton = None

@@ -1,19 +1,18 @@
 {
   "_country": "BE",
   "_country_name": "Belgium",
-  "_version": "2026-06-reconstructed-v1",
-  "_note": "RECONSTRUCTED FILE — the original config/countries/be.json was lost. AgeList is rebuilt from the standalone cost-of-life prototype person.json (Belgian life-expectancy table by exact age 0-105, male/female/other). Keys marked _RECONSTRUCTED_PLACEHOLDER are estimates that MUST be verified against docs/ICM_Parameter_Validation_2024-2025.md or restored from version control before any pricing use. The lost Belgian full ProfileList/ProfessionList calibration and CrossSellPriorsBE are NOT reproduced here: restore CrossSellPriorsBE from backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json.",
-  "CostToLiveInMonthMinimum": 1250.0,
-  "_CostToLiveInMonthMinimum_source": "_RECONSTRUCTED_PLACEHOLDER — approx. Belgian leefloon (single) 2025; VERIFY/restore original.",
+  "_source": "Rebuilt 2026-06 from docs/ICM_Parameter_Validation_2024-2025.md (primary-sourced), the cost-of-life prototype person.json (Statbel life table), and structural parity with at/ch/de/dk country files.",
+  "_version": "2026-06-rebuilt-v2",
+  "_note": "Replaces the lost original be.json. All CostToLive/fee/capital values follow the validated recommendations in ICM_Parameter_Validation_2024-2025.md. TWO ITEMS REMAIN RECONSTRUCTED rather than validated: (1) ProfessionList — names and income curves are Statbel-informed estimates; align the Name fields with the professions used in client data and tests/fixtures/input1.json, then regenerate golden fixtures; (2) CrossSellPriorsBE — restore it by running restore_cross_sell.py (injects backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json into this file).",
+  "CostToLiveInMonthMinimum": 1450.0,
+  "_CostToLiveInMonthMinimum_source": "Validated: midpoint between the Belgian leefloon (legal social-assistance minimum, EUR 1,314/month single person, Feb 2025) and the CEBUD reference budget (Thomas More, EUR 1,594/month single working-age adult, private rental, Flanders). Statbel at-risk-of-poverty threshold EUR 1,522/month (2024) corroborates. See ICM_Parameter_Validation_2024-2025.md, Parameter 4.",
   "CostToLiveInMonthMinimumPerDependantPerson": 450.0,
-  "_CostToLiveInMonthMinimumPerDependantPerson_source": "_RECONSTRUCTED_PLACEHOLDER — VERIFY/restore original.",
+  "_CostToLiveInMonthMinimumPerDependantPerson_source": "Validated: AROP equivalence scale (0.3 x EUR 1,565 = EUR 470/month) and the leefloon single-vs-family differential (EUR 462/month); CEBUD incremental child cost EUR 597/month. EUR 450 per the validation report's recommendation.",
   "CostToLiveInMonthMinimumGrowthPerYear": 0.02,
-  "_CostToLiveInMonthMinimumGrowthPerYear_source": "_RECONSTRUCTED_PLACEHOLDER — matches long-run inflation assumption in CostOfLifeAspects schedule; VERIFY.",
+  "_CostToLiveInMonthMinimumGrowthPerYear_source": "Belgium's automatic wage/benefit indexation ties minimums to the health index; living costs rise faster than EU peers in inflationary periods (validation report, Parameter 4 caveats). 2% long-run, consistent with the CostOfLifeAspects inflation schedule.",
   "AgeOfRetirement": 66,
-  "_AgeOfRetirement_source": "_RECONSTRUCTED_PLACEHOLDER — Belgian statutory retirement age 66 (2025), 67 from 2030; VERIFY against original.",
-  "CostToLiveIncomeReference": 2000.0,
-  "_CostToLiveIncomeReference_source": "Belgian minimum-wage reference 2024 (matches universal default in parameters.json).",
-  "_AgeList_source": "Belgian life-expectancy table by exact age 0-105, from the cost-of-life prototype person.json (LifeExpectancy = \"other\" series). Values are REMAINING years at each age.",
+  "_AgeOfRetirement_source": "Belgian statutory retirement age: 66 from Feb 2025, 67 from Feb 2030. Update to 67 for simulations anchored beyond 2030.",
+  "_AgeList_source": "Statbel Belgian life-expectancy table by exact age 0-105 (male/female/other = unisex), via the cost-of-life prototype person.json. Values are REMAINING years at each age.",
   "AgeList": [
     {
       "AgeInYears": 0,
@@ -652,5 +651,698 @@
       "LifeExpectancy": 0.5
     }
   ],
-  "_cross_sell_priors_status": "LOST with original be.json. Restore CrossSellPriorsBE from backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json — until then the simulator falls back to uncalibrated cross-sell behaviour (graceful, but scores shift vs. golden outputs)."
+  "DiscountRatePerYear": 0.1,
+  "_DiscountRatePerYear_source": "Validated: CAPM 8.9-10.5%, EBA RAR Nov 2024 modal CoE 10-12%, Belgian bank ROEs 12-15% cyclically elevated. 10% through-the-cycle hurdle confirmed.",
+  "MortgageEquityFraction": 0.017,
+  "_MortgageEquityFraction_source": "Validated: IRB RWA density ~10% x total CET1 stack ~16.6% (incl. 6% sectoral SyRB + 1% CCyB) = ~1.66% of notional. SA banks: 0.037. SyRB abolition Jul 2026 would lower IRB to ~1.1%.",
+  "RentalPropertyMultiplier": 350.0,
+  "_RentalPropertyMultiplier_source": "Belgian gross rental yield ~3.4% (StatBel/NBB 2024): 1200/3.4 = ~350.",
+  "CurrentAccountLiabilityRatePerYear": 0.07,
+  "_CurrentAccountLiabilityRatePerYear_source": "Belgian overdraft penalty rates ~7% (parameters.json country-override guidance: BE=0.07).",
+  "IncomeRetirementFraction": 0.2,
+  "_IncomeRetirementFraction_source": "Belgian second-pillar reference per parameters.json note (conservative 20%; first pillar handled via profession IncomeWhenRetired).",
+  "IncomeRetirementMinimum": 800.0,
+  "_IncomeRetirementMinimum_source": "Belgian reference per parameters.json note.",
+  "CostToLiveIncomeReference": 2000.0,
+  "_CostToLiveIncomeReference_source": "Belgian minimum-wage reference 2024 (sigmoid anchor; matches universal default).",
+  "_ProfessionList_status": "RECONSTRUCTED — the original Belgian ProfessionList was lost with the original be.json and is not recoverable from the validation report. Incomes below are Statbel gross-monthly-informed estimates; GroupInsuranceEmployerFraction reflects typical Belgian second-pillar employer contributions (~3% of gross for private-sector employees per FSMA/Sigedis sectoral statistics; 0 for civil servants, first pillar; 0 for self-employed, VAPZ separate). ACTION: align Name/Code fields with the professions in client data and tests/fixtures/input1.json, verify incomes against backend/data/profession_curves/professions_be.json, then regenerate golden fixtures.",
+  "ProfessionList": [
+    {
+      "Name": "UNKNOWN",
+      "Code": "000",
+      "AgeOfStart": 25,
+      "IncomeGrowthPerYear": 0.01,
+      "IncomeAtStart": 2500.0,
+      "IncomeAtRetirement": 3500.0,
+      "IncomeWhenRetired": 800.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    },
+    {
+      "Name": "EMPLOYEE PRIVATE SECTOR",
+      "Code": "100",
+      "AgeOfStart": 23,
+      "IncomeGrowthPerYear": 0.015,
+      "IncomeAtStart": 2550.0,
+      "IncomeAtRetirement": 4400.0,
+      "IncomeWhenRetired": 1640.0,
+      "GroupInsuranceEmployerFraction": 0.03
+    },
+    {
+      "Name": "EMPLOYEE PUBLIC SECTOR",
+      "Code": "110",
+      "AgeOfStart": 23,
+      "IncomeGrowthPerYear": 0.013,
+      "IncomeAtStart": 2700.0,
+      "IncomeAtRetirement": 4300.0,
+      "IncomeWhenRetired": 2200.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    },
+    {
+      "Name": "CIVIL SERVANT",
+      "Code": "111",
+      "AgeOfStart": 23,
+      "IncomeGrowthPerYear": 0.013,
+      "IncomeAtStart": 2700.0,
+      "IncomeAtRetirement": 4300.0,
+      "IncomeWhenRetired": 2200.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    },
+    {
+      "Name": "WORKER",
+      "Code": "120",
+      "AgeOfStart": 21,
+      "IncomeGrowthPerYear": 0.012,
+      "IncomeAtStart": 2200.0,
+      "IncomeAtRetirement": 3100.0,
+      "IncomeWhenRetired": 1450.0,
+      "GroupInsuranceEmployerFraction": 0.015
+    },
+    {
+      "Name": "SELF-EMPLOYED",
+      "Code": "200",
+      "AgeOfStart": 24,
+      "IncomeGrowthPerYear": 0.018,
+      "IncomeAtStart": 2400.0,
+      "IncomeAtRetirement": 5200.0,
+      "IncomeWhenRetired": 1200.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    },
+    {
+      "Name": "LIBERAL PROFESSION",
+      "Code": "210",
+      "AgeOfStart": 26,
+      "IncomeGrowthPerYear": 0.02,
+      "IncomeAtStart": 3200.0,
+      "IncomeAtRetirement": 7500.0,
+      "IncomeWhenRetired": 1500.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    },
+    {
+      "Name": "UNEMPLOYED",
+      "Code": "900",
+      "AgeOfStart": 25,
+      "IncomeGrowthPerYear": 0.005,
+      "IncomeAtStart": 1350.0,
+      "IncomeAtRetirement": 1600.0,
+      "IncomeWhenRetired": 900.0,
+      "GroupInsuranceEmployerFraction": 0.0
+    }
+  ],
+  "_cross_sell_priors_status": "Restored by restore_cross_sell.py from backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json.",
+  "CrossSellPriorsBE": {
+    "_meta": {
+      "purpose": "Empirical cross-sell attach-rate priors for ICM Belgian mortgage product simulation. Sources the conditional probability that a Belgian mortgage client also holds each of four ancillary products with the same institution.",
+      "source": "Belgian mortgage broker dataset (anonymised), 3,930 closed mortgage deals",
+      "vintage": "Closed deals with Aktedatum between 2024-04-09 and 2027-04-17 (~94% in 2025-2026)",
+      "country": "BE",
+      "generated": "2026-05-19T20:40:20.174216Z",
+      "n_closed_deals": 3930,
+      "n_lenders": 18,
+      "anonymisation": "Lender identities replaced with Lender_NN by volume rank. Source-lender map retained internally only.",
+      "limitations": [
+        "Broker-channel sample, may over-represent rate-shoppers and FTBs vs total Belgian market",
+        "Attach-rate is at origination only; does not capture later churn",
+        "94% of deals are 2024-2026 vintage; do NOT use for older-cohort calibration"
+      ],
+      "integration_note": "These rates can be loaded by simulator_product.py as the probability that each ancillary product is held by a primary-bank mortgage client. Default = use overall rate; refine by lender / NBB / LTV / purpose where available."
+    },
+    "overall": {
+      "CurrentAccount": {
+        "attach_rate": 0.8893,
+        "n": 3930
+      },
+      "SalaryDomiciliation": {
+        "attach_rate": 0.8847,
+        "n": 3930
+      },
+      "MortgageLifeInsurance": {
+        "attach_rate": 0.8707,
+        "n": 3930
+      },
+      "HomeInsurance": {
+        "attach_rate": 0.9033,
+        "n": 3930
+      }
+    },
+    "by_nbb_classification": {
+      "Eigen bewoning - Other": {
+        "CurrentAccount": {
+          "attach_rate": 0.8995,
+          "n": 1045
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8938,
+          "n": 1045
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8718,
+          "n": 1045
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9187,
+          "n": 1045
+        }
+      },
+      "Eigen bewoning - First Time Buyer": {
+        "CurrentAccount": {
+          "attach_rate": 0.9491,
+          "n": 2592
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9452,
+          "n": 2592
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9348,
+          "n": 2592
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9591,
+          "n": 2592
+        }
+      },
+      "Buy to Let": {
+        "CurrentAccount": {
+          "attach_rate": 0.8105,
+          "n": 95
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.7895,
+          "n": 95
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7368,
+          "n": 95
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8947,
+          "n": 95
+        }
+      },
+      "Buiten circulaire": {
+        "CurrentAccount": {
+          "attach_rate": 0.8182,
+          "n": 22
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8182,
+          "n": 22
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8182,
+          "n": 22
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8636,
+          "n": 22
+        }
+      }
+    },
+    "by_ltv_bucket": {
+      "<60": {
+        "CurrentAccount": {
+          "attach_rate": 0.9132,
+          "n": 668
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9012,
+          "n": 668
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7784,
+          "n": 668
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9207,
+          "n": 668
+        }
+      },
+      "90-100": {
+        "CurrentAccount": {
+          "attach_rate": 0.7704,
+          "n": 906
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.7671,
+          "n": 906
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7914,
+          "n": 906
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.7826,
+          "n": 906
+        }
+      },
+      "70-80": {
+        "CurrentAccount": {
+          "attach_rate": 0.9133,
+          "n": 669
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9088,
+          "n": 669
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9148,
+          "n": 669
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9507,
+          "n": 669
+        }
+      },
+      "60-70": {
+        "CurrentAccount": {
+          "attach_rate": 0.9347,
+          "n": 383
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9295,
+          "n": 383
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8877,
+          "n": 383
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9269,
+          "n": 383
+        }
+      },
+      "80-90": {
+        "CurrentAccount": {
+          "attach_rate": 0.9319,
+          "n": 1263
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9303,
+          "n": 1263
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9454,
+          "n": 1263
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.947,
+          "n": 1263
+        }
+      },
+      "100+": {
+        "CurrentAccount": {
+          "attach_rate": 1.0,
+          "n": 41
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 1.0,
+          "n": 41
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9512,
+          "n": 41
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9512,
+          "n": 41
+        }
+      }
+    },
+    "by_loan_purpose": {
+      "Aankoop": {
+        "CurrentAccount": {
+          "attach_rate": 0.9434,
+          "n": 3040
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9398,
+          "n": 3040
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9319,
+          "n": 3040
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9566,
+          "n": 3040
+        }
+      },
+      "Verbouwing": {
+        "CurrentAccount": {
+          "attach_rate": 0.8367,
+          "n": 98
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8367,
+          "n": 98
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7755,
+          "n": 98
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9082,
+          "n": 98
+        }
+      },
+      "Herfinanciering": {
+        "CurrentAccount": {
+          "attach_rate": 0.8033,
+          "n": 239
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8033,
+          "n": 239
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7992,
+          "n": 239
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8368,
+          "n": 239
+        }
+      },
+      "Uit onverdeeldheid treden": {
+        "CurrentAccount": {
+          "attach_rate": 0.9401,
+          "n": 167
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9222,
+          "n": 167
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8024,
+          "n": 167
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8862,
+          "n": 167
+        }
+      },
+      "Nieuwbouw met aankoop grond": {
+        "CurrentAccount": {
+          "attach_rate": 0.9389,
+          "n": 180
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9167,
+          "n": 180
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8944,
+          "n": 180
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9778,
+          "n": 180
+        }
+      },
+      "Nieuwbouw zonder aankoop grond": {
+        "CurrentAccount": {
+          "attach_rate": 0.9,
+          "n": 30
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9,
+          "n": 30
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9,
+          "n": 30
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9667,
+          "n": 30
+        }
+      }
+    },
+    "joint_conditionals": {
+      "given_salary_domiciliated": {
+        "CurrentAccount": {
+          "attach_rate": 0.9986,
+          "n": 3477
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9284,
+          "n": 3477
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9638,
+          "n": 3477
+        }
+      },
+      "given_no_salary_domiciliation": {
+        "CurrentAccount": {
+          "attach_rate": 0.0508,
+          "n": 453
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.4283,
+          "n": 453
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.4393,
+          "n": 453
+        }
+      }
+    },
+    "full_bundle_attach": {
+      "all_four_products": 0.7977,
+      "n_with_all_four": 3135,
+      "n_total": 3930,
+      "_note": "Probability that a single mortgage client takes all four ancillary products together. The high marginal rates are highly correlated — they are mostly the same clients."
+    },
+    "by_lender_anonymised": {
+      "Lender_01": {
+        "n_deals": 1225,
+        "CurrentAccount": {
+          "attach_rate": 0.9649,
+          "n": 1225
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9649,
+          "n": 1225
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9429,
+          "n": 1225
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9747,
+          "n": 1225
+        }
+      },
+      "Lender_02": {
+        "n_deals": 1164,
+        "CurrentAccount": {
+          "attach_rate": 0.7741,
+          "n": 1164
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.7672,
+          "n": 1164
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8419,
+          "n": 1164
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8582,
+          "n": 1164
+        }
+      },
+      "Lender_03": {
+        "n_deals": 401,
+        "CurrentAccount": {
+          "attach_rate": 0.8753,
+          "n": 401
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8703,
+          "n": 401
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8005,
+          "n": 401
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8803,
+          "n": 401
+        }
+      },
+      "Lender_04": {
+        "n_deals": 361,
+        "CurrentAccount": {
+          "attach_rate": 1.0,
+          "n": 361
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9889,
+          "n": 361
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9391,
+          "n": 361
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9806,
+          "n": 361
+        }
+      },
+      "Lender_05": {
+        "n_deals": 183,
+        "CurrentAccount": {
+          "attach_rate": 0.9454,
+          "n": 183
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9399,
+          "n": 183
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8361,
+          "n": 183
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9508,
+          "n": 183
+        }
+      },
+      "Lender_06": {
+        "n_deals": 174,
+        "CurrentAccount": {
+          "attach_rate": 0.9655,
+          "n": 174
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9655,
+          "n": 174
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8966,
+          "n": 174
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.908,
+          "n": 174
+        }
+      },
+      "Lender_07": {
+        "n_deals": 153,
+        "CurrentAccount": {
+          "attach_rate": 0.9281,
+          "n": 153
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.915,
+          "n": 153
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.7451,
+          "n": 153
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.6863,
+          "n": 153
+        }
+      },
+      "Lender_08": {
+        "n_deals": 54,
+        "CurrentAccount": {
+          "attach_rate": 1.0,
+          "n": 54
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 1.0,
+          "n": 54
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.9815,
+          "n": 54
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.9815,
+          "n": 54
+        }
+      },
+      "Lender_09": {
+        "n_deals": 45,
+        "CurrentAccount": {
+          "attach_rate": 1.0,
+          "n": 45
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 1.0,
+          "n": 45
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8889,
+          "n": 45
+        },
+        "HomeInsurance": {
+          "attach_rate": 1.0,
+          "n": 45
+        }
+      },
+      "Lender_10": {
+        "n_deals": 38,
+        "CurrentAccount": {
+          "attach_rate": 0.0,
+          "n": 38
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.0,
+          "n": 38
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.0,
+          "n": 38
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.0,
+          "n": 38
+        }
+      },
+      "Lender_11": {
+        "n_deals": 36,
+        "CurrentAccount": {
+          "attach_rate": 0.8056,
+          "n": 36
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.8056,
+          "n": 36
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 0.8056,
+          "n": 36
+        },
+        "HomeInsurance": {
+          "attach_rate": 0.8056,
+          "n": 36
+        }
+      },
+      "Lender_12": {
+        "n_deals": 32,
+        "CurrentAccount": {
+          "attach_rate": 0.9375,
+          "n": 32
+        },
+        "SalaryDomiciliation": {
+          "attach_rate": 0.9375,
+          "n": 32
+        },
+        "MortgageLifeInsurance": {
+          "attach_rate": 1.0,
+          "n": 32
+        },
+        "HomeInsurance": {
+          "attach_rate": 1.0,
+          "n": 32
+        }
+      }
+    }
+  }
 }

@@ -221,7 +221,10 @@ class CurrencyConverter:
         if "income_curve" in p:
             p["income_curve"]["currency"] = "EUR"
             p["income_curve"]["original_currency"] = source_currency
-            p["income_curve"]["fx_rate_used"] = round(1 / self._rates_per_eur[source_currency.upper()], 6)
+            # Exact reciprocal — to_eur() divides by the EUR→native rate at
+            # full precision, so the annotated rate must be its exact inverse.
+            # (round(..., 6) here understated IDR/NGN-class rates by up to 0.4 %.)
+            p["income_curve"]["fx_rate_used"] = 1.0 / self._rates_per_eur[source_currency]
             p["income_curve"]["fx_rate_date"] = self._rate_date or "fallback"
             p["income_curve"]["fx_rate_source"] = self._rate_source
 
@@ -261,13 +264,22 @@ class CurrencyConverter:
         return result
 
     def rates_summary(self) -> dict:
-        """Return current rates and metadata for inspection."""
+        """Return current rates and metadata for inspection.
+
+        ``_rates_per_eur`` (EUR→native) is the single source of truth;
+        ``rates_native_to_eur`` is derived as its *exact* reciprocal so that
+        ``fwd * inv == 1.0`` holds by construction for every currency.
+        Do NOT round the reciprocal to a fixed number of decimal places:
+        for high-denomination currencies (e.g. IDR ≈ 20 850/EUR) the
+        reciprocal is ~4.8e-5, and rounding to 6 dp leaves only two
+        significant digits — a 0.4 % error that broke the invariant.
+        """
         return {
             "source": self._rate_source,
             "date": self._rate_date,
             "rates_eur_to_native": dict(self._rates_per_eur),
             "rates_native_to_eur": {
-                k: round(1 / v, 6) for k, v in self._rates_per_eur.items()
+                k: 1.0 / v for k, v in self._rates_per_eur.items()
             },
         }
 

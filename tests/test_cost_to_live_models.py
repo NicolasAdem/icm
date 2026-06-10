@@ -38,6 +38,20 @@ from backend.simulators.simulator_cost_to_live import SimulatorCostToLive, _inte
 _HERE = Path(__file__).resolve().parent                                  # icm/tests/
 _ICM = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists())
 _PARAMS_PATH = _ICM / "config" / "parameters.json"
+_BLOCK_FIXTURE = _HERE / "fixtures" / "cost_of_life_aspects.json"
+
+
+def _fixture_block() -> dict:
+    """Frozen CostOfLifeAspects calibration shipped with the tests.
+
+    The aspect-model unit tests use this fixture rather than the live
+    config/parameters.json so that (a) the frozen expected series stay valid
+    even after the production block is recalibrated, and (b) the unit tests
+    pass regardless of deployment state. TestDeploymentWiring (below) is the
+    one test that checks the live configuration.
+    """
+    with open(_BLOCK_FIXTURE, encoding="utf-8") as fh:
+        return json.load(fh)["CostOfLifeAspects"]
 
 
 class _LifeStub:
@@ -61,6 +75,9 @@ def _load_parameters(model: str | None = None) -> Parameters:
     params = Utils().retrieve_parameters(str(_PARAMS_PATH), country_code="BE")
     if model is not None:
         params.cost_to_live_model = model
+    if model == "aspects":
+        # Unit tests run on the frozen fixture calibration (see _fixture_block).
+        params.cost_of_life_aspects = _fixture_block()
     return params
 
 
@@ -70,11 +87,45 @@ def _load_parameters(model: str | None = None) -> Parameters:
 
 class TestParameterRoundTrip(unittest.TestCase):
     def test_new_fields_survive_round_trip(self):
-        params = _load_parameters()
+        params = Parameters.from_dict({
+            "CostToLiveModel": "aspects",
+            "CostOfLifeAspects": _fixture_block(),
+        })
         self.assertIsNotNone(params.cost_of_life_aspects)
         round_tripped = Parameters.from_dict(params.to_dict())
-        self.assertEqual(round_tripped.cost_to_live_model, params.cost_to_live_model)
+        self.assertEqual(round_tripped.cost_to_live_model, "aspects")
         self.assertEqual(round_tripped.cost_of_life_aspects, params.cost_of_life_aspects)
+
+
+class TestDeploymentWiring(unittest.TestCase):
+    """The ONE test that inspects the live configuration files.
+
+    If this fails, the delivered config/parameters.json was not copied into
+    place (or was overwritten): it must contain the keys CostToLiveModel and
+    CostOfLifeAspects. All other tests in this file are independent of
+    deployment state.
+    """
+
+    def test_parameters_json_carries_cost_of_life_keys(self):
+        with open(_PARAMS_PATH, encoding="utf-8") as fh:
+            raw = json.load(fh)
+        self.assertIn(
+            "CostToLiveModel", raw,
+            "config/parameters.json is missing 'CostToLiveModel' — copy the "
+            "delivered parameters.json into icm/config/ (or merge the two new "
+            "keys into your existing file).",
+        )
+        self.assertIn(
+            "CostOfLifeAspects", raw,
+            "config/parameters.json is missing the 'CostOfLifeAspects' block — "
+            "copy the delivered parameters.json into icm/config/ (or merge the "
+            "block from docs cost_of_life_aspects_block.json).",
+        )
+        params = Utils().retrieve_parameters(str(_PARAMS_PATH), country_code="BE")
+        self.assertIsNotNone(params.cost_of_life_aspects,
+                             "Parameters.from_dict dropped CostOfLifeAspects — "
+                             "icm/backend/model/model_parameters.py was not replaced "
+                             "with the delivered version.")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -90,13 +141,14 @@ class TestSigmoidModel(unittest.TestCase):
     def test_frozen_value(self):
         # Frozen from the pre-change production implementation
         # (verified bit-identical over 479 months before this file was written).
-        # Depends on be.json: CostToLiveInMonthMinimum=1250, PerDependant=450,
-        # Growth=0.02 — update alongside any recalibration of those values.
+        # Depends on be.json v2 (validated values): CostToLiveInMonthMinimum=1450,
+        # PerDependant=450, Growth=0.02 — month-1 floor = (1450+450)*1.0016516
+        # = 1903.13. Update alongside any recalibration of those values.
         sim = SimulatorCostToLive()
         sim.initialize(_load_parameters())
         sim.move_to_next_month(3554.26, _LifeStub(420, 1), True)
-        self.assertAlmostEqual(sim.amount, 1702.80, places=2)
-        self.assertAlmostEqual(sim.amount_minimum, 1702.80, places=2)
+        self.assertAlmostEqual(sim.amount, 1903.13, places=2)
+        self.assertAlmostEqual(sim.amount_minimum, 1903.13, places=2)
         self.assertAlmostEqual(sim.fraction_available_in_month, 0.7576891742, places=9)
 
 
@@ -206,7 +258,7 @@ class TestValidation(unittest.TestCase):
 
     def test_aspect_missing_key_raises(self):
         params = _load_parameters("aspects")
-        block = json.loads(json.dumps(params.cost_of_life_aspects))
+        block = json.loads(json.dumps(_fixture_block()))
         del block["aspects"]["housing"]["weight"]
         params.cost_of_life_aspects = block
         with self.assertRaises(ValueError):
