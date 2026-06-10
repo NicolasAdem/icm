@@ -259,6 +259,18 @@ class Parameters:
         # See config/countries/be.json → CrossSellPriorsBE for the full schema
         # and provenance.
         self.cross_sell_priors_be: Optional[dict] = None
+        # Cost-to-live model selector: "sigmoid" (legacy, default) or "aspects"
+        # (structural v2 in simulator_cost_to_live.py). Must be a proper field
+        # so country/institution overrides survive the JSON round-trip used for
+        # scenario deep-copying (_apply_scenario_overrides in app.py).
+        self.cost_to_live_model: Optional[str] = None
+        # Parameter block for the aspect-based cost-of-life model. Stored as a
+        # raw dict because it is a structured collection (aspects, complexity,
+        # luxury, thresholds, economicEnvironment.inflation) — schema identical
+        # to the standalone prototype's cost_of_life.json so calibration files
+        # drop in unchanged. Read by SimulatorCostToLive._initialize_aspects.
+        # Must be a proper field for the same round-trip reason as above.
+        self.cost_of_life_aspects: Optional[dict] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Parameters":
@@ -291,6 +303,8 @@ class Parameters:
         obj.cost_to_live_income_reference = d.get("CostToLiveIncomeReference")
         obj.mortgage_operational_expense_fraction = d.get("MortgageOperationalExpenseFraction")
         obj.cross_sell_priors_be = d.get("CrossSellPriorsBE")
+        obj.cost_to_live_model = d.get("CostToLiveModel")
+        obj.cost_of_life_aspects = d.get("CostOfLifeAspects")
         return obj
 
     def to_dict(self) -> dict:
@@ -323,6 +337,8 @@ class Parameters:
             "CostToLiveIncomeReference": self.cost_to_live_income_reference,
             "MortgageOperationalExpenseFraction": self.mortgage_operational_expense_fraction,
             "CrossSellPriorsBE": self.cross_sell_priors_be,
+            "CostToLiveModel": self.cost_to_live_model,
+            "CostOfLifeAspects": self.cost_of_life_aspects,
         }
 
     # ------------------------------------------------------------------ #

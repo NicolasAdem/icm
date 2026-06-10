@@ -689,5 +689,144 @@
   "_IncomeRetirementMinimum_note": "Fallback minimum second-pillar pension. €800 is Belgian reference. Override per country: NL=600, DE~500, FR~400.",
   "CostToLiveIncomeReference": 2000.0,
   "_CostToLiveIncomeReference_note": "Monthly gross income (EUR) at which the cost-to-live savings-fraction sigmoid is anchored. The sigmoid was fitted against Belgian household data where €2 000/month approximates the 2024 minimum wage. Countries with structurally higher income levels must override this so the sigmoid evaluates in the correct region of its curve — without the override their clients are assigned an inflated cost-to-live fraction. Calibration guidance: set to approximately the country's statutory minimum monthly gross wage (or P25 gross income if minimum wage is not applicable). Reference values: BE=2000, NL=2200, DE=2100, FR=1800, LU=2900, DK=3200, GB=2000, SE=2400, NO=3400, AT=2000, CH=4000.",
-  "_ObservedValuesList_note": "31 leading zero entries removed (were causing a hard floor at the 30th percentile for all clients). This list represents the empirical raw-score distribution from the ICM development dataset. Each institution must replace this list with their own back-tested score distribution before go-live (see ScoreRescaleDivisor_calibration_note)."
+  "_ObservedValuesList_note": "31 leading zero entries removed (were causing a hard floor at the 30th percentile for all clients). This list represents the empirical raw-score distribution from the ICM development dataset. Each institution must replace this list with their own back-tested score distribution before go-live (see ScoreRescaleDivisor_calibration_note).",
+  "CostToLiveModel": "sigmoid",
+  "_CostToLiveModel_note": "Cost-to-live model selector: \"sigmoid\" (legacy) or \"aspects\" (structural v2, aspect-based — see CostOfLifeAspects). Default \"sigmoid\" keeps all golden outputs valid. Flip to \"aspects\" ONLY together with regenerating golden fixtures (docs/archive/regenerate_golden.py) and re-running the full suite.",
+  "CostOfLifeAspects": {
+    "dependantAssumedAgeInMonths": 144,
+    "aspects": {
+      "housing": {
+        "weight": 1.0,
+        "familyMinimum": 150,
+        "familyAddOnIfComplexityIsMax": 150,
+        "familyAddOnIfLuxuryIsMax": 0.5,
+        "personMinimum": 0,
+        "personParameterIfComplexityIsMax": 10,
+        "personParameterIfLuxuryIsMax": 0.5
+      },
+      "dailyLife": {
+        "weight": 1.0,
+        "familyMinimum": 0,
+        "familyAddOnIfComplexityIsMax": 0,
+        "familyAddOnIfLuxuryIsMax": 1,
+        "personMinimum": 120,
+        "personParameterIfComplexityIsMax": 50,
+        "personParameterIfLuxuryIsMax": 1
+      },
+      "health": {
+        "weight": 1.0,
+        "familyMinimum": 0,
+        "familyAddOnIfComplexityIsMax": 0,
+        "familyAddOnIfLuxuryIsMax": 0,
+        "personMinimum": 20,
+        "personParameterIfComplexityIsMax": 20,
+        "personParameterIfLuxuryIsMax": 1
+      },
+      "mobility": {
+        "weight": 1.0,
+        "familyMinimum": 100,
+        "familyAddOnIfComplexityIsMax": 100,
+        "familyAddOnIfLuxuryIsMax": 2,
+        "personMinimum": 20,
+        "personParameterIfComplexityIsMax": 20,
+        "personParameterIfLuxuryIsMax": 0
+      },
+      "communication": {
+        "weight": 1.0,
+        "familyMinimum": 100,
+        "familyAddOnIfComplexityIsMax": 0,
+        "familyAddOnIfLuxuryIsMax": 0,
+        "personMinimum": 0,
+        "personParameterIfComplexityIsMax": 20,
+        "personParameterIfLuxuryIsMax": 0
+      },
+      "leisureTime": {
+        "weight": 1.0,
+        "familyMinimum": 100,
+        "familyAddOnIfComplexityIsMax": 500,
+        "familyAddOnIfLuxuryIsMax": 1,
+        "personMinimum": 30,
+        "personParameterIfComplexityIsMax": 50,
+        "personParameterIfLuxuryIsMax": 1
+      },
+      "education": {
+        "weight": 1.0,
+        "familyMinimum": 0,
+        "familyAddOnIfComplexityIsMax": 0,
+        "familyAddOnIfLuxuryIsMax": 0,
+        "personMinimum": 30,
+        "personParameterIfComplexityIsMax": 50,
+        "personParameterIfLuxuryIsMax": 1,
+        "personAgeInMonthsMin": 60,
+        "personAgeInMonthsMax": 240
+      }
+    },
+    "complexity": {
+      "income": {
+        "1000": 0.1,
+        "2000": 0.1,
+        "3000": 0.2,
+        "4000": 0.2,
+        "5000": 0.3,
+        "6000": 0.3,
+        "7000": 0.3,
+        "8000": 0.4,
+        "9000": 0.4,
+        "10000": 0.4,
+        "15000": 0.5
+      },
+      "number_of_persons_in_family": {
+        "1": 0.0,
+        "2": 0.1,
+        "3": 0.2,
+        "4": 0.28,
+        "5": 0.33,
+        "6": 0.36,
+        "7": 0.39,
+        "8": 0.41,
+        "9": 0.43,
+        "10": 0.45
+      }
+    },
+    "luxury": {
+      "income": {
+        "1000": 0.0,
+        "2000": 0.1,
+        "3000": 0.3,
+        "4000": 0.5,
+        "5000": 0.5,
+        "6000": 0.5,
+        "7000": 0.5,
+        "8000": 0.5,
+        "9000": 0.5,
+        "10000": 0.5,
+        "15000": 0.8
+      },
+      "number_of_persons_in_family": {
+        "1": 0.0,
+        "2": -0.05,
+        "3": -0.1,
+        "4": -0.15,
+        "5": -0.2,
+        "6": -0.25,
+        "7": -0.3,
+        "8": -0.35,
+        "9": -0.4,
+        "10": -0.5
+      }
+    },
+    "thresholds": {
+      "fraction_of_income_max": 1.0,
+      "fraction_of_income_min": 0.0,
+      "amount_max": 999999.99,
+      "amount_min": 0.0
+    },
+    "economicEnvironment": {
+      "inflation": {
+        "1": 0.01,
+        "12": 0.02
+      }
+    }
+  },
+  "_CostOfLifeAspects_note": "Universal default for the aspect-based cost-of-life model (Belgian calibration, schema identical to the standalone prototype cost_of_life.json). Countries override via config/countries/{cc}.json. dependantAssumedAgeInMonths: ICM tracks dependant COUNT only; age-gated aspects (education) use this assumed age. Roadmap: per-dependant birth years in the API; deterministic sensitivity on leave-home age via scenario overrides."
 }
