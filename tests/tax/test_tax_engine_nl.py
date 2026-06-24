@@ -177,15 +177,18 @@ class TestBreakdown:
         assert b["net_taxable"]    == pytest.approx(3500.0 * 12, abs=0.01)
 
     def test_se_zvw_rate(self):
-        """SE ZVW must be 5.32 % of annual gross (below ceiling)."""
+        """SE ZVW must be 5.26 % of belastbare winst (below the cap) — FND-NL-4.
+
+        Base is taxable profit AFTER zelfstandigenaftrek + MKB-vrijstelling,
+        NOT gross profit; rate 5.26 % (Belastingdienst 2025 aanslag)."""
         b = breakdown(3500.0, "SelfEmployedIncome")
-        assert abs(b["zvw_annual"] - round(3500.0 * 12 * 0.0532, 2)) < 0.02
-
+        assert abs(b["zvw_annual"] - round(b["net_taxable"] * 0.0526, 2)) < 0.02
     def test_se_zvw_capped(self):
-        """At EUR 8,000 gross (EUR 96,000 annual > EUR 71,628 ceiling), ZVW is capped."""
-        b = breakdown(8000.0, "SelfEmployedIncome")
-        assert abs(b["zvw_annual"] - round(71_628.0 * 0.0532, 2)) < 0.02
+        """At EUR 8,000 gross, belastbare winst 81,651.69 > cap 75,864 → ZVW capped.
 
+        Capped ZVW = 75,864 × 5.26 % = 3,990.45 (FND-NL-4: 2025 cap and rate)."""
+        b = breakdown(8000.0, "SelfEmployedIncome")
+        assert abs(b["zvw_annual"] - round(75_864.0 * 0.0526, 2)) < 0.02
     def test_se_has_prof_deduction(self):
         b = breakdown(3500.0, "SelfEmployedIncome")
         assert b["prof_deduction"] >= 2470.0
@@ -228,17 +231,19 @@ class TestPITBrackets:
         assert abs(_apply_pit_brackets(38_441.0) - 38_441.0 * 0.3582) < 0.01
 
     def test_one_euro_above_boundary(self):
-        expected = 38_441.0 * 0.3582 + 1.0 * 0.4950
+        expected = 38_441.0 * 0.3582 + 1.0 * 0.3748   # 2025: middle bracket 37.48 %
         assert abs(_apply_pit_brackets(38_442.0) - expected) < 0.01
 
     def test_spans_both_brackets(self):
-        """EUR 50,000 spans both brackets."""
-        expected = 38_441.0 * 0.3582 + (50_000.0 - 38_441.0) * 0.4950
+        """EUR 50,000 spans brackets 1 and 2 (37.48 % — FND-NL-1)."""
+        expected = 38_441.0 * 0.3582 + (50_000.0 - 38_441.0) * 0.3748
         assert abs(_apply_pit_brackets(50_000.0) - expected) < 0.01
 
     def test_high_income(self):
-        """EUR 100,000 — bracket-2 rate dominates."""
-        expected = 38_441.0 * 0.3582 + (100_000.0 - 38_441.0) * 0.4950
+        """EUR 100,000 — spans all three 2025 brackets."""
+        expected = (38_441.0 * 0.3582
+                    + (76_817.0 - 38_441.0) * 0.3748
+                    + (100_000.0 - 76_817.0) * 0.4950)
         assert abs(_apply_pit_brackets(100_000.0) - expected) < 0.01
 
 
@@ -256,20 +261,24 @@ class TestGoldenValues:
     """
 
     def test_2000_golden(self):
-        """EUR 2,000/month gross → net EUR 1,922.38."""
-        assert compute_net_monthly(2000.0, "EmployeeSalary", 1.0) == pytest.approx(1922.38, abs=0.02)
+        """EUR 2,000/month gross → net EUR 1,917.00 (2025 AHK/AK schedules).
+
+        Derivation: PIT 24,000 × 35.82 % = 8,596.80; AHK 3,068 (below 28,406);
+        AK 979.97 + 11,831 × 30.030 % = 4,532.82; PIT after credits 995.98;
+        net (24,000 − 995.98)/12 = 1,917.00.  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(2000.0, "EmployeeSalary", 1.0) == pytest.approx(1917.00, abs=0.02)
 
     def test_3500_golden(self):
-        """EUR 3,500/month gross → net EUR 2,821.44."""
-        assert compute_net_monthly(3500.0, "EmployeeSalary", 1.0) == pytest.approx(2821.44, abs=0.02)
+        """EUR 3,500/month gross → net EUR 2,889.81 (= external calibration reference).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(3500.0, "EmployeeSalary", 1.0) == pytest.approx(2889.81, abs=0.02)
 
     def test_5000_golden(self):
-        """EUR 5,000/month gross → net EUR 3,398.42."""
-        assert compute_net_monthly(5000.0, "EmployeeSalary", 1.0) == pytest.approx(3398.42, abs=0.02)
+        """EUR 5,000/month gross → net EUR 3,642.73 (= external calibration reference; includes the 37.48 % middle bracket).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(5000.0, "EmployeeSalary", 1.0) == pytest.approx(3642.73, abs=0.02)
 
     def test_8000_golden(self):
-        """EUR 8,000/month gross → net EUR 4,641.18."""
-        assert compute_net_monthly(8000.0, "EmployeeSalary", 1.0) == pytest.approx(4641.18, abs=0.02)
+        """EUR 8,000/month gross → net EUR 5,042.06 (= external calibration reference).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(8000.0, "EmployeeSalary", 1.0) == pytest.approx(5042.06, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -304,8 +313,8 @@ class TestCivilServant:
             prev = net
 
     def test_civil_servant_golden_3500(self):
-        """EUR 3,500/month → net EUR 2,821.44 (belastingjaar 2025)."""
-        assert compute_net_monthly(3500.0, "CivilServant", 1.0) == pytest.approx(2821.44, abs=0.02)
+        """EUR 3,500/month → net EUR 2,889.81 (belastingjaar 2025; same path as EmployeeSalary).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(3500.0, "CivilServant", 1.0) == pytest.approx(2889.81, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -340,24 +349,26 @@ class TestSelfEmployedIncome:
               < compute_net_monthly(2000.0, "EmployeeSalary", 1.0))
 
     def test_se_zvw_ceiling(self):
-        """ZVW must not increase above the maximumpremieloon ceiling."""
-        gross_at = 71_628.0 / 12
-        b_ceil  = breakdown(gross_at,        "SelfEmployedIncome")
-        b_above = breakdown(gross_at + 500,  "SelfEmployedIncome")
-        assert b_ceil["zvw_annual"] == pytest.approx(b_above["zvw_annual"], abs=0.02)
+        """ZVW must not increase above the maximum bijdrage-inkomen (75,864).
 
+        At EUR 7,500/mo the belastbare winst is (90,000 − 2,470) × 0.873 =
+        76,413.69, already above the cap, so EUR 500/mo more must not raise
+        the ZVW."""
+        b_ceil  = breakdown(7500.0, "SelfEmployedIncome")
+        b_above = breakdown(8000.0, "SelfEmployedIncome")
+        assert b_ceil["zvw_annual"] == pytest.approx(b_above["zvw_annual"], abs=0.02)
     def test_self_employed_golden_2000(self):
-        """EUR 2,000/month gross → net EUR 1,893.60."""
-        assert compute_net_monthly(2000.0, "SelfEmployedIncome", 1.0) == pytest.approx(1893.60, abs=0.02)
+        """EUR 2,000/month gross → net EUR 1859.72 (FND-NL-4 ZVW base/rate/cap + 2025 brackets/credits; AK base = belastbare winst).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(2000.0, "SelfEmployedIncome", 1.0) == pytest.approx(1859.72, abs=0.02)
 
     def test_self_employed_golden_3500(self):
-        """EUR 3,500/month gross → net EUR 3,005.57."""
-        assert compute_net_monthly(3500.0, "SelfEmployedIncome", 1.0) == pytest.approx(3005.57, abs=0.02)
+        """EUR 3,500/month gross → net EUR 2992.51 (FND-NL-4 ZVW base/rate/cap + 2025 brackets/credits; AK base = belastbare winst).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(3500.0, "SelfEmployedIncome", 1.0) == pytest.approx(2992.51, abs=0.02)
 
     def test_self_employed_golden_5000(self):
-        """EUR 5,000/month gross → net EUR 3,714.45."""
-        assert compute_net_monthly(5000.0, "SelfEmployedIncome", 1.0) == pytest.approx(3714.45, abs=0.02)
+        """EUR 5,000/month gross → net EUR 3832.60 (FND-NL-4 ZVW base/rate/cap + 2025 brackets/credits; AK base = belastbare winst).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(5000.0, "SelfEmployedIncome", 1.0) == pytest.approx(3832.60, abs=0.02)
 
     def test_self_employed_golden_8000(self):
-        """EUR 8,000/month gross → net EUR 5,052.72."""
-        assert compute_net_monthly(8000.0, "SelfEmployedIncome", 1.0) == pytest.approx(5052.72, abs=0.02)
+        """EUR 8,000/month gross → net EUR 5379.23 (FND-NL-4 ZVW base/rate/cap + 2025 brackets/credits; AK base = belastbare winst).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
+        assert compute_net_monthly(8000.0, "SelfEmployedIncome", 1.0) == pytest.approx(5379.23, abs=0.02)

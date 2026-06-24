@@ -10,6 +10,7 @@ Computes monthly net income from gross monthly income for three income types:
 All figures reflect 2025 French tax parameters (revenus 2024 / IR 2025):
 
     IR brackets:              0 % / 11 % / 30 % / 41 % / 45 %
+    Décote (single):          IR < EUR 1,965 → IR −= max(0, 889 − 45.25 %·IR)
     PASS (plafond annuel SS): EUR 47,100
     Employee secu ≤ PASS:     20.980 % total (18.131 % deductible)
     Employee secu > PASS:     19.790 % on excess (16.941 % deductible)
@@ -49,6 +50,14 @@ Sources
     SE tax treatment:   Art. 154 bis CGI — TNS deduct mandatory secu contributions
                         (excluding non-deductible CSG/CRDS) from professional income;
                         no forfait 10 % deduction (régime réel only)
+
+Changelog (Calibration release — FND-FR-1, 2026-06)
+----------------------------------------------------
+External calibration (VALIDATION_FINDINGS.md): engine matched the statutory
+derivation to the cent at EUR 3,500+ but breached at EUR 1,800/mo (−EUR 40.50)
+because the décote (Art. 197 I-4-a CGI) was not modelled.  Added _apply_decote
+for the single-taxpayer case; affects roughly the EUR 1,400–2,800/mo band and
+changes nothing above it.
 
 Changelog (initial release — AJ 2025 / revenus 2024)
 -----------------------------------------------------
@@ -103,6 +112,14 @@ _PROF_DEDUCTION_CAP: float  = 14_426.0   # EUR/year cap (AJ 2025) — Art. 83-3�
 
 # Personal allowance — already embedded in bracket schedule (0 % band up to EUR 11,497)
 _PERSONAL_ALLOWANCE: float    = 11_497.0   # DGFiP barème IR 2025 / Art. 197 CGI
+
+# Décote (FND-FR-1) — Art. 197 I-4-a CGI; BOFiP BOI-IR-LIQ-20-20-30 (2025-04-14).
+# Single taxpayer (1 part): when the barème IR is below EUR 1,965, it is
+# reduced by (889 − 45.25 % × IR), floored at zero.  Zeroes the IR around
+# EUR 1,800/mo gross and tapers to nothing by ~EUR 2,800/mo.
+_DECOTE_THRESHOLD_SINGLE: float = 1_965.0
+_DECOTE_BASE_SINGLE: float      = 889.0
+_DECOTE_RATE: float             = 0.4525
 
 _NET_INCOME_FLOOR_RATE: float = 0.35       # computational floor only
 _MONTHS: int                  = 12
@@ -159,6 +176,19 @@ def _apply_pit_brackets(net_taxable_annual: float) -> float:
         tax  += band * rate
         prev  = upper
     return tax
+
+
+def _apply_decote(annual_ir: float) -> float:
+    """
+    Apply the décote (Art. 197 I-4-a CGI; BOFiP BOI-IR-LIQ-20-20-30) for a
+    single taxpayer: if barème IR < EUR 1,965, IR is reduced by
+    max(0, 889 − 45.25 % × IR), floored at zero.  Continuous at the threshold
+    (the reduction reaches zero at IR = 889 / 0.4525 ≈ 1,964.6).
+    """
+    if annual_ir <= 0.0 or annual_ir >= _DECOTE_THRESHOLD_SINGLE:
+        return annual_ir
+    decote = max(0.0, _DECOTE_BASE_SINGLE - _DECOTE_RATE * annual_ir)
+    return max(0.0, annual_ir - decote)
 
 
 def _social_contributions_annual(
@@ -248,7 +278,7 @@ def _net_monthly_from_annual(
         prof_deduction = min(max(raw_ded, _PROF_DEDUCTION_MIN), _PROF_DEDUCTION_CAP)
 
     net_taxable  = max(0.0, after_social_ded - prof_deduction - _PERSONAL_ALLOWANCE)
-    annual_pit   = _apply_pit_brackets(net_taxable)
+    annual_pit   = _apply_decote(_apply_pit_brackets(net_taxable))
     net_annual   = annual_gross - secu_total - annual_pit
     net_monthly_raw = round(net_annual / _MONTHS, 2)
     floor           = round(gross_monthly * _NET_INCOME_FLOOR_RATE, 2)
@@ -354,7 +384,7 @@ def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict
         prof_deduction = min(max(raw_ded, _PROF_DEDUCTION_MIN), _PROF_DEDUCTION_CAP)
 
     net_taxable  = max(0.0, after_social_ded - prof_deduction - _PERSONAL_ALLOWANCE)
-    annual_tax   = _apply_pit_brackets(net_taxable)
+    annual_tax   = _apply_decote(_apply_pit_brackets(net_taxable))
     monthly_tax  = round(annual_tax / _MONTHS, 2)
     net_monthly  = _net_monthly_from_annual(annual_gross, gross_monthly, it)
     eff_rate     = round((1.0 - net_monthly / gross_monthly) * 100, 2) if gross_monthly > 0 else 0.0

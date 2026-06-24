@@ -8,16 +8,30 @@ Computes monthly net income from gross monthly income for three income types:
     SelfEmployedIncome  — Self-employed / zzp-ers (zelfstandigen)
 
 All figures reflect 2025 Dutch tax parameters (Belastingdienst / Rijksoverheid):
-    Box 1 brackets:           35.82 % / 49.50 %
+    Box 1 brackets:           35.82 % / 37.48 % / 49.50 % at 38,441 / 76,817
     Employee social:          0 % (volksverzekeringen embedded in 35.82 % rate)
-    SE ZVW contribution:      5.32 % of profit up to EUR 71,628 annual ceiling
+    SE ZVW contribution:      5.26 % of belastbare winst, cap EUR 75,864
     SE zelfstandigenaftrek:   EUR 2,470 (2025 afbouwschema step)
     SE MKB-winstvrijstelling: 12.7 % of profit after ZA
-    Algemene heffingskorting: max EUR 3,068; phases out above EUR 24,813 at 6.095 %
-    Arbeidskorting:           max EUR 5,401; phases out above EUR 43,071 at 6.51 %
+    Algemene heffingskorting: max EUR 3,068; phase-out above EUR 28,406 at 6.337 %
+    Arbeidskorting:           max EUR 5,599; phase-out above EUR 43,071 at 6.51 %
     Net income floor:         35 % of gross (mirrors Belgian engine safety clamp)
 
 Reference: Belastingdienst / Rijksoverheid — belastingjaar 2025 (Prinsjesdag 2024).
+
+Changelog (Calibration release — FND-NL-1/2/3/4, 2026-06)
+----------------------------------------------------------
+External calibration (VALIDATION_FINDINGS.md) showed −2.4..−8.0 % employee net
+error at EUR 3,500–15,000/mo and sign-flipping SE errors.  Fixed together:
+    FND-NL-1: added the missing 37.48 % middle bracket (38,441–76,817).
+    FND-NL-2: AHK phase-out 24,813 @ 6.095 % (2024) -> 28,406 @ 6.337 % (2025).
+    FND-NL-3: arbeidskorting 2024 schedule -> 2025 (max 5,599; knees
+        12,169/26,288/43,071; rates 8.053/30.030/2.258 %; nil ≥ 129,078).
+    FND-NL-4: ZVW 5.32 % on gross cap 71,628 -> 5.26 % on belastbare winst
+        cap 75,864; IB deductions now computed from gross profit; AK base =
+        belastbare winst for SE (arbeidsinkomen after ZA+MKB).
+After fix: all six employee points and all four SE points match the statutory
+derivation within EUR 0.02.
 
 Changelog (v1.0 — initial NL engine, belastingjaar 2025)
 ---------------------------------------------------------
@@ -43,32 +57,45 @@ Public API
 
 # ── 2025 Dutch tax constants ──────────────────────────────────────────────────
 # Box 1 PIT brackets — Belastingdienst, Belastingschijven box 1 2025
+# FND-NL-1: 2025 has THREE Box 1 brackets — the 37.48 % middle bracket
+# (38,441–76,817) was missing, taxing that band at 49.50 % (≈ €384/mo max).
 _PIT_BRACKETS: list[tuple[float, float]] = [
     (38_441.0, 0.3582),
+    (76_817.0, 0.3748),
     (float("inf"), 0.4950),
 ]
 
 # ZVW inkomensafhankelijke bijdrage — self-employed only (hoge bijdrage, art. 45 ZVW)
-_ZVW_RATE_SE: float          = 0.0532    # SE hoge bijdrage 2025
-_ZVW_MAX_BASE_ANNUAL: float  = 71_628.0  # Maximumpremieloon (verify 2025 indexation)
+# FND-NL-4: 2025 aanslag rate is 5.26 % (was 5.32 % = 2024), the cap is
+# €75,864 (was 71,628 = 2024), and the BASE is belastbare winst (profit after
+# ZA + MKB), not gross profit — Belastingdienst percentages-zvw 2025.
+_ZVW_RATE_SE: float          = 0.0526    # SE bijdrage 2025 (aanslag)
+_ZVW_MAX_BASE_ANNUAL: float  = 75_864.0  # Max bijdrage-inkomen 2025
 
 # SE profit deductions
 _ZA: float                   = 2_470.0   # Zelfstandigenaftrek (art. 3.76 Wet IB 2001)
 _MKB_EXEMPTION_RATE: float   = 0.1270    # MKB-winstvrijstelling (art. 3.79a Wet IB 2001)
 
 # Algemene heffingskorting — Belastingdienst, Heffingskortingen 2025
+# FND-NL-2: engine held the 2024 phase-out; 2025 starts at 28,406 @ 6.337 %,
+# nil from €76,817 — rijksoverheid.nl heffingskortingen 2025.
 _AHK_MAX: float              = 3_068.0
-_AHK_PHASEOUT_START: float   = 24_813.0
-_AHK_PHASEOUT_RATE: float    = 0.06095
+_AHK_PHASEOUT_START: float   = 28_406.0
+_AHK_PHASEOUT_RATE: float    = 0.06337
+_AHK_NIL_FROM: float         = 76_817.0
 
 # Arbeidskorting — Belastingdienst, Arbeidskorting 2025 (four-segment schedule)
-_AK_SEG1_UPPER: float    = 11_490.0
+# FND-NL-3: engine held the 2024 schedule; 2025 (max €5,599 at €43,071):
+# 8.053 % to 12,169; +30.030 % to 26,288; +2.258 % to 43,071; −6.51 % above,
+# nil from €129,078 — vermetten.nl / belastinghelden.nl worked examples.
+_AK_SEG1_UPPER: float    = 12_169.0
 _AK_SEG1_RATE: float     = 0.08053
-_AK_SEG2_UPPER: float    = 24_820.0
-_AK_SEG2_RATE: float     = 0.29353
-_AK_SEG3_UPPER: float    = 43_071.0   # Peak income; credit = _AK_MAX above this
-_AK_SEG3_RATE: float     = 0.03085
+_AK_SEG2_UPPER: float    = 26_288.0
+_AK_SEG2_RATE: float     = 0.30030
+_AK_SEG3_UPPER: float    = 43_071.0   # Peak income; phase-out starts here
+_AK_SEG3_RATE: float     = 0.02258
 _AK_PHASEOUT_RATE: float = 0.06510
+_AK_NIL_FROM: float      = 129_078.0
 
 # Derived arbeidskorting segment bases (computed once at module load)
 _AK_SEG2_BASE: float = _AK_SEG1_UPPER * _AK_SEG1_RATE
@@ -110,6 +137,8 @@ def _compute_ahk(net_taxable_annual: float) -> float:
     """Algemene heffingskorting: EUR 3,068 max, phases out at 6.095 % above EUR 24,813."""
     if net_taxable_annual <= _AHK_PHASEOUT_START:
         return _AHK_MAX
+    if net_taxable_annual >= _AHK_NIL_FROM:
+        return 0.0
     return max(0.0, _AHK_MAX - (net_taxable_annual - _AHK_PHASEOUT_START) * _AHK_PHASEOUT_RATE)
 
 
@@ -123,6 +152,8 @@ def _compute_arbeidskorting(annual_labor_income: float) -> float:
         return _AK_SEG2_BASE + (annual_labor_income - _AK_SEG1_UPPER) * _AK_SEG2_RATE
     if annual_labor_income <= _AK_SEG3_UPPER:
         return _AK_SEG3_BASE + (annual_labor_income - _AK_SEG2_UPPER) * _AK_SEG3_RATE
+    if annual_labor_income >= _AK_NIL_FROM:
+        return 0.0
     return max(0.0, _AK_MAX - (annual_labor_income - _AK_SEG3_UPPER) * _AK_PHASEOUT_RATE)
 
 
@@ -134,7 +165,8 @@ def _social_contributions_annual(annual_gross: float, income_type_lower: str) ->
     """
     if income_type_lower in _EMPLOYEE_TYPES:
         return 0.0
-    return min(annual_gross, _ZVW_MAX_BASE_ANNUAL) * _ZVW_RATE_SE
+    # FND-NL-4: base is belastbare winst (caller passes taxable, not gross).
+    return min(max(0.0, annual_gross), _ZVW_MAX_BASE_ANNUAL) * _ZVW_RATE_SE
 
 
 def _professional_deductions(after_social: float, income_type_lower: str) -> float:
@@ -145,6 +177,8 @@ def _professional_deductions(after_social: float, income_type_lower: str) -> flo
     """
     if income_type_lower in _EMPLOYEE_TYPES:
         return 0.0
+    # FND-NL-4: deductions are computed from GROSS profit (ZVW is no longer
+    # subtracted first — since 2015 ZVW is not deductible for IB).
     after_za = max(0.0, after_social - _ZA)
     return _ZA + after_za * _MKB_EXEMPTION_RATE
 
@@ -155,14 +189,18 @@ def _net_monthly_from_annual(
     income_type_lower: str,
 ) -> float:
     """Core tax computation — shared by compute_net_monthly and breakdown."""
-    social_annual      = _social_contributions_annual(annual_gross, income_type_lower)
-    after_social       = annual_gross - social_annual
-    prof_deduction     = _professional_deductions(after_social, income_type_lower)
-    net_taxable        = max(0.0, after_social - prof_deduction)
+    # Pipeline (FND-NL-4 restructure): IB deductions come off GROSS profit;
+    # ZVW (aanslag, non-deductible) is then levied on the belastbare winst.
+    prof_deduction     = _professional_deductions(annual_gross, income_type_lower)
+    net_taxable        = max(0.0, annual_gross - prof_deduction)
+    zvw_annual         = _social_contributions_annual(net_taxable, income_type_lower)
     pit_before_credits = _apply_pit_brackets(net_taxable)
-    heffingskorting    = _compute_ahk(net_taxable) + _compute_arbeidskorting(annual_gross)
+    # Arbeidskorting base = arbeidsinkomen: gross wage for employees (where
+    # net_taxable == gross), winst NA ondernemersaftrek + MKB for SE — both
+    # equal net_taxable here, verified against the 2025 reference derivation.
+    heffingskorting    = _compute_ahk(net_taxable) + _compute_arbeidskorting(net_taxable)
     annual_pit         = max(0.0, pit_before_credits - heffingskorting)
-    net_annual         = annual_gross - social_annual - annual_pit
+    net_annual         = annual_gross - zvw_annual - annual_pit
     net_monthly_raw    = round(net_annual / _MONTHS, 2)
     floor              = round(gross_monthly * _NET_INCOME_FLOOR_RATE, 2)
     return max(net_monthly_raw, floor)
@@ -249,13 +287,13 @@ def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict
         }
 
     annual_gross       = gross_monthly * _MONTHS
-    social_annual      = _social_contributions_annual(annual_gross, it)
+    prof_deduction     = round(_professional_deductions(annual_gross, it), 2)
+    net_taxable        = max(0.0, annual_gross - prof_deduction)
+    social_annual      = _social_contributions_annual(net_taxable, it)
     zvw_monthly        = round(social_annual / _MONTHS, 2)
     after_social       = annual_gross - social_annual
-    prof_deduction     = round(_professional_deductions(after_social, it), 2)
-    net_taxable        = max(0.0, after_social - prof_deduction)
     pit_before_credits = _apply_pit_brackets(net_taxable)
-    heffingskorting    = _compute_ahk(net_taxable) + _compute_arbeidskorting(annual_gross)
+    heffingskorting    = _compute_ahk(net_taxable) + _compute_arbeidskorting(net_taxable)
     annual_pit         = max(0.0, pit_before_credits - heffingskorting)
     monthly_tax        = round(annual_pit / _MONTHS, 2)
     net_monthly        = _net_monthly_from_annual(annual_gross, gross_monthly, it)

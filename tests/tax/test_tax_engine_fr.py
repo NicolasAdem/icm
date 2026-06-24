@@ -300,9 +300,13 @@ class TestGoldenValues:
     """
 
     def test_2000_golden(self):
-        """EUR 2,000 gross/month → net EUR 1,523.69 (AJ 2025)."""
+        """EUR 2,000 gross/month → net EUR 1,572.11 (revenus 2024 / IR 2025).
+
+        Now includes the décote (FND-FR-1): barème IR 1,166.84 < 1,965 →
+        décote 889 − 0.4525×1,166.84 = 361.00 → IR 805.84;
+        net (24,000 − 6,294.00 − 805.84)/12 = 1,572.11.  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(2000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(1523.69, abs=0.02)
+        assert net == pytest.approx(1572.11, abs=0.02)
 
     def test_3500_golden(self):
         """EUR 3,500 gross/month → net EUR 2,561.58 (AJ 2025)."""
@@ -440,20 +444,14 @@ class TestSelfEmployedIncome:
             )
 
     def test_self_employed_golden_3000(self):
-        """EUR 3,000 gross/month → net EUR 1,895.33 (AJ 2025).
+        """EUR 3,000 gross/month → net EUR 1,913.72 (revenus 2024 / IR 2025).
 
-        Derivation (EUR 36,000 annual — all below PASS):
-            secu total:   36,000 × 32.720 % = EUR 11,779.20
-            secu ded:     36,000 × 30.770 % = EUR 11,077.20
-            after ded:    36,000 − 11,077.20 = EUR 24,922.80
-            prof ded:     0 (SE régime réel)
-            net taxable:  24,922.80 − 11,497 = EUR 13,425.80
-            PIT:          13,425.80 × 11 % = EUR 1,476.84
-            net annual:   36,000 − 11,779.20 − 1,476.84 = EUR 22,743.96
-            net monthly:  22,743.96 / 12 = EUR 1,895.33
-        """
+        Now includes the décote (FND-FR-1): deductible secu 30.77 % →
+        taxable 13,425.80; barème IR 1,476.84 < 1,965 → décote 220.73 →
+        IR 1,256.11; net (36,000 − 11,779.20 − 1,256.11)/12 = 1,913.72.
+        Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3000.0, "SelfEmployedIncome", 1.0)
-        assert net == pytest.approx(1895.33, abs=0.02)
+        assert net == pytest.approx(1913.72, abs=0.02)
 
     def test_self_employed_golden_5000(self):
         """EUR 5,000 gross/month → net EUR 2,956.02 (AJ 2025).

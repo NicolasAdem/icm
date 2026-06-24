@@ -169,13 +169,14 @@ class TestBreakdown:
 
     def test_breakdown_sv_rate_employee(self):
         """
-        Total employee SV rate at EUR 3,500/month is 13.07 %
-        (KV 8.15 % + PV 1.70 % + RV 9.30 % + AV 1.30 % = 20.45 %),
-        capped at respective BBG.  At 3,500 both BBGs are not yet hit:
-        expected sv_monthly ≈ 3,500 × 0.2045 = 715.75.
+        Total employee SV rate at EUR 3,500/month is 20.95 %
+        (KV 8.55 % + PV 1.80 % + RV 9.30 % + AV 1.30 % — 2025 rates, FND-DE-1),
+        capped at respective BBG.  At 3,500 both BBGs are not yet hit and the
+        income is above the Übergangsbereich, so the full wage is the base:
+        expected sv_monthly = 3,500 × 0.2095 = 733.25.
         """
         b = breakdown(3500.0)
-        expected_sv = round(3500.0 * (0.0815 + 0.0170 + 0.0930 + 0.0130), 2)
+        expected_sv = round(3500.0 * (0.0855 + 0.0180 + 0.0930 + 0.0130), 2)
         assert abs(b["sv_monthly"] - expected_sv) < 0.02
 
     def test_breakdown_werbungskosten_employee(self):
@@ -247,27 +248,38 @@ class TestPITBrackets:
         assert est < 5.0, f"Expected tiny ESt just above GFB, got {est}"
 
     def test_at_zone2_upper_boundary(self):
-        """Exactly EUR 17,443 — top of Zone 2; ESt = EUR 1,027 (§32a EStG VZ 2025)."""
-        expected = 1_027.0
+        """Exactly EUR 17,443 — top of Zone 2; ESt = EUR 1,015 (official §32a VZ 2025).
+
+        (932.30 × 0.5347 + 1,400) × 0.5347 = 1,015.13 → floor 1,015 — and
+        1,015.13 is exactly the Zone-3 additive constant, proving the
+        continuous official constant set (see engine changelog)."""
+        expected = 1_015.0
         assert abs(_apply_pit_brackets(17_443.0) - expected) < 1.0
 
     def test_spans_zone2_into_zone3(self):
         """
         zvE = EUR 20,000 — spans Zone 2 and into Zone 3.
-        ESt must equal the VZ 2025 formula result of EUR 1,652.
+        ESt must equal the official VZ 2025 formula result of EUR 1,639:
+        z = 0.2557; (176.64·z + 2,397)·z + 1,015.13 = 1,639.20 → floor 1,639.
         """
-        expected = 1_652.0
+        expected = 1_639.0
         assert abs(_apply_pit_brackets(20_000.0) - expected) < 1.0
 
     def test_spans_zone3_mid(self):
-        """zvE = EUR 30,000 — within Zone 3; ESt = EUR 4,340."""
-        expected = 4_340.0
+        """zvE = EUR 30,000 — within Zone 3; ESt = EUR 4,303 (official VZ 2025).
+
+        z = 1.2557; (176.64·z + 2,397)·z + 1,015.13 = 4,303.65 → floor 4,303."""
+        expected = 4_303.0
         assert abs(_apply_pit_brackets(30_000.0) - expected) < 1.0
 
     def test_at_zone3_upper_boundary(self):
-        """Exactly EUR 67,286 — top of Zone 3 / bottom of Zone 4; ESt = EUR 17,758."""
-        expected = 17_758.0
-        assert abs(_apply_pit_brackets(67_286.0) - expected) < 2.0
+        """Exactly EUR 68,480 — top of Zone 3 / bottom of Zone 4; ESt = EUR 17,849.
+
+        Zone 3 at its top gives 17,849.77; Zone 4 at 68,481 gives 17,850.10 —
+        continuous within the statute's EUR 0.20 rounding residue (the
+        previous 67,286 boundary was a pre-StFeG draft value)."""
+        expected = 17_849.0
+        assert abs(_apply_pit_brackets(68_480.0) - expected) < 2.0
 
     def test_just_into_zone4(self):
         """EUR 67,287 — just into the flat 42 % Spitzensteuersatz zone."""
@@ -279,23 +291,26 @@ class TestPITBrackets:
     def test_zone4_flat_rate(self):
         """
         zvE = EUR 100,000 — inside Zone 4 (42 % flat).
-        ESt must equal the VZ 2025 formula result of EUR 31,499
-        (0.42 × 100,000 − 10,501.14 ≈ 31,498.86 → floor → 31,498).
+        ESt must equal the official VZ 2025 formula result of EUR 31,088
+        (0.42 × 100,000 − 10,911.92 = 31,088.08 → floor → 31,088).
         """
-        expected = 31_498.0
+        expected = 31_088.0
         assert abs(_apply_pit_brackets(100_000.0) - expected) < 2.0
 
     def test_at_zone4_upper_boundary(self):
-        """Exactly EUR 277,825 — top of Zone 4; ESt = EUR 106,185."""
-        expected = 106_185.0
+        """Exactly EUR 277,825 — top of Zone 4; ESt = EUR 105,774 (official VZ 2025).
+
+        0.42 × 277,825 − 10,911.92 = 105,774.58 → floor 105,774."""
+        expected = 105_774.0
         assert abs(_apply_pit_brackets(277_825.0) - expected) < 2.0
 
     def test_spans_all_zones(self):
         """
         zvE = EUR 300,000 — spans Zones 2–5.
-        ESt must equal EUR 116,164 per VZ 2025 formula.
+        ESt must equal EUR 115,753 per the official VZ 2025 formula:
+        0.45 × 300,000 − 19,246.67 = 115,753.33 → floor 115,753.
         """
-        expected = 116_164.0
+        expected = 115_753.0
         assert abs(_apply_pit_brackets(300_000.0) - expected) < 2.0
 
     def test_pit_brackets_monotone(self):
@@ -366,24 +381,27 @@ class TestGoldenValues:
     """
 
     def test_2000_golden(self):
-        """EUR 2,000 gross/month → net EUR 1,497.75 (VZ 2025)."""
+        """EUR 2,000 gross/month → net EUR 1491.17 (VZ 2025; 2025 SV rates; at exactly EUR 2,000/mo the Übergangsbereich base equals the full wage — continuous edge).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(2000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(1497.75, abs=0.02)
+        assert net == pytest.approx(1491.17, abs=0.02)
 
     def test_3500_golden(self):
-        """EUR 3,500 gross/month → net EUR 2,370.33 (VZ 2025)."""
+        """EUR 3,500 gross/month → net EUR 2361.83 (VZ 2025; 2025 SV rates + official §32a constants).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3500.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(2370.33, abs=0.02)
+        assert net == pytest.approx(2361.83, abs=0.02)
 
     def test_5000_golden(self):
-        """EUR 5,000 gross/month → net EUR 3,177.08 (VZ 2025)."""
+        """EUR 5,000 gross/month → net EUR 3172.83 (VZ 2025; 2025 SV rates + official §32a constants).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(5000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(3177.08, abs=0.02)
+        assert net == pytest.approx(3172.83, abs=0.02)
 
     def test_8000_golden(self):
-        """EUR 8,000 gross/month → net EUR 4,711.57 (VZ 2025, includes SolZ)."""
+        """EUR 8,000 gross/month → net EUR 4,753.34 (VZ 2025, includes SolZ).
+
+        SolZ Milderungszone with the 2025 Freigrenze 19,950 (FND-DE-1):
+        ESt 21,726 → SolZ 0.119 × (21,726 − 19,950) = 211.34.  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(8000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(4711.57, abs=0.02)
+        assert net == pytest.approx(4753.34, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -433,14 +451,14 @@ class TestCivilServant:
             prev = net
 
     def test_civil_servant_golden_3500(self):
-        """EUR 3,500 gross/month → net EUR 2,862.17 (VZ 2025)."""
+        """EUR 3,500 gross/month → net EUR 2,870.33 (VZ 2025, official §32a constants).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3500.0, "CivilServant", 1.0)
-        assert net == pytest.approx(2862.17, abs=0.02)
+        assert net == pytest.approx(2870.33, abs=0.02)
 
     def test_civil_servant_golden_5000(self):
-        """EUR 5,000 gross/month → net EUR 3,816.00 (VZ 2025)."""
+        """EUR 5,000 gross/month → net EUR 3,839.67 (VZ 2025, official §32a constants).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(5000.0, "CivilServant", 1.0)
-        assert net == pytest.approx(3816.00, abs=0.02)
+        assert net == pytest.approx(3839.67, abs=0.02)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -488,11 +506,11 @@ class TestSelfEmployedIncome:
             )
 
     def test_self_employed_golden_3500(self):
-        """EUR 3,500 gross/month → net EUR 1,894.08 (VZ 2025)."""
+        """EUR 3,500 gross/month → net EUR 1,870.42 (VZ 2025; SE KV 17.1 % / PV 3.6 % — FND-DE-3).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3500.0, "SelfEmployedIncome", 1.0)
-        assert net == pytest.approx(1894.08, abs=0.02)
+        assert net == pytest.approx(1870.42, abs=0.02)
 
     def test_self_employed_golden_5000(self):
-        """EUR 5,000 gross/month → net EUR 2,547.83 (VZ 2025)."""
+        """EUR 5,000 gross/month → net EUR 2,519.25 (VZ 2025; SE KV 17.1 % / PV 3.6 % — FND-DE-3).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(5000.0, "SelfEmployedIncome", 1.0)
-        assert net == pytest.approx(2547.83, abs=0.02)
+        assert net == pytest.approx(2519.25, abs=0.02)

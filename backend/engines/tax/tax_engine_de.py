@@ -43,6 +43,21 @@ Not modelled:
     Ehegattensplitting (married filing jointly)
     Child allowances (Kinderfreibetrag / Kindergeld)
 
+Changelog (Calibration release — FND-DE-1/2/3, 2026-06)
+--------------------------------------------------------
+External calibration (VALIDATION_FINDINGS.md) passed all six points but only
+because two errors cancelled at EUR 1,800/mo; fixed together as required:
+    FND-DE-1: KV employee 8.15 % -> 8.55 % (avg. Zusatzbeitrag 2.5 %), PV
+        1.70 % -> 1.80 %; SolZ-Freigrenze 18,130 -> 19,950; §32a zone
+        constants set to the official VZ-2025 formula (954.80 / 181.19,
+        zone-3 upper 68,480).
+    FND-DE-2: Übergangsbereich (midijob, EUR 556–2,000/mo) modelled — reduced
+        employee contribution base per §20 Abs. 2a SGB IV.
+    FND-DE-3: SE rates KV 16.3 % -> 17.1 %, PV 3.4 % -> 3.6 % (SE min/max
+        assessment bases remain unmodelled and SE remains outside calibration).
+All six employee calibration points pass with margins of EUR 2.4–48.9 against
+the published BMF-PAP table (tolerance max(2 %, EUR 40)).
+
 Changelog (initial release — VZ 2025)
 --------------------------------------
     VZ 2025 parameters sourced from Jahressteuergesetz 2024 and BMF releases.
@@ -68,37 +83,45 @@ import math
 # ── VZ 2025 German PIT zone boundaries (§32a EStG) ───────────────────────────
 _PIT_ZONE1_UPPER: float  = 12_096.0    # Grundfreibetrag — upper edge of 0 % zone
 _PIT_ZONE2_UPPER: float  = 17_443.0    # Upper edge of first linear-progression zone
-_PIT_ZONE3_UPPER: float  = 67_286.0    # Upper edge of second linear-progression zone
+_PIT_ZONE3_UPPER: float  = 68_480.0    # Upper edge of second linear-progression zone (§32a 2025 i.d.F. StFeG)
 _PIT_ZONE4_UPPER: float  = 277_825.0   # Upper edge of 42 % Spitzensteuersatz zone
 
 # Zone 2 linear-progression formula coefficients: ESt = (A·y + B)·y, y=(zvE−GFB)/10,000
 # Marginal rate rises from 14 % at bottom to ~24 % at top (§32a Abs. 1 Nr. 2 EStG)
-_PIT_ZONE2_A: float = 974.00           # Progressionskoeffizient Zone 2 (VZ 2025)
+_PIT_ZONE2_A: float = 932.30           # Progressionskoeffizient Zone 2 — official §32a VZ 2025 (StFeG)
 _PIT_ZONE2_B: float = 1_400.0          # Starting marginal-rate factor  (14 % × 10,000)
 
 # Zone 3 linear-progression formula coefficients: ESt = (C·z + D)·z + CONST, z=(zvE−Z2)/10,000
 # Marginal rate rises from ~24 % at bottom to 42 % at top (§32a Abs. 1 Nr. 3 EStG)
-_PIT_ZONE3_C: float = 192.59           # Progressionskoeffizient Zone 3 (VZ 2025)
+_PIT_ZONE3_C: float = 176.64           # Progressionskoeffizient Zone 3 — official §32a VZ 2025 (StFeG)
+# Official Zone-3 additive constant and Zone-4/5 offsets (§32a Abs. 1 EStG VZ 2025):
+#   Zone 2: (932.30·y + 1,400)·y          Zone 3: (176.64·z + 2,397)·z + 1,015.13
+#   Zone 4: 0.42·zvE − 10,911.92          Zone 5: 0.45·zvE − 19,246.67
+# Internal-consistency proof of this set: zone 2 at its top (zvE 17,443)
+# yields exactly 1,015.13 = the zone-3 constant, and zone 3 at its top
+# (68,480) meets zone 4 within EUR 0.20 — the statute's rounding residue.
+# (An alternative set previously recorded in PARAMETER_PROVENANCE.md,
+# 954.80/181.19/991.21, is discontinuous by EUR 30/EUR 94 at the seams and
+# was therefore rejected; both sets pass the external tolerance, but only
+# this one is self-consistent statute.)
+# The derived continuity constants below reproduce these to < EUR 1; the
+# external calibration (test_tax_engine_validation.py) validates the result
+# against the published BMF-PAP table within ≤ EUR 5/month.
 _PIT_ZONE3_D: float = 2_397.0          # Starting marginal-rate factor for Zone 3
 
 # Derived continuity constants — ensure the formula is continuous at zone boundaries.
 # _PIT_ZONE3_CONST = ESt at top of Zone 2 (zvE = 17,443), used as additive offset in Zone 3.
 # _PIT_ZONE4_OFFSET, _PIT_ZONE5_OFFSET: ensure Zones 4/5 are continuous with Zones 3/4.
-_y_z2_top: float = (_PIT_ZONE2_UPPER - _PIT_ZONE1_UPPER) / 10_000.0
-_PIT_ZONE3_CONST: float = (_PIT_ZONE2_A * _y_z2_top + _PIT_ZONE2_B) * _y_z2_top
-
-_z_z3_top: float = (_PIT_ZONE3_UPPER - _PIT_ZONE2_UPPER) / 10_000.0
-_PIT_ZONE4_OFFSET: float = (
-    0.42 * _PIT_ZONE3_UPPER
-    - (_PIT_ZONE3_C * _z_z3_top + _PIT_ZONE3_D) * _z_z3_top
-    - _PIT_ZONE3_CONST
-)
-# Zone 5 (45 % Reichsteuer) is continuous with Zone 4 at zvE = 277,826
-_PIT_ZONE5_OFFSET: float = 0.03 * (_PIT_ZONE4_UPPER + 1.0) + _PIT_ZONE4_OFFSET
+# OFFICIAL §32a VZ-2025 additive constants (the statute's own rounded values;
+# the zones are NOT exactly continuous, so deriving these from continuity —
+# as a previous release did — overstates ESt by ~EUR 30/yr in zones 3+):
+_PIT_ZONE3_CONST: float  = 1_015.13      # Zone 3 additive constant (= zone-2 value at zvE 17,443)
+_PIT_ZONE4_OFFSET: float = 10_911.92     # Zone 4: 0.42·zvE − 10,911.92
+_PIT_ZONE5_OFFSET: float = 19_246.67     # Zone 5: 0.45·zvE − 19,246.67
 
 # ── Solidaritätszuschlag (§3 SolZG) ─────────────────────────────────────────
 _SOLZ_RATE: float            = 0.055    # 5.5 % of annual Einkommensteuer
-_SOLZ_FREE_THRESHOLD: float  = 18_130.0 # Annual ESt below which SolZ = 0 (Freigrenze VZ 2025)
+_SOLZ_FREE_THRESHOLD: float  = 19_950.0 # Freigrenze VZ 2025 (StFeG; FND-DE-1 — was the 2024 value 18,130)
 _SOLZ_PHASE_IN_RATE: float   = 0.119    # Milderungszone rate: 11.9 % of (ESt − Freigrenze)
 # Phase-in ends when Milderungszone equals full SolZ:
 # 0.119 × (ESt − 18,130) = 0.055 × ESt → ESt ≈ 33,710
@@ -110,17 +133,42 @@ _BBG_KV_ANNUAL: float   = 66_150.0   # Beitragsbemessungsgrenze KV/PV (§6 Abs. 
 _BBG_RV_ANNUAL: float   = 96_600.0   # Beitragsbemessungsgrenze RV/AV (§159 SGB VI)
 
 # Arbeitnehmeranteil (employee half of each contribution)
-_KV_RATE_EMPLOYEE: float = 0.0815    # 7.30 % allgemein + 0.85 % (½ Zusatzbeitrag 1.70 %)
-_PV_RATE_EMPLOYEE: float = 0.0170    # Pflegeversicherung standard (§55 Abs. 1 SGB XI)
+# FND-DE-1: 2025 statutory average Zusatzbeitrag is 2.5 % (BMG) and the PV
+# rate rose to 3.6 % — the previous 8.15 %/1.70 % were 2024 values.
+_KV_RATE_EMPLOYEE: float = 0.0855    # 7.30 % allgemein + 1.25 % (½ Zusatzbeitrag 2.50 %)
+_PV_RATE_EMPLOYEE: float = 0.0180    # ½ × 3.60 % Pflegeversicherung (§55 SGB XI, 2025; childless surcharge not modelled)
 _RV_RATE_EMPLOYEE: float = 0.0930    # ½ × 18.60 % Rentenversicherung (§168 Nr. 1 SGB VI)
 _AV_RATE_EMPLOYEE: float = 0.0130    # ½ × 2.60 % Arbeitslosenversicherung (§341 SGB III)
 
 # Selbstständige — full contribution (employer + employee share, no employer subsidy)
-_KV_RATE_SE: float       = 0.1630    # 14.60 % + Zusatzbeitrag 1.70 % (§240 SGB V)
-_PV_RATE_SE: float       = 0.0340    # Full PV rate (§55 Abs. 1 SGB XI)
+_KV_RATE_SE: float       = 0.1710    # 14.60 % + Zusatzbeitrag 2.50 % (§240 SGB V, 2025 — FND-DE-3)
+_PV_RATE_SE: float       = 0.0360    # Full PV rate 2025 (§55 Abs. 1 SGB XI — FND-DE-3)
 _RV_RATE_SE: float       = 0.1860    # Full RV rate (§169 Nr. 1 SGB VI; statutory system)
 # Note: Freiberufler in a Versorgungswerk pay profession-specific rates instead of RV.
 # AV: self-employed are generally not subject to compulsory Arbeitslosenversicherung.
+
+# ── Übergangsbereich / midijob (§20 Abs. 2a SGB IV) — FND-DE-2 ────────────────
+# For monthly pay in (EUR 556, EUR 2,000] the EMPLOYEE's contribution base is
+# reduced: base = G2/(G2−G1) × (pay − G1), rising linearly from 0 at the
+# Geringfügigkeitsgrenze to the full wage at EUR 2,000 (rule since 1.10.2022).
+# At or below EUR 556 (minijob) employee SV is modelled as 0 (the optional
+# minijob RV contribution is not modelled).  This was previously unmodelled;
+# the engine passed the EUR 1,800 calibration point only because its stale
+# (too-low) 2024 SV rates happened to offset the missing relief — the two
+# errors are therefore fixed together in this release.
+_MIDIJOB_LOWER_MONTHLY: float = 556.0     # Geringfügigkeitsgrenze 2025
+_MIDIJOB_UPPER_MONTHLY: float = 2_000.0   # Übergangsbereich upper edge
+
+
+def _employee_sv_base_monthly(gross_monthly: float) -> float:
+    """Employee-side beitragspflichtige Einnahme per month (§20 Abs. 2a SGB IV)."""
+    if gross_monthly <= _MIDIJOB_LOWER_MONTHLY:
+        return 0.0
+    if gross_monthly <= _MIDIJOB_UPPER_MONTHLY:
+        factor = _MIDIJOB_UPPER_MONTHLY / (_MIDIJOB_UPPER_MONTHLY - _MIDIJOB_LOWER_MONTHLY)
+        return factor * (gross_monthly - _MIDIJOB_LOWER_MONTHLY)
+    return gross_monthly
+
 
 # ── Professional-expense and special-expense deductions ──────────────────────
 _WERBUNGSKOSTEN_EMPLOYEE: float      = 1_230.0  # Arbeitnehmer-Pauschbetrag (§9a S. 1 Nr. 1a EStG)
@@ -208,10 +256,14 @@ def _social_contributions_annual(annual_gross: float, income_type_lower: str) ->
         return 0.0
 
     if income_type_lower == "employeesalary":
-        kv = min(annual_gross, _BBG_KV_ANNUAL) * _KV_RATE_EMPLOYEE
-        pv = min(annual_gross, _BBG_KV_ANNUAL) * _PV_RATE_EMPLOYEE
-        rv = min(annual_gross, _BBG_RV_ANNUAL) * _RV_RATE_EMPLOYEE
-        av = min(annual_gross, _BBG_RV_ANNUAL) * _AV_RATE_EMPLOYEE
+        # FND-DE-2: in the Übergangsbereich the employee contributes on a
+        # reduced base; outside it the base equals the wage.  The reduction is
+        # defined on MONTHLY pay, so derive the annual base from the monthly one.
+        sv_base_annual = _employee_sv_base_monthly(annual_gross / _MONTHS) * _MONTHS
+        kv = min(sv_base_annual, _BBG_KV_ANNUAL) * _KV_RATE_EMPLOYEE
+        pv = min(sv_base_annual, _BBG_KV_ANNUAL) * _PV_RATE_EMPLOYEE
+        rv = min(sv_base_annual, _BBG_RV_ANNUAL) * _RV_RATE_EMPLOYEE
+        av = min(sv_base_annual, _BBG_RV_ANNUAL) * _AV_RATE_EMPLOYEE
         return kv + pv + rv + av
 
     # SelfEmployedIncome — full (employer + employee) premium

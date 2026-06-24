@@ -1061,7 +1061,31 @@ class SimulatorFinancesOfPerson:
             return
         reduction_done = 0.0
         for product in self.product_list:
-            if reduction > reduction_done + 0.000001 and product.is_liability_perpetual() and product.has_balance_negative():
+            # C1 fix (conservation): select perpetuals by TYPE, not by name.
+            #
+            # The carryable cost that this method repays is generated in
+            # SimulatorProduct.move_to_next_month_liability by the branch
+            #     if_liability_type == "PERPETUAL"
+            # which also fires for the Primary Current Account in overdraft
+            # (it is initialised with if_liability_type="PERPETUAL").  The old
+            # predicate here was product.is_liability_perpetual(), which is
+            # NAME-based ("CREDIT CARD" in name) — the current account never
+            # matched, so any payment debited in steps 5a/5b for the overdraft
+            # portion was credited to no balance: the money was destroyed.
+            # Proven arithmetically and by property test
+            # (tests/test_conservation_invariants.py): a client with CA at
+            # -500.00 lost exactly 500.00 in month 0; deficit clients had
+            # their entire savings drained monthly into the void.
+            #
+            # Using the identical type-based predicate makes cost creation and
+            # cost repayment symmetric by construction, which restores the
+            # per-month ledger identity
+            #     delta(B) = income + GI + growth - cost_to_live - interest.
+            # SimulatorProduct.is_liability_perpetual() itself is left
+            # unchanged (name-based) because other callers rely on the
+            # name-based classification semantics.
+            is_type_perpetual = (product.if_liability_type or "").upper() == "PERPETUAL"
+            if reduction > reduction_done + 0.000001 and is_type_perpetual and product.has_balance_negative():
                 if -product.balance > (reduction - reduction_done) - 0.000001:
                     reduction_for_one_product = reduction - reduction_done
                 else:

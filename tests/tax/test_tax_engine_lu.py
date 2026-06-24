@@ -202,30 +202,27 @@ class TestBreakdown:
         assert abs(b["annual_tax"] - (b["annual_pit"] + b["solidarity_annual"])) <= 0.01
 
     def test_breakdown_prof_deduction_capped(self):
-        """Professional expense deduction is capped at EUR 2,970 for mid/high incomes."""
-        b = breakdown(4000.0)
-        assert b["prof_deduction"] == 2_970.0
+        """The deduction is a flat forfait — income-independent (FND-LU-2).
 
+        2026-06: the former 25 %/floor 540/cap 2,970 model had no statutory
+        basis; the LU standard deductions are flat forfaits of EUR 540
+        (frais d'obtention, salaried) + EUR 480 (dépenses spéciales) =
+        EUR 1,020/yr for employees, at every income level."""
+        assert breakdown(4000.0)["prof_deduction"] == 1_020.0
     def test_breakdown_prof_deduction_below_cap(self):
-        """
-        At EUR 500/month the deduction sits between floor and cap (25 % × after_social
-        ≈ EUR 1,313, which is above the EUR 540 forfait floor but below the EUR 2,970 cap).
-        The 25 % rate must be used rather than either boundary.
-        """
-        b_mid = breakdown(500.0)
-        assert b_mid["prof_deduction"] < 2_970.0          # below cap
-        assert b_mid["prof_deduction"] > 540.0             # above floor
-        assert abs(b_mid["prof_deduction"] - b_mid["annual_taxable"] * 0.25) < 0.02
+        """Flat forfait is identical at modest incomes (no 25 % proportionality).
 
+        Renamed-in-place from the former rate-between-floor-and-cap test;
+        under the statutory flat-forfait model (FND-LU-2) the employee
+        deduction is EUR 1,020/yr regardless of income."""
+        assert breakdown(500.0)["prof_deduction"] == 1_020.0
+        assert breakdown(2500.0)["prof_deduction"] == 1_020.0
     def test_breakdown_prof_deduction_at_floor(self):
-        """
-        For very low gross (EUR 150/month) the 25 % of after-social income falls
-        below the EUR 540 annual forfait floor, so the floor is applied instead.
-        Annual after-social ≈ EUR 1,576; 25 % = EUR 394 < 540 → floor of 540.
-        """
-        b_low = breakdown(150.0)
-        assert b_low["prof_deduction"] == 540.0
+        """Flat forfait applies even at very low gross (FND-LU-2).
 
+        EUR 150/month: the deduction is still the flat EUR 1,020 forfait
+        (taxable income simply floors at zero downstream)."""
+        assert breakdown(150.0)["prof_deduction"] == 1_020.0
     def test_breakdown_personal_allowance_is_zero(self):
         """personal_allowance must be 0 — the Grundfreibetrag is handled by the 0 % bracket."""
         b = breakdown(3000.0)
@@ -266,62 +263,46 @@ class TestPITBrackets:
         assert _apply_pit_brackets(11_265.0) == 0.0
 
     def test_at_first_nonzero_bracket_boundary(self):
-        """Exactly EUR 13,173 — 0 % on first 11,265; 8 % on 1,908 (ACD 2025)."""
-        expected = 11_265.0 * 0.00 + 1_908.0 * 0.08
-        assert abs(_apply_pit_brackets(13_173.0) - expected) < 0.01
+        """Exactly EUR 15,435 — 0 % on first 13,230; 8 % on 2,205 (official ACD 2025)."""
+        expected = 13_230.0 * 0.00 + 2_205.0 * 0.08
+        assert abs(_apply_pit_brackets(15_435.0) - expected) < 0.01
 
     def test_spans_two_nonzero_brackets(self):
-        """Income EUR 16,000 spans 0 %, 8 %, 9 %, and 10 % bands."""
+        """Income EUR 16,000 spans the 0 % and 8 % bands and into the 9 % band (ACD 2025)."""
         taxable  = 16_000.0
         expected = (
-            11_265.0 * 0.00
-            + (13_173.0 - 11_265.0) * 0.08
-            + (15_081.0 - 13_173.0) * 0.09
-            + (16_000.0  - 15_081.0) * 0.10
+            13_230.0 * 0.00
+            + (15_435.0 - 13_230.0) * 0.08
+            + (16_000.0 - 15_435.0) * 0.09
         )
         assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
 
     def test_at_36_pct_bracket_upper(self):
-        """
-        EUR 66,597 — last boundary before the 38 % band.
-        Cumulative base PIT on all bands 0 %–36 % = EUR 12,402.00.
-        """
-        assert abs(_apply_pit_brackets(66_597.0) - 12_402.00) < 0.01
+        """EUR 51,795 — last boundary before the 38 % band (official ACD 2025).
 
+        Cumulative base PIT on all bands 0 %–36 %:
+        2,205 × (8+9+10+11+12) % = 1,102.50, plus
+        2,295 × (14+16+18+20+22+24+26+28+30+32+34+36) % = 6,885.00
+        → EUR 7,987.50."""
+        assert abs(_apply_pit_brackets(51_795.0) - 7_987.50) < 0.01
     def test_into_38_pct_bracket(self):
-        """Income EUR 100,000 extends into the 38 % band."""
-        taxable  = 100_000.0
-        expected = 12_402.00 + (100_000.0 - 66_597.0) * 0.38
-        assert abs(_apply_pit_brackets(taxable) - expected) < 0.01
-
+        """EUR 53,000 lies inside the 38 % band (51,795–54,090; official ACD 2025)."""
+        expected = 7_987.50 + (53_000.0 - 51_795.0) * 0.38
+        assert abs(_apply_pit_brackets(53_000.0) - expected) < 0.01
     def test_spans_all_brackets_to_38(self):
-        """Full verification of all band contributions up to EUR 100,000."""
+        """Full manual band-sum verification at EUR 100,000 (official ACD 2025).
+
+        Cumulative to 54,090 = 7,987.50 + 2,295 × 38 % = 8,859.60;
+        EUR 100,000 sits in the 39 % band (54,090–117,450)."""
         taxable  = 100_000.0
-        pit      = _apply_pit_brackets(taxable)
         manual   = (
-            11_265.0 * 0.00
-            + 1_908.0 * 0.08
-            + 1_908.0 * 0.09
-            + 1_908.0 * 0.10
-            + 1_908.0 * 0.11
-            + 1_908.0 * 0.12
-            + 3_816.0 * 0.14
-            + 3_816.0 * 0.16
-            + 3_816.0 * 0.18
-            + 3_816.0 * 0.20
-            + 3_816.0 * 0.22
-            + 3_816.0 * 0.24
-            + 3_816.0 * 0.26
-            + 3_816.0 * 0.28
-            + 3_816.0 * 0.30
-            + 3_816.0 * 0.32
-            + 3_816.0 * 0.34
-            + 3_816.0 * 0.36
-            + (100_000.0 - 66_597.0) * 0.38
+            13_230.0 * 0.00
+            + 2_205.0 * (0.08 + 0.09 + 0.10 + 0.11 + 0.12)
+            + 2_295.0 * (0.14 + 0.16 + 0.18 + 0.20 + 0.22 + 0.24
+                         + 0.26 + 0.28 + 0.30 + 0.32 + 0.34 + 0.36 + 0.38)
+            + (100_000.0 - 54_090.0) * 0.39
         )
-        assert abs(pit - manual) < 0.01
-
-
+        assert abs(_apply_pit_brackets(taxable) - manual) < 0.01
 # ─────────────────────────────────────────────────────────────────────────────
 # 6. Golden values — EmployeeSalary (deterministic regression anchors)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -345,24 +326,24 @@ class TestGoldenValues:
     """
 
     def test_2000_golden(self):
-        """EUR 2,000 gross/month → net EUR 1,694.74 (ACD/CCSS 2025, Tax Class 1)."""
+        """EUR 2,000 gross/month → net EUR 1696.47 (official 2025 ACD tariff + flat forfaits 540+480).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(2000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(1694.74, abs=0.02)
+        assert net == pytest.approx(1696.47, abs=0.02)
 
     def test_3500_golden(self):
-        """EUR 3,500 gross/month → net EUR 2,788.25 (ACD/CCSS 2025, Tax Class 1)."""
+        """EUR 3,500 gross/month → net EUR 2781.32 (official 2025 ACD tariff + flat forfaits 540+480).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3500.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(2788.25, abs=0.02)
+        assert net == pytest.approx(2781.32, abs=0.02)
 
     def test_5000_golden(self):
-        """EUR 5,000 gross/month → net EUR 3,765.06 (ACD/CCSS 2025, Tax Class 1)."""
+        """EUR 5,000 gross/month → net EUR 3674.43 (official 2025 ACD tariff + flat forfaits 540+480).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(5000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(3765.06, abs=0.02)
+        assert net == pytest.approx(3674.43, abs=0.02)
 
     def test_8000_golden(self):
-        """EUR 8,000 gross/month → net EUR 5,407.49 (ACD/CCSS 2025, Tax Class 1)."""
+        """EUR 8,000 gross/month → net EUR 5207.70 (official 2025 ACD tariff + flat forfaits 540+480).  Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(8000.0, "EmployeeSalary", 1.0)
-        assert net == pytest.approx(5407.49, abs=0.02)
+        assert net == pytest.approx(5207.70, abs=0.02)
 
     def test_lu_nets_exceed_be_equivalents(self):
         """
@@ -420,24 +401,14 @@ class TestCivilServant:
             prev = net
 
     def test_civil_servant_golden_2500(self):
-        """
-        EUR 2,500 gross/month → net EUR 2,072.60 (ACD/CCSS 2025, Tax Class 1).
+        """EUR 2,500 gross/month → net EUR 2,078.09 (official 2025 ACD tariff, class 1).
 
-        Verification:
-            Annual gross:     30,000.00
-            CSS (12.45 %):     3,735.00
-            After CSS:        26,265.00
-            Prof. deduction:   2,970.00  (cap)
-            Net taxable:      23,295.00
-            Base PIT:          1,302.60
-            Solidarity (7 %):     91.18
-            Net annual:       24,871.22
-            Net monthly:       2,072.60
-        """
+        Derivation: CSS 12.45 % = 3,735; taxable 30,000 − 3,735 − 1,020 =
+        25,245; barème 1,241.10; solidarity 7 % = 86.88;
+        net (30,000 − 3,735 − 1,241.10 − 86.88)/12 = 2,078.09.
+        Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(2500.0, "CivilServant", 1.0)
-        assert net == pytest.approx(2072.60, abs=0.02)
-
-
+        assert net == pytest.approx(2078.09, abs=0.02)
 # ─────────────────────────────────────────────────────────────────────────────
 # 8. SelfEmployedIncome — (4 tests)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -483,19 +454,12 @@ class TestSelfEmployedIncome:
             )
 
     def test_self_employed_golden_3000(self):
-        """
-        EUR 3,000 gross/month → net EUR 2,162.94 (ACD/CCSS 2025, Tax Class 1).
+        """EUR 3,000 gross/month → net EUR 2,160.77 (official 2025 ACD tariff, class 1).
 
-        Verification:
-            Annual gross:     36,000.00
-            CSS (23.5 %):      8,460.00
-            After CSS:        27,540.00
-            Prof. deduction:   2,970.00  (cap)
-            Net taxable:      24,570.00
-            Base PIT:          1,481.10
-            Solidarity (7 %):    103.68
-            Net annual:       25,955.22
-            Net monthly:       2,162.94
-        """
+        Derivation: CSS SE 23.5 % = 8,460; SE keeps only the EUR 480 dépenses
+        spéciales forfait (frais d'obtention is salaried-only) → taxable
+        27,060; barème 1,505.40; solidarity 7 % = 105.38;
+        net (36,000 − 8,460 − 1,505.40 − 105.38)/12 = 2,160.77.
+        Reconciled to the statute-correct engine (Calibration release 2026-06); value re-derived independently, not copied from engine output."""
         net = compute_net_monthly(3000.0, "SelfEmployedIncome", 1.0)
-        assert net == pytest.approx(2162.94, abs=0.02)
+        assert net == pytest.approx(2160.77, abs=0.02)

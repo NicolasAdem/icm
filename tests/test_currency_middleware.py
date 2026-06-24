@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from pathlib import Path
 from copy import deepcopy
 from unittest.mock import patch, MagicMock
 
@@ -758,6 +759,82 @@ class TestNewlySupportedCurrencies:
             f"FALLBACK_RATES_PER_EUR: {sorted(unsupported)}. "
             f"Add them to backend/data/currency_middleware.py and to "
             f"Utils.CURRENCY_PER_EUR in backend/model/utils.py."
+        )
+
+
+
+class TestProfessionCurveCurrenciesRepoDerived:
+    """
+    Repo-derived version of the _PROFESSION_CURVE_CURRENCIES invariant.
+
+    The hardcoded set above must be kept in sync by hand; this test derives
+    the same invariant from the repository itself, so adding a new
+    professions_XX.json with an unsupported currency fails immediately
+    without anyone remembering to update a test constant.
+
+    Schema note: the declared currency of a profession curve file lives at
+    metadata.currency (verified against professions_be.json / professions_id.json;
+    this is also the key ProfessionCurveEngine.__init__ reads).
+
+    Degradation contract:
+      * profession_curves directory absent  -> pytest.skip (sandbox subsets)
+      * present file with malformed JSON    -> FAIL, naming the file
+      * present file missing metadata.currency -> FAIL, naming the file
+      * declared non-EUR currency not in FALLBACK_RATES_PER_EUR -> FAIL,
+        naming the file and the currency
+    """
+
+    _CURVES_DIR = (
+        Path(__file__).resolve().parent.parent / "backend" / "data" / "profession_curves"
+    )
+
+    def _declared_currencies(self) -> list[tuple[Path, str]]:
+        if not self._CURVES_DIR.is_dir():
+            pytest.skip(
+                f"profession curve directory not found at {self._CURVES_DIR} - "
+                f"repo-derived currency invariant cannot run in this environment."
+            )
+        files = sorted(self._CURVES_DIR.glob("professions_*.json"))
+        if not files:
+            pytest.skip(
+                f"no professions_*.json files present in {self._CURVES_DIR} - "
+                f"nothing to derive the invariant from in this environment."
+            )
+        declared: list[tuple[Path, str]] = []
+        for path in files:
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    payload = json.load(fh)
+            except json.JSONDecodeError as exc:
+                pytest.fail(
+                    f"Malformed JSON in profession curve file {path.name}: {exc}. "
+                    f"A present-but-broken file must fail, not skip."
+                )
+            metadata = payload.get("metadata")
+            if not isinstance(metadata, dict) or "currency" not in metadata:
+                pytest.fail(
+                    f"Profession curve file {path.name} has no metadata.currency key. "
+                    f"Every curve file must declare its currency - "
+                    f"ProfessionCurveEngine defaults a missing key to EUR, which would "
+                    f"silently skip conversion for a non-EUR dataset."
+                )
+            declared.append((path, str(metadata["currency"]).upper().strip()))
+        return declared
+
+    def test_every_declared_non_eur_currency_is_supported(self):
+        """Every non-EUR metadata.currency found on disk must be convertible."""
+        offending = [
+            (path.name, currency)
+            for path, currency in self._declared_currencies()
+            if currency != "EUR" and currency not in FALLBACK_RATES_PER_EUR
+        ]
+        assert not offending, (
+            f"These profession curve files declare currencies that are not in "
+            f"FALLBACK_RATES_PER_EUR: "
+            f"{', '.join(f'{name} ({cur})' for name, cur in offending)}. "
+            f"Add the missing rate(s) to backend/data/currency_middleware.py and to "
+            f"Utils.CURRENCY_PER_EUR in backend/model/utils.py, or fix the file's "
+            f"metadata.currency."
         )
 
 

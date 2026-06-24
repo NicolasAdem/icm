@@ -273,11 +273,47 @@ class TestSelfEmployedIncome:
     def test_high_gross_500k(self):
         """
         RUB 500,000/month — annual RUB 6,000,000.
-        1 % surcharge hits cap of RUB 300,888.
+        Surcharge: 1 % × (6,000,000 − 300,000) = RUB 57,000 — the RUB 300,888
+        cap does NOT bind here.  (The previous version of this test hardcoded
+        social = fixed + CAP on the false premise that the cap binds at 6M;
+        per Article 430(1.2)(2) NK RF — and per this file's own
+        TestSEContributions.test_surcharge_cap_threshold_income — the cap only
+        binds above RUB 30,388,800 annual.  The engine was correct; the
+        expected value was overstating social by RUB 243,888/yr, which
+        cascaded through the 20 % professional deduction and the NDFL
+        brackets to a 17,885.12 RUB/month discrepancy.)
         """
         net = compute_net_monthly(500_000.0, "SelfEmployedIncome", 1.0)
         annual_gross = 6_000_000.0
-        social = _SE_FIXED_CONTRIBUTION_ANNUAL + _SE_SURCHARGE_CAP_ANNUAL
+        surcharge = min(
+            _SE_SURCHARGE_CAP_ANNUAL,
+            0.01 * max(0.0, annual_gross - _SE_SURCHARGE_THRESHOLD_ANNUAL),
+        )
+        social = _SE_FIXED_CONTRIBUTION_ANNUAL + surcharge
+        after_social = annual_gross - social
+        prof_ded = after_social * 0.20
+        ndfl_base = max(0.0, after_social - prof_ded)
+        ndfl = _apply_ndfl_brackets(ndfl_base)
+        expected_monthly = (annual_gross - social - ndfl) / 12
+        assert abs(net - expected_monthly) < 1.0
+
+    def test_very_high_gross_3m_surcharge_cap_binds(self):
+        """
+        RUB 3,000,000/month — annual RUB 36,000,000, above the RUB 30,388,800
+        threshold where the 1 % surcharge cap genuinely binds:
+        1 % × (36,000,000 − 300,000) = 357,000 → capped at RUB 300,888.
+        Exercises the capped branch of the min() end-to-end through
+        compute_net_monthly (TestSEContributions covers it only at the
+        _se_social_annual level), including the upper NDFL brackets.
+        """
+        net = compute_net_monthly(3_000_000.0, "SelfEmployedIncome", 1.0)
+        annual_gross = 36_000_000.0
+        surcharge = min(
+            _SE_SURCHARGE_CAP_ANNUAL,
+            0.01 * max(0.0, annual_gross - _SE_SURCHARGE_THRESHOLD_ANNUAL),
+        )
+        assert surcharge == _SE_SURCHARGE_CAP_ANNUAL  # premise: cap binds here
+        social = _SE_FIXED_CONTRIBUTION_ANNUAL + surcharge
         after_social = annual_gross - social
         prof_ded = after_social * 0.20
         ndfl_base = max(0.0, after_social - prof_ded)

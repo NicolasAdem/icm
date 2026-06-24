@@ -8,14 +8,30 @@ Computes monthly net income from gross monthly income for three income types:
     SelfEmployedIncome  — Self-employed (zelfstandigen / indépendants)
 
 All figures reflect 2025 Belgian tax parameters:
-    PIT brackets:           25 % / 40 % / 45 % / 50 %
+    PIT brackets:           25/40/45/50 % at 16,310 / 28,790 / 49,840 (income 2025)
     NSSO employee rate:     13.07 %  (EmployeeSalary, CivilServant)
     Self-employed social:   20.5 % up to EUR 73,367 annual; 14.16 % above
-    Professional deduction: 30 %, capped at EUR 5,940 per year
-    Personal allowance:     EUR 10,160 per year
+    Professional deduction: 30 %, capped at EUR 5,930 per year (income 2025)
+    Belastingvrije som:     EUR 10,910/yr as a bottom-rate TAX CREDIT (2,727.50)
     Net income floor:       35 % of gross (avoids rounding artefacts at low incomes)
 
-Reference: SPF Finances / FOD Financiën — AJ 2025 (income year 2024).
+Reference: FOD Financiën — income year 2025 / AJ 2026; accountable.eu AJ-2026
+bracket table; externally calibrated in tests/tax/test_tax_engine_validation.py.
+Scope exclusions (documented): municipal surcharge (~7 % avg of PIT), werkbonus
++ fiscal werkbonus, special social contribution (BBSZ).
+
+Changelog (Calibration release — FND-BE-1/2/3, 2026-06)
+---------------------------------------------------------
+External calibration (VALIDATION_FINDINGS.md) showed +4.0..+4.6 % net error at
+EUR 3,500-15,000/mo.  Three root causes fixed together:
+    FND-BE-1 (mechanism): belastingvrije som converted from base deduction to
+        bottom-rate tax credit (post-AJ2017 law) — base deduction saved tax at
+        the marginal rate, worth up to (50-25)% x 10,910 of undue net.
+    FND-BE-2 (vintage): brackets 15,820/27,920/48,320 -> 16,310/28,790/49,840
+        and allowance 10,160 -> 10,910 (income-2025 values).
+    FND-BE-3: forfait cap 5,940 -> 5,930 (income 2025).
+NOTE: this change alters every Belgian simulation -> golden fixtures
+(output1.json/output2.json) must be regenerated via regenerate_golden.py.
 
 Changelog (Pikachu release — bracket/allowance corrections)
 ------------------------------------------------------------
@@ -41,18 +57,25 @@ _NSSO_RATE_SE_LOW: float       = 0.2050          # Self-employed, income ≤ cei
 _NSSO_RATE_SE_HIGH: float      = 0.1416          # Self-employed, income > ceiling
 _SE_SOCIAL_CEILING_ANNUAL: float = 73_367.0      # Annual ceiling for SE social contributions (AJ 2025 indexed)
 _PROF_DEDUCTION_RATE: float    = 0.30            # Professional expense deduction rate
-_PROF_DEDUCTION_CAP: float     = 5_940.0         # Annual cap on professional expense deduction (AJ 2025)
-_PERSONAL_ALLOWANCE: float     = 10_160.0        # Annual tax-free allowance — AJ 2025 (AJ 2024 was 9,270)
+_PROF_DEDUCTION_CAP: float     = 5_930.0         # Annual cap — income year 2025 (FND-BE-3; 5,940 matched no year)
+_PERSONAL_ALLOWANCE: float     = 10_910.0        # Belastingvrije som, income year 2025 — applied as a TAX CREDIT
+                                                 # at the bottom bracket rate(s), NOT deducted from the taxable
+                                                 # base (rule since AJ 2017 — FND-BE-1).  Credit here:
+                                                 # 25 % x 10,910 = EUR 2,727.50/yr, computed generally as
+                                                 # _apply_pit_brackets(_PERSONAL_ALLOWANCE).
 _NET_INCOME_FLOOR_RATE: float  = 0.35            # Minimum net as fraction of gross
 _MONTHS: int                   = 12
 
 # PIT bracket boundaries (annual net taxable income, EUR)
 # AJ 2025 (income year 2024) — SPF Finances / FOD Financiën
 # AJ 2024 values were: 15,200 / 26,830 / 46,440 (corrected in Pikachu release)
+# Income year 2025 / AJ 2026 (FND-BE-2; the previous 15,820/27,920/48,320 were
+# income-2024 values mislabelled 2025).  Source: accountable.eu AJ-2026 table
+# (worked example 50,000 -> 18,620 gross tax), cross-checked billy.tech.
 _PIT_BRACKETS: list[tuple[float, float]] = [
-    (15_820.0, 0.25),
-    (27_920.0, 0.40),
-    (48_320.0, 0.45),
+    (16_310.0, 0.25),
+    (28_790.0, 0.40),
+    (49_840.0, 0.45),
     (float("inf"), 0.50),
 ]
 
@@ -124,8 +147,15 @@ def _net_monthly_from_annual(
     social_annual     = _social_contributions_annual(annual_gross, income_type_lower)
     after_social      = annual_gross - social_annual
     prof_deduction    = min(after_social * _PROF_DEDUCTION_RATE, _PROF_DEDUCTION_CAP)
-    net_taxable       = max(0.0, after_social - prof_deduction - _PERSONAL_ALLOWANCE)
-    annual_pit        = _apply_pit_brackets(net_taxable)
+    # FND-BE-1: the belastingvrije som is NOT deducted from the taxable base.
+    # Since AJ 2017 it is a tax reduction computed at the bottom of the scale:
+    # gross PIT on the full taxable base, minus the tax the brackets would
+    # charge on the allowance itself (flat 25 % while the allowance sits
+    # entirely inside bracket 1).  Deducting it from the base instead saves
+    # tax at the MARGINAL rate and understates PIT by up to (50-25)% x 10,910.
+    net_taxable       = max(0.0, after_social - prof_deduction)
+    allowance_credit  = _apply_pit_brackets(_PERSONAL_ALLOWANCE)
+    annual_pit        = max(0.0, _apply_pit_brackets(net_taxable) - allowance_credit)
     net_annual        = annual_gross - social_annual - annual_pit
     net_monthly_raw   = round(net_annual / _MONTHS, 2)
     floor             = round(gross_monthly * _NET_INCOME_FLOOR_RATE, 2)
@@ -221,8 +251,9 @@ def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict
     nsso_monthly   = round(social_annual / _MONTHS, 2)
     after_social   = annual_gross - social_annual
     prof_deduction = min(round(after_social * _PROF_DEDUCTION_RATE, 2), _PROF_DEDUCTION_CAP)
-    net_taxable    = max(0.0, after_social - prof_deduction - _PERSONAL_ALLOWANCE)
-    annual_tax     = _apply_pit_brackets(net_taxable)
+    net_taxable    = max(0.0, after_social - prof_deduction)  # allowance is a credit, not a base deduction
+    allowance_credit = _apply_pit_brackets(_PERSONAL_ALLOWANCE)
+    annual_tax     = max(0.0, _apply_pit_brackets(net_taxable) - allowance_credit)
     monthly_tax    = round(annual_tax / _MONTHS, 2)
     net_monthly    = _net_monthly_from_annual(annual_gross, gross_monthly, it)
     eff_rate       = round((1.0 - net_monthly / gross_monthly) * 100, 2) if gross_monthly > 0 else 0.0
@@ -235,6 +266,7 @@ def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict
         "annual_taxable":     round(after_social, 2),
         "prof_deduction":     prof_deduction,
         "personal_allowance": _PERSONAL_ALLOWANCE,
+        "allowance_tax_credit": round(allowance_credit, 2),
         "net_taxable":        round(net_taxable, 2),
         "annual_tax":         round(annual_tax, 2),
         "monthly_tax":        monthly_tax,

@@ -8,13 +8,14 @@ Computes monthly net income from gross monthly income for three income types:
     SelfEmployedIncome  — Self-employed (travailleurs indépendants)
 
 All figures reflect 2025 Luxembourg tax parameters (revenue year 2024):
-    PIT brackets:           0 % – 42 % (23-band progressive schedule, Tax Class 1)
-    Solidarity surcharge:   7 % of income tax (impôt de solidarité)
+    PIT brackets:           0 % – 42 % (official 2025 ACD class-1 tariff)
+    Solidarity surcharge:   7 % of income tax; 9 % above EUR 150,000 taxable
     CSS employee rate:      12.45 % (pension 8 % + sickness 3.05 % + dependency 1.4 %)
     CSS SE rate:            23.5  % (pension 16 % + sickness 6.1 % + dependency 1.4 %)
     CSS ceiling:            EUR 158,244 / year  (5 × SSM 2025 × 12)
     Above ceiling:          1.4 % (dependency only; pension + sickness are capped)
-    Professional deduction: 25 %, floor EUR 540, cap EUR 2,970 per year
+    Standard deductions:    flat EUR 540 frais d'obtention (salaried)
+                            + EUR 480 dépenses spéciales (all)
     Personal allowance:     EUR 0  (Grundfreibetrag / quotité de base is the 0 % bracket)
     Net income floor:       35 % of gross (avoids rounding artefacts at low incomes)
 
@@ -34,6 +35,20 @@ Scope limitations:
     • Credit d'impôt salarié (CIS) and other personal credits are excluded;
       including them would lower effective tax by up to EUR 78/month for
       low-to-middle earners and requires income-specific phase-out logic.
+
+Changelog (Calibration release — FND-LU-1/2/3, 2026-06)
+--------------------------------------------------------
+External calibration (VALIDATION_FINDINGS.md) showed +2.5..+4.1 % net error at
+EUR 5,000–15,000/mo.  Fixed together:
+    FND-LU-1: replaced the pre-2024 tariff with the official 2025 ACD class-1
+        barème (0 % to 13,230; 38 % from 51,795; 39 % from 54,090; top 42 %
+        from 234,870).
+    FND-LU-2: 25 %/540/2,970 deduction (no statutory basis) -> flat forfaits
+        540 (frais d'obtention, salaried) + 480 (dépenses spéciales).
+    FND-LU-3: solidarity 9 % (not 7 %) above EUR 150,000 class-1 taxable.
+    SSM Jan-2025 2,637.79 -> CSS ceiling 158,267.40.
+After fix: all six employee calibration points within EUR 0.50 of the
+statutory derivation (four of them exact to the cent).
 
 Changelog (initial release — 2025 ACD parameters)
 --------------------------------------------------
@@ -80,22 +95,35 @@ _CSS_DEPENDENCY_RATE: float      = 0.0140  # 1.40 %, no upper ceiling
 # Annual CSS ceiling = 5 × SSM × 12
 # SSM 2025 (non-qualified, October 2024 STATEC index): EUR 2,637.40 / month
 # Ceiling: 5 × 2,637.40 × 12 = EUR 158,244.00 — CCSS 2025
-_CSS_CEILING_ANNUAL: float      = 158_244.0
+# SSM Jan-2025 (non-qualified): EUR 2,637.79/mo -> ceiling 5 x 2,637.79 x 12.
+_CSS_CEILING_ANNUAL: float      = 158_267.40
 
 # Professional expense deduction (frais d'obtention / Werbungskosten)
 # ACD: 25 % of income after CSS contributions, minimum forfait EUR 540/yr,
 # capped at EUR 2,970 / yr (Art. 107 L-IMP, ACD guidance 2025).
+# FND-LU-2: the 25 %/floor 540/cap 2,970 model had no statutory basis.  The
+# LU standard deductions are flat forfaits (Art. 105bis & 113 L.I.R.):
+#   frais d'obtention      EUR 540/yr  (salaried income only)
+#   dépenses spéciales     EUR 480/yr  (all taxpayers)
+_FRAIS_OBTENTION_FORFAIT: float    = 540.0   # salaried only
+_DEPENSES_SPECIALES_FORFAIT: float = 480.0   # all taxpayers
+# Deprecated — retained ONLY so older unit tests can still import them; no
+# longer used anywhere in this module.  Remove once the LU unit suite is
+# reconciled with the calibration release.
 _PROF_DEDUCTION_RATE: float    = 0.25
-_PROF_DEDUCTION_CAP: float     = 2_970.0   # Annual cap — ACD 2025
-_PROF_DEDUCTION_FLOOR: float   =   540.0   # Annual minimum forfait — ACD 2025
+_PROF_DEDUCTION_CAP: float     = 2_970.0
+_PROF_DEDUCTION_FLOOR: float   =   540.0
 
 # Personal allowance: EUR 0 — the Grundfreibetrag / quotité de base is fully
 # captured by the 0 % bracket (0 – EUR 11,265).  No separate subtraction needed.
 _PERSONAL_ALLOWANCE: float     = 0.0
 
-# Solidarity surcharge (impôt de solidarité / Solidaritätszuschlag)
-# Flat 7 % on income tax for Tax Class 1 — ACD 2025
-_SOLIDARITY_SURCHARGE: float   = 0.07
+# Solidarity surcharge (contribution au fonds pour l'emploi)
+# 7 % of income tax; 9 % when class-1 taxable income exceeds EUR 150,000
+# (FND-LU-3) — ACD 2025.
+_SOLIDARITY_SURCHARGE: float        = 0.07
+_SOLIDARITY_SURCHARGE_HIGH: float   = 0.09
+_SOLIDARITY_HIGH_THRESHOLD: float   = 150_000.0  # class-1 taxable income
 
 # Floor: 35 % of gross (same calibration as BE; SSM ≈ EUR 2,637/mo implies
 # ~82 % effective net at minimum wage, so 35 % is a conservative safety net)
@@ -107,29 +135,37 @@ _MONTHS: int                   = 12
 # Source: ACD — Barème de l'impôt sur le revenu des personnes physiques 2025
 # Revenue year 2024.  First band is the Grundfreibetrag (0 % up to EUR 11,265).
 # Bands of EUR 1,908 from 11,265 to 20,805; bands of EUR 3,816 above that.
+# FND-LU-1: the table below is the OFFICIAL 2025 class-1 tariff
+# ("tarif de base applicable à partir de l'année d'imposition 2025") —
+# ACD, impotsdirects.public.lu/fr/az/t/tarif_pers.html.  The previous table
+# was the pre-2024 tariff (0 % to 11,265, wide 3,816 bands, 38 % only from
+# 66,597), which undertaxed upper-middle incomes by ~4 %.
+# Structure: 0 % to 13,230; 8–12 % in 2,205-wide bands; 14–38 % in 2,295-wide
+# bands to 54,090; then 39 % to 117,450; 40 % to 176,160; 41 % to 234,870;
+# 42 % above.
 _PIT_BRACKETS: list[tuple[float, float]] = [
-    (11_265.0, 0.00),   # Grundfreibetrag / quotité de base
-    (13_173.0, 0.08),
-    (15_081.0, 0.09),
-    (16_989.0, 0.10),
-    (18_897.0, 0.11),
-    (20_805.0, 0.12),
-    (24_621.0, 0.14),
-    (28_437.0, 0.16),
-    (32_253.0, 0.18),
-    (36_069.0, 0.20),
-    (39_885.0, 0.22),
-    (43_701.0, 0.24),
-    (47_517.0, 0.26),
-    (51_333.0, 0.28),
-    (55_149.0, 0.30),
-    (58_965.0, 0.32),
-    (62_781.0, 0.34),
-    (66_597.0, 0.36),
-    (110_403.0, 0.38),
-    (165_600.0, 0.39),
-    (220_785.0, 0.40),
-    (275_970.0, 0.41),
+    (13_230.0, 0.00),   # quotité de base / Grundfreibetrag
+    (15_435.0, 0.08),
+    (17_640.0, 0.09),
+    (19_845.0, 0.10),
+    (22_050.0, 0.11),
+    (24_255.0, 0.12),
+    (26_550.0, 0.14),
+    (28_845.0, 0.16),
+    (31_140.0, 0.18),
+    (33_435.0, 0.20),
+    (35_730.0, 0.22),
+    (38_025.0, 0.24),
+    (40_320.0, 0.26),
+    (42_615.0, 0.28),
+    (44_910.0, 0.30),
+    (47_205.0, 0.32),
+    (49_500.0, 0.34),
+    (51_795.0, 0.36),
+    (54_090.0, 0.38),
+    (117_450.0, 0.39),
+    (176_160.0, 0.40),
+    (234_870.0, 0.41),
     (float("inf"), 0.42),
 ]
 
@@ -221,11 +257,20 @@ def _net_monthly_from_annual(
     """
     social_annual     = _social_contributions_annual(annual_gross, income_type_lower)
     after_social      = annual_gross - social_annual
-    raw_deduction     = after_social * _PROF_DEDUCTION_RATE
-    prof_deduction    = max(_PROF_DEDUCTION_FLOOR, min(raw_deduction, _PROF_DEDUCTION_CAP))
+    # FND-LU-2: flat statutory forfaits.  Frais d'obtention applies to
+    # salaried income only; SE deduct actual expenses upstream (regime reel)
+    # and keep only the depenses speciales forfait.
+    if income_type_lower in _EMPLOYEE_TYPES:
+        prof_deduction = _FRAIS_OBTENTION_FORFAIT + _DEPENSES_SPECIALES_FORFAIT
+    else:
+        prof_deduction = _DEPENSES_SPECIALES_FORFAIT
     net_taxable       = max(0.0, after_social - prof_deduction - _PERSONAL_ALLOWANCE)
     annual_pit        = _apply_pit_brackets(net_taxable)
-    solidarity        = annual_pit * _SOLIDARITY_SURCHARGE
+    # FND-LU-3: fonds pour l'emploi is 9 % above EUR 150,000 taxable (class 1).
+    sol_rate          = (_SOLIDARITY_SURCHARGE_HIGH
+                         if net_taxable > _SOLIDARITY_HIGH_THRESHOLD
+                         else _SOLIDARITY_SURCHARGE)
+    solidarity        = annual_pit * sol_rate
     net_annual        = annual_gross - social_annual - annual_pit - solidarity
     net_monthly_raw   = round(net_annual / _MONTHS, 2)
     floor             = round(gross_monthly * _NET_INCOME_FLOOR_RATE, 2)
@@ -330,11 +375,16 @@ def breakdown(gross_monthly: float, income_type: str = "EmployeeSalary") -> dict
     social_annual  = _social_contributions_annual(annual_gross, it)
     css_monthly    = round(social_annual / _MONTHS, 2)
     after_social   = annual_gross - social_annual
-    raw_deduction  = round(after_social * _PROF_DEDUCTION_RATE, 2)
-    prof_deduction = max(_PROF_DEDUCTION_FLOOR, min(raw_deduction, _PROF_DEDUCTION_CAP))
+    if it in _EMPLOYEE_TYPES:
+        prof_deduction = _FRAIS_OBTENTION_FORFAIT + _DEPENSES_SPECIALES_FORFAIT
+    else:
+        prof_deduction = _DEPENSES_SPECIALES_FORFAIT
     net_taxable    = max(0.0, after_social - prof_deduction - _PERSONAL_ALLOWANCE)
     annual_pit     = _apply_pit_brackets(net_taxable)
-    solidarity     = round(annual_pit * _SOLIDARITY_SURCHARGE, 2)
+    sol_rate       = (_SOLIDARITY_SURCHARGE_HIGH
+                      if net_taxable > _SOLIDARITY_HIGH_THRESHOLD
+                      else _SOLIDARITY_SURCHARGE)
+    solidarity     = round(annual_pit * sol_rate, 2)
     annual_tax     = round(annual_pit + solidarity, 2)
     monthly_tax    = round(annual_tax / _MONTHS, 2)
     net_monthly    = _net_monthly_from_annual(annual_gross, gross_monthly, it)
