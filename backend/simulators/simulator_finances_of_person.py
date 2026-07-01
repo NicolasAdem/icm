@@ -84,7 +84,41 @@ def _get_cross_sell_attach_rate(
     if not isinstance(block, dict):
         return None
 
+    # Schema resolution — two supported layouts for CrossSellPriors{XX}:
+    #
+    #   (1) FLAT (legacy, 2026-05 integration):
+    #         {"CurrentAccountAttachRate": 0.8893, "FullBundleAttachRate": 0.7977, ...}
+    #
+    #   (2) NESTED (dataset-native, be.json "2026-06-rebuilt-v2" onwards):
+    #         {"overall": {"CurrentAccount": {"attach_rate": 0.8893, "n": 3930}, ...},
+    #          "full_bundle_attach": {"all_four_products": 0.7977, ...}, ...}
+    #
+    # The 2026-06 rebuild of be.json switched to layout (2) without updating
+    # this reader, which silently disabled the Hypotheekwinkel calibration
+    # (every lookup returned None).  Both layouts are now supported; the flat
+    # key wins when both are present.  test_cross_sell_calibration.py asserts
+    # the on-disk country file resolves to non-None rates so a future schema
+    # change fails loudly instead of no-opping.
     value = block.get(rate_key)
+
+    if value is None:
+        _NESTED_OVERALL = {
+            "CurrentAccountAttachRate":       "CurrentAccount",
+            "SalaryDomiciliationAttachRate":  "SalaryDomiciliation",
+            "MortgageLifeInsuranceAttachRate": "MortgageLifeInsurance",
+            "HomeInsuranceAttachRate":        "HomeInsurance",
+        }
+        if rate_key == "FullBundleAttachRate":
+            fb = block.get("full_bundle_attach")
+            if isinstance(fb, dict):
+                value = fb.get("all_four_products")
+        elif rate_key in _NESTED_OVERALL:
+            overall = block.get("overall")
+            if isinstance(overall, dict):
+                entry = overall.get(_NESTED_OVERALL[rate_key])
+                if isinstance(entry, dict):
+                    value = entry.get("attach_rate")
+
     if value is None:
         return None
     try:
