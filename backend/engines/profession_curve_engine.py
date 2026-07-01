@@ -184,16 +184,155 @@ class ProfessionCurveEngine:
         if source_currency != "EUR" and self._professions:
             self._apply_eur_conversion(source_currency)
 
+        # Synthesise generic archetype entries (e.g. "employee private sector")
+        # as blends of the concrete professions.  Must run AFTER currency
+        # conversion so the aggregates are computed from EUR figures.
+        if self._professions:
+            self._synthesise_aggregates()
+
+    # ------------------------------------------------------------------
+    # Generic archetype synthesis
+    # ------------------------------------------------------------------
+    #
+    # WHY: real inputs (frontend dropdown, input1.json) frequently declare
+    # generic professions such as "EMPLOYEE PRIVATE SECTOR".  The curve files
+    # contain only concrete professions ("nurse", "electrician", ...), so
+    # curve mode silently never fired for these — the single most common
+    # client profile ran on flat growth while the model's flagship feature
+    # sat idle (discovered 2026-04, root-caused and fixed 2026-07).
+    #
+    # HOW: each generic archetype is the normalised-shape average of its
+    # constituent professions, grouped by the curve file's own
+    # employment_type field.  "Normalised-shape" means every constituent
+    # curve is first divided by its own income_at_start, the shapes are
+    # averaged on a common age grid, and the result is re-anchored to the
+    # constituents' mean starting income.  This is scale-invariant — exactly
+    # matching how evaluate_income() consumes curves (it rescales to the
+    # client's declared income anyway), so no profession's absolute salary
+    # level biases the blend.  No numbers are invented: every figure is
+    # derived from the empirical constituent curves.
+    _AGGREGATE_SPECS: dict[str, tuple[str, str]] = {
+        # synthetic_key: (employment_type filter, display name)
+        "employee private sector": ("EMPLOYEESALARY",      "Employee Private Sector (aggregate)"),
+        "employee public sector":  ("CIVILSERVANT",        "Employee Public Sector (aggregate)"),
+        "independent":             ("SELFEMPLOYEDINCOME",  "Independent (aggregate)"),
+    }
+
+    # Alias -> canonical key (all normalised).  Covers the labels the
+    # frontend and historical inputs are known to use, in EN/NL/FR.
+    _ALIASES: dict[str, str] = {
+        "employee":                    "employee private sector",
+        "private sector employee":     "employee private sector",
+        "bediende":                    "employee private sector",
+        "employé":                     "employee private sector",
+        "werknemer":                   "employee private sector",
+        "civil servant":               "employee public sector",
+        "public sector employee":      "employee public sector",
+        "ambtenaar":                   "employee public sector",
+        "fonctionnaire":               "employee public sector",
+        "self-employed":               "independent",
+        "self employed":               "independent",
+        "zelfstandige":                "independent",
+        "indépendant":                 "independent",
+        "independant":                 "independent",
+        "freelancer":                  "independent",
+    }
+
+    _AGE_GRID = list(range(20, 71, 5))
+
+    def _synthesise_aggregates(self) -> None:
+        for agg_key, (emp_type, display) in self._AGGREGATE_SPECS.items():
+            if agg_key in self._professions:
+                continue  # a concrete entry with this name wins — never overwrite
+            members = [
+                p for p in self._professions.values()
+                if (p.get("employment_type") or "").upper() == emp_type
+                and not p.get("_synthetic")
+                and p.get("income_at_start")
+                and p.get("income_curve", {}).get("anchor_points")
+            ]
+            if len(members) < 3:
+                log.warning(
+                    "Cannot synthesise aggregate profession '%s': only %d "
+                    "constituent(s) with employment_type=%s. Generic inputs "
+                    "using this archetype will fall back to flat growth.",
+                    agg_key, len(members), emp_type,
+                )
+                continue
+
+            mean_start = sum(p["income_at_start"] for p in members) / len(members)
+            anchor_points = []
+            for age in self._AGE_GRID:
+                shapes = [
+                    self._interpolate_anchor_points(
+                        anchor_points=p["income_curve"]["anchor_points"], age=age
+                    ) / p["income_at_start"]
+                    for p in members
+                ]
+                anchor_points.append({
+                    "age": age,
+                    "gross_monthly": round(mean_start * sum(shapes) / len(shapes), 2),
+                })
+
+            mean_ratio_retired = sum(
+                (p.get("income_when_retired") or 0.0) / p["income_at_start"]
+                for p in members
+            ) / len(members)
+            growths = [
+                p["income_growth_per_year"] for p in members
+                if p.get("income_growth_per_year") is not None
+            ]
+
+            self._professions[agg_key] = {
+                "name": display,
+                "_synthetic": True,
+                "_derived_from": sorted(p["name"] for p in members),
+                "_derivation": (
+                    "Normalised-shape mean of the constituent professions' "
+                    "empirical anchor curves, re-anchored to their mean "
+                    "starting income. Derived at engine load time; refreshes "
+                    "automatically when the curve file changes."
+                ),
+                "sector": "Aggregate",
+                "employment_type": emp_type,
+                "income_at_start": round(mean_start, 2),
+                "income_when_retired": round(mean_start * mean_ratio_retired, 2),
+                "income_growth_per_year": (
+                    sum(growths) / len(growths) if growths else None
+                ),
+                "income_curve": {
+                    "archetype": "aggregate",
+                    "anchor_points": anchor_points,
+                },
+            }
+            log.info(
+                "Synthesised aggregate profession '%s' from %d constituents "
+                "(employment_type=%s).",
+                agg_key, len(members), emp_type,
+            )
+
     # ------------------------------------------------------------------
     # Public interface
     # ------------------------------------------------------------------
     def has_profession(self, name: str) -> bool:
         """Return True if name matches a known profession (case-insensitive)."""
-        return self._normalise(name) in self._professions
+        return self._resolve_key(name) in self._professions
 
     def get_profession(self, name: str) -> Optional[dict]:
         """Return the raw profession dict, or None if not matched."""
-        return self._professions.get(self._normalise(name))
+        return self._professions.get(self._resolve_key(name))
+
+    def _resolve_key(self, name: str) -> str:
+        """Normalise, then map known aliases to their canonical key.
+
+        A concrete profession with the alias's literal name always wins:
+        alias mapping only applies when the normalised name is NOT already
+        a key in the loaded professions.
+        """
+        key = self._normalise(name)
+        if key in self._professions:
+            return key
+        return self._ALIASES.get(key, key)
 
     def evaluate_income(
         self,
@@ -243,6 +382,42 @@ class ProfessionCurveEngine:
         )
 
         return Utils.to_euro_amount(prof["income_when_retired"] * scale)
+
+    def career_start_equivalent(
+        self,
+        profession_name: str,
+        age_years: float,
+        income_at_age: float,
+    ) -> Optional[float]:
+        """
+        Map an income OBSERVED AT age_years back to its career-start
+        equivalent on this profession's curve.
+
+        This is the inverse of evaluate_income's scaling.  It exists because
+        clients declare what they earn TODAY, at their current age — not what
+        they earned at 22.  Feeding today's income directly into
+        evaluate_income as the career-start baseline re-applies the entire
+        career progression on top of it (a ~50-70% overstatement for a
+        mid-career client, which compounds into a multi-hundred-thousand-euro
+        net-worth explosion over a 40-year simulation — observed 2026-07 when
+        curve mode first activated on the regression fixture).
+
+        Returns None if the profession is unknown or the curve value at
+        age_years is not positive.
+        """
+        prof = self.get_profession(profession_name)
+        if prof is None:
+            return None
+        curve_at_age = self._interpolate_anchor_points(
+            anchor_points=prof["income_curve"]["anchor_points"],
+            age=age_years,
+        )
+        if curve_at_age is None or curve_at_age <= 0:
+            return None
+        anchor_start = prof.get("income_at_start") or 0.0
+        if anchor_start <= 0:
+            return None
+        return income_at_age * anchor_start / curve_at_age
 
     def average_growth_per_year(self, profession_name: str) -> Optional[float]:
         """

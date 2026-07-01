@@ -673,6 +673,20 @@ class SimulatorFinancesOfPerson:
                 # For the forward pass (use_tax_engine=True), the raw gross amount is passed
                 # as income_at_career_start_gross so the curve scales gross-to-gross rather
                 # than net-to-gross (which would underestimate income by ~20% for employed types).
+                # Current age anchors the curve-mode scaling: the declared
+                # gross is the client's income TODAY, and the profession curve
+                # supplies only the shape around that point (see
+                # SimulatorIncome.initialize, SEMANTIC ANCHOR FIX 2026-07).
+                current_age_years = None
+                try:
+                    dob = input_data.personalia.dat_of_birth
+                    if dob is not None:
+                        months = Utils.calculate_age_in_months_at(
+                            dob, Utils.get_date_of_today()
+                        )
+                        current_age_years = Utils.map_age_in_months_to_decimal_years(months)
+                except (AttributeError, TypeError):
+                    current_age_years = None
                 sim_income.initialize(
                     income_type, amount_weighted,
                     Utils.year_to_month(growth_per_year),
@@ -682,6 +696,7 @@ class SimulatorFinancesOfPerson:
                     profession_name=None if not use_tax_engine else profession,
                     country_code=country_code,
                     income_at_career_start_gross=amount,
+                    current_age_years=current_age_years,
                 )
             else:
                 growth_per_year = Utils.to_usable_double(parameters.income_other_growth_per_year, 0.0)

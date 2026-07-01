@@ -51,6 +51,13 @@ class SimulatorIncome:
     Some fields are fixed for the whole simulation; others update each month.
     """
 
+    # Class-level audit trail: every (profession, country) that was declared
+    # on an income stream but did NOT activate curve mode.  Appended in
+    # initialize(); tests and diagnostics can inspect or clear it.  Bounded
+    # in practice by the number of income streams per process; cleared by
+    # test fixtures between cases.
+    unmatched_professions: list[dict] = []
+
     def __init__(self):
         self.name: str | None = None                    # fixed for all periods
         self.amount: float = 0.0                        # changes each period
@@ -83,6 +90,7 @@ class SimulatorIncome:
         profession_name: str | None = None,
         country_code: str = "BE",
         income_at_career_start_gross: float | None = None,
+        current_age_years: float | None = None,
     ) -> None:
         """
         Initialise the income stream.
@@ -152,6 +160,61 @@ class SimulatorIncome:
                 self._use_curve = True
                 self._profession_name = profession_name
                 self._curve_engine = engine
+                # SEMANTIC ANCHOR FIX (2026-07): the declared gross income is
+                # what the client earns TODAY, at current_age_years — not at
+                # career start.  Recalibrate the scaling baseline so the curve
+                # reproduces the declared income at the current age and only
+                # supplies the SHAPE of past/future progression.  Without
+                # this, a mid-career client's income is inflated by the full
+                # career progression from month 0 (~+60% for a 48-year-old),
+                # exploding simulated net worth several-fold.
+                if current_age_years is not None:
+                    # Anchor on the NET amount, not the gross.  The curve's
+                    # anchor points are gross figures, but only the SHAPE
+                    # (curve(age)/curve(current_age)) is used once we
+                    # recalibrate — and the shape is scale-invariant.
+                    # Anchoring on gross would make every subsequent monthly
+                    # evaluation return gross-scale income into a pipeline
+                    # that runs on net, silently granting the client the
+                    # gross/net gap (~+23%) as free income (observed 2026-07:
+                    # +27% income jump within 5 sim-years on input1).
+                    # Approximation note: this applies today's average
+                    # net/gross ratio across the whole trajectory; exact
+                    # progressive-tax netting per age would require running
+                    # the tax engine every month.
+                    recalibrated = engine.career_start_equivalent(
+                        profession_name,
+                        current_age_years,
+                        amount,
+                    )
+                    if recalibrated is not None:
+                        self._income_at_career_start = recalibrated
+                    else:
+                        log.warning(
+                            "career_start_equivalent returned None for "
+                            "profession '%s' at age %.1f — declared income "
+                            "will be treated as career-start income (may "
+                            "overstate mid-career trajectories).",
+                            profession_name, current_age_years,
+                        )
+            else:
+                # A profession was declared but matched nothing — income will
+                # silently run on flat growth, which degrades the model's core
+                # value proposition without any visible symptom.  This exact
+                # failure mode hid for months ("EMPLOYEE PRIVATE SECTOR" was
+                # not in the BE curve file).  Warn loudly so it can never
+                # hide again; the audit list makes it machine-checkable.
+                log.warning(
+                    "Profession '%s' (country=%s) not found in curve file — "
+                    "curve mode NOT active for this income stream; falling "
+                    "back to flat growth. If this is a generic archetype, "
+                    "add it to ProfessionCurveEngine._ALIASES or "
+                    "_AGGREGATE_SPECS.",
+                    profession_name, country_code,
+                )
+                SimulatorIncome.unmatched_professions.append(
+                    {"profession": profession_name, "country": country_code}
+                )
 
     def is_valid(self) -> bool:
         return True
