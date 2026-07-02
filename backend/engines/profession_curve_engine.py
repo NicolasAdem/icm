@@ -314,6 +314,12 @@ class ProfessionCurveEngine:
     # ------------------------------------------------------------------
     # Public interface
     # ------------------------------------------------------------------
+    def all_professions(self) -> list[dict]:
+        """Return every loaded profession dict, including synthesised
+        aggregates, in EUR.  Single source of truth for the API's
+        profession catalog — do not re-read the curve file from disk."""
+        return list(self._professions.values())
+
     def has_profession(self, name: str) -> bool:
         """Return True if name matches a known profession (case-insensitive)."""
         return self._resolve_key(name) in self._professions

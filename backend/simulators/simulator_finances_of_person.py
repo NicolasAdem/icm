@@ -406,10 +406,18 @@ class SimulatorFinancesOfPerson:
                 #                                  grounded replacement for
                 #                                  the prior implicit 100%
                 #                                  bundle assumption.)
+                # NOTE (2026-07): "Primary Credit" was removed from this map.
+                # Applying FullBundleAttachRate to the mortgage scaled its
+                # TransferRatePerYear (funding cost) DOWN, which INCREASED
+                # the mortgage margin by ~22bp — an attach probability is
+                # not a funding discount, and the anchor product being
+                # priced is certain in the After world.  Attach weighting
+                # belongs exclusively on ancillary products.  FullBundle
+                # is reserved for bundle-level products (Session C:
+                # mortgage life insurance, home insurance).
                 _attach_rate_map = {
                     "Primary Current Account": "CurrentAccountAttachRate",
                     "Primary Savings Account": "SalaryDomiciliationAttachRate",
-                    "Primary Credit":          "FullBundleAttachRate",
                 }
                 attach_key = _attach_rate_map.get(name)
                 if attach_key is not None:

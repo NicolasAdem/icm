@@ -78,6 +78,7 @@ from backend.engines.profession_curve_registry import (
     get_curve_path,
     has_dedicated_curves,
 )
+from backend.engines.profession_curve_engine import ProfessionCurveEngine
 
 # Currency middleware — imported here so the converter is pre-warmed at startup
 # (live ECB rate fetched once) before the first request arrives.
@@ -597,35 +598,31 @@ def _load_curve_professions_for_country(country_code: str) -> list[dict]:
     if not _has_full_country_model(code):
         return []
 
-    curve_path = get_curve_path(code)
+    # Serve the catalog from the ProfessionCurveEngine rather than re-reading
+    # the curve file from disk (2026-07).  The engine is the single source of
+    # truth: it has already converted all monetary fields to EUR, and it
+    # includes the synthesised generic archetypes ("Employee Private Sector
+    # (aggregate)", ...) so users who don't know their exact profession can
+    # still select an option that activates curve mode.
     try:
-        with open(curve_path, "r", encoding="utf-8") as fh:
-            raw = json.load(fh)
+        engine = ProfessionCurveEngine.instance(code)
+        professions = engine.all_professions()
     except Exception as exc:
         log.warning("Could not load profession curve catalog for %s: %s", code, exc)
         return []
 
-    metadata = raw.get("metadata") or {}
-    dataset_currency = str(metadata.get("currency") or "EUR").upper().strip()
     catalog = []
-    for prof in raw.get("professions", []):
+    for prof in professions:
         name = prof.get("name")
         income_at_start = prof.get("income_at_start")
         if not name or income_at_start is None:
             continue
-        try:
-            income_at_start_eur = Utils.convert_currency_amount(
-                income_at_start,
-                dataset_currency,
-                "EUR",
-            )
-        except ValueError:
-            continue
         catalog.append({
             "name": name,
             "employmentType": prof.get("employment_type"),
-            "incomeAtStart": income_at_start_eur,
-            "sourceCurrency": dataset_currency,
+            "incomeAtStart": income_at_start,
+            "sourceCurrency": "EUR",
+            "isAggregate": bool(prof.get("_synthetic", False)),
         })
 
     return sorted(catalog, key=lambda prof: str(prof.get("name", "")).lower())

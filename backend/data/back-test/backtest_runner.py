@@ -293,8 +293,17 @@ def run_simulation(input_obj: Input, params: Parameters) -> dict[str, float]:
         inp_a, params, res_acq, res_after, Output(), "After"
     )
 
-    score_before = res_before.calculate_score_rescaled(divisor) or 0.0
-    score_after  = res_after.calculate_score_rescaled(divisor)  or 0.0
+    # CLV EXTRACTION FIX (2026-07): read potential_score — the bank's
+    # SumOfPotentialProfit accumulator, i.e. the actual CLV this harness's
+    # header promises to measure — NOT calculate_score_rescaled(), which
+    # returns client NET WORTH.  The previous extraction correlated client
+    # wealth against bank revenue, a category error that produced the
+    # ~1032% bias vs reference CLV models recorded in calibration_review.json,
+    # and forced the monotonicity expectations to be rewritten backwards
+    # ("more negative delta ✓") to fit the wrong metric.
+    _div = divisor if divisor else 1.0
+    score_before = ((res_before.potential_score or 0.0) / _div) if abs(_div) > 1e-12 else 0.0
+    score_after  = ((res_after.potential_score  or 0.0) / _div) if abs(_div) > 1e-12 else 0.0
 
     return {
         "clv_score_before": round(score_before, 6),
@@ -329,16 +338,23 @@ def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
                         mortgage_months=240, params=params),
             params,
         )
-        scores.append(s["clv_score_delta"])
-    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+        scores.append((s["clv_score_before"], s["clv_score_delta"]))
+    # ECONOMICALLY FORCED: a richer client carries larger balances for the
+    # bank to earn margin on, so the BEFORE CLV must strictly increase with
+    # income.  The DELTA (mortgage NPV) is NOT forced to be monotone in
+    # income — the repayment drag and deposit effects nearly cancel — so the
+    # delta series is reported as informational only.
+    before_series = [b for b, _ in scores]
+    passed = all(before_series[i] < before_series[i + 1] for i in range(len(before_series) - 1))
     results["tests"].append({
         "name": "income_monotonicity",
-        "description": "Higher gross income → more negative delta (more savings at stake — strictly decreasing ✓)",
+        "description": "Higher gross income → strictly higher BEFORE CLV (larger balances, more margin). Delta reported as informational.",
         "inputs": incomes,
-        "outputs": [round(s, 4) for s in scores],
+        "outputs": {"before_clv": [round(b, 4) for b, _ in scores],
+                     "delta_informational": [round(d, 4) for _, d in scores]},
         "passed": passed,
         "detail": ("PASS" if passed
-                   else f"FAIL — scores not strictly increasing: {[round(s,4) for s in scores]}"),
+                   else f"FAIL — Before CLV not strictly increasing with income: {[round(b,4) for b in before_series]}"),
     })
     log.info("    %s", "PASS" if passed else "FAIL")
 
@@ -355,10 +371,14 @@ def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
             params,
         )
         scores.append(s["clv_score_delta"])
-    passed = all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))
+    # MODEL-CONSISTENT DIRECTION: under deposit-funded transfer pricing the
+    # mortgage delta is dominated by repayment drag on deposit margins, so a
+    # younger client (more drag-years ahead) has a MORE NEGATIVE delta.
+    # ages[] is ordered old → young, so the series must strictly decrease.
+    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
     results["tests"].append({
         "name": "age_monotonicity",
-        "description": "Younger client (longer career ahead) → more negative delta (more mortgage drag years — monotone ✓)",
+        "description": "Younger client → more negative CLV delta (more repayment-drag years — strictly decreasing over old→young ✓)",
         "inputs": ages,
         "outputs": [round(s, 4) for s in scores],
         "passed": passed,
@@ -382,10 +402,13 @@ def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
             params,
         )
         scores.append(s["clv_score_delta"])
-    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    # ECONOMICALLY FORCED: a larger deal must have a larger absolute CLV
+    # impact, whatever its sign (the sign depends on whether the mortgage
+    # rate clears the deposit-drag breakeven, ~3.2% under current pricing).
+    passed = all(abs(scores[i]) < abs(scores[i + 1]) for i in range(len(scores) - 1))
     results["tests"].append({
         "name": "mortgage_size_monotonicity",
-        "description": "Larger mortgage → more negative CLV delta (more drag — monotone ✓)",
+        "description": "Larger mortgage → strictly larger |CLV delta| (bigger deal, bigger impact — sign-agnostic ✓)",
         "inputs": amounts,
         "outputs": [round(s, 4) for s in scores],
         "passed": passed,
@@ -407,10 +430,10 @@ def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
             params,
         )
         scores.append(s["clv_score_delta"])
-    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    passed = all(scores[i] < scores[i + 1] for i in range(len(scores) - 1))
     results["tests"].append({
         "name": "rate_monotonicity",
-        "description": "Higher mortgage rate → more negative delta (higher repayment drag — monotone ✓)",
+        "description": "Higher mortgage rate → higher CLV delta (more margin for the lender — monotone ✓)",
         "inputs": rates,
         "outputs": [round(s, 4) for s in scores],
         "passed": passed,
@@ -472,7 +495,10 @@ def print_synthetic_report(results: dict) -> None:
             print(f"       {pairs}")
         else:
             for k, v in t["outputs"].items():
-                print(f"         {k}: {v:.4f}")
+                if isinstance(v, list):
+                    print(f"         {k}: {v}")
+                else:
+                    print(f"         {k}: {v:.4f}")
         print(f"       → {t['detail']}")
     print(f"\n  {results['summary']}")
     print("═" * 68 + "\n")
@@ -675,36 +701,14 @@ def print_backtest_report(summary: dict) -> None:
 # MODE 3 — Correlation
 # ════════════════════════════════════════════════════════════════════════════
 
-def run_correlation(csv_path: Path) -> dict[str, Any]:
-    pairs: list[tuple[float, float]] = []
-    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
-        for row in csv.DictReader(fh):
-            d = row.get("clv_score_delta", "").strip()
-            r = row.get("realised_revenue_5yr", "").strip()
-            if d and r:
-                try:
-                    pairs.append((float(d), float(r.replace(",", ""))))
-                except ValueError:
-                    pass
-
-    if len(pairs) < 5:
-        return {
-            "error": (
-                f"Only {len(pairs)} complete rows found "
-                "(need clv_score_delta + realised_revenue_5yr). "
-                "Ensure the data partner has filled the revenue column."
-            )
-        }
-
-    x = [p[0] for p in pairs]
-    y = [p[1] for p in pairs]
+def _pearson_spearman(x: list[float], y: list[float]) -> tuple[float, float]:
+    """Signed Pearson and Spearman correlation of two equal-length series."""
     n = len(x)
     mx, my = sum(x) / n, sum(y) / n
-
-    cov  = sum((xi - mx) * (yi - my) for xi, yi in zip(x, y))
-    sdx  = math.sqrt(sum((xi - mx) ** 2 for xi in x))
-    sdy  = math.sqrt(sum((yi - my) ** 2 for yi in y))
-    pearson_r = cov / (sdx * sdy) if sdx * sdy > 1e-12 else 0.0
+    cov = sum((xi - mx) * (yi - my) for xi, yi in zip(x, y))
+    sdx = math.sqrt(sum((xi - mx) ** 2 for xi in x))
+    sdy = math.sqrt(sum((yi - my) ** 2 for yi in y))
+    pearson = cov / (sdx * sdy) if sdx * sdy > 1e-12 else 0.0
 
     def _ranks(lst: list[float]) -> list[float]:
         order = sorted(range(len(lst)), key=lambda i: lst[i])
@@ -715,23 +719,81 @@ def run_correlation(csv_path: Path) -> dict[str, Any]:
 
     rx, ry = _ranks(x), _ranks(y)
     mrx, mry = sum(rx) / n, sum(ry) / n
-    cov_r = sum((rxi - mrx) * (ryi - mry) for rxi, ryi in zip(rx, ry))
-    sdrx  = math.sqrt(sum((rxi - mrx) ** 2 for rxi in rx))
-    sdry  = math.sqrt(sum((ryi - mry) ** 2 for ryi in ry))
-    spearman_r = cov_r / (sdrx * sdry) if sdrx * sdry > 1e-12 else 0.0
+    cov_r = sum((a - mrx) * (b - mry) for a, b in zip(rx, ry))
+    sdrx = math.sqrt(sum((a - mrx) ** 2 for a in rx))
+    sdry = math.sqrt(sum((b - mry) ** 2 for b in ry))
+    spearman = cov_r / (sdrx * sdry) if sdrx * sdry > 1e-12 else 0.0
+    return pearson, spearman
 
-    status = (
-        "VALIDATED  (r > 0.7)"   if abs(pearson_r) > 0.7
-        else "PROMISING  (r > 0.5)"  if abs(pearson_r) > 0.5
-        else "WEAK       (r > 0.3)"  if abs(pearson_r) > 0.3
-        else "NOT VALIDATED (r ≤ 0.3)"
-    )
+
+def run_correlation(csv_path: Path) -> dict[str, Any]:
+    # Collect all three candidate regressors so the analysis shows WHICH
+    # model quantity predicts partner revenue — the delta (mortgage NPV
+    # contribution, the primary claim), the Before CLV (relationship value),
+    # and the After CLV.
+    rows_ok: list[dict[str, float]] = []
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            rev = (row.get("realised_revenue_5yr") or "").strip()
+            if not rev:
+                continue
+            try:
+                rows_ok.append({
+                    "delta":  float(row["clv_score_delta"]),
+                    "before": float(row["clv_score_before"]),
+                    "after":  float(row["clv_score_after"]),
+                    "rev":    float(rev.replace(",", "")),
+                })
+            except (KeyError, ValueError):
+                pass
+
+    if len(rows_ok) < 5:
+        return {
+            "error": (
+                f"Only {len(rows_ok)} complete rows found "
+                "(need clv_score_delta/before/after + realised_revenue_5yr). "
+                "Ensure the data partner has filled the revenue column."
+            )
+        }
+
+    n = len(rows_ok)
+    y = [r["rev"] for r in rows_ok]
+    secondary: dict[str, dict[str, float]] = {}
+    for key in ("delta", "before", "after"):
+        pr, sr = _pearson_spearman([r[key] for r in rows_ok], y)
+        secondary[f"clv_score_{key}"] = {
+            "pearson_r": round(pr, 4), "spearman_r": round(sr, 4),
+        }
+
+    # PRIMARY metric: the delta (the model's headline claim).
+    pearson_r, spearman_r = _pearson_spearman([r["delta"] for r in rows_ok], y)
+
+    # SIGNED validation.  A strongly NEGATIVE correlation means the model
+    # ranks clients backwards — that is a FALSIFIED model, not a validated
+    # one.  The previous check used abs(pearson_r), which would have stamped
+    # "VALIDATED" on a perfectly inverted model (caught 2026-07 with a
+    # positive-by-construction dummy revenue column that produced r=-0.82
+    # and a VALIDATED banner).
+    if pearson_r > 0.7:
+        status = "VALIDATED  (r > 0.7)"
+    elif pearson_r > 0.5:
+        status = "PROMISING  (r > 0.5)"
+    elif pearson_r > 0.3:
+        status = "WEAK       (r > 0.3)"
+    elif pearson_r > -0.3:
+        status = "NOT VALIDATED (|r| ≤ 0.3 — no predictive signal)"
+    else:
+        status = (
+            "INVERTED   (r < -0.3 — model ranks clients BACKWARDS; "
+            "check score extraction and sign conventions before anything else)"
+        )
 
     return {
         "n":                 n,
         "pearson_r":         round(pearson_r, 4),
         "spearman_r":        round(spearman_r, 4),
         "r_squared":         round(pearson_r ** 2, 4),
+        "per_regressor":     secondary,
         "validation_status": status,
         "target":            "Pearson r > 0.5 (ICM technical assessment §9.4)",
     }
@@ -748,9 +810,57 @@ def print_correlation_report(results: dict) -> None:
         print(f"  Pearson r            : {results['pearson_r']:>8.4f}")
         print(f"  Spearman r           : {results['spearman_r']:>8.4f}")
         print(f"  R²                   : {results['r_squared']:>8.4f}")
+        per = results.get("per_regressor")
+        if per:
+            print("\n  Per-regressor breakdown (which model quantity predicts revenue):")
+            for name, vals in per.items():
+                print(f"    {name:18s} pearson={vals['pearson_r']:>8.4f}  "
+                      f"spearman={vals['spearman_r']:>8.4f}")
         print(f"\n  Status : {results['validation_status']}")
         print(f"  Target : {results['target']}")
     print("═" * 68 + "\n")
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODE 4 — ScoreRescaleDivisor calibration (runbook §"ScoreRescaleDivisor", scripted)
+# ════════════════════════════════════════════════════════════════════════════
+
+def run_divisor_calibration(csv_path: Path, current_divisor: float) -> dict[str, Any]:
+    """Suggest a ScoreRescaleDivisor so the median client's Before CLV ≈ 1.0.
+
+    Reads a Mode-2 scored CSV (whose clv_score_* columns were rescaled by
+    current_divisor), recovers the raw euro CLVs, and proposes
+    new_divisor = median(raw Before CLV).  Same-day job once real client
+    data arrives: run Mode 2, then this mode, then update parameters.json.
+    """
+    befores: list[float] = []
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if (row.get("status") or "").strip() == "ok":
+                try:
+                    befores.append(float(row["clv_score_before"]) * current_divisor)
+                except (KeyError, ValueError):
+                    pass
+    if len(befores) < 5:
+        return {"error": f"Only {len(befores)} scored rows — need at least 5."}
+    befores.sort()
+    n = len(befores)
+    median_raw = (befores[n // 2] if n % 2 == 1
+                  else (befores[n // 2 - 1] + befores[n // 2]) / 2.0)
+    suggested = round(median_raw, -2) or 1.0  # round to nearest 100 for a clean constant
+    return {
+        "n": n,
+        "current_divisor": current_divisor,
+        "raw_before_clv_min": round(befores[0], 2),
+        "raw_before_clv_median": round(median_raw, 2),
+        "raw_before_clv_max": round(befores[-1], 2),
+        "suggested_divisor": suggested,
+        "median_index_after_recalibration": round(median_raw / suggested, 4),
+        "action": (
+            f"Set ScoreRescaleDivisor = {suggested:.0f} in config/parameters.json "
+            f"so the median client scores ~1.0 on the dashboard index."
+        ),
+    }
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -763,7 +873,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--mode", required=True,
-        choices=["synthetic", "backtest", "correlate"],
+        choices=["synthetic", "backtest", "correlate", "divisor"],
         help=(
             "synthetic: verify model logic without data  |  "
             "backtest: score a real client CSV  |  "
@@ -823,6 +933,19 @@ def main() -> None:
         with open(out, "w", encoding="utf-8") as fh:
             json.dump(results, fh, indent=2, ensure_ascii=False)
         log.info("Results written to %s", out)
+
+    # divisor ────────────────────────────────────────────────────────────────
+    if args.mode == "divisor":
+        if not args.csv:
+            print("ERROR: --csv is required for --mode divisor (Mode-2 scored CSV)")
+            sys.exit(1)
+        _params = load_parameters(Path(args.params), args.country) if args.params else None
+        _div = getattr(_params, "score_rescale_divisor", None) if _params else None
+        res = run_divisor_calibration(Path(args.csv), float(_div or 100_000))
+        print(json.dumps(res, indent=2))
+        with open("divisor_calibration.json", "w", encoding="utf-8") as fh:
+            json.dump(res, fh, indent=2)
+        log.info("Results written to divisor_calibration.json")
 
 
 if __name__ == "__main__":
