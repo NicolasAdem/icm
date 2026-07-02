@@ -304,6 +304,11 @@ class Utils:
             or "SAVINGS ACCOUNT" in n
             or "INVESTMENT" in n
             or (n == "PRIMARY INSURANCE")
+            # Fee-only ancillary revenue products (Session C, 2026-07):
+            # zero balance, zero rates; classified as assets so their
+            # attach-weighted FeePerYear enters the CLV margin loop.
+            or (n == "MORTGAGE LIFE INSURANCE")
+            or (n == "HOME INSURANCE")
         )
 
     @staticmethod

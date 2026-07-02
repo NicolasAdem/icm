@@ -259,6 +259,12 @@ class InputProject:
         self.rate_per_year: Optional[float] = None
         self.maturity_in_months: Optional[int] = None
         self.income_list: List[InputIncome] = []
+        # Optional explicit NBB borrower classification for cross-sell
+        # segmentation: "FTB" | "OTHER" | "BTL".  When absent, the simulator
+        # infers the segment (RentFuture project income → BTL; no existing
+        # credit → FTB; otherwise OTHER).  See _resolve_borrower_segment in
+        # simulator_finances_of_person.py.
+        self.borrower_type: Optional[str] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "InputProject":
@@ -270,6 +276,7 @@ class InputProject:
         obj.rate_per_year = d.get("RatePerYear")
         obj.maturity_in_months = d.get("MaturityInMonths")
         obj.income_list = [InputIncome.from_dict(i) for i in d.get("IncomeList", [])]
+        obj.borrower_type = d.get("BorrowerType")
         return obj
 
     def deep_copy(self) -> "InputProject":
@@ -286,6 +293,8 @@ class InputProject:
             obj.rate_per_year = self.rate_per_year
         if self.maturity_in_months is not None:
             obj.maturity_in_months = self.maturity_in_months
+        if self.borrower_type is not None:
+            obj.borrower_type = self.borrower_type
         obj.income_list = [i.deep_copy() for i in self.income_list]
         return obj
 
@@ -297,6 +306,7 @@ class InputProject:
             "TypeOfPayment": self.type_of_payment,
             "RatePerYear": self.rate_per_year,
             "MaturityInMonths": self.maturity_in_months,
+            "BorrowerType": self.borrower_type,
             "IncomeList": [i.to_dict() for i in self.income_list],
         }
 

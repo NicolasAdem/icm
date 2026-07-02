@@ -130,6 +130,92 @@ def _get_cross_sell_attach_rate(
     return rate
 
 
+# NBB borrower classification segments as they appear in the Hypotheekwinkel
+# priors' by_nbb_classification block.  Short codes are accepted on the input
+# (Project.BorrowerType) and mapped here.
+_NBB_SEGMENT_NAMES: dict[str, str] = {
+    "FTB":   "Eigen bewoning - First Time Buyer",
+    "OTHER": "Eigen bewoning - Other",
+    "BTL":   "Buy to Let",
+}
+
+# Maps the simulator's flat rate keys to the product keys used inside the
+# nested by_nbb_classification / overall blocks of the priors dataset.
+_SEGMENT_PRODUCT_KEYS: dict[str, str] = {
+    "CurrentAccountAttachRate":        "CurrentAccount",
+    "SalaryDomiciliationAttachRate":   "SalaryDomiciliation",
+    "MortgageLifeInsuranceAttachRate": "MortgageLifeInsurance",
+    "HomeInsuranceAttachRate":         "HomeInsurance",
+}
+
+
+def _get_segmented_attach_rate(
+    parameters,
+    country_code: Optional[str],
+    rate_key: str,
+    borrower_segment: Optional[str],
+) -> Optional[float]:
+    """
+    Attach rate for rate_key, preferring the borrower-segment-specific value
+    from by_nbb_classification (FTB 93.5% vs BTL 73.7% for mortgage life
+    insurance is a 20-point spread — material to CLV), falling back to the
+    unsegmented rate from _get_cross_sell_attach_rate.
+    """
+    if borrower_segment and country_code and country_code.upper() == "BE":
+        block = getattr(parameters, "cross_sell_priors_be", None)
+        product_key = _SEGMENT_PRODUCT_KEYS.get(rate_key)
+        segment_name = _NBB_SEGMENT_NAMES.get(borrower_segment.upper(), borrower_segment)
+        if isinstance(block, dict) and product_key:
+            nbb = block.get("by_nbb_classification")
+            if isinstance(nbb, dict):
+                entry = (nbb.get(segment_name) or {}).get(product_key)
+                if isinstance(entry, dict):
+                    try:
+                        rate = float(entry.get("attach_rate"))
+                        if 0.0 <= rate <= 1.0:
+                            return rate
+                    except (TypeError, ValueError):
+                        pass
+    return _get_cross_sell_attach_rate(parameters, country_code, rate_key)
+
+
+def _resolve_borrower_segment(input_data) -> Optional[str]:
+    """
+    Resolve the NBB borrower segment for cross-sell segmentation.
+
+    Priority:
+      1. Explicit Project.BorrowerType ("FTB" | "OTHER" | "BTL") from input.
+      2. Inference:
+         - project income list contains RentFuture with a positive amount
+           → the financed property produces rent → "BTL"
+         - no existing credit product among the client's declared products
+           → first property purchase → "FTB"
+         - otherwise → "OTHER"
+    Returns the short code, or None when there is no project at all.
+    """
+    project = getattr(input_data, "project", None)
+    if project is None:
+        return None
+    explicit = getattr(project, "borrower_type", None)
+    if explicit and str(explicit).upper() in _NBB_SEGMENT_NAMES:
+        return str(explicit).upper()
+    if not getattr(project, "amount_credit", None):
+        return None
+
+    for inc in list(getattr(project, "income_list", []) or []):
+        inc_type = (getattr(inc, "type", None) or "").upper()
+        amount = getattr(inc, "amount", None) or 0.0
+        if "RENT" in inc_type and amount > 0:
+            return "BTL"
+
+    for plist_attr in ("product_at_primary_list", "product_elsewhere_list"):
+        for prod in list(getattr(input_data, plist_attr, []) or []):
+            name = (getattr(prod, "name", None) or "").upper()
+            if "CREDIT" in name and "CARD" not in name:
+                return "OTHER"
+    return "FTB"
+
+
 class SimulatorFinancesOfPerson:
     """
     Manages the complete financial state of a person during a simulation:
@@ -422,8 +508,9 @@ class SimulatorFinancesOfPerson:
                 attach_key = _attach_rate_map.get(name)
                 if attach_key is not None:
                     country_code = getattr(input_data, "country", None) or "BE"
-                    attach_rate = _get_cross_sell_attach_rate(
-                        parameters, country_code, attach_key
+                    attach_rate = _get_segmented_attach_rate(
+                        parameters, country_code, attach_key,
+                        _resolve_borrower_segment(input_data),
                     )
                     if attach_rate is not None:
                         transfer_rate_per_year = transfer_rate_per_year * attach_rate
@@ -480,6 +567,65 @@ class SimulatorFinancesOfPerson:
                     "Check Utils.is_asset / Utils.is_liability classification.",
                     name,
                 )
+        # ── Ancillary insurance products (Session C, 2026-07) ────────────
+        # Mortgage Life Insurance (schuldsaldoverzekering) and Home Insurance
+        # (brandverzekering) are fee-only revenue products conditional on the
+        # client holding a mortgage.  They carry no balance (client net worth
+        # and all balance fields are untouched); their FeePerYear — the
+        # bank's expected annual distribution revenue per policy, from
+        # parameters.json — flows into the CLV margin loop weighted by the
+        # empirical attach rate for the client's NBB borrower segment
+        # (FTB 93.5% / Other 87.2% / BTL 73.7% for MLI — a 20-point spread).
+        # Missing parameters entry → FeePerYear 0.0 → product contributes
+        # nothing (safe default, no silent invention of revenue).
+        _has_credit = any(
+            p.is_liability() and "CREDIT" in (p.name or "").upper()
+            and "CARD" not in (p.name or "").upper()
+            for p in self.product_list
+        )
+        if _has_credit:
+            _country = getattr(input_data, "country", None) or "BE"
+            _segment = _resolve_borrower_segment(input_data)
+            _credit_maturities = [
+                getattr(p, "if_liability_remaining_maturity", 0) or 0
+                for p in self.product_list
+                if p.is_liability() and "CREDIT" in (p.name or "").upper()
+                and "CARD" not in (p.name or "").upper()
+            ]
+            _mli_months = max(_credit_maturities) if any(_credit_maturities) else 240
+            for _ins_name, _rate_key, _months in (
+                ("Mortgage Life Insurance", "MortgageLifeInsuranceAttachRate", _mli_months),
+                ("Home Insurance",          "HomeInsuranceAttachRate",          99999),
+            ):
+                _attach = _get_segmented_attach_rate(
+                    parameters, _country, _rate_key, _segment
+                )
+                if _attach is None:
+                    continue  # no calibration data for this country — no product
+                _pp = parameters.search_product_at_primary_using_name(_ins_name)
+                _fee_year = Utils.to_usable_double(
+                    getattr(_pp, "fee_per_year", 0.0) if _pp else 0.0, 0.0
+                )
+                if _fee_year <= 0.0:
+                    log.debug(
+                        "%s: no FeePerYear configured — skipping (attach %.4f unused).",
+                        _ins_name, _attach,
+                    )
+                    continue
+                _ins = SimulatorProduct()
+                _ins.initialize_asset(
+                    _ins_name, 0.0,
+                    0.0,                                              # no transfer margin — fee-only
+                    Utils.to_euro_amount(_fee_year * _attach / 12.0), # attach-weighted revenue
+                    0, 0.0, 0.0,
+                    _months, "NONE",
+                )
+                self.product_list.append(_ins)
+                log.debug(
+                    "Added %s: fee %.2f/yr x attach %.4f (segment=%s) for %d months.",
+                    _ins_name, _fee_year, _attach, _segment or "overall", _months,
+                )
+
         self._merge_products("redit")
 
     def _initialize_products_elsewhere(self, input_data, parameters) -> None:
@@ -959,7 +1105,17 @@ class SimulatorFinancesOfPerson:
                 if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
                     margin = product.transfer_rate_per_month - product.if_asset_rate_per_month
                     total += product.balance * margin * discount_factor
-                    total += product.fee_per_month * discount_factor
+                    # Fee-only ancillary insurance products expire with the
+                    # underlying contract: Mortgage Life Insurance stops at
+                    # mortgage maturity (max_growth_time carries the active
+                    # lifetime), Home Insurance runs while alive (99999).
+                    # All other assets keep the legacy behaviour: fee for life.
+                    _name_upper = (product.name or "").upper()
+                    if _name_upper in ("MORTGAGE LIFE INSURANCE", "HOME INSURANCE"):
+                        if product.time_in_months < product.if_asset_maximum_growth_time_in_months:
+                            total += product.fee_per_month * discount_factor
+                    else:
+                        total += product.fee_per_month * discount_factor
                 else:
                     total += product.balance * discount_factor
             if product.is_liability():
