@@ -233,6 +233,21 @@ class Parameters:
         # Must be a proper field so to_dict()/from_dict() preserve it across the
         # scenario-analysis JSON round-trip (_apply_scenario_overrides in app.py).
         self.rental_property_multiplier: Optional[float] = None
+        # Item-11 fix (2026-07-02): counterfactual housing treatment.
+        # The sigmoid cost-to-live is fitted on TOTAL Belgian household
+        # expenditure (housing included) and is charged identically in the
+        # Before and After worlds, while After additionally pays the mortgage
+        # annuity — i.e. an owner-occupier buyer keeps paying the implicit
+        # rent embedded in CoL forever. When enabled, the After scenario
+        # reduces monthly CoL by an imputed rent (see
+        # _initialize_counterfactual_rent_offset in
+        # simulator_finances_of_person.py). Default False: golden fixtures
+        # and all historic outputs are unchanged unless explicitly enabled.
+        self.owner_occupied_imputed_rent_enabled: Optional[bool] = None
+        # Rent imputation multiplier: imputed monthly rent =
+        # (own funds + credit) / multiplier. None → falls back to
+        # RentalPropertyMultiplier (350, Belgian ~3.4% gross yield).
+        self.owner_occupied_imputed_rent_multiplier: Optional[float] = None
         # Country-calibrated monthly income anchor for the cost-to-live sigmoid
         # in simulator_cost_to_live.py. Default €2,000 (BE minimum-wage
         # reference) is applied by the simulator when this is None. Must be a
@@ -300,6 +315,8 @@ class Parameters:
         obj.effective_from = d.get("effective_from")
         obj.mortgage_equity_fraction = d.get("MortgageEquityFraction")
         obj.rental_property_multiplier = d.get("RentalPropertyMultiplier")
+        obj.owner_occupied_imputed_rent_enabled = d.get("OwnerOccupiedImputedRentEnabled")
+        obj.owner_occupied_imputed_rent_multiplier = d.get("OwnerOccupiedImputedRentMultiplier")
         obj.cost_to_live_income_reference = d.get("CostToLiveIncomeReference")
         obj.mortgage_operational_expense_fraction = d.get("MortgageOperationalExpenseFraction")
         obj.cross_sell_priors_be = d.get("CrossSellPriorsBE")
@@ -334,6 +351,8 @@ class Parameters:
             "effective_from": self.effective_from,
             "MortgageEquityFraction": self.mortgage_equity_fraction,
             "RentalPropertyMultiplier": self.rental_property_multiplier,
+            "OwnerOccupiedImputedRentEnabled": self.owner_occupied_imputed_rent_enabled,
+            "OwnerOccupiedImputedRentMultiplier": self.owner_occupied_imputed_rent_multiplier,
             "CostToLiveIncomeReference": self.cost_to_live_income_reference,
             "MortgageOperationalExpenseFraction": self.mortgage_operational_expense_fraction,
             "CrossSellPriorsBE": self.cross_sell_priors_be,

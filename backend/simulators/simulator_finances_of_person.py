@@ -226,6 +226,9 @@ class SimulatorFinancesOfPerson:
         self.product_list: List[SimulatorProduct] = []
         self.income_list: List[SimulatorIncome] = []
         self.cost_to_live: SimulatorCostToLive = SimulatorCostToLive()
+        # Item-11 fix: counterfactual rent offset (After scenario only).
+        # 0.0 (default) → CoL consumed exactly as computed; feature inert.
+        self._counterfactual_rent_offset: float = 0.0
         # Monthly values (change each period)
         self.income_profession: float = 0.0
         self.income_other: float = 0.0
@@ -267,14 +270,24 @@ class SimulatorFinancesOfPerson:
         self._initialize_incomes_acquired(input_data, parameters)
         self._initialize_cost_to_live_acquired(input_data, parameters)
 
-    def initialize(self, input_data, parameters, output_results_acquired) -> None:
-        """Initialise for the main (forward-looking) simulation."""
+    def initialize(
+        self, input_data, parameters, output_results_acquired,
+        scenario_label: Optional[str] = None,
+    ) -> None:
+        """Initialise for the main (forward-looking) simulation.
+
+        scenario_label — "Before" | "After" | None. Threaded from
+        Simulator.get_client_potential_score so the counterfactual rent
+        offset (item-11 fix) can activate in the After world only.
+        None (legacy callers) behaves exactly as before the fix.
+        """
         self._initialize_other(parameters)
         self._initialize_products_dummy(parameters, output_results_acquired, input_data)
         self._initialize_products_at_primary(input_data, parameters)
         self._initialize_products_elsewhere(input_data, parameters)
         self._initialize_incomes(input_data, parameters)
         self._initialize_cost_to_live(parameters)
+        self._initialize_counterfactual_rent_offset(input_data, parameters, scenario_label)
 
     # ------------------------------------------------------------------ #
     # Initialisation helpers
@@ -916,6 +929,78 @@ class SimulatorFinancesOfPerson:
     def _initialize_cost_to_live(self, parameters) -> None:
         self.cost_to_live.initialize(parameters)
 
+    def _initialize_counterfactual_rent_offset(
+        self, input_data, parameters, scenario_label: Optional[str]
+    ) -> None:
+        """
+        Item-11 fix (2026-07-02) — counterfactual housing treatment.
+
+        THE BIAS. The sigmoid cost-to-live is fitted on total Belgian
+        household expenditure, housing included, and is charged identically
+        in the Before and After worlds. The After world additionally pays
+        the full mortgage annuity, so an owner-occupier buyer keeps paying
+        the implicit rent embedded in CoL for life. Measured on the 10
+        sample clients this biased the CLV delta by −1.59 in aggregate
+        (−1.31 → +0.28) and produced 6 spurious negative deltas; see
+        docs/ICM_Counterfactual_Rent_Audit.md.
+
+        THE FIX. In the After scenario only, monthly CoL is reduced by the
+        rent the client no longer pays, floored at zero. The offset grows
+        at the CoL minimum-growth rate (Belgian rents are index-linked).
+
+        ACTIVATION — all of the following must hold:
+          - parameters.OwnerOccupiedImputedRentEnabled is true
+            (default false: goldens and historic outputs unchanged);
+          - scenario_label == "After";
+          - the project carries credit (amount_credit > 0);
+          - the borrower segment is not BTL (a buy-to-let purchase does not
+            change the client's own housing situation).
+
+        RENT SOURCE, in priority order:
+          1. Project.CurrentMonthlyRent — the client's actual rent (banks
+             hold this; brokers collect it). Activates for FTB and OTHER.
+          2. Imputation (own funds + credit) / OwnerOccupiedImputedRentMultiplier
+             (fallback: RentalPropertyMultiplier, 350 ≈ 3.4% gross yield).
+             FTB only: for OTHER (existing credit) the tenure transition is
+             ambiguous, so imputation without a stated rent is not assumed.
+        """
+        self._counterfactual_rent_offset = 0.0
+        if not getattr(parameters, "owner_occupied_imputed_rent_enabled", None):
+            return
+        if (scenario_label or "").upper() != "AFTER":
+            return
+        segment = _resolve_borrower_segment(input_data)
+        if segment is None or segment == "BTL":
+            return
+        project = getattr(input_data, "project", None)
+
+        explicit_rent = Utils.to_usable_double(
+            getattr(project, "current_monthly_rent", None), 0.0
+        )
+        if explicit_rent > Utils.EPSILON:
+            self._counterfactual_rent_offset = Utils.to_euro_amount(explicit_rent)
+            return
+        if segment != "FTB":
+            return
+        multiplier = Utils.to_usable_double(
+            getattr(parameters, "owner_occupied_imputed_rent_multiplier", None),
+            Utils.to_usable_double(
+                getattr(parameters, "rental_property_multiplier", None),
+                Utils.RENTAL_PROPERTY_MULTIPLIER,
+            ),
+        )
+        if multiplier <= Utils.EPSILON:
+            return
+        property_value = (
+            Utils.to_usable_double(getattr(project, "amount_own_funds", None), 0.0)
+            + Utils.to_usable_double(getattr(project, "amount_credit", None), 0.0)
+        )
+        if property_value <= Utils.EPSILON:
+            return
+        self._counterfactual_rent_offset = Utils.to_euro_amount(
+            property_value / multiplier
+        )
+
     def _initialize_cost_to_live_acquired(self, input_data, parameters) -> None:
         self.cost_to_live.initialize_acquired(input_data, parameters)
 
@@ -948,7 +1033,27 @@ class SimulatorFinancesOfPerson:
         # forward simulation, so a single flag governs both correctly.
         total_income = self.income_profession + self.income_other
         self.cost_to_live.move_to_next_month(total_income, simulator_life_of_person, do_income_update)
-        self.cost_to_live_total += self.cost_to_live.amount
+        # Item-11 fix: in the After world an owner-occupier no longer pays
+        # rent, but the sigmoid CoL (fitted on total household expenditure,
+        # housing included) still charges it. Subtract the counterfactual
+        # rent, floored at zero. The offset grows at the CoL minimum-growth
+        # rate on live forward steps only (Belgian rents are index-linked),
+        # mirroring the semantics of the sigmoid's own minimum.
+        # _counterfactual_rent_offset is 0.0 unless explicitly enabled via
+        # OwnerOccupiedImputedRentEnabled — this line is then exactly the
+        # legacy behaviour.
+        if self._counterfactual_rent_offset > Utils.EPSILON and do_income_update:
+            self._counterfactual_rent_offset = Utils.to_euro_amount(
+                self._counterfactual_rent_offset
+                * (1.0 + getattr(self.cost_to_live, "minimum_growth_per_month", 0.0))
+            )
+        cost_to_live_amount = max(
+            Utils.to_euro_amount(
+                self.cost_to_live.amount - self._counterfactual_rent_offset
+            ),
+            0.0,
+        )
+        self.cost_to_live_total += cost_to_live_amount
 
         # step 2b: cost of liabilities
         # The Primary Current Account is initialised as both asset and liability
@@ -981,10 +1086,10 @@ class SimulatorFinancesOfPerson:
         # step 5 handles can-carry-over costs independently.
         reduction_to_do = 0.0
         reduction_done = 0.0
-        if self.income_available >= self.cost_to_live.amount - 0.000001:
-            self.income_available -= self.cost_to_live.amount
+        if self.income_available >= cost_to_live_amount - 0.000001:
+            self.income_available -= cost_to_live_amount
         else:
-            reduction_to_do += self.cost_to_live.amount - self.income_available
+            reduction_to_do += cost_to_live_amount - self.income_available
             self.income_available = 0.0
 
         if self.cost_of_liabilities_that_cannot_be_carried_over > 0.000001:

@@ -236,6 +236,30 @@ class ProfessionCurveEngine:
         "indépendant":                 "independent",
         "independant":                 "independent",
         "freelancer":                  "independent",
+        # Item-B5 fix (2026-07-04): the frontend STATIC_PROFESSIONS fallback
+        # list (frontend/js/state.js) — the classic Belgian bank taxonomy —
+        # had 8 of 11 labels resolving NOWHERE (89 unresolved label×country
+        # pairs across the 11 curve countries), silently degrading to flat
+        # growth whenever the backend catalog endpoint was unavailable or a
+        # historical payload used these labels. Aliases map to the three
+        # synthesised aggregates because those are the only keys guaranteed
+        # to exist in every country pack (concrete targets are patchy:
+        # NL lacks "accountant", GB lacks "lawyer", etc.). Remember that a
+        # concrete profession with the alias's literal name always wins, so
+        # these are inert wherever a country pack defines the label itself.
+        # Guard: tests/test_static_professions_fallback.py (parses state.js,
+        # so frontend and engine cannot drift apart again).
+        "executive private sector":    "employee private sector",
+        "manual worker private sector": "employee private sector",
+        "accountant or tax consultant": "independent",
+        "practitioner":                "independent",
+        "specialist":                  "independent",
+        "company director (independent)": "independent",
+        "businessman":                 "independent",
+        "other liberal profession":    "independent",
+        # GB has no "lawyer" (it has barrister/solicitor); everywhere else
+        # the concrete "lawyer" entry wins and this alias never fires.
+        "lawyer":                      "solicitor",
     }
 
     _AGE_GRID = list(range(20, 71, 5))

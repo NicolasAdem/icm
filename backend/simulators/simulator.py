@@ -80,7 +80,10 @@ class Simulator:
         life = SimulatorLifeOfPerson()
         life.initialize(input_data, parameters)
         finances = SimulatorFinancesOfPerson()
-        finances.initialize(input_data, parameters, output_results_acquired)
+        finances.initialize(
+            input_data, parameters, output_results_acquired,
+            scenario_label=label,
+        )
 
         # step 2: month 0
         finances.move_to_next_month(0, "SumOfPotentialProfit", life, False, parameters)

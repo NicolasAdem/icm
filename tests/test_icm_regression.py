@@ -62,6 +62,11 @@ _ICM         = next(p for p in [_HERE, *_HERE.parents] if (p / "app.py").exists(
 # NOT in icm/fixtures/ — the original path was wrong.
 _INPUT_PATH  = _HERE / "fixtures" / "input1.json"
 _OUTPUT_PATH = _HERE / "fixtures" / "output1.json"
+# Fixture 2 (rebuilt 2026-07-04, handover item B4): first-time-buyer civil
+# servant — a genuinely different profile after the original input2.json was
+# found byte-identical to input1.json AND unconsumed by any test.
+_INPUT2_PATH  = _HERE / "fixtures" / "input2.json"
+_OUTPUT2_PATH = _HERE / "fixtures" / "output2.json"
 _PARAMS_PATH = _ICM  / "config"   / "parameters.json"
 
 # ── Tolerance (euros) ─────────────────────────────────────────────────────────
@@ -105,15 +110,16 @@ except ImportError as _e:
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _load_expected() -> dict[str, dict]:
-    """Return a dict keyed by Label from output1.json."""
-    with open(_OUTPUT_PATH, encoding="utf-8") as fh:
+def _load_expected(path: Path = _OUTPUT_PATH) -> dict[str, dict]:
+    """Return a dict keyed by Label from a golden output fixture
+    (defaults to output1.json; pass _OUTPUT2_PATH for fixture 2)."""
+    with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
     return {r["Label"]: r for r in raw["ResultsList"]}
 
 
-def _load_input_json() -> dict:
-    with open(_INPUT_PATH, encoding="utf-8") as fh:
+def _load_input_json(path: Path = _INPUT_PATH) -> dict:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -696,6 +702,153 @@ class TestSimulationRegression(unittest.TestCase):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Fixture 2 — first-time-buyer civil servant (rebuilt 2026-07-04, item B4)
+# ─────────────────────────────────────────────────────────────────────────────
+
+_NUMERIC_FIELDS = (
+    "TotalBalanceOfAssets",
+    "TotalBalanceOfCurrentAccounts",
+    "TotalBalanceOfSavingsAccounts",
+    "TotalBalanceOfInvestments",
+    "TotalBalanceOfGroupInsurancesEmployer",
+    "TotalBalanceOfLiabilities",
+    "TotalBalanceOfProductsWithNegativeBalance",
+    "TotalBalanceOfProductsWithPositiveBalance",
+    "Score",
+)
+
+
+class TestSecondFixtureSchema(unittest.TestCase):
+    """Structural guards for fixture 2. The most important one is
+    distinctness: the original input2.json was byte-identical to input1.json
+    (and unconsumed), so the second regression case added zero coverage.
+    That failure mode must never silently return."""
+
+    def test_fixture2_files_exist(self):
+        self.assertTrue(_INPUT2_PATH.exists(), f"input2.json not found at {_INPUT2_PATH}")
+        self.assertTrue(_OUTPUT2_PATH.exists(), f"output2.json not found at {_OUTPUT2_PATH}")
+
+    def test_fixture2_input_differs_from_fixture1(self):
+        raw1 = _load_input_json(_INPUT_PATH)
+        raw2 = _load_input_json(_INPUT2_PATH)
+        raw2.pop("_note", None)
+        self.assertNotEqual(
+            raw1, raw2,
+            "input2.json is semantically identical to input1.json — the "
+            "second regression case adds zero coverage (handover item B4). "
+            "Keep the fixtures materially different.",
+        )
+
+    def test_fixture2_golden_differs_from_fixture1(self):
+        self.assertNotEqual(
+            _load_expected(_OUTPUT_PATH), _load_expected(_OUTPUT2_PATH),
+            "output2.json is identical to output1.json — regenerate it from "
+            "the real input2.json (python regenerate_golden.py).",
+        )
+
+    def test_fixture2_is_ftb_profile(self):
+        """Fixture 2 deliberately complements fixture 1 (BTL): no declared
+        credit product and no RentFuture project income, so the After
+        transformation must infer and stamp segment FTB."""
+        raw = _load_input_json(_INPUT2_PATH)
+        self.assertEqual(raw["Project"].get("IncomeList"), [])
+        names = [
+            (p.get("Name") or "").upper()
+            for p in raw.get("ProductAtPrimaryList", [])
+            + raw.get("ProductElsewhereList", [])
+        ]
+        self.assertFalse(
+            [n for n in names if "CREDIT" in n and "CARD" not in n],
+            "Fixture 2 must not declare a credit product: it exists to "
+            "exercise the FTB inference path in regression.",
+        )
+
+
+@unittest.skipUnless(_STACK_AVAILABLE, _IMPORT_ERROR or "stack unavailable")
+class TestSecondFixtureRegression(unittest.TestCase):
+    """End-to-end regression on fixture 2, mirroring
+    TestSimulationRegression: every numeric field of every snapshot within
+    ±1 € of output2.json, plus the sign invariants and the FTB stamp."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not _PARAMS_PATH.exists():
+            raise unittest.SkipTest(f"parameters.json not found at {_PARAMS_PATH}")
+        assert Parameters is not None and Utils is not None
+        cls.parameters = Utils().retrieve_parameters(str(_PARAMS_PATH))
+        input_obj = _build_input_from_json(_load_input_json(_INPUT2_PATH), cls.parameters)
+        cls.actual_rows = _run_full_simulation(input_obj, cls.parameters)
+        cls.actual = {r["Label"]: r for r in cls.actual_rows}
+        cls.expected = _load_expected(_OUTPUT2_PATH)
+
+    def test_all_expected_labels_present(self):
+        for label in self.expected:
+            with self.subTest(label=label):
+                self.assertIn(
+                    label, self.actual,
+                    f"Expected label '{label}' not in simulation output. "
+                    f"Labels produced: {sorted(self.actual.keys())}",
+                )
+
+    def test_all_numeric_fields_all_snapshots(self):
+        for label, exp_row in self.expected.items():
+            if label not in self.actual:
+                self.fail(f"Label '{label}' missing from simulation output")
+            for field in _NUMERIC_FIELDS:
+                with self.subTest(label=label, field=field):
+                    act = self.actual[label][field]
+                    exp = exp_row[field]
+                    self.assertAlmostEqual(
+                        act, exp, delta=TOLERANCE_EUR,
+                        msg=(
+                            f"[{label}] {field}: got {act:.2f}, expected "
+                            f"{exp:.2f}, delta {act - exp:+.2f} "
+                            f"(tolerance ±{TOLERANCE_EUR:.2f})"
+                        ),
+                    )
+
+    def test_assets_non_negative_everywhere(self):
+        """Fixture 2 was calibrated to an affordable loan: the After world
+        must never go insolvent (a structural-deficit profile is not a
+        plausible approved borrower and would mask sign regressions)."""
+        for label, row in self.actual.items():
+            with self.subTest(label=label):
+                self.assertGreaterEqual(
+                    row["TotalBalanceOfAssets"], -TOLERANCE_EUR,
+                    f"[{label}] negative TotalBalanceOfAssets "
+                    f"({row['TotalBalanceOfAssets']:.2f}) — fixture-2 client "
+                    "has become insolvent; recalibrate the profile or find "
+                    "the regression.",
+                )
+
+    def test_liabilities_non_positive_everywhere(self):
+        for label, row in self.actual.items():
+            with self.subTest(label=label):
+                self.assertLessEqual(row["TotalBalanceOfLiabilities"], TOLERANCE_EUR)
+
+    def test_acquired_score_equals_assets(self):
+        row = self.actual.get("Acquired")
+        self.assertIsNotNone(row, "Acquired snapshot missing")
+        self.assertAlmostEqual(
+            row["Score"], row["TotalBalanceOfAssets"], delta=TOLERANCE_EUR
+        )
+
+    def test_after_transformation_stamps_ftb(self):
+        """Ties fixture 2 to the segment-stamping fix: with no declared
+        credit and no RentFuture, the live After transformation must yield
+        an explicit FTB stamp (pre-fix, inference returned OTHER because the
+        appended mortgage counted as existing credit)."""
+        input_obj = _build_input_from_json(_load_input_json(_INPUT2_PATH), self.parameters)
+        input_obj.make_usable()
+        pre = input_obj.deep_copy()
+        pre.check_if_own_funds_is_somewhere_and_if_not_add_it()
+        pre.check_if_future_income_there_and_if_so_move_to_project()
+        after = pre.deep_copy()
+        after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
+        self.assertEqual(after.project.borrower_type, "FTB")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Run directly
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -708,6 +861,8 @@ if __name__ == "__main__":
     suite   = unittest.TestSuite()
     suite.addTests(loader.loadTestsFromTestCase(TestFixtureSchema))
     suite.addTests(loader.loadTestsFromTestCase(TestSimulationRegression))
+    suite.addTests(loader.loadTestsFromTestCase(TestSecondFixtureSchema))
+    suite.addTests(loader.loadTestsFromTestCase(TestSecondFixtureRegression))
 
     runner  = unittest.TextTestRunner(verbosity=2)
     result  = runner.run(suite)

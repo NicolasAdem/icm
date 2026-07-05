@@ -213,6 +213,28 @@ class Input:
         rate_per_year = Utils.to_usable_double(self.project.rate_per_year, 0.0)
         maturity_in_months = Utils.to_usable_integer(self.project.maturity_in_months, 0)
 
+        # Segment-stamping fix (2026-07-04): resolve the NBB borrower segment
+        # NOW, while the input still contains only the client's DECLARED
+        # products, and persist it as the explicit Project.BorrowerType.
+        # Rationale: this method appends the project mortgage as a product
+        # named "Primary Credit"; _resolve_borrower_segment's inference scans
+        # the product lists for "CREDIT" in the name, so on the transformed
+        # After input the project's own mortgage counted as "existing credit"
+        # and every genuine first-time buyer was inferred as OTHER. Result:
+        # FTB attach rates (Session C cross-sell segmentation) could never
+        # fire through inference in the live pipeline, and downstream
+        # consumers (counterfactual rent offset) inherited the wrong segment.
+        # Explicit BorrowerType wins as documented — we only fill when empty.
+        # Guard: tests/test_counterfactual_rent_offset.py
+        # (TestSegmentStampedBeforeTransformation).
+        if not getattr(self.project, "borrower_type", None):
+            from backend.simulators.simulator_finances_of_person import (
+                _resolve_borrower_segment,
+            )
+            _segment = _resolve_borrower_segment(self)
+            if _segment is not None:
+                self.project.borrower_type = _segment
+
         # step 1: remove own funds from assets
         amount_to_remove = own_funds / number_of_credit_takers
         if tactics.lower() == "firstatprimarythenelsewhere":

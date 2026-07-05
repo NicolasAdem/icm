@@ -265,6 +265,13 @@ class InputProject:
         # credit → FTB; otherwise OTHER).  See _resolve_borrower_segment in
         # simulator_finances_of_person.py.
         self.borrower_type: Optional[str] = None
+        # Item-11 fix: the client's ACTUAL current monthly rent (JSON
+        # "CurrentMonthlyRent"). When the counterfactual rent offset is
+        # enabled, an explicit value here overrides the property-value
+        # imputation and also activates the offset for the OTHER segment
+        # (a stated renter with existing non-mortgage credit). Banks hold
+        # this field; brokers collect it on every application.
+        self.current_monthly_rent: Optional[float] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "InputProject":
@@ -277,6 +284,7 @@ class InputProject:
         obj.maturity_in_months = d.get("MaturityInMonths")
         obj.income_list = [InputIncome.from_dict(i) for i in d.get("IncomeList", [])]
         obj.borrower_type = d.get("BorrowerType")
+        obj.current_monthly_rent = d.get("CurrentMonthlyRent")
         return obj
 
     def deep_copy(self) -> "InputProject":
@@ -295,6 +303,8 @@ class InputProject:
             obj.maturity_in_months = self.maturity_in_months
         if self.borrower_type is not None:
             obj.borrower_type = self.borrower_type
+        if self.current_monthly_rent is not None:
+            obj.current_monthly_rent = self.current_monthly_rent
         obj.income_list = [i.deep_copy() for i in self.income_list]
         return obj
 
@@ -307,6 +317,7 @@ class InputProject:
             "RatePerYear": self.rate_per_year,
             "MaturityInMonths": self.maturity_in_months,
             "BorrowerType": self.borrower_type,
+            "CurrentMonthlyRent": self.current_monthly_rent,
             "IncomeList": [i.to_dict() for i in self.income_list],
         }
 
