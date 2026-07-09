@@ -1170,6 +1170,20 @@ def _build_input(data: dict, params: "Parameters | None" = None) -> tuple["Input
         project.type_of_payment         = "Constant"
         project.rate_per_year           = float(data.get("projectRate", 0.025))
         project.maturity_in_months      = int(data.get("projectMonths", 240))
+        # Item-11 (counterfactual rent): explicit stated rent takes priority
+        # over property-value imputation and also activates the offset for
+        # the OTHER segment. Parsed here so the live pipeline reaches the
+        # same priority-1 rent source the back-test CSV path already uses
+        # (backtest_runner.py sets project.current_monthly_rent directly).
+        _current_rent = float(data.get("currentMonthlyRent", 0) or 0)
+        if _current_rent > 0:
+            project.current_monthly_rent = _current_rent
+        # Explicit NBB borrower segment ("FTB" | "OTHER" | "BTL"); validated
+        # upstream. Explicit wins over inference (documented in
+        # _resolve_borrower_segment); empty string means "infer".
+        _borrower = str(data.get("borrowerType") or "").upper().strip()
+        if _borrower in ("FTB", "OTHER", "BTL"):
+            project.borrower_type = _borrower
         rent = float(data.get("projectRentFuture", 0))
         if rent > 0:
             rent_income = InputIncome()

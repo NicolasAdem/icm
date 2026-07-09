@@ -21,7 +21,7 @@ The back-test, calibration review, and edge-case hardening pipeline lives in
 - `edge_case_probe.py` — nine synthetic edge cases, six anomaly detectors
 - `sample_clients.csv` — ten-row template with correct mortgage fields
 
-Full test suite status: **768 passed, 2 skipped, 0 failed** (April 2026).
+Full test suite status: **2,098 passed, 8 skipped (2 documented known issues, 6 environment-dependent), 0 failed** (July 2026).
 
 ## Interactive docs
 

@@ -123,5 +123,11 @@ export function payload() {
     projectRate:         pctToFraction('projectRate', 2.5),
     projectMonths:       i('projectMonths'),
     projectRentFuture:   n('projectRentFuture'),
+    // Item-11 (counterfactual rent): the client's actual current rent.
+    // 0/absent → "not stated": the backend imputes from property value
+    // (FTB only) or applies no offset (OTHER). See simulator docstring.
+    currentMonthlyRent:  n('currentMonthlyRent'),
+    // Explicit NBB segment; empty string → backend infers ("Auto").
+    borrowerType:        s('borrowerType'),
   };
 }

@@ -169,7 +169,9 @@ class TestOffsetActivationMatrix(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.p_off = _params()
+        # C13+item-14 (2026-07-06): shipped default is now TRUE, so the
+        # 'off' fixture must disable explicitly.
+        cls.p_off = _params(OwnerOccupiedImputedRentEnabled=False)
         cls.p_on = _params(OwnerOccupiedImputedRentEnabled=True)
 
     def _offset(self, params, label, borrower_type=None, explicit_rent=None):
@@ -237,7 +239,9 @@ class TestPipelineSeparation(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.p_off = _params()
+        # C13+item-14 (2026-07-06): shipped default is now TRUE, so the
+        # 'off' fixture must disable explicitly.
+        cls.p_off = _params(OwnerOccupiedImputedRentEnabled=False)
         cls.p_on = _params(OwnerOccupiedImputedRentEnabled=True)
         cls.r_off = run_simulation(_ftb_input(), cls.p_off)
         cls.r_on = run_simulation(_ftb_input(), cls.p_on)
@@ -273,14 +277,20 @@ class TestDefaultsAndRoundTrip(unittest.TestCase):
     """Invariant D — shipped config stays off; new keys survive the
     to_dict/from_dict round-trip used by scenario deep-copying."""
 
-    def test_shipped_config_has_flag_disabled(self):
+    def test_shipped_config_has_flag_enabled(self):
+        # C13+item-14 (2026-07-06): the corrected housing counterfactual is
+        # the defended commercial story, so the flag ships ON. Goldens were
+        # regenerated once for the combined C13 recalibration + this flip
+        # (cause-named). Disabling is now the deliberate act (A/B runs via
+        # make_pilot_params --set OwnerOccupiedImputedRentEnabled=false).
         raw = json.loads(_PARAMS_PATH.read_text(encoding="utf-8"))
         self.assertIn("OwnerOccupiedImputedRentEnabled", raw)
-        self.assertFalse(
+        self.assertTrue(
             raw["OwnerOccupiedImputedRentEnabled"],
-            "Flipping OwnerOccupiedImputedRentEnabled to true changes After "
-            "scores: regenerate golden fixtures together with the flip, per "
-            "the working agreement.",
+            "Flipping OwnerOccupiedImputedRentEnabled back to false changes "
+            "After scores and reverts the defended narrative: regenerate "
+            "golden fixtures together with any flip, per the working "
+            "agreement.",
         )
 
     def test_parameters_default_is_falsy(self):

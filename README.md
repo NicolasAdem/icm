@@ -4,11 +4,10 @@
 > trajectory from career start to death, discounting all future cash flows to a single
 > net-present-value score representing a bank's expected lifetime profit from that client relationship.
 
-**Version:** v1.7 · Post-Validation Sprint · April 2026  
-**Score:** 8.5 / 10 — independent technical review, April 2026  
+**Version:** v1.9 · Post-C13 recalibration · July 2026  
 **Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
-**Status:** Pilot-ready · Sprints A–E + Raichu + Validation complete · Back-test pipeline built · Hypotheekwinkel data partnership agreed  
-**Tests:** 768 passing · 2 skipped (documented known issues) · 0 failed
+**Status:** Unvalidated single-country prototype seeking one bank data partner · Model work complete (B8/C13 closed) · Back-test pipeline built and verified · Awaiting partner data  
+**Tests:** 2,098 passing · 8 skipped (2 documented known issues, 6 environment-dependent) · 0 failed
 
 ---
 
@@ -76,7 +75,7 @@ All Python modules live under `backend/`. `app.py` adds `backend/` to `sys.path`
 | `simulators/simulator.py` | Orchestration — runs all three stages in sequence |
 | `simulators/simulator_life_of_person.py` | Age, retirement, death, client-specified dependant events |
 | `simulators/simulator_income.py` | Income growth via age-indexed profession curves or flat-rate fallback; retirement transition; group insurance; receives `profession_name` and `country_code` to activate curve mode |
-| `simulators/simulator_cost_to_live.py` | Monthly living expenses via sigmoid curve |
+| `simulators/simulator_cost_to_live.py` | Monthly living expenses via HBS-2024-calibrated consumption curve (C13) |
 | `simulators/simulator_product.py` | Product amortisation — four liability types (Constant, Degressive, Bullet, Perpetual) |
 | `simulators/simulator_finances_of_person.py` | Full monthly financial state, NPV scoring loop |
 | `model/` | Data carriers, parameter loading, bisection algorithm — no simulation logic |
@@ -550,9 +549,9 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 768 passed · 2 skipped · 0 failed**
+**Current status: 2,098 passed · 8 skipped (2 documented known issues, 6 environment-dependent) · 0 failed** (July 2026)
 
-The 768 passing tests cover the five API endpoints via the Flask test client, API key
+The passing tests cover the five API endpoints via the Flask test client, API key
 authentication, input validation, all eleven dedicated country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
@@ -583,12 +582,16 @@ The relationship between rate and ROE is monotonic but not analytically invertib
 on the full 40-year simulation trajectory. Bisection converges to 1 basis point precision in
 approximately 30 iterations for typical client profiles.
 
-**Why a sigmoid for cost-to-live?**
-Household spending as a fraction of income is empirically S-shaped with respect to both age and
-income. The sigmoid is architecturally correct. The current parameters were hand-fitted to 6
-estimated data points. This remains the single largest source of score uncertainty (±15–20%);
-it is being addressed by an advanced cost-of-life simulator — a structural replacement, not a
-recalibration.
+**Why a bounded-exponential curve for cost-to-live?**
+Household saving as a fraction of net income follows f(y) = f_max·(1−exp(−k·(y−y0))): zero
+saving at y0 (the net income where saving begins), rising with income toward an asymptote.
+Since the C13 recalibration (July 2026) the Belgian curve is fitted on Statbel HBS 2024 cash
+consumption by income quartile (rmse €103/month, holdout error 5.6%); the fitted anchor
+y0 = €1,840 net/month lands in the net-minimum-wage band, so "zero savings at minimum wage"
+emerged from the data rather than being imposed. The legacy hand-fitted sigmoid (6 estimated
+points, ±15–20% uncertainty) is retired; the full diagnosis and refit record live in
+`docs/ICM_CoL_Sigmoid_Audit.md` and `docs/PARAMETER_PROVENANCE.md`. Non-BE country anchors
+remain placeholders under the corrected semantics pending per-country refits.
 
 **Why piecewise-linear interpolation for profession income curves?**
 The per-country profession JSON files provide empirical anchor points across career trajectories.
@@ -623,12 +626,12 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 
 | Limitation | Score impact | Fix path |
 |------------|-------------|----------|
-| **Back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Back-test pipeline built and verified. Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort (200–500 mortgage originations, 2016–2019). **This remains the single most important remaining step.** |
-| Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team | ±15–20% score uncertainty | Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration. |
-| Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data | Tax and profession-curve behavior is only fully country-specific for BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE | Add dedicated country JSON, profession curves, and tax engines per market; the registry and request plumbing are already in place. |
-| `test_assets_non_negative` skipped | Tax engine / product merge rate interaction — negative assets for young clients in acquired stage | Fix after cost-of-life upgrade |
+| **Back-test against historical outcomes** | Scores are sophisticated estimates, not validated predictions. A Pearson r > 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve. | Back-test pipeline built and verified. Seeking one bank/broker data partner for a historical cohort (200–500 mortgage originations, 2016–2019 + 5-year realised revenue). **This remains the single most important remaining step.** |
+| `ScoreRescaleDivisor` = 100,000 is a placeholder; insurance fee income values are provisional | EUR-level score magnitudes are not meaningful; sign and ordering claims only | Divisor recalibrates from partner data (`--mode divisor`); insurance fees to be replaced with Assuralia/sector figures |
+| Non-BE cost-of-living anchors are uncalibrated placeholders under the C13-corrected semantics; the curve slope is per-EUR | Non-Belgian consumption levels are indicative only; cross-sell calibration is BE-only | Per-country refit on national household budget survey data, following the documented BE methodology (`docs/ICM_CoL_Sigmoid_Audit.md` §8) |
+| Full country packs (config + curves + tax engine) exist for 11 countries; the other 20 tax engines and profession-curve sets have no country config JSON yet | Requests outside the 11 configured countries are rejected by the API rather than served with partial data | Add `config/countries/XX.json` per market; engines and curves are already in place for 31 countries |
+| `test_assets_non_negative` skipped | Tax engine / product merge rate interaction — negative assets for young clients in acquired stage | Root-cause fix tracked separately (Enhancement 06/10 interaction) |
 | `test_pricing_loop_converges` skipped | High-value client profiles do not converge in 50 bisection iterations | Documented correct behaviour; iteration budget tunable per institution |
-| Phase 3 tax engines not yet built (ES, IT, PL, IE, US) | Results for non-Phase-1/2 countries use Belgian engine as proxy | Adding a country requires one new file (`tax_engine_XX.py`) and one line in `tax_engine_registry.py`. The framework is complete and ready — only the per-jurisdiction tax logic remains. |
 | No persistence layer | Cannot reproduce or audit a historical pricing decision | Future sprint — required before regulated production deployment |
 
 ---
@@ -673,8 +676,8 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - ✓ Frontend refactored from 3,600-line monolith to modular ES modules (`frontend/js/`, 10 modules)
 - ✓ `backend/` / `frontend/` directory split — hard Python/browser boundary enforced
 - ✓ `pytest.ini`, `config/`, `fixtures/`, `tests/` repositioned to match professional layout
-- ⏳ **Back-test — highest priority remaining item.** Pipeline built and verified (synthetic, real-data scoring, Pearson r). Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r > 0.5. Everything else in the roadmap is secondary to this milestone.
-- ⏳ **Cost-of-living replacement.** Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.
+- ⏳ **Back-test — highest priority remaining item.** Pipeline built and verified (synthetic, real-data scoring, Pearson r). Seeking one bank/broker data partner. Required: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r > 0.5. Everything else in the roadmap is secondary to this milestone.
+- ✓ **Cost-of-living recalibration (C13, July 2026).** The hand-fitted sigmoid is retired. The Belgian savings-fraction curve is now fitted on Statbel HBS 2024 cash consumption by income quartile (rmse €103/month, holdout 5.6%); anchor semantics corrected (f = 0 at €1,840 net — the net-minimum-wage band — rather than f = 1.0 at gross 2,000); age modulation dropped for lack of empirical support. The headline CLV result survived the recalibration unchanged (aggregate delta moved 0.0003, same 9/10 sign pattern, ordering intact). Full record: `docs/ICM_CoL_Sigmoid_Audit.md` §8.
 - ✓ **Profession curves for NL, DE, FR, LU, DK, AT, CH, GB, NO, SE.** Country curve files are now present under `backend/data/profession_curves/`. The remaining gap is extending the same depth of country-specific data to the proxy markets outside the eleven dedicated packs.
 
 **Sprint F — Not started**
@@ -682,16 +685,16 @@ interface: `compute_net_monthly(gross, income_type, fraction) → float`.
 - Model Risk Management document for internal model validation
 - Live demo environment with three sample profiles
 - Licensing structure and pricing model (perpetual, SaaS, OEM)
-- Phase 3 tax engines: one new `tax_engine_XX.py` per country + one line in `tax_engine_registry.py`. The registry framework is complete — AT, CH, GB, NO, SE are done; remaining markets (ES, IT, PL, IE, US) follow the same pattern.
+- Country config packs beyond the current 11: tax engines and profession curves already exist for 31 countries (incl. ES, IT, PL, IE, US); what remains per market is a `config/countries/XX.json` with validated country parameters and a calibrated cost-of-living anchor.
 
-### Valuation path
+### Commercial positioning
 
-| State | Outright sale | Annual licence |
-|-------|--------------|----------------|
-| Current — Sprints A–E + Raichu + Validation complete · 768 passing tests · 11-country tax engines · empirical income curves · back-test pipeline verified | EUR 250K – 600K | EUR 60K – 150K |
-| Post back-test (validated, r > 0.5) | EUR 600K – 2.5M | EUR 200K – 500K |
-| Phase 2/3 countries deployed | EUR 1.5M – 6M | EUR 300K – 800K |
-| Strategic acquisition | EUR 500K – 8M | — |
+Honest positioning (agreed 2026-07-06): the ICM is an unvalidated single-country
+prototype seeking one bank data partner. No licensing-value or valuation claims are
+made until the predicted-CLV ↔ realised-revenue correlation exists on real partner
+data; deal conversations follow the back-test, not the reverse. The commercial
+narrative and its claim discipline (sign and ordering only, no EUR levels, BE only)
+live in `docs/ICM_Commercial_Narrative_2026-07.md`.
 
 ---
 

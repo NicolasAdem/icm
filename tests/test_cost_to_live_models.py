@@ -139,17 +139,23 @@ class TestSigmoidModel(unittest.TestCase):
         self.assertEqual(sim._model, "sigmoid")
 
     def test_frozen_value(self):
-        # Frozen from the pre-change production implementation
-        # (verified bit-identical over 479 months before this file was written).
-        # Depends on be.json v2 (validated values): CostToLiveInMonthMinimum=1450,
-        # PerDependant=450, Growth=0.02 — month-1 floor = (1450+450)*1.0016516
-        # = 1903.13. Update alongside any recalibration of those values.
+        # Frozen values, C13 recalibration (2026-07-06): the savings-fraction
+        # curve is f(y) = 0.67*(1-exp(-0.000175*(y-1840))), fitted on Statbel
+        # HBS 2024 (see backend/data/hbs_2024/refit_report.json). At net
+        # 3554.26 with 1 dependant: f = 0.1736495586, consumption
+        # 3554.26*(1-f) = 2937.06 > floor 1903.13 — the sigmoid branch is
+        # LIVE at mid incomes now (pre-C13 it was dead below ~3.9k and the
+        # floor always bound; that defect is documented in
+        # docs/ICM_CoL_Sigmoid_Audit.md). Depends on be.json:
+        # CostToLiveInMonthMinimum=1450, PerDependant=450, Growth=0.02
+        # (month-1 floor = 1900*1.0016516 = 1903.13) and the three C13 curve
+        # parameters. Update alongside any recalibration, cause-named.
         sim = SimulatorCostToLive()
         sim.initialize(_load_parameters())
         sim.move_to_next_month(3554.26, _LifeStub(420, 1), True)
-        self.assertAlmostEqual(sim.amount, 1903.13, places=2)
+        self.assertAlmostEqual(sim.amount, 2937.06, places=2)
         self.assertAlmostEqual(sim.amount_minimum, 1903.13, places=2)
-        self.assertAlmostEqual(sim.fraction_available_in_month, 0.7576891742, places=9)
+        self.assertAlmostEqual(sim.fraction_available_in_month, 0.1736495586, places=9)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

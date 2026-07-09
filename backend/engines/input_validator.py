@@ -446,6 +446,28 @@ def validate_simulate_request(data: dict, age_of_start: int = 25) -> list[str]:
                     f"got '{project_rent_raw}'."
                 )
 
+        # Item-11 (counterfactual rent): the client's ACTUAL current rent.
+        # Non-negative monthly euros; 0/absent means "not stated" and the
+        # simulator falls back to imputation (FTB) or no offset (OTHER).
+        current_rent_raw = data.get("currentMonthlyRent")
+        if current_rent_raw is not None:
+            cr_rent = _as_float(current_rent_raw, -1.0)
+            if not _is_numeric(current_rent_raw) or cr_rent < 0:
+                errors.append(
+                    f"'currentMonthlyRent' must be a non-negative monthly rent amount in euros, "
+                    f"got '{current_rent_raw}'."
+                )
+
+        # Explicit NBB borrower segment. When absent the simulator infers it
+        # (RentFuture income → BTL; no existing credit → FTB; else OTHER).
+        borrower_type_raw = data.get("borrowerType")
+        if borrower_type_raw is not None and str(borrower_type_raw).strip() != "":
+            if str(borrower_type_raw).upper().strip() not in ("FTB", "OTHER", "BTL"):
+                errors.append(
+                    f"'borrowerType' must be one of 'FTB', 'OTHER', 'BTL' when supplied, "
+                    f"got '{borrower_type_raw}'."
+                )
+
     # ── 8. dependantEvents structure ─────────────────────────────────────────
     dep_events_raw = data.get("dependantEvents")
     if dep_events_raw is not None:

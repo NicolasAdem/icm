@@ -72,6 +72,17 @@ OPTIONAL products at origination:
   mortgage_own_funds     — own funds contributed (EUR, default: 15% of mortgage)
   dependants             — number of dependants (int)
 
+PILOT COLUMNS (item-11 counterfactual rent correction — see
+docs/ICM_Counterfactual_Rent_Audit.md §4/§7):
+  current_monthly_rent   — client's actual rent at application (EUR/month).
+                           Empty/absent → imputation fallback (FTB only).
+                           Only consumed when OwnerOccupiedImputedRentEnabled
+                           is true in the params file used for the run.
+  borrower_type          — explicit NBB segment: "FTB" / "OTHER" / "BTL".
+                           Empty/absent → inferred from declared products.
+                           Any other value fails the row loudly (bad pilot
+                           data must not be silently re-inferred).
+
 FOR CORRELATION (Mode 3, added by data partner):
   realised_revenue_5yr   — actual bank/broker revenue over 5 years post-origination (EUR)
 
@@ -185,6 +196,8 @@ def build_input(
     mortgage_rate: float = 0.030,
     mortgage_months: int = 240,
     mortgage_own_funds: float | None = None,
+    current_monthly_rent: float | None = None,
+    borrower_type: str | None = None,
     params: Parameters | None = None,
 ) -> Input:
     if mortgage_own_funds is None:
@@ -226,6 +239,10 @@ def build_input(
     proj.rate_per_year = mortgage_rate
     proj.maturity_in_months = mortgage_months
     proj.income_list = []
+    # Pilot fields (item-11 correction). None → model-layer defaults:
+    # rent falls through to imputation (FTB only); segment is inferred.
+    proj.current_monthly_rent = current_monthly_rent
+    proj.borrower_type = borrower_type
     input_obj.project = proj
 
     _age_start = int(getattr(params, "age_of_start", None) or 25) if params else 25
@@ -371,14 +388,27 @@ def run_synthetic_validation(params: Parameters) -> dict[str, Any]:
             params,
         )
         scores.append(s["clv_score_delta"])
-    # MODEL-CONSISTENT DIRECTION: under deposit-funded transfer pricing the
-    # mortgage delta is dominated by repayment drag on deposit margins, so a
-    # younger client (more drag-years ahead) has a MORE NEGATIVE delta.
-    # ages[] is ordered old → young, so the series must strictly decrease.
-    passed = all(scores[i] > scores[i + 1] for i in range(len(scores) - 1))
+    # DEFENDED DIRECTION (C13 + item-14, 2026-07-06): with the corrected
+    # consumption calibration and the counterfactual rent offset enabled,
+    # the mortgage delta is dominated by the lifetime rent saving, so a
+    # YOUNGER client (more rent-free years ahead) has a MORE POSITIVE
+    # delta. This replaces the retired pre-correction story ("younger =
+    # more repayment-drag = more negative"). One documented wrinkle at the
+    # old end: the offset funds most of a modest client's retirement
+    # saving, and a 55yo reaches those years sooner (less 10%/yr
+    # discounting), so 55 can locally edge out 48. We therefore assert
+    # strict young-ward increase over the working-age core (48 -> 27) plus
+    # endpoint dominance (27 beats 55).
+    core = scores[1:]  # ages 48, 40, 33, 27
+    passed = all(core[i] < core[i + 1] for i in range(len(core) - 1)) and (
+        scores[-1] > scores[0]
+    )
     results["tests"].append({
         "name": "age_monotonicity",
-        "description": "Younger client → more negative CLV delta (more repayment-drag years — strictly decreasing over old→young ✓)",
+        "description": ("Younger client → more positive CLV delta (more rent-free "
+                        "years ahead; strictly increasing over 48→27 and youngest "
+                        "beats oldest — documented 55-vs-48 offset-discounting "
+                        "wrinkle excluded ✓)"),
         "inputs": ages,
         "outputs": [round(s, 4) for s in scores],
         "passed": passed,
@@ -564,6 +594,8 @@ def run_backtest(
             "mortgage_amount":      _f(row, "mortgage_amount", 0.0),
             "mortgage_rate":        _f(row, "mortgage_rate", 0.030),
             "mortgage_months":      _i(row, "mortgage_months", 240),
+            "current_monthly_rent": None,
+            "borrower_type":        None,
             "clv_score_before":     None,
             "clv_score_after":      None,
             "clv_score_delta":      None,
@@ -588,6 +620,32 @@ def run_backtest(
             rows_out.append(out)
             continue
 
+        # Pilot columns (item-11 correction). Empty → None (model defaults).
+        _rent_raw = row.get("current_monthly_rent", "").strip()
+        rent: float | None = None
+        if _rent_raw:
+            try:
+                rent = float(_rent_raw.replace(",", ""))
+            except ValueError:
+                rent = None
+            if rent is None or rent < 0.0:
+                out["status"] = "error"
+                out["error_message"] = (
+                    f"current_monthly_rent unparseable or negative: {_rent_raw!r}")
+                rows_out.append(out)
+                continue
+        out["current_monthly_rent"] = rent
+
+        seg_raw = _s(row, "borrower_type", "").strip().upper()
+        if seg_raw and seg_raw not in ("FTB", "OTHER", "BTL"):
+            out["status"] = "error"
+            out["error_message"] = (
+                f"borrower_type must be FTB/OTHER/BTL or empty, got {seg_raw!r}")
+            rows_out.append(out)
+            continue
+        segment = seg_raw or None
+        out["borrower_type"] = segment
+
         try:
             inp = build_input(
                 date_of_birth=dob,
@@ -607,6 +665,8 @@ def run_backtest(
                 mortgage_months=out["mortgage_months"],
                 mortgage_own_funds=_f(row, "mortgage_own_funds",
                                       out["mortgage_amount"] * 0.15),
+                current_monthly_rent=rent,
+                borrower_type=segment,
                 params=params,
             )
             scores = run_simulation(inp, params)

@@ -369,14 +369,35 @@
           </div>
           <div>
             <label class="sub-label" for="projectRentFuture"
-                   data-tip="Future rental income this property&#10;will generate each month (€)">Rental Income / mo (€)</label>
+                   data-tip="Future rental income this property&#10;will generate each month (€).&#10;Leave at 0 for an owner-occupied purchase&#10;(a value &gt; 0 classifies the project as buy-to-let).">Rental Income / mo (€)</label>
             <div class="num-wrap">
-              <input type="number" id="projectRentFuture" value="375" min="0" step="25" />
+              <input type="number" id="projectRentFuture" value="0" min="0" step="25" />
               <div class="num-spin" role="group" aria-label="Adjust rental income">
                 <button class="num-spin-up" type="button" aria-label="Increase by 25" onclick="nudge('projectRentFuture',25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
                 <button class="num-spin-dn" type="button" aria-label="Decrease by 25" onclick="nudge('projectRentFuture',-25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
               </div>
             </div>
+          </div>
+          <div>
+            <label class="sub-label" for="currentMonthlyRent"
+                   data-tip="The rent the client pays TODAY (€/month).&#10;Used by the counterfactual: an owner-occupier&#10;stops paying this rent once the purchase completes.&#10;Leave at 0 if unknown — the model then imputes it&#10;from the property value (first-time buyers only).">Current Rent / mo (€)</label>
+            <div class="num-wrap">
+              <input type="number" id="currentMonthlyRent" value="0" min="0" step="25" />
+              <div class="num-spin" role="group" aria-label="Adjust current rent">
+                <button class="num-spin-up" type="button" aria-label="Increase by 25" onclick="nudge('currentMonthlyRent',25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 1.5L6 5H1z" fill="currentColor"/></svg></button>
+                <button class="num-spin-dn" type="button" aria-label="Decrease by 25" onclick="nudge('currentMonthlyRent',-25)"><svg aria-hidden="true" focusable="false" viewBox="0 0 7 7"><path d="M3.5 5.5L1 2H6z" fill="currentColor"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="sub-label" for="borrowerType"
+                   data-tip="NBB borrower segment. 'Auto' infers it:&#10;rental income &gt; 0 → Buy-to-Let;&#10;no existing credit → First-Time Buyer;&#10;otherwise → Other. An explicit choice always wins.">Borrower Segment</label>
+            <select id="borrowerType">
+              <option value="">Auto (infer)</option>
+              <option value="FTB">First-Time Buyer</option>
+              <option value="OTHER">Other owner-occupier</option>
+              <option value="BTL">Buy-to-Let</option>
+            </select>
           </div>
         </div>
       </div>

@@ -274,6 +274,16 @@ class TestOldClient(unittest.TestCase):
         raw['Personalia']['DateOfBirth'] = f'{birth_year}-01-15'
         # Remove project to keep the scenario clean
         raw.pop('Project', None)
+        # C13 recalibration (2026-07-06): also strip liability products. The
+        # base fixture carries a EUR 215k credit over 87 months, which a
+        # pensioner cannot service — the pre-C13 phantom savings (40-65% of
+        # income) masked this. The class docstring intends a clean old-client
+        # scenario; the assets-non-negative invariant is about a viable
+        # client, so the fixture must be one.
+        raw['ProductAtPrimaryList'] = [
+            p for p in raw.get('ProductAtPrimaryList', [])
+            if float(p.get('Balance', 0.0) or 0.0) >= 0.0
+        ]
         assert Input is not None
         self.input_obj  = Input.from_dict(raw)
         self.parameters = _load_parameters()

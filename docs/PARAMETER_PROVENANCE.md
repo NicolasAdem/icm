@@ -1,4 +1,118 @@
-# PARAMETER_PROVENANCE — ICM Tax Engines BE / NL / DE / FR / LU (tax year 2025)
+# PARAMETER_PROVENANCE — ICM statutory & calibration constants
+
+## Cost-to-live savings-fraction curve — C13 recalibration (2026-07-06)
+
+Shipped parameters (config/countries/be.json + universal defaults in
+config/parameters.json; consumed by simulator_cost_to_live.py):
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| CostToLiveIncomeReference | 1840.0 | NET monthly household income at which saving begins (f = 0). SEMANTICS CORRECTED vs the pre-C13 sigmoid (which pinned f = 1.0 at a gross 2000 anchor). |
+| CostToLiveSavingsFractionMax | 0.67 | asymptotic maximum savings fraction |
+| CostToLiveSavingsSlopePerEuro | 0.000175 | per-euro slope k (units 1/EUR — non-EUR countries need a refit) |
+
+Curve: f(y) = 0.67 · (1 − exp(−0.000175 · (y − 1840))) for y > 1840, else 0.
+
+**Primary source.** Statbel HBS 2024, workbook `EBM_2024_NL_02SEP25.XLSX`
+(published 2025-09-02; retrieved 2026-07-06 from statbel.fgov.be).
+Consumption: sheet HBS_Tab03_QRT_BE_2024, COICOP row 0 (TOTALE CONSUMPTIE)
+minus row 042 (FICTIEVE HUUR — imputed rent stripped as non-cash; actual
+rent 041 retained because the model's CoL covers housing, with the
+After-world double-count handled by the item-11 offset). Income: the same
+workbook's metadata (Sheet1 rows 20–23), "Gemiddeld reëel inkomen per
+inkomensgroep volgens de kwartielen", België. Extract with full lineage:
+`backend/data/hbs_2024/hbs_2024_be_extract.csv`. Fit points (EUR/household/
+month): (1832.25, 1971.48), (2896.75, 2477.87), (4323.58, 3414.36),
+(7298.17, 4245.19). Observed savings fractions: −7.6% / +14.5% / +21.0% /
++41.8% — saving rises with income and crosses zero at the minimum-wage
+band, empirically confirming the C13 diagnosis.
+
+**Fit.** `backend/data/refit_col_fraction_available.py`; report
+`backend/data/hbs_2024/refit_report.json`. rmse 103 EUR/mo; worst residual
+7.1% (Q1, structural — household dissaving clamped at f = 0); holdout
+(all-households point, income 4088.0, cash consumption 3027.4) 5.6%.
+Moderate-asymptote fit selected over the unconstrained optimum (f_max
+0.895) on holdout error. Age modulation dropped (HBS TAB08: per-CU
+spending flat across age bands; no income-by-age table exists to support
+it). Household size unchanged: enters via the validated floor only; HBS
+TAB11 cash-consumption increments (partner +1088, further persons
++311–556 EUR/mo) sit above the 450 floor add-on. Known approximation: the
+quartile fit blends household sizes → the curve under-saves mid-income
+singles and over-saves large families (quant Q&A list).
+
+**CEBUD cross-anchors** (referentiebudget.be/totaalbedragen, 2025 figures,
+retrieved 2026-07-06): single 1,594; single +1 child 2,191; couple +2
+children 3,025 EUR/mo — bound the floor by household size; the shipped
+floor (1,450 + 450, leefloon/CEBUD midpoint) remains below all three, as a
+minimum should be.
+
+**Guards.** tests/test_col_sigmoid_calibration_facts.py (C1–C5, incl.
+fit-level reproduction pins), tests/test_cost_to_live_models.py (frozen
+values), tests/test_be_json_validated_facts.py (config pins). Goldens
+regenerated ONCE for C13 + the item-14 flag flip combined, cause-named.
+
+---
+
+
+## be.json + parameters.json — B8 line-by-line re-verification (2026-07-06)
+
+Scope: every parameter in `config/countries/be.json` and every value in
+`config/parameters.json` that `docs/ICM_Parameter_Validation_2024-2025.md`
+("the validation doc") rules on. External anchors re-verified against primary
+sources on 2026-07-06. **Result: zero corrections required.** Guard:
+`tests/test_be_json_validated_facts.py` pins every doc-validated value so a
+silent edit fails a named test.
+
+### be.json
+
+| Parameter | Shipped | Verified against | Verdict |
+|---|---|---|---|
+| CostToLiveInMonthMinimum | 1450.0 | Validation doc Param 4 (recommend €1,450: leefloon/CEBUD midpoint) | ✓ MATCH |
+| CostToLiveInMonthMinimumPerDependantPerson | 450.0 | Param 4 (recommend €450: AROP/leefloon differential) | ✓ MATCH |
+| CostToLiveInMonthMinimumGrowthPerYear | 0.02 | Param 4 caveat gives no number. **Empirically confirmed 2026-07-06**: leefloon single 1,314.20 (POD MI circular, 1 Feb 2025) → 1,340.47 (1 Mar 2026, welvaartsaanpassing) ≈ 2.0 %/yr realised | ✓ CONFIRMED |
+| AgeOfRetirement | 66 | Belgian statute: 66 from 1 Feb 2025, 67 from 1 Feb 2030 | ✓ CORRECT (source note already carries the 2030 update rule) |
+| AgeList (106 rows) | Statbel life table | Full consistency battery 2026-07-06: ages contiguous 0–105; remaining LE strictly decreasing with per-year drop < 1 (survivorship); implied death age non-decreasing; unisex within M/F bounds. e0 M 80.19 / F 84.31 / U 82.29 matches Statbel 2024 | ✓ PASS |
+| DiscountRatePerYear | 0.10 | Param 6 (validated, keep) | ✓ MATCH |
+| MortgageEquityFraction | 0.017 | Param 7 (IRB ~1.66 % of notional). Doc flags SyRB abolition Jul 2026 → ~1.1 %; **watch item** for a pilot anchored post-Jul-2026 — rerun with bank's own capital charge via make_pilot_params | ✓ MATCH |
+| RentalPropertyMultiplier | 350.0 | Internal consistency: 12/350 = 3.43 % gross yield, matches source note's ~3.4 % StatBel/NBB figure; sensitivity table in parameters.json note shows sign-robustness 250–450 | ✓ CONSISTENT |
+| CurrentAccountLiabilityRatePerYear | 0.07 | parameters.json `_CurrentAccountLiabilityRatePerYear_note` documents "Override per country: BE=0.07" — provenance chain intact (universal fallback stays 0.05) | ✓ CHAIN INTACT |
+| IncomeRetirementFraction / Minimum | 0.20 / 800 | Not in validation doc; provenance = parameters.json note (conservative second-pillar). Unvalidated externally — LOW confidence, flag for the bank quant Q&A | noted |
+| CostToLiveIncomeReference | 2000.0 | GGMMI 1,994.18 (pre-Apr-2024) → 2,029.88 (1 Apr 2024, CAO 43/17): €2,000 is a fair round 2024 anchor. NOTE: the C13 defect is the fraction_available **curve**, not this anchor; anchor unchanged pending C13 recalibration | ✓ FAIR ANCHOR |
+| ProfessionList (8 rows) | RECONSTRUCTED | Not recoverable (original be.json lost); ranges plausible vs Statbel gross-monthly statistics. **Risk bounded**: live income path uses backend/data/profession_curves/professions_be.json via the curve engine; static list is fallback-only (guarded by test_static_professions_fallback.py). Backtest incomes come from the bank CSV | remains RECONSTRUCTED, non-blocking |
+| CrossSellPriorsBE | restored | Chain to backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json via restore_cross_sell.py intact; BE-only caveat already in intake validator W5 | ✓ CHAIN INTACT |
+
+### parameters.json values the validation doc rules on
+
+| Parameter | Shipped | Doc verdict | Status |
+|---|---|---|---|
+| TransferRatePerYear (deposit products) | 0.0275 | Param 1: 2.75–3.00 % flat | ✓ APPLIED (low end; doc's ideal time-varying FTP remains a pilot option via make_pilot_params) |
+| Current account client rate | 0.00 | Param 2: 0 % ("no Belgian current account pays interest") | ✓ APPLIED |
+| Savings client rate | 0.01 | Param 2: 0.80–1.20 % reasonable | ✓ APPLIED |
+| Investment client rate | 0.0125 | Param 2: 1.0–1.5 % bank revenue | ✓ APPLIED |
+| Current account fee | 30 | Param 5: validated €30 | ✓ |
+| Savings fee | 0 | Param 5: €0 (the €120 error is gone) | ✓ |
+| Investment fee | 50 | Param 5: €50 custody | ✓ |
+| Credit card fee | 30 | Param 5: validated €25–30 | ✓ |
+| Insurance fees (MLI 105 / Home 75) | — | Not in doc; **PROVISIONAL** (open item A1, unchanged) | open |
+| FractionCurrent | 0.15 (all profiles) | Param 3: recommend 15 % (was 20 %) | ✓ APPLIED |
+| FractionSavings / FractionInvestment age gradient | 0.65→0.42 / 0.20→0.43 | Param 3: gradient confirmed | ✓ DIRECTIONALLY MATCHED |
+| Young-cohort FractionInvestment | 0.20–0.28 across wealth | Param 3 (MEDIUM confidence): under-35 band 10–20 %, "consider 15 %" | ⚠ SOFT DEVIATION — wealthier young profiles sit above the doc's band. Doc language is advisory and MEDIUM-confidence; changing would move goldens. **Deferred**: bundle with any future allocation recalibration, cause-named |
+
+### B8 conclusion
+
+be.json faithfully implements the validation doc; the doc's four required
+corrections (floor, child increment, FTP, savings fee) and the current-account
+rate fix are all present in the shipped config. The two source notes citing
+external figures (leefloon €1,314/Feb-2025, GGMMI ≈ €2,000/2024) re-verified
+against POD MI and NAR/CAO primary sources. Remaining known-weak spots, in
+order: young-cohort investment fractions (soft, deferred), IncomeRetirement
+Fraction/Minimum (unvalidated, LOW confidence), ProfessionList (reconstructed,
+fallback-only), insurance fees (PROVISIONAL, item A1). None blocks the
+backtest; all four are on the quant-Q&A list.
+
+---
+
+# ICM Tax Engines BE / NL / DE / FR / LU (tax year 2025)
 
 Seed of the model-validation dossier. Every statutory constant each engine uses,
 its verified 2025 value, and the source. All sources retrieved **2026-06-11**.

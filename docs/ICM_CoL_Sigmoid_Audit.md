@@ -1,9 +1,10 @@
 # ICM — Cost-to-Live Sigmoid Audit (Item C13)
 
-**Date:** 2026-07-06 · **Status:** DIAGNOSED — recalibration deferred,
-cause-named, gated behind sourced consumption data · **Guard:**
-`tests/test_col_sigmoid_calibration_facts.py` (4 tests pinning the
-diagnosed behaviour so it cannot drift silently).
+**Date:** 2026-07-06 · **Status:** RESOLVED — recalibrated same day against
+Statbel HBS 2024 (see §8; the diagnosis below, §§1–7, is retained verbatim
+as the record) · **Guard:** `tests/test_col_sigmoid_calibration_facts.py`
+(now pinning the CORRECTED calibration facts C1–C5; its earlier
+designed-to-fail version did its job when the recalibration landed).
 
 Handover question: "why does income × (1−f) land below the household floor
 for normal incomes — is `fraction_available` miscalibrated or is the floor
@@ -124,3 +125,98 @@ independent cost-of-living models: the ranking your pilot would validate
 moves by less than 6% in aggregate and preserves client ordering
 (ρ = 0.98). Recalibration against Statbel HBS deciles is scheduled before
 backtest sign-off."
+
+## 8. Recalibration record (2026-07-06, same-day resolution)
+
+Executed exactly per §6, as ONE cause-named commit with the item-14 flag
+flip and a single golden regeneration.
+
+**Data.** Statbel HBS 2024 (workbook `EBM_2024_NL_02SEP25.XLSX`, published
+2025-09-02 — one wave newer than the 2022 wave §6 anticipated). Target:
+cash consumption (COICOP 0 minus 042 FICTIEVE HUUR — imputed rent is not a
+cash flow; actual rent 041 retained because the ICM CoL covers housing and
+the After-world double-count is the item-11 offset's job) per income
+quartile group, against the survey's own average real (net disposable)
+household income per group (metadata Sheet1 rows 20–23). Extract:
+`backend/data/hbs_2024/hbs_2024_be_extract.csv`. The observed savings
+fractions — Q1 −7.6%, Q2 +14.5%, Q3 +21.0%, Q4 +41.8% — empirically
+confirm both diagnosed slope defects (§2): saving RISES with income and
+crosses zero right at the minimum-wage band.
+
+**Fit** (`backend/data/refit_col_fraction_available.py`, report
+`backend/data/hbs_2024/refit_report.json`):
+
+    f(y) = 0.67 · (1 − exp(−0.000175 · (y − 1840)))   for y > 1840, else 0
+
+y in NET EUR/month. Fitted y0 = 1840 coincides with the Belgian
+net-minimum-wage band — "savings ≈ 0 at minimum wage" emerges from the
+data rather than being imposed. rmse 103 EUR/mo; worst residual 7.1% (Q1,
+structural: household dissaving clamped at f = 0 — conservative and
+outside the mortgage-client income range); all-households holdout 5.6%.
+Selected over the unconstrained optimum (f_max 0.895) for better holdout
+and moderate extrapolation. The legacy age modulation is DROPPED: HBS
+TAB08 shows per-consumption-unit spending nearly flat across age bands
+and offers no income-by-age table that could support it. The floor
+(1450 + 450/dependant) is untouched — HBS TAB11 household-size increments
+(partner +1088, further persons +311–556 EUR/mo cash) sit above the floor
+add-on, consistent with a minimum. Household size still enters via the
+floor only; the quartile fit blends household sizes, so the curve
+under-saves mid-income singles and over-saves large families — a
+documented approximation carried into the quant Q&A list.
+
+**§4/§5 tables rerun (shipped default: C13 curve + item-14 flag ON).**
+
+| Client | age | income | rate | Before CLV | Δ | Δ / Before |
+|---|---|---|---|---|---|---|
+| C009 | 24.2 | 2,400 | 2.30% | +0.063 | **+0.1233** | +197% |
+| C005 | 27.5 | 2,800 | 2.25% | +0.082 | +0.0993 | +121% |
+| C003 | 28.6 | 3,200 | 2.10% | +0.126 | +0.0996 | +79% |
+| C007 | 30.2 | 4,500 | 1.90% | +0.353 | +0.0908 | +26% |
+| C001 | 33.7 | 3,800 | 1.85% | +0.248 | +0.0756 | +30% |
+| C002 | 39.7 | 4,100 | 1.95% | +0.307 | +0.0437 | +14% |
+| C008 | 33.2 | 5,200 | 1.80% | +0.535 | +0.0386 | +7% |
+| C004 | 41.6 | 6,500 | 1.75% | +1.131 | +0.0261 | +2.3% |
+| C010 | 44.6 | 5,800 | 1.65% | +0.906 | +0.0084 | +0.9% |
+| C006 | 47.8 | 4,800 | 1.60% | +0.526 | **−0.0207** | −3.9% |
+
+Aggregate **+0.5846, 9/10 positive, C006 the sole negative** — versus the
+pre-C13 corrected grid's +0.5848 / 9/10 / C006. The full consumption
+recalibration moved the aggregate delta by 0.0003 and left the sign
+pattern and ordering intact: the strongest delta-robustness evidence to
+date, and consistent with §5's stress-sweep prediction. Relative uplifts
+STEEPENED (24yo now +197% of Before-CLV vs +59% pre-C13) because Before
+LEVELS deflated exactly as the diagnosed 1.6–2.5× inflation predicted.
+A/B with the flag off reproduces the biased world: aggregate −1.45, 0/10.
+
+**Level claims after recalibration.** The known 1.6–2.5× level inflation
+is resolved — levels are now HBS-calibrated. The narrative doc's no-levels
+rule is NOT lifted, but its justification narrows: EUR levels remain
+unclaimable solely because ScoreRescaleDivisor is a placeholder (open item
+A2) and no delta↔realised-revenue correlation exists yet. Both resolve
+with partner data (`--mode divisor` / `--mode correlate`).
+
+**Side effects, all deliberate and shipped in this commit:**
+- Item 14 executed: `OwnerOccupiedImputedRentEnabled` defaults TRUE;
+  goldens regenerated ONCE for curve+flip combined; disabling is now the
+  explicit act (guard inverted in test_counterfactual_rent_offset.py).
+- Golden fixture 1 (gross 2,150 carrying 215k/87mo) is non-viable under
+  honest consumption — redefined as the documented STRESSED client (its
+  ruin is now pinned; a return of phantom savings fails loudly). The
+  viable-lifecycle invariants live on fixture 2 (civil servant, 4,300).
+- Synthetic test 2's direction updated from the retired repayment-drag
+  story to the defended one (younger → more positive delta), with a
+  documented old-end wrinkle: the rent offset funds most of a modest
+  client's retirement saving, so a 55yo (whose offset years discount
+  less at 10%/yr) can locally edge out a 48yo. 5/5 after the update.
+- Empirical viability frontier surfaced: a single earner needs ~2,900
+  gross/month before Before-CLV turns positive — the discrimination IS
+  the product; the pre-C13 model could not see it.
+
+## 9. Updated one-liner for a bank quant
+
+"The cost-to-live curve is fitted on Statbel HBS 2024 cash consumption by
+income quartile (savings rise with income, zero at minimum wage, floor at
+the leefloon/CEBUD minimum). We stress-tested the CLV delta through the
+full recalibration: the aggregate moved by 0.0003 and the client sign
+pattern and ordering were unchanged. EUR levels await your realised
+revenue for divisor calibration — one command on your file."

@@ -6,14 +6,14 @@ Regenerates fixtures/output1.json (and output2.json) using the current
 simulation engine.  Run this once after any model change that intentionally
 alters simulation output to update the regression test golden files.
 
-Usage — run from the project root (one level above icm/):
-    python icm/docs/archive/regenerate_golden.py
-
-Or from inside icm/:
-    python docs/archive/regenerate_golden.py
+Usage — run from the icm/ project root:
+    python regenerate_golden.py
 
 The script prints a diff summary so you can confirm the changes are expected
 before committing the new golden files.
+
+REMINDER (working agreement): goldens are never regenerated without a named
+cause. Name the cause in the commit message.
 """
 
 from __future__ import annotations
@@ -21,6 +21,16 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+
+# ── Argv guard (footgun fix, 2026-07-09) ─────────────────────────────────────
+# This script historically ignored argv entirely, so `--help` (or any typo'd
+# flag) silently regenerated BOTH golden fixtures. It takes no flags by
+# design; any argument now prints usage and exits WITHOUT touching fixtures.
+if len(sys.argv) > 1:
+    print(__doc__)
+    print(f"This script takes no arguments (got: {' '.join(sys.argv[1:])}).")
+    print("No fixtures were regenerated. Run with no arguments to regenerate.")
+    sys.exit(0 if sys.argv[1] in ("-h", "--help") else 2)
 
 # ── Path setup ────────────────────────────────────────────────────────────────
 _HERE = Path(__file__).resolve().parent  # icm/docs/archive/

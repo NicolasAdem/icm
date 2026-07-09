@@ -950,7 +950,10 @@ class SimulatorFinancesOfPerson:
 
         ACTIVATION — all of the following must hold:
           - parameters.OwnerOccupiedImputedRentEnabled is true
-            (default false: goldens and historic outputs unchanged);
+            (SHIPS TRUE since item 14, 2026-07-06 — config/parameters.json;
+            goldens were regenerated once for the C13 + item-14 commit.
+            Disabling is now the deliberate act, via make_pilot_params
+            --set OwnerOccupiedImputedRentEnabled=false);
           - scenario_label == "After";
           - the project carries credit (amount_credit > 0);
           - the borrower segment is not BTL (a buy-to-let purchase does not
@@ -1202,12 +1205,38 @@ class SimulatorFinancesOfPerson:
         (credit cards, credits) the fee is still counted exactly once.
         For the current account (dual product) the fee is counted once — in
         the asset block.
+
+        Scoring-mode whitelist (2026-07-09)
+        -----------------------------------
+        Historically any unrecognised definition_of_score silently fell
+        through to the balance branch — a typo (e.g.
+        "SumOfPotentialProfits") would silently score discounted balances
+        instead of bank profit, corrupting the CLV without any error.
+        The mode is now validated against the two modes the codebase
+        actually uses (both callers in simulator.py):
+          - "SumOfPotentialProfit" — forward CLV pass: discounted bank
+            profit stream (margins + fees);
+          - "Potential"            — acquired back-cast pass: discounted
+            total product balances (the branch previously reached only
+            by fallthrough).
+        Anything else raises ValueError.
         """
+        _KNOWN_MODES = ("SUMOFPOTENTIALPROFIT", "POTENTIAL")
+        mode = (definition_of_score or "").upper()
+        if mode not in _KNOWN_MODES:
+            raise ValueError(
+                f"_calculate_present_value: unknown definition_of_score "
+                f"'{definition_of_score}'. Accepted values: "
+                f"'SumOfPotentialProfit' (forward CLV pass), "
+                f"'Potential' (acquired balance pass). "
+                f"Refusing to fall through silently — a typo here would "
+                f"score the wrong quantity."
+            )
         total = 0.0
         discount_factor = 1.0 / ((1.0 + self.discount_rate_per_month) ** index_of_month)
         for product in self.product_list:
             if product.is_asset():
-                if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
+                if mode == "SUMOFPOTENTIALPROFIT":
                     margin = product.transfer_rate_per_month - product.if_asset_rate_per_month
                     total += product.balance * margin * discount_factor
                     # Fee-only ancillary insurance products expire with the
@@ -1224,7 +1253,7 @@ class SimulatorFinancesOfPerson:
                 else:
                     total += product.balance * discount_factor
             if product.is_liability():
-                if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
+                if mode == "SUMOFPOTENTIALPROFIT":
                     margin = product.if_liability_rate_per_month - product.transfer_rate_per_month
                     total += abs(product.balance) * margin * discount_factor
                     # Only count the fee for pure liabilities.  Dual asset+liability products
@@ -1233,7 +1262,7 @@ class SimulatorFinancesOfPerson:
                         total += product.fee_per_month * discount_factor
                 else:
                     total += product.balance * discount_factor
-        if definition_of_score.upper() == "SUMOFPOTENTIALPROFIT":
+        if mode == "SUMOFPOTENTIALPROFIT":
             return score + Utils.to_euro_amount(total)
         else:
             return Utils.to_euro_amount(total)

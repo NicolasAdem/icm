@@ -47,7 +47,13 @@ _VALID_BODY: dict = {
         {
             "type": "EmployeeSalary",
             "profession": "EMPLOYEE PRIVATE SECTOR",
-            "amount": 2500.0,
+            # C13 recalibration (2026-07-06): raised 2500 -> 3400 gross. Under
+            # the HBS-2024-fitted consumption curve a single earner at gross
+            # 2500 (net ~1970) sits at the zero-savings anchor and legitimately
+            # ends with negative lifetime net worth; the Before-score-positive
+            # invariant is about a viable representative borrower, so the
+            # fixture uses one (empirical viability frontier: ~2900 gross).
+            "amount": 3400.0,
             "fractionOfTime": 1.0,
         }
     ],

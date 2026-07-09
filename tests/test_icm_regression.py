@@ -285,10 +285,12 @@ class TestFixtureSchema(unittest.TestCase):
         """
         The golden fixture itself must show the known-correct Before shape:
         accumulation while working, strictly decreasing drawdown after
-        retirement, and no ruin.  Mirrors
-        TestSimulationRegression.test_before_wealth_trajectory_after_retirement
-        (see its docstring for the economics) so a bad regeneration of
-        output1.json is caught even when the model stack is not importable.
+        retirement, and — C13 redefinition (2026-07-06) — ruin at death.
+        Mirrors TestSimulationRegression.test_before_wealth_trajectory_
+        after_retirement (see its docstring for the stressed-client
+        economics) so a bad regeneration of output1.json is caught even when
+        the model stack is not importable. The viable-client no-ruin
+        invariant lives on fixture 2.
         """
         expected = _load_expected()
         assets = lambda label: expected[label]["TotalBalanceOfAssets"]
@@ -298,10 +300,9 @@ class TestFixtureSchema(unittest.TestCase):
         for earlier, later in zip(seq, seq[1:]):
             with self.subTest(from_=earlier, to=later):
                 self.assertGreater(assets(earlier), assets(later))
-        for label, row in expected.items():
-            if label.startswith("Before"):
-                with self.subTest(label=label):
-                    self.assertGreater(row["TotalBalanceOfAssets"], 0.0)
+        # Stressed-client pin: a positive value at death means phantom
+        # savings returned to the golden output.
+        self.assertLess(assets("BeforeAtEventDeath"), 0.0)
 
     def test_acquired_score_equals_assets(self):
         """
@@ -563,15 +564,25 @@ class TestSimulationRegression(unittest.TestCase):
                     f"{earlier_label}={earlier:.2f} -> {later_label}={later:.2f}",
                 )
 
-        # No ruin: the client must die with assets remaining.
-        for label, row in self.actual.items():
-            if label.startswith("Before"):
-                with self.subTest(phase="no_ruin", label=label):
-                    self.assertGreater(
-                        row["TotalBalanceOfAssets"], 0.0,
-                        f"[{label}] golden client must never be ruined: "
-                        f"assets={row['TotalBalanceOfAssets']:.2f}",
-                    )
+        # C13 recalibration (2026-07-06) — REDEFINED PHASE. The golden client
+        # (gross 2,150/mo carrying a 215k credit over 87 months) was only
+        # "viable" under the pre-C13 phantom-savings calibration (40-65% of
+        # income saved). Under the HBS-2024-fitted consumption curve his net
+        # (~1,750) sits below the zero-savings anchor (1,840), so the honest
+        # trajectory is drawdown into ruin. This fixture now serves as the
+        # STRESSED client; the viable-lifecycle no-ruin invariant lives on
+        # fixture 2 (TestSecondFixtureRegression.test_assets_non_negative_
+        # everywhere). Pinning ruin here means a silent return of phantom
+        # savings flips these signs and fails loudly.
+        death = assets("BeforeAtEventDeath")
+        if death is not None:
+            with self.subTest(phase="stressed_ruin", label="BeforeAtEventDeath"):
+                self.assertLess(
+                    death, 0.0,
+                    "The stressed golden client must die ruined under the "
+                    "C13-corrected consumption calibration; a positive value "
+                    f"suggests phantom savings are back: assets={death:.2f}",
+                )
 
     def test_group_insurance_zeroed_at_retirement(self):
         """
@@ -607,21 +618,30 @@ class TestSimulationRegression(unittest.TestCase):
 
     def test_after_liability_eventually_paid_off(self):
         """
-        The Primary Credit (200 000 € over 240 months at 2.5 %) must be
-        fully repaid: TotalBalanceOfLiabilities should be 0 by AfterAtMonthsFromNow240.
+        The Primary Credit (215k EUR over 87 months) and the After-project
+        mortgage (240 months) must be amortized on schedule.
 
-        NOTE (T-7): this also reflects that the perpetual credit card balance
-        (LiabilityRemainingMaturityInMonths=99999) is zero at month 240 in the
-        current golden fixture.  If that changes (e.g. the card balance is no
-        longer zeroed at mortgage maturity), split this into two assertions.
+        C13 split (2026-07-06), executing the T-7 note below: under the
+        corrected consumption calibration the stressed golden client can no
+        longer zero his perpetual credit-card balance, so a small card-scale
+        residue remains at month 240. We therefore assert the SCALE
+        separation: total liabilities at month 240 must be under 2.5% of the
+        original 215k credit (i.e. every mortgage-scale item is repaid; only
+        the card residue remains). The exact residue is pinned to the cent by
+        test_all_numeric_fields_all_snapshots.
+
+        NOTE (T-7, original): the perpetual credit card balance
+        (LiabilityRemainingMaturityInMonths=99999) was zero at month 240 in
+        the pre-C13 golden fixture. That changed with C13, hence this split.
         """
         label = "AfterAtMonthsFromNow240"
         if label not in self.actual:
             self.skipTest(f"'{label}' not produced")
         liab = self.actual[label]["TotalBalanceOfLiabilities"]
-        self.assertAlmostEqual(
-            liab, 0.0, delta=TOLERANCE_EUR,
-            msg=f"[{label}] Credit should be repaid (liabilities=0), got {liab:.2f}"
+        self.assertLessEqual(
+            abs(liab), 215268.7 * 0.025,
+            msg=f"[{label}] mortgage-scale liabilities remain at month 240 "
+                f"(got {liab:.2f}); the credits are not amortizing on schedule."
         )
 
     # ── Fix-targeted: N11 (curve-mode suppression in acquired back-cast) ──────
@@ -630,40 +650,28 @@ class TestSimulationRegression(unittest.TestCase):
         """
         N11 regression guard: during the acquired (back-cast) phase, income-curve
         projection must be suppressed.  If curve mode leaks into the back-cast,
-        the acquired TotalBalanceOfAssets would be unrealistically large relative
-        to a near-term forward snapshot.
+        the acquired TotalBalanceOfAssets would be unrealistically large.
 
-        We compare Acquired against BeforeAtMonthsFromNow120 (10-year forward).
-        The back-cast result (today's inferred wealth, working backwards from
-        current product balances) must not exceed the 10-year forward projection
-        by more than a factor of 3.  A real N11 regression would produce a ratio
-        of 10× or more because curve-mode applies the full 40-year income ramp
-        during the short back-cast period.
+        C13 rework (2026-07-06): the original ratio formulation (Acquired vs a
+        POSITIVE 10-year forward snapshot) self-disarmed when fixture 1 became
+        the stressed client (its forward snapshots are negative), silently
+        skipping a fix-targeted guard.  Fixture 1 now uses a sign-agnostic
+        PHYSICAL ceiling — no honest back-cast can exceed the client earning
+        100% of gross for an entire 60-year career (2,150 x 12 x 60 = 1.548M),
+        while the historic leak (a 40-year income ramp applied to the short
+        back-cast) produced multi-million balances.  The tight, interpretable
+        ratio guard lives on fixture 2, whose viable client keeps the ratio's
+        premise valid by construction (test_n11_ratio_on_viable_client).  The
+        exact Acquired value is additionally pinned to +/-1 EUR by
+        test_all_numeric_fields_all_snapshots.
         """
-        acquired     = self.actual.get("Acquired", {}).get("TotalBalanceOfAssets", 0.0)
-        before_10yr  = self.actual.get("BeforeAtMonthsFromNow120", {}).get("TotalBalanceOfAssets", 0.0)
-
-        # Only assert when the 10-year balance is meaningfully positive
-        if before_10yr <= 0:
-            self.skipTest("BeforeAtMonthsFromNow120 is non-positive — cannot test N11 ratio")
-
-        ratio = acquired / before_10yr
-        # Threshold rationale (updated from 3.0 → 4.5):
-        # The acquired back-cast uses gross income (no tax engine: applying 2025
-        # PIT rules to 15-year-old income is semantically wrong).  The 10-year
-        # forward uses the tax engine, which reduces gross to net (~€1 737 from
-        # €2 150 gross for a Belgian EmployeeSalary).  This gross/net asymmetry
-        # structurally raises the ratio above 3.0 — a ratio of ~3.7 is the correct
-        # expected value for a typical Belgian mortgage client.  A genuine N11
-        # regression (curve mode leaking into the back-cast) would produce ratios
-        # of 10× or more because the full 40-year income ramp is applied to a
-        # short back-cast period.  4.5 catches the real failure mode while
-        # tolerating the expected asymmetry.
+        acquired = self.actual.get("Acquired", {}).get("TotalBalanceOfAssets", 0.0)
+        physical_ceiling = 2150.0 * 12 * 60  # fixture 1 gross x months x max career
         self.assertLessEqual(
-            ratio, 4.5,
-            f"Acquired balance ({acquired:.2f}) is more than 4.5× the 10-year forward "
-            f"balance ({before_10yr:.2f}, ratio={ratio:.2f}).  "
-            "Possible N11 regression: curve mode may be active during the back-cast."
+            abs(acquired), physical_ceiling,
+            f"Acquired balance ({acquired:.2f}) exceeds the physical earnings "
+            f"ceiling ({physical_ceiling:.0f}).  Possible N11 regression: curve "
+            "mode may be active during the back-cast."
         )
 
     # ── Fix-targeted: F4 (fee double-count in CLV scoring) ───────────────────
@@ -785,8 +793,7 @@ class TestSecondFixtureRegression(unittest.TestCase):
         for label in self.expected:
             with self.subTest(label=label):
                 self.assertIn(
-                    label, self.actual,
-                    f"Expected label '{label}' not in simulation output. "
+                    label, self.actual,f"Expected label '{label}' not in simulation output. "
                     f"Labels produced: {sorted(self.actual.keys())}",
                 )
 
@@ -846,6 +853,40 @@ class TestSecondFixtureRegression(unittest.TestCase):
         after = pre.deep_copy()
         after.remove_own_funds_and_add_liability("FirstAtPrimaryThenElseWhere")
         self.assertEqual(after.project.borrower_type, "FTB")
+
+    # ── Fix-targeted: N11 (curve-mode suppression in acquired back-cast) ─────
+
+    def test_n11_ratio_on_viable_client(self):
+        """
+        N11 ratio guard, relocated here at the C13 recalibration (2026-07-06):
+        the original lived on fixture 1 and self-disarmed when that fixture
+        became the stressed client (negative forward snapshots).  Fixture 2's
+        viable civil servant keeps the ratio's premise valid by construction.
+
+        Threshold rationale (carried over): the acquired back-cast uses gross
+        income (no tax engine — applying today's PIT rules to 15-year-old
+        income is semantically wrong) while the 10-year forward uses net, so
+        the ratio sits structurally above 1.  A genuine N11 regression (the
+        full 40-year income ramp applied to the short back-cast) produces
+        ratios of 10x or more; 4.5 catches that while tolerating the
+        gross/net asymmetry.  Fixture-2 shipped values: Acquired 126,209 /
+        BeforeAtMonthsFromNow120 162,067 -> ratio 0.78.
+        """
+        acquired = self.actual.get("Acquired", {}).get("TotalBalanceOfAssets", 0.0)
+        before_10yr = self.actual.get("BeforeAtMonthsFromNow120", {}).get(
+            "TotalBalanceOfAssets", 0.0)
+        self.assertGreater(
+            before_10yr, 0.0,
+            "Fixture 2's 10-year forward snapshot must stay positive — it is "
+            "the viable client carrying the N11 ratio guard.  If this fails, "
+            "either fixture 2's economics changed (cause-name it) or a real "
+            "regression collapsed the forward projection.")
+        ratio = acquired / before_10yr
+        self.assertLessEqual(
+            ratio, 4.5,
+            f"Acquired balance ({acquired:.2f}) is more than 4.5x the 10-year "
+            f"forward balance ({before_10yr:.2f}, ratio={ratio:.2f}).  Possible "
+            "N11 regression: curve mode may be active during the back-cast.")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

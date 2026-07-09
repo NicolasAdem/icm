@@ -29,12 +29,14 @@ Two models are available, selected by Parameters.cost_to_live_model
 
 Country-calibration note (sigmoid model)
 ----------------------------------------
-_calculate_fraction_available() uses a sigmoid that is anchored at a
-reference income level (self._income_reference).  The default of €2 000/month
-was fitted against Belgian household data.  Countries with structurally
-different income scales (NO, CH, LU, DK, GB) should override this via
-CostToLiveIncomeReference in their country JSON file so the sigmoid evaluates
-in the correct region of its curve.
+_calculate_fraction_available() uses a bounded-exponential savings-fraction
+curve anchored at a reference income level (self._income_reference): the NET
+monthly income at which household saving begins (f = 0). The default of
+€1,840/month was fitted against Statbel HBS 2024 Belgian data (C13
+recalibration, 2026-07-06; see backend/data/hbs_2024/refit_report.json).
+Countries with structurally different income scales (NO, CH, LU, DK, GB)
+should override this via CostToLiveIncomeReference in their country JSON
+file; note only Belgium is empirically calibrated.
 """
 
 import math
@@ -212,10 +214,20 @@ class SimulatorCostToLive:
         self.minimum_growth_per_year: float = 0.0
         self.minimum_growth_per_month: float = 0.0
         self.fraction_available_in_month: float = 0.0
-        # C1: country-calibrated income anchor for the savings-fraction sigmoid.
-        # Default 2000.0 (Belgian minimum-wage reference, 2024).
+        # C13 recalibration (2026-07-06): income anchor for the savings-
+        # fraction curve — the NET monthly income at which saving begins
+        # (f = 0). Default 1840.0, fitted on Statbel HBS 2024 (BE).
         # Override via CostToLiveIncomeReference in the country JSON.
-        self._income_reference: float = 2000.0
+        # NOTE the semantics changed vs the legacy sigmoid (which pinned
+        # f = 1.0 at the anchor — diagnosed defective, see
+        # docs/ICM_CoL_Sigmoid_Audit.md).
+        self._income_reference: float = 1840.0
+        # C13: asymptotic maximum savings fraction and per-euro slope of
+        # f(y) = f_max * (1 - exp(-k * (y - y0))). BE-fitted defaults;
+        # override via CostToLiveSavingsFractionMax /
+        # CostToLiveSavingsSlopePerEuro.
+        self._savings_fraction_max: float = 0.67
+        self._savings_slope_per_euro: float = 0.000175
         # Model selector: "sigmoid" (legacy, default) or "aspects" (structural v2)
         self._model: str = "sigmoid"
         # Aspect-model state
@@ -264,24 +276,33 @@ class SimulatorCostToLive:
             self._initialize_aspects(parameters)
             return
 
-        # ----- sigmoid model (unchanged legacy path) -----
-        # S20 fix: load country-specific income anchor (falls back to 2000.0 if absent)
-        # and emit a warning when the default is used for a non-BE country.
+        # ----- sigmoid model path (C13-recalibrated curve) -----
+        # S20 fix: load country-specific income anchor (falls back to the BE
+        # fit, 1840.0, if absent) and emit a warning when the default is used
+        # for a non-BE country.
         override = getattr(parameters, "cost_to_live_income_reference", None)
         if override is not None:
-            self._income_reference = Utils.to_usable_double(override, 2000.0)
+            self._income_reference = Utils.to_usable_double(override, 1840.0)
         else:
-            self._income_reference = 2000.0
+            self._income_reference = 1840.0
             country_code = getattr(parameters, "country_code", "BE")
             if (country_code or "BE").upper() != "BE":
                 warnings.warn(
                     f"SimulatorCostToLive: CostToLiveIncomeReference not set for country "
-                    f"'{country_code}'.  Falling back to Belgian default of €2,000/month. "
-                    f"For countries with higher structural income levels this will overstate "
-                    f"the available savings fraction.  Add CostToLiveIncomeReference to the "
-                    f"country parameters file to suppress this warning.",
+                    f"'{country_code}'.  Falling back to the Belgian-fitted default of "
+                    f"€1,840/month (net income where saving begins). For countries with "
+                    f"higher structural income levels this will overstate the available "
+                    f"savings fraction.  Add CostToLiveIncomeReference to the country "
+                    f"parameters file to suppress this warning.",
                     stacklevel=3,
                 )
+        # C13: curve shape parameters (BE-fitted defaults when absent).
+        self._savings_fraction_max = Utils.to_usable_double(
+            getattr(parameters, "cost_to_live_savings_fraction_max", None), 0.67
+        )
+        self._savings_slope_per_euro = Utils.to_usable_double(
+            getattr(parameters, "cost_to_live_savings_slope_per_euro", None), 0.000175
+        )
 
     def _initialize_aspects(self, parameters) -> None:
         block: dict = self._validated_aspects_block(
@@ -559,25 +580,39 @@ class SimulatorCostToLive:
         self, total_income: float, simulator_life_of_person
     ) -> float:
         """
-        Empirical sigmoid that gives the fraction of income left over after
-        basic living expenses, parameterised by age and income level.
-        Fitted curve from mycurvefit.com.
+        Savings fraction of monthly income — C13 recalibration (2026-07-06).
 
-        The income anchor ``self._income_reference`` is the monthly gross income
-        at which the sigmoid is centred.  It defaults to €2 000 (Belgian
-        minimum-wage reference, 2024) and should be overridden per country via
-        ``CostToLiveIncomeReference`` in the country JSON.
+        f(y) = f_max * (1 - exp(-k * (y - y0)))   for y > y0, else 0
+
+        with y the NET monthly income, y0 = self._income_reference (the net
+        income at which household saving begins; BE fit: €1,840), f_max =
+        self._savings_fraction_max (BE fit: 0.67) and k =
+        self._savings_slope_per_euro (BE fit: 0.000175 per EUR).
+
+        Fitted against Statbel HBS 2024 cash consumption (total consumption
+        minus imputed rent) by income-quartile group; fit report:
+        backend/data/hbs_2024/refit_report.json, provenance:
+        docs/PARAMETER_PROVENANCE.md. Replaces the legacy mycurvefit sigmoid
+        whose three defects (f = 1.0 at the anchor, savings falling with
+        income, gross anchor fed net income) are documented in
+        docs/ICM_CoL_Sigmoid_Audit.md.
+
+        The legacy age modulation is dropped: HBS 2024 TAB08 shows
+        per-consumption-unit spending nearly flat across age bands and
+        provides no income-by-age data that could support an age-varying
+        savings fraction. ``simulator_life_of_person`` stays in the
+        signature for call-site compatibility.
         """
-        age_in_years = getattr(
-            simulator_life_of_person,
-            "age_in_years_decimal",
-            simulator_life_of_person.age_in_years,
+        del simulator_life_of_person  # age modulation dropped (C13)
+        if total_income <= self._income_reference:
+            return 0.0
+        fraction_available = self._savings_fraction_max * (
+            1.0
+            - math.exp(
+                -self._savings_slope_per_euro
+                * (total_income - self._income_reference)
+            )
         )
-        d = 0.00005231186 + (0.0002439659 - 0.00005231186) / (
-            1.0 + (age_in_years / 38.29575) ** 7.300792
-        )
-        d = Utils.round_value(d, 8)
-        fraction_available = math.exp(-d * (total_income - self._income_reference))
         fraction_available = max(fraction_available, 0.0)
         fraction_available = min(fraction_available, 1.0)
         return fraction_available

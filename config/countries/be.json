@@ -663,8 +663,12 @@
   "_IncomeRetirementFraction_source": "Belgian second-pillar reference per parameters.json note (conservative 20%; first pillar handled via profession IncomeWhenRetired).",
   "IncomeRetirementMinimum": 800.0,
   "_IncomeRetirementMinimum_source": "Belgian reference per parameters.json note.",
-  "CostToLiveIncomeReference": 2000.0,
-  "_CostToLiveIncomeReference_source": "Belgian minimum-wage reference 2024 (sigmoid anchor; matches universal default).",
+  "CostToLiveIncomeReference": 1840.0,
+  "_CostToLiveIncomeReference_source": "C13 recalibration 2026-07-06: NET monthly household income at which saving begins (f=0), FITTED against Statbel HBS 2024 cash consumption by income quartile (workbook EBM_2024_NL_02SEP25.XLSX; extract backend/data/hbs_2024/hbs_2024_be_extract.csv; report backend/data/hbs_2024/refit_report.json). Fitted 1840 coincides with the Belgian net-minimum-wage band (gross GGMMI 2024: 1994-2030). SEMANTICS CORRECTED vs the pre-C13 sigmoid, which pinned f=1.0 at a gross 2000 anchor (defect D1/D3, docs/ICM_CoL_Sigmoid_Audit.md).",
+  "CostToLiveSavingsFractionMax": 0.67,
+  "_CostToLiveSavingsFractionMax_source": "C13 fit 2026-07-06 (same fit): asymptotic maximum savings fraction of f(y)=f_max*(1-exp(-k*(y-y0))). Selected over the unconstrained optimum (0.895) for better all-households holdout error (5.6% vs 7.4%) and moderate extrapolation. Observed HBS savings fractions: Q1 -7.6% (clamped to 0), Q2 +14.5%, Q3 +21.0%, Q4 +41.8%.",
+  "CostToLiveSavingsSlopePerEuro": 0.000175,
+  "_CostToLiveSavingsSlopePerEuro_source": "C13 fit 2026-07-06 (same fit): per-euro slope k. Fit quality: rmse 103 EUR/mo on 4 quartile points, worst residual 7.1% (Q1, structural: household dissaving is clamped to f=0), holdout (all-households point) 5.6%.",
   "_ProfessionList_status": "RECONSTRUCTED — the original Belgian ProfessionList was lost with the original be.json and is not recoverable from the validation report. Incomes below are Statbel gross-monthly-informed estimates; GroupInsuranceEmployerFraction reflects typical Belgian second-pillar employer contributions (~3% of gross for private-sector employees per FSMA/Sigedis sectoral statistics; 0 for civil servants, first pillar; 0 for self-employed, VAPZ separate). ACTION: align Name/Code fields with the professions in client data and tests/fixtures/input1.json, verify incomes against backend/data/profession_curves/professions_be.json, then regenerate golden fixtures.",
   "ProfessionList": [
     {

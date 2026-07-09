@@ -241,8 +241,11 @@ class Parameters:
         # rent embedded in CoL forever. When enabled, the After scenario
         # reduces monthly CoL by an imputed rent (see
         # _initialize_counterfactual_rent_offset in
-        # simulator_finances_of_person.py). Default False: golden fixtures
-        # and all historic outputs are unchanged unless explicitly enabled.
+        # simulator_finances_of_person.py). The attribute default is None
+        # (= disabled) but the SHIPPED config sets it TRUE since item 14
+        # (2026-07-06, config/parameters.json); goldens were regenerated
+        # once for the combined C13 + item-14 commit. Disabling is the
+        # deliberate act (make_pilot_params --set ...Enabled=false).
         self.owner_occupied_imputed_rent_enabled: Optional[bool] = None
         # Rent imputation multiplier: imputed monthly rent =
         # (own funds + credit) / multiplier. None → falls back to
@@ -256,6 +259,14 @@ class Parameters:
         # otherwise non-BE countries silently revert to the Belgian anchor on
         # every scenario call.
         self.cost_to_live_income_reference: Optional[float] = None
+        # C13 recalibration (2026-07-06): parameters of the refitted
+        # savings-fraction curve f(y) = f_max*(1-exp(-k*(y - y0))), fitted
+        # against Statbel HBS 2024 cash consumption by income quartile.
+        # y0 is CostToLiveIncomeReference (semantics corrected: NET income
+        # at which household saving begins). BE-calibrated; other countries
+        # inherit the defaults as uncalibrated placeholders.
+        self.cost_to_live_savings_fraction_max: Optional[float] = None
+        self.cost_to_live_savings_slope_per_euro: Optional[float] = None
         # Mortgage operational-expense fraction used in the ROE calculation
         # (backend/simulators/simulator.py). Default 0.001 is applied by the
         # simulator when this is None. Must be a proper field so country- or
@@ -318,6 +329,8 @@ class Parameters:
         obj.owner_occupied_imputed_rent_enabled = d.get("OwnerOccupiedImputedRentEnabled")
         obj.owner_occupied_imputed_rent_multiplier = d.get("OwnerOccupiedImputedRentMultiplier")
         obj.cost_to_live_income_reference = d.get("CostToLiveIncomeReference")
+        obj.cost_to_live_savings_fraction_max = d.get("CostToLiveSavingsFractionMax")
+        obj.cost_to_live_savings_slope_per_euro = d.get("CostToLiveSavingsSlopePerEuro")
         obj.mortgage_operational_expense_fraction = d.get("MortgageOperationalExpenseFraction")
         obj.cross_sell_priors_be = d.get("CrossSellPriorsBE")
         obj.cost_to_live_model = d.get("CostToLiveModel")
@@ -354,6 +367,8 @@ class Parameters:
             "OwnerOccupiedImputedRentEnabled": self.owner_occupied_imputed_rent_enabled,
             "OwnerOccupiedImputedRentMultiplier": self.owner_occupied_imputed_rent_multiplier,
             "CostToLiveIncomeReference": self.cost_to_live_income_reference,
+            "CostToLiveSavingsFractionMax": self.cost_to_live_savings_fraction_max,
+            "CostToLiveSavingsSlopePerEuro": self.cost_to_live_savings_slope_per_euro,
             "MortgageOperationalExpenseFraction": self.mortgage_operational_expense_fraction,
             "CrossSellPriorsBE": self.cross_sell_priors_be,
             "CostToLiveModel": self.cost_to_live_model,
