@@ -141,11 +141,20 @@ class TestParametersJsonValidatedFacts(unittest.TestCase):
         # carrying FeePerYear 30 with TransferRatePerYear 0.01:
         self.assertEqual(self.AT_PRIMARY[3]["FeePerYear"], 30.0)
 
-    def test_insurance_fees_still_provisional(self):
-        # Open item A1: MLI 105 / Home 75 are PROVISIONAL. This pin exists
-        # so that replacing them is a visible, deliberate act.
+    def test_insurance_fees_sector_validated(self):
+        # A1 CLOSED 2026-07-10: MLI 105 / Home 75 sector-validated (Test-Aankoop
+        # / Assuralia / AFI ESCA envelopes — see _FeePerYear_source in
+        # config/parameters.json for the full basis). Values unchanged from the
+        # provisional estimates, so goldens were NOT regenerated. This pin now
+        # guards the calibrated values; partner-provided per-policy revenue
+        # supersedes them at backtest intake and WILL require a golden regen.
         fees = sorted(p["FeePerYear"] for p in self.AT_PRIMARY[6:8])
         self.assertEqual(fees, [75.0, 105.0])
+        for i in (6, 7):
+            self.assertTrue(
+                self.AT_PRIMARY[i]["_FeePerYear_source"].startswith(
+                    "SECTOR-VALIDATED"),
+                "insurance fee provenance regressed to provisional")
 
     def test_fraction_current_is_fifteen_percent_everywhere(self):
         # Validation doc Param 3: 15 % (corrected from 20 %).

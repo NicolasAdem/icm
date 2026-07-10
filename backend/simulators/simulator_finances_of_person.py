@@ -639,7 +639,7 @@ class SimulatorFinancesOfPerson:
                     _ins_name, _fee_year, _attach, _segment or "overall", _months,
                 )
 
-        self._merge_products("redit")
+        self._merge_products()
 
     def _initialize_products_elsewhere(self, input_data, parameters) -> None:
         for input_product in input_data.product_elsewhere_list:
@@ -707,7 +707,7 @@ class SimulatorFinancesOfPerson:
                     "Check Utils.is_asset / Utils.is_liability classification.",
                     name,
                 )
-        self._merge_products("redit")
+        self._merge_products()
 
     def _initialize_incomes(self, input_data, parameters, use_tax_engine: bool = True) -> None:
         growth_per_year_after_retirement = Utils.to_usable_double(
@@ -1472,10 +1472,30 @@ class SimulatorFinancesOfPerson:
     # Product list management
     # ------------------------------------------------------------------ #
 
-    def _merge_products(self, exclude_if_contains: str) -> None:
+    # Products that must NEVER be merged, even when duplicated by name.
+    # Credit products are excluded because merging two liabilities by summing
+    # balances would corrupt their independent amortisation schedules and
+    # rates. This explicit list replaces the historical substring rule
+    # `exclude_if_contains="redit"` (a Java-port artefact that would also
+    # have silently excluded any future product whose name merely contained
+    # the letters "redit", e.g. "Accredited ..."). The list below is exactly
+    # the set of names the substring rule matched across every configured
+    # product in config/parameters.json, config/countries/*.json and
+    # config/institutions/*.json (verified 2026-07-10, pinned by
+    # tests/test_merge_exclusion_list.py), so the refactor is
+    # behaviour-preserving by construction.
+    _MERGE_EXCLUDED_PRODUCT_NAMES = frozenset({
+        "CREDIT",
+        "CREDIT CARD",
+        "PRIMARY CREDIT",
+        "PRIMARY CREDIT CARD",
+    })
+
+    def _merge_products(self) -> None:
         """
         Merge duplicate products (same name) by summing their balances.
-        Products whose name contains `exclude_if_contains` (case-insensitive) are skipped.
+        Products whose upper-cased name is in _MERGE_EXCLUDED_PRODUCT_NAMES
+        (credit products) are skipped and keep their independent schedules.
 
         Rate priority on merge
         ----------------------
@@ -1496,10 +1516,9 @@ class SimulatorFinancesOfPerson:
           • _initialize_products_elsewhere()
         and remains False for all products created by _initialize_products_dummy().
         """
-        exclude_upper = exclude_if_contains.upper()
         index1 = len(self.product_list) - 1
         while index1 > 0:
-            if exclude_upper not in (self.product_list[index1].name or "").upper():
+            if (self.product_list[index1].name or "").upper() not in self._MERGE_EXCLUDED_PRODUCT_NAMES:
                 found = False
                 index2 = index1 - 1
                 while not found and index2 >= 0:
