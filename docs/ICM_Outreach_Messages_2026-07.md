@@ -21,6 +21,35 @@ review" language, no regulatory-approval promises. Every claim must be
 verifiable from the repo or the documentation we can hand over on the
 first call.
 
+ATTACHMENTS (added 2026-07-10, session α — the documents every
+template promises now exist, all in backend/data/acquisition_docs/):
+
+1. `ICM_OnePage_Technical_Summary.pdf` — attach to the FIRST reply to
+   any positive response (or to the first email itself for warm
+   contacts). What the ICM is, how the score is built (three-stage
+   pipeline, After − Before), what the back-test computes, what the
+   partner gets. One page, claim-discipline compliant.
+2. `ICM_BackTest_DataSpec.{docx,pdf}` — attach when the conversation
+   turns technical or the partner asks "what exactly do you need".
+   Footer/subtitle cleaned 2026-07-10 (retired 8.2/10 + v1.6 tags that
+   had survived the truth pass); GDPR section now names the RDA.
+3. `ICM_Research_Data_Agreement_DRAFT.{docx,pdf}` — the "draft
+   Research Data Agreement available on request" promised in every
+   template below. Send when compliance/DPO enters the thread, always
+   with the framing that it is a draft for THEIR counsel to mark up.
+   Structure: three delivery options (in-environment / data room /
+   k ≥ 5 anonymised extract), WP29 three-risk anonymisation annex,
+   GDPR Art. 89 + Belgian Act 30 July 2018 Title 4 fallback regime,
+   destruction certificate, publication and naming only with written
+   consent, no-commercial-obligation clause. Bracketed [•] terms are
+   deliberately open for negotiation.
+
+Note on the acknowledgement promise: templates offer "named
+acknowledgement as data partner". The RDA (clause 9.3) makes this
+opt-in with prior written consent — which is what any compliance team
+would demand anyway. No template change needed; the offer stands, the
+RDA just formalises that it is the partner's choice.
+
 ---
 
 ## 6.1 — CRO / Head of Model Risk (English — formal, peer-level)
