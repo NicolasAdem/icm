@@ -18,7 +18,7 @@ Session-start ritual unchanged (zip upload, skip
 |---|---|---|
 | Engine & code | **100%** | No known bugs (07-09 sweep). No placeholder calibration (A1 closed 07-10, sector-validated, values unchanged, goldens untouched). No latent footguns (_merge_products explicit list, guarded). 2,104 passed / 8 skipped / 798 subtests. Sample-book backtest byte-stable (mean delta 0.05846, 90% positive). |
 | Pilot execution kit | **95%** | Runbook, intake validator, calibration review, pilot params, edge-case probe: built and tested. Missing 5% = a dry run against a partner-shaped CSV with the two new fields populated (part of ε). |
-| Partner-facing documents | **~65%** | Outreach templates corrected (07-10). DataSpec current. MISSING: Research Data Agreement (promised in every email!), one-page technical summary, MODEL_THEORY.md. These ARE sessions α and β. |
+| Partner-facing documents | **~95%** | Outreach templates corrected (07-10) with attachments section (α). DataSpec current, footer truth-passed (α). RDA draft + one-page technical summary exist (α CLOSED 07-10). MODEL_THEORY.md exists (β CLOSED 07-11). Remaining 5%: post-ε repositioning only (session ζ). |
 | Repo deliverability | **~55%** | docs/archive contradicts honest positioning; assessment doc carries retired valuations; Hypotheekwinkel material and personal media in tree. Session γ. |
 | People & contacts | **The binding constraint** | You said it yourself: the biggest issue is established contacts in banking. No document fixes this — session δ is built around warm paths, not cold templates. |
 
@@ -76,6 +76,66 @@ closed sector-validated (values unchanged, goldens untouched);
 _merge_products explicit exclusion list + guards; delete
 currency_middleware.py.bak".
 
+## Closed 2026-07-10 evening (session α report) — α CLOSED
+
+Research Data Agreement drafted (5 pages, docx + PDF): dual-regime —
+primary position k ≥ 5 anonymised extract under the WP29 three-risk
+test, Art. 89 GDPR + Belgian Act of 30 July 2018 Title 4 fallback if
+the partner DPO judges the extract merely pseudonymised; three delivery
+options (in-environment / data room / extract transfer); draft-for-
+counsel-review notice on page 1 and every footer; destruction clause
+with Results carve-out; naming only with written consent;
+no-commercial-obligation clause; bracketed [•] terms open for their
+counsel. One-page technical summary built (exactly one page, claim-
+discipline compliant, "not yet empirically validated" stated as the
+point of the ask). Unplanned fix: DataSpec footer still carried
+"ICM v1.6 | Independent technical review: 8.2/10" — cleaned, GDPR
+section now names the RDA, PDF regenerated. Outreach templates gained
+an ATTACHMENTS section mapping all three documents to conversation
+stages. Files: backend/data/acquisition_docs/
+ICM_Research_Data_Agreement_DRAFT.{docx,pdf} (NEW),
+ICM_OnePage_Technical_Summary.pdf (NEW), ICM_BackTest_DataSpec.{docx,
+pdf} (replaced), docs/ICM_Outreach_Messages_2026-07.md (replaced).
+No code touched, no goldens, suite baseline unchanged. Commits for
+07-10 main session and α both confirmed pushed. Carry-over: the RDA is
+a draft for counsel — qualified lawyer reviews before anything is
+signed, and the document says so. Pre-δ residual stands: the 10-minute
+frontend walkthrough of the two new form fields is still owed before
+any partner demo.
+
+## Closed 2026-07-11 (session β report) — β CLOSED
+
+docs/MODEL_THEORY.md written FROM THE CODE (~13 sections): the
+three-stage Acquired/Before/After architecture and why After − Before
+is the score; simulation clock, cent-rounding and geometric rate
+conventions; income semantics (tax-engine dispatch + fallback audit
+trail, BE engine 2025 rules with FND-BE-1/2/3 history and scope
+exclusions, weight-based conversion, profession curves with the
+semantic-anchor fix and aggregate-archetype synthesis, acquired-pass
+rollback rationale); C13 consumption curve with formula and HBS-2024
+fit, household floor, acquired deflation; counterfactual rent offset
+(activation conditions, rent-source priority, sensitivity); the full
+monthly ledger (liability types incl. PERPETUAL full-payoff
+convention, payment waterfall, allocation profiles, C1 type-based
+perpetual re-credit) and the ±€0.04 conservation identity with its
+counted tolerance; CLV scoring formulas incl. TransferRatePerYear
+dual semantics, dual-product fee guard, scoring-mode whitelist;
+cross-sell attach model (3,930-deal priors with the dataset's own
+channel-bias caveats, NBB segmentation, segment stamping fix, the
+removed mortgage-bundle weighting with rationale); A1 fee-only
+insurance products and their supersession; acquired discounting trick
++ AcquiredFactor + synthetic top-ups; ROE/bisection pricing with all
+four terminal states; ScoreRescaleDivisor/ObservedValuesList
+placeholder status; determinism and test surface; what the back-test
+computes. Limitations section (§12) discloses 16 items including the
+two cause-named test skips, the deterministic-central-scenario nature,
+BE-only calibration, and the salary-domiciliation proxy — the
+"validator finds nothing we didn't disclose first" bar. Every numeric
+claim machine-verified against config (26/26 checks). Also this file:
+status table updated, α report block appended (was owed from the α
+session). No code touched, no goldens; sandbox suite verified at
+baseline 2,104 / 8 / 798 before and after.
+
 ---
 
 ## The session plan (α → ζ)
@@ -83,7 +143,7 @@ currency_middleware.py.bak".
 Each session: upload zip → verify suite matches baseline → do the work
 → Windows suite → commit/push. One session, one commit, one cause.
 
-### Session α — Research Data Agreement + One-Page Technical Summary
+### Session α — Research Data Agreement + One-Page Technical Summary — CLOSED 2026-07-10 (see report block above)
 **Why first:** every outreach email promises "a draft Research Data
 Agreement is available on request." It does not exist. A positive reply
 can arrive hours after the first send, and having nothing to attach
@@ -104,7 +164,7 @@ scores, no valuations, verifiable facts only.
 consistent with DataSpec + outreach templates, referenced from the
 templates file.
 
-### Session β — MODEL_THEORY.md
+### Session β — MODEL_THEORY.md — CLOSED 2026-07-11 (see report block above)
 **Why:** the methodology document a model-validation team reads before
 agreeing to anything. Currently a backlog line; it is the single
 biggest missing artefact for the technical audience. Also the deepest
@@ -194,8 +254,9 @@ Things never fully verified — none block outreach; ε-blockers marked.
    unverified under parallel load. Irrelevant for the pilot (batch CSV,
    single user); relevant before any hosted demo.
 3. **BE observed-values reused cross-country** — documented limitation;
-   BE-only pilot unaffected. Disclose in MODEL_THEORY (β).
-4. **AcquiredFactor universality** — same class as 3; disclose in β.
+   BE-only pilot unaffected. Disclosed in MODEL_THEORY §12 (β, done).
+4. **AcquiredFactor universality** — same class as 3; disclosed in
+   MODEL_THEORY §12 (β, done).
 5. **ScoreRescaleDivisor = placeholder scaling** — by design until real
    revenue data; recalibrated in ε.
 6. **A1 fees = sector central estimates** — partner per-policy revenue
