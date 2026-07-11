@@ -1,35 +1,58 @@
 # ICM Documentation Index
 
-This folder keeps only the active reference documents at the top level. Time-bound planning,
-assessment, and outreach artifacts have been moved to [`archive/`](./archive/).
+This folder is organized in three layers:
 
-## Current documents
+| Layer | Contents | Distributable? |
+|---|---|---|
+| `docs/` (top level) | Current technical truth: methodology, configuration, parameter provenance, validation audits | Yes — part of the partner cut (see `PARTNER_CUT.md`) |
+| `docs/internal/` | Commercial strategy, outreach templates, branding, historical assessment | **Never** |
+| `docs/sessions/` | Working-session handovers and plans (project-management trail) | **Never** |
 
-- `CONFIGURATION_GUIDE.md` — three-layer configuration model, institution onboarding, and auth modes
-- `ICM_Branding_Guidelines.md` — active design and voice guidance
-- `ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md` — calibration research pack
-- `ICM_Parameter_Validation_2024-2025.md` — parameter validation notes
+## Current technical documents
+
+- `MODEL_THEORY.md` — full methodology written from the code: three-stage
+  Acquired/Before/After architecture, income and tax semantics, the monthly
+  ledger and conservation identity, CLV scoring, cross-sell attach model,
+  ROE/bisection pricing, determinism, and an explicit limitations section
+  (§12). The document a model-validation team reads first.
+- `CONFIGURATION_GUIDE.md` — three-layer configuration model, institution
+  onboarding, and API key modes.
+- `PARAMETER_PROVENANCE.md` — source and verification status of every
+  calibrated parameter.
+- `ICM_Parameter_Validation_2024-2025.md` — source-backed validation notes
+  for key Belgian model parameters.
+- `ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md` —
+  calibration research pack (pensions, cost of living, life tables).
+- `VALIDATION_FINDINGS.md` — findings register from the validation sprints.
+- `ICM_CoL_Sigmoid_Audit.md` — audit of the legacy cost-of-living sigmoid
+  and its C13 structural replacement.
+- `ICM_Counterfactual_Rent_Audit.md` — audit of the item-11 counterfactual
+  rent offset.
+- `PARTNER_CUT.md` — the recipe for the distributable subset of this
+  repository (operational tooling; itself excluded from the cut).
 
 ## Validation pipeline
 
 The back-test, calibration review, and edge-case hardening pipeline lives in
-[`../backend/data/back-test/`](../backend/data/back-test/).
+[`../backend/data/back-test/`](../backend/data/back-test/):
 
-- `VALIDATION_RUNBOOK.md` — end-to-end instructions for all four validation goals
-- `backtest_runner.py` — three modes: synthetic monotonicity, real-data scoring, Pearson r
-- `calibration_review.py` — compares parameters against 2024–2025 Belgian benchmarks
-- `edge_case_probe.py` — nine synthetic edge cases, six anomaly detectors
+- `VALIDATION_RUNBOOK.md` — end-to-end instructions for all validation goals
+- `backtest_runner.py` — three modes: synthetic monotonicity, real-data
+  scoring, Pearson r correlation
+- `calibration_review.py` — compares parameters against 2024–2025 Belgian
+  benchmarks
+- `intake_validator.py` / `make_pilot_params.py` / `edge_case_probe.py` —
+  pilot intake, parameter derivation, and edge-case hardening
 - `sample_clients.csv` — ten-row template with correct mortgage fields
-
-Full test suite status: **2,098 passed, 8 skipped (2 documented known issues, 6 environment-dependent), 0 failed** (July 2026).
 
 ## Interactive docs
 
-When the Flask app is running, the browser documentation is served at `/docs` from
-`frontend/icm_docs.html`.
+When the Flask app is running, the browser documentation is served at
+`/docs` from `frontend/icm_docs.html`.
 
-## Archive policy
+## Placement policy
 
-Files belong in `archive/` when they are historical snapshots, completed release-planning
-material, or documents that describe a superseded project state rather than the current
-repository.
+New documents go to the top level only if they describe the current state of
+the model or its calibration. Strategy, outreach, and branding material goes
+to `internal/`. Session handovers and plans go to `sessions/`. Superseded
+documents are deleted — git history is the archive.

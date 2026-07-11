@@ -95,7 +95,7 @@ nearly unchanged; the sign pattern is identical (C006 the sole negative
 throughout); client ordering is preserved. Cross-check with a completely
 different CoL calibration (aspects model, rent on): aggregate +0.577 vs
 +0.585, same 9/10 pattern. **The defended narrative
-(ICM_Commercial_Narrative_2026-07.md §3) does not hang on the broken
+(internal/ICM_Commercial_Narrative_2026-07.md §3) does not hang on the broken
 sigmoid.** Mechanism: the consumption bias is common to both scenarios;
 it cancels in the delta up to second-order balance effects.
 

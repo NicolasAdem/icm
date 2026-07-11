@@ -79,7 +79,7 @@ silent edit fails a named test.
 | IncomeRetirementFraction / Minimum | 0.20 / 800 | Not in validation doc; provenance = parameters.json note (conservative second-pillar). Unvalidated externally — LOW confidence, flag for the bank quant Q&A | noted |
 | CostToLiveIncomeReference | 2000.0 | GGMMI 1,994.18 (pre-Apr-2024) → 2,029.88 (1 Apr 2024, CAO 43/17): €2,000 is a fair round 2024 anchor. NOTE: the C13 defect is the fraction_available **curve**, not this anchor; anchor unchanged pending C13 recalibration | ✓ FAIR ANCHOR |
 | ProfessionList (8 rows) | RECONSTRUCTED | Not recoverable (original be.json lost); ranges plausible vs Statbel gross-monthly statistics. **Risk bounded**: live income path uses backend/data/profession_curves/professions_be.json via the curve engine; static list is fallback-only (guarded by test_static_professions_fallback.py). Backtest incomes come from the bank CSV | remains RECONSTRUCTED, non-blocking |
-| CrossSellPriorsBE | restored | Chain to backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json via restore_cross_sell.py intact; BE-only caveat already in intake validator W5 | ✓ CHAIN INTACT |
+| CrossSellPriorsBE | restored | Chain to the internally retained broker-partner source file (backend/data/back-test/, excluded from partner cuts) intact; BE-only caveat already in intake validator W5 | ✓ CHAIN INTACT |
 
 ### parameters.json values the validation doc rules on
 

@@ -273,8 +273,8 @@ class Parameters:
         # institution-level overrides survive the JSON round-trip used for
         # scenario deep-copying (_apply_scenario_overrides in app.py).
         self.mortgage_operational_expense_fraction: Optional[float] = None
-        # Belgian cross-sell attach-rate priors derived from the Hypotheekwinkel
-        # broker dataset (3,930 closed Belgian mortgage deals, vintage 2024-2026).
+        # Belgian cross-sell attach-rate priors derived from a Belgian broker-partner
+        # dataset (3,930 closed Belgian mortgage deals, vintage 2024-2026).
         # Stored as a raw dict because the block is a structured collection of
         # attach rates per product and per borrower-type segment, not a single
         # scalar.  Read by simulator_finances_of_person._get_cross_sell_attach_rate

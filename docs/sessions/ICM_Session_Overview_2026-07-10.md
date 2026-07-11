@@ -19,7 +19,7 @@ Session-start ritual unchanged (zip upload, skip
 | Engine & code | **100%** | No known bugs (07-09 sweep). No placeholder calibration (A1 closed 07-10, sector-validated, values unchanged, goldens untouched). No latent footguns (_merge_products explicit list, guarded). 2,104 passed / 8 skipped / 798 subtests. Sample-book backtest byte-stable (mean delta 0.05846, 90% positive). |
 | Pilot execution kit | **95%** | Runbook, intake validator, calibration review, pilot params, edge-case probe: built and tested. Missing 5% = a dry run against a partner-shaped CSV with the two new fields populated (part of ε). |
 | Partner-facing documents | **~95%** | Outreach templates corrected (07-10) with attachments section (α). DataSpec current, footer truth-passed (α). RDA draft + one-page technical summary exist (α CLOSED 07-10). MODEL_THEORY.md exists (β CLOSED 07-11). Remaining 5%: post-ε repositioning only (session ζ). |
-| Repo deliverability | **~55%** | docs/archive contradicts honest positioning; assessment doc carries retired valuations; Hypotheekwinkel material and personal media in tree. Session γ. |
+| Repo deliverability | **100%** | γ CLOSED 07-11: archive deleted, docs/ split into top-level truth + internal/ + sessions/, assessment marked HISTORICAL, partner name genericized in all shippable files, PARTNER_CUT.md recipe defined. Media kept (deliberate branding; repo is private). |
 | People & contacts | **The binding constraint** | You said it yourself: the biggest issue is established contacts in banking. No document fixes this — session δ is built around warm paths, not cold templates. |
 
 "100% code" here means: nothing in the codebase blocks or embarrasses a
@@ -136,6 +136,46 @@ status table updated, α report block appended (was owed from the α
 session). No code touched, no goldens; sandbox suite verified at
 baseline 2,104 / 8 / 798 before and after.
 
+## Closed 2026-07-11 (session γ report) — γ CLOSED
+
+Repo deliverability, full authority delegated. Corrections to the plan's
+assumptions recorded first: the repo is PRIVATE (not public), and the
+Windows baseline is 2,108 passed / 4 skipped / 804 subtests. Work done:
+(1) docs/archive/ DELETED (27 files; git history is the archive); root
+synthetic_validation.json duplicate deleted (canonical copy lives in
+backend/data/back-test/). (2) docs/ reorganized: top level = current
+technical truth only; NEW docs/internal/ (strategy, outreach, branding,
+walkthrough.txt from root, historical assessment) and NEW docs/sessions/
+(all handovers, overviews, continuation plan, Session D audit), each with
+a README declaring never-distributed status; docs/README.md rewritten as
+the three-layer index. (3) Assessment doc: HISTORICAL banner (retired
+scores/valuations/claims, points to MODEL_THEORY §12 and the honest
+positioning), "Independent Technical Review" framing neutralized in
+header and closing, moved to internal/. (4) Partner name genericized in
+every shippable file: backtest_runner.py (2), model_parameters.py (1),
+simulator_finances_of_person.py (5), test_cross_sell_calibration.py (3),
+VALIDATION_RUNBOOK.md (2 + stale regenerate_golden path), be.json
+provenance note, PARAMETER_PROVENANCE.md chain entry, current-state.txt
+(also removed the named individual). The hypotheekwinkel/ data folder
+stays in the private repo, excluded from every cut. (5) Truth-pass
+escapees fixed: icm_docs.html carried "data partnership agreed" in TWO
+roadmap sprint items that survived the 07-10 pass — both reworded to
+seeking-partner phrasing; README.md footer "Independent technical review
+— April 2026" removed; README docs table rewritten (was missing
+MODEL_THEORY etc. and pointed at archive); Branding Guidelines footer
+template no longer stamps "Independent Technical Review" on future PDFs;
+icm_docs.html repo-tree section updated to the new docs structure;
+parameters.json note paths corrected (regenerate_golden.py lives at
+root); regenerate_golden.py stale comment fixed. (6) docs/PARTNER_CUT.md
+NEW: include/exclude tables, PowerShell recipe, pre-send verification
+greps. (7) .gitignore extended: .env, venv/, *.bak, root
+synthetic_validation.json. Media decision: KEEP all four files
+(embedded in the docs page; deliberate branding; private repo).
+Post-γ sweep: zero hits for the retired claims and the partner name
+across all shippable files. No behavior touched — comments, docstrings,
+config note strings, and docs only; goldens untouched; sandbox suite at
+its baseline before and after.
+
 ---
 
 ## The session plan (α → ζ)
@@ -182,7 +222,7 @@ formula cross-referenced to file/function.
 code, limitations section honest enough that a validator finds nothing
 we didn't disclose first.
 
-### Session γ — Repo Deliverability ("not a trash bin")
+### Session γ — Repo Deliverability — CLOSED 2026-07-11 (see report block above)
 **Why:** if a partner's tech team ever sees the repo, today they see
 contradictions and private material.
 **The work:** (1) docs/archive/ → either delete from the tree or move

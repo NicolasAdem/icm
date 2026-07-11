@@ -1,7 +1,7 @@
 """
 test_cross_sell_calibration.py
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Behavioural guard for the Hypotheekwinkel cross-sell calibration (Belgium).
+Behavioural guard for the broker-dataset cross-sell calibration (Belgium).
 
 WHY THIS FILE EXISTS
 --------------------
@@ -46,7 +46,7 @@ except ImportError:
 
 
 # The three attach rates integrated into the simulator, with the empirical
-# values from the Hypotheekwinkel dataset (n=3,930 closed BE deals,
+# values from the broker-partner dataset (n=3,930 closed BE deals,
 # vintage 2024-2026).  Tolerance allows minor re-derivation drift if the
 # dataset is ever refreshed, while catching unit errors (e.g. 88.93 vs 0.8893).
 _EXPECTED_RATES = {
@@ -140,7 +140,7 @@ class TestCrossSellEffectOnClv(unittest.TestCase):
                 abs((rf_on.potential_score or 0.0) - (rf_off.potential_score or 0.0))
         self.assertGreater(
             shift, 1.0,
-            "Enabling the Hypotheekwinkel calibration produced no shift in "
+            "Enabling the broker-dataset calibration produced no shift in "
             "potential_score (CLV). The attach rates are being read but not "
             "applied — check _initialize_products_dummy / _at_primary and the "
             "merge in simulator_finances_of_person.py.",

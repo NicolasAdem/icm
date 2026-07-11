@@ -33,7 +33,7 @@ if len(sys.argv) > 1:
     sys.exit(0 if sys.argv[1] in ("-h", "--help") else 2)
 
 # ── Path setup ────────────────────────────────────────────────────────────────
-_HERE = Path(__file__).resolve().parent  # icm/docs/archive/
+_HERE = Path(__file__).resolve().parent  # icm/ project root
 
 # Walk up until we find the icm/ root (identified by app.py)
 _ICM = next(

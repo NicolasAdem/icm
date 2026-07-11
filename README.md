@@ -694,7 +694,7 @@ prototype seeking one bank data partner. No licensing-value or valuation claims 
 made until the predicted-CLV ↔ realised-revenue correlation exists on real partner
 data; deal conversations follow the back-test, not the reverse. The commercial
 narrative and its claim discipline (sign and ordering only, no EUR levels, BE only)
-live in `docs/ICM_Commercial_Narrative_2026-07.md`.
+live in `docs/internal/ICM_Commercial_Narrative_2026-07.md`.
 
 ---
 
@@ -702,22 +702,19 @@ live in `docs/ICM_Commercial_Narrative_2026-07.md`.
 
 | Document | Location | Purpose |
 |----------|----------|---------|
-| `README.md` | `docs/` | Index of current repository documentation and archive contents. |
-| `ICM_Branding_Guidelines.md` | `docs/` | Design system reference. Colours, typography, components, voice and tone. |
+| `README.md` | `docs/` | Index of all repository documentation. |
+| `MODEL_THEORY.md` | `docs/` | Full methodology: three-stage architecture, income/tax semantics, ledger, scoring, pricing, limitations (§12). The document a model-validation team reads first. |
 | `CONFIGURATION_GUIDE.md` | `docs/` | Three-layer configuration, institution onboarding, and API key modes. |
-| `ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md` | `docs/` | Research pack for cross-country pension, cost-of-living, and life-table calibration. |
+| `PARAMETER_PROVENANCE.md` | `docs/` | Source and verification status of every calibrated parameter. |
 | `ICM_Parameter_Validation_2024-2025.md` | `docs/` | Source-backed validation notes for key Belgian model parameters. |
-| `ICM_Accessibility_Audit.pdf` | `docs/archive/` | EN 301 549 · WCAG 2.1 AA audit record. |
-| `ICM_Full_Technical_Reference.pdf` | `docs/archive/` | Pre-enhancement class reference. Superseded by `icm_docs.html`. |
-| `ICM_Project_Status_Roadmap.pdf` | `docs/archive/` | Sprint plan from enhancement phase. Superseded by `icm_docs.html` roadmap. |
-| `ICM_Enhancement_Specification.pdf` | `docs/archive/` | Enhancements 01–10 specification. Fulfilled and closed. |
-| `ICM_Technical_Commercial_Assessment.md` | `docs/archive/` | Historical assessment snapshot kept for reference. |
-| `ICM_Raichu_Prompts.md` | `docs/archive/` | Time-bound release planning prompts kept for reference. |
+| `ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md` | `docs/` | Research pack for cross-country pension, cost-of-living, and life-table calibration. |
+| `VALIDATION_FINDINGS.md` | `docs/` | Findings register from the validation sprints. |
+| `ICM_CoL_Sigmoid_Audit.md` | `docs/` | Technical audit of the legacy cost-of-living sigmoid and its C13 replacement. |
+| `ICM_Counterfactual_Rent_Audit.md` | `docs/` | Technical audit of the item-11 counterfactual rent offset. |
+| `PARTNER_CUT.md` | `docs/` | Recipe for the distributable subset of this repository (what a data partner may receive); itself excluded from the cut. |
+| `internal/` | `docs/internal/` | Internal-only material: commercial strategy, outreach templates, branding, historical assessment. Never distributed. |
+| `sessions/` | `docs/sessions/` | Working-session handovers and plans (project management trail). Never distributed. |
 
 Full interactive documentation is at `http://localhost:5000/docs` when the server is running.
 It covers the complete architecture, all API endpoints, algorithm details, the release history,
 and the full project roadmap.
-
----
-
-*Independent technical review — April 2026*

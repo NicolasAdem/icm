@@ -891,7 +891,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
   <table>
     <thead><tr><th>Limitation</th><th>Score Impact</th><th>Fix Path</th></tr></thead>
     <tbody>
-      <tr><td><strong>Back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Back-test pipeline built and verified. Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort (200–500 mortgage originations, 2016–2019). <strong>This remains the single most important remaining step.</strong></td></tr>
+      <tr><td><strong>Back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Back-test pipeline built and verified. Seeking one bank/broker data partner for a historical cohort (200–500 mortgage originations, 2016–2019). <strong>This remains the single most important remaining step.</strong></td></tr>
       <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team</td><td>±15–20% score uncertainty</td><td>Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration.</td></tr>
       <tr><td>Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data</td><td>BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE all have dedicated tax engines and profession curve packs; remaining markets fall back to the BE proxy</td><td>Add dedicated country files, profession curves, and tax engines per market; the request plumbing and registry are already in place.</td></tr>
       <tr><td><code>test_assets_non_negative</code> skipped</td><td>Tax engine / product merge rate interaction — negative assets for young clients in Acquired stage</td><td>Fix after cost-of-life simulator upgrade</td></tr>
@@ -940,7 +940,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
         <li class="sprint-item"><span class="sprint-item-text">Acquire Belgian profession income curve data — <code>backend/data/profession_curves/professions_be.json</code> (~5,000 lines)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Integrate profession income curves into <code>backend/simulators/simulator_income.py</code> via <code>ProfessionCurveEngine</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Implement advanced cost-of-life simulator — replace simplified sigmoid</span><span class="sprint-item-status active">IN PROGRESS</span></li>
-        <li class="sprint-item"><span class="sprint-item-text">Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r. Pipeline built; Hypotheekwinkel data partnership agreed; cohort pending.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r. Pipeline built; seeking one bank/broker data partner; cohort pending.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
       </ul>
     </div>
     <div class="sprint-card">
@@ -962,7 +962,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
         <li class="sprint-item"><span class="sprint-item-text">16-country API roster in <code>backend/engines/tax/</code> — dedicated engines for BE · NL · DE · FR · LU · DK · AT · CH · GB · NO · SE, Belgian proxy fallback for ES · IT · PL · IE · US</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Frontend refactored from single-file monolith to modular ES modules — <code>frontend/js/</code> (10 modules), <code>frontend/css/</code> (2 stylesheets), HTML shells contain structure only</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
-        <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Pipeline built and verified across three modes: synthetic monotonicity, real-data scoring, and Pearson r correlation. Data partnership with Hypotheekwinkel agreed. Awaiting historical cohort: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r &gt; 0.5. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Pipeline built and verified across three modes: synthetic monotonicity, real-data scoring, and Pearson r correlation. Seeking one bank/broker data partner for a historical cohort: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r &gt; 0.5. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Cost-of-living replacement.</strong> Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Profession curves for NL, DE, FR, LU, DK.</strong> Belgium has 54 age-indexed profession curves. Every other Phase 1 country currently falls back to a flat growth rate. EU Labour Force Survey (LFS) data covers all five countries — curves can be generated the same way as the Belgian ones and dropped into <code>backend/data/profession_curves/professions_XX.json</code>.</span><span class="sprint-item-status active">NOT STARTED</span></li>
       </ul>
@@ -1115,16 +1115,19 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │       ├── Intertemporal_Capital_Model.mp4
     │       └── Pricing_mortgages_by_simulating_your_entire_life.m4a
     │
-    └── docs/                            ← Project documentation (Markdown + PDFs, not served)
-        ├── ICM_Branding_Guidelines.md
-        ├── README.md
-        ├── ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
+    └── docs/                            ← Project documentation (Markdown, not served)
+        ├── README.md                    ← Documentation index
+        ├── MODEL_THEORY.md              ← Full methodology & limitations
+        ├── CONFIGURATION_GUIDE.md
+        ├── PARAMETER_PROVENANCE.md
+        ├── PARTNER_CUT.md               ← Distributable-subset recipe
         ├── ICM_Parameter_Validation_2024-2025.md
-        └── archive/
-            ├── ICM_Accessibility_Audit.pdf
-            ├── ICM_Enhancement_Specification.pdf
-            ├── ICM_Full_Technical_Reference.pdf
-            └── ICM_Project_Status_Roadmap.pdf
+        ├── ICM-Calibration-Data-Europe-Pensions-COL-LifeTables-2024-2025.md
+        ├── VALIDATION_FINDINGS.md
+        ├── ICM_CoL_Sigmoid_Audit.md
+        ├── ICM_Counterfactual_Rent_Audit.md
+        ├── internal/                    ← Strategy, outreach, branding (never distributed)
+        └── sessions/                    ← Session handovers & plans (never distributed)
   </pre>
 
   <div class="callout info">

@@ -24,7 +24,7 @@ THREE MODES
   Run:
     python backtest_runner.py --mode synthetic --params config/parameters.json
 
-  MODE 2 — real data back-test (for Hypotheekwinkel / data partner CSV)
+  MODE 2 — real data back-test (for the data-partner CSV)
   -----------------------------------------------------------------------
   Runs the full three-stage ICM simulation for each historical client,
   extracts the CLV score delta (After.score − Before.score), and writes a
@@ -749,7 +749,7 @@ def print_backtest_report(summary: dict) -> None:
         print(f"    % positive delta : {summary['pct_positive_delta']:>9.1f}%")
     print()
     print("  ── Next step ──────────────────────────────────────────────")
-    print("  Send scored_clients.csv to Hypotheekwinkel / data partner.")
+    print("  Send scored_clients.csv to the data partner.")
     print("  Ask them to fill the 'realised_revenue_5yr' column with")
     print("  actual broker revenue per client over 5 years post-origination.")
     print("  Then run:")

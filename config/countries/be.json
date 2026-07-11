@@ -3,7 +3,7 @@
   "_country_name": "Belgium",
   "_source": "Rebuilt 2026-06 from docs/ICM_Parameter_Validation_2024-2025.md (primary-sourced), the cost-of-life prototype person.json (Statbel life table), and structural parity with at/ch/de/dk country files.",
   "_version": "2026-06-rebuilt-v2",
-  "_note": "Replaces the lost original be.json. All CostToLive/fee/capital values follow the validated recommendations in ICM_Parameter_Validation_2024-2025.md. TWO ITEMS REMAIN RECONSTRUCTED rather than validated: (1) ProfessionList — names and income curves are Statbel-informed estimates; align the Name fields with the professions used in client data and tests/fixtures/input1.json, then regenerate golden fixtures; (2) CrossSellPriorsBE — restore it by running restore_cross_sell.py (injects backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json into this file).",
+  "_note": "Replaces the lost original be.json. All CostToLive/fee/capital values follow the validated recommendations in ICM_Parameter_Validation_2024-2025.md. TWO ITEMS REMAIN RECONSTRUCTED rather than validated: (1) ProfessionList — names and income curves are Statbel-informed estimates; align the Name fields with the professions used in client data and tests/fixtures/input1.json, then regenerate golden fixtures; (2) CrossSellPriorsBE — priors are embedded in this file, derived from a Belgian broker-partner dataset (n=3,930 closed deals); provenance in docs/PARAMETER_PROVENANCE.md.",
   "CostToLiveInMonthMinimum": 1450.0,
   "_CostToLiveInMonthMinimum_source": "Validated: midpoint between the Belgian leefloon (legal social-assistance minimum, EUR 1,314/month single person, Feb 2025) and the CEBUD reference budget (Thomas More, EUR 1,594/month single working-age adult, private rental, Flanders). Statbel at-risk-of-poverty threshold EUR 1,522/month (2024) corroborates. See ICM_Parameter_Validation_2024-2025.md, Parameter 4.",
   "CostToLiveInMonthMinimumPerDependantPerson": 450.0,
@@ -752,7 +752,7 @@
       "GroupInsuranceEmployerFraction": 0.0
     }
   ],
-  "_cross_sell_priors_status": "Restored by restore_cross_sell.py from backend/data/back-test/hypotheekwinkel/cross_sell_priors_be.json.",
+  "_cross_sell_priors_status": "Cross-sell priors derived from a Belgian broker-partner dataset (n=3,930 closed deals); provenance chain documented in docs/PARAMETER_PROVENANCE.md.",
   "CrossSellPriorsBE": {
     "_meta": {
       "purpose": "Empirical cross-sell attach-rate priors for ICM Belgian mortgage product simulation. Sources the conditional probability that a Belgian mortgage client also holds each of four ancillary products with the same institution.",

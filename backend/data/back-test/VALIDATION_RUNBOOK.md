@@ -240,7 +240,7 @@ pytest -q
 ### Step 2: Regenerate golden files
 
 ```bash
-python docs/archive/regenerate_golden.py
+python regenerate_golden.py
 ```
 
 Expected output shows a diff summary. Review it carefully:
@@ -353,7 +353,7 @@ ROE while the CLV delta remains negative. This means:
 - But it displaces or encumbers a client relationship that was profitable without it.
 - The delta correctly surfaces this trade-off.
 
-### What to do about it before the Hypotheekwinkel meeting
+### What to do about it before the partner meeting
 
 You do not need to eliminate negative deltas — you need to be able to explain them. The
 correct framing for a bank audience is:
@@ -376,7 +376,7 @@ the relative ranking of clients — it only affects the absolute magnitude of th
 
 **This parameter cannot be calibrated without real data.** The correct procedure is:
 
-1. Run `backtest_runner.py --mode correlate` against the Hypotheekwinkel cohort.
+1. Run `backtest_runner.py --mode correlate` against the partner cohort.
 2. Identify the median raw NPV score across the population.
 3. Set `ScoreRescaleDivisor` so that the median client scores approximately 1.0 (or whatever
    internal reporting convention the bank uses).

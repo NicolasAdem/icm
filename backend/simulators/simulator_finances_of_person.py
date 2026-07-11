@@ -35,7 +35,7 @@ log = logging.getLogger("icm")
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Cross-sell attach rate lookup (Hypotheekwinkel calibration, Pass A)
+# Cross-sell attach rate lookup (broker-dataset calibration, Pass A)
 # ────────────────────────────────────────────────────────────────────────────
 #
 # The cross-sell attach rate is the empirical probability that a mortgage
@@ -94,7 +94,7 @@ def _get_cross_sell_attach_rate(
     #          "full_bundle_attach": {"all_four_products": 0.7977, ...}, ...}
     #
     # The 2026-06 rebuild of be.json switched to layout (2) without updating
-    # this reader, which silently disabled the Hypotheekwinkel calibration
+    # this reader, which silently disabled the broker-dataset calibration
     # (every lookup returned None).  Both layouts are now supported; the flat
     # key wins when both are present.  test_cross_sell_calibration.py asserts
     # the on-disk country file resolves to non-None rates so a future schema
@@ -130,7 +130,7 @@ def _get_cross_sell_attach_rate(
     return rate
 
 
-# NBB borrower classification segments as they appear in the Hypotheekwinkel
+# NBB borrower classification segments as they appear in the broker-partner
 # priors' by_nbb_classification block.  Short codes are accepted on the input
 # (Project.BorrowerType) and mapped here.
 _NBB_SEGMENT_NAMES: dict[str, str] = {
@@ -385,7 +385,7 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_at_primary_using_name
         )
-        # Same Hypotheekwinkel calibration as in _initialize_products_at_primary.
+        # Same broker-dataset calibration as in _initialize_products_at_primary.
         # Defensive duplication: keeps dummy and merged product consistent so
         # that any code path that ends up using the dummy (e.g. when no
         # client-provided Primary Savings Account is present in the input)
@@ -465,7 +465,7 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
-                # ── Hypotheekwinkel cross-sell calibration (Pass A) ──────
+                # ── Broker-dataset cross-sell calibration (Pass A) ──────
                 # Scale the bank's revenue-side fields (transfer rate and fee)
                 # by the empirical probability that this client actually holds
                 # this product at the primary bank.  Balance is NOT scaled —

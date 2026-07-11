@@ -1,11 +1,20 @@
 # ICM — Deep Technical & Commercial Assessment
 
+> **HISTORICAL DOCUMENT — APRIL 2026 SNAPSHOT. NOT CURRENT.**
+> This assessment predates the honest-positioning pass (2026-07-06), the full-codebase
+> bug sweep (2026-07-09), and the methodology documentation (docs/MODEL_THEORY.md).
+> Its scores, test counts, valuation estimates, and partnership statements are
+> **retired and must not be quoted**. The ICM's current positioning is: an unvalidated
+> single-country prototype seeking one bank data partner — no scores, no valuations,
+> no validation claims until the back-test exists (see README.md and
+> docs/MODEL_THEORY.md §12). Retained for internal reference only.
+
 **Date:** April 2026
 **Version:** Post-Validation Sprint — full test suite green, back-test pipeline built, parameters calibrated
 **Model Type:** Intertemporal NPV Lifecycle Financial Simulator
 **Stack:** Python 3.12 / Flask REST API / HTML Frontend / ReportLab PDF
 **Overall Score:** 8.5 / 10
-**Confidential — Independent Technical Review**
+**Internal assessment — historical**
 
 > For visual identity, design standards, and colour/typography references used across all ICM documents and interfaces, see [`ICM_Branding_Guidelines.md`](./ICM_Branding_Guidelines.md).
 
@@ -259,4 +268,4 @@ The gap to a 9.5 is a data and validation gap, not a conceptual, architectural, 
 
 ---
 
-*This analysis was conducted by independent technical review, March 2026. All code assessments are based on direct examination of the source files listed in the document preamble.*
+*This analysis is a historical internal assessment (March–April 2026). All code assessments are based on direct examination of the source files listed in the document preamble.*
