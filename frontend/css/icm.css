@@ -63,6 +63,25 @@ header {
 /* ═══════ LEFT PANEL ═══════ */
 .panel-left { background: var(--bg2); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
 
+/* ── example-client preset bar (2026-07-12) ── */
+.preset-bar {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 22px 12px;
+  border-bottom: 1px solid var(--border2);
+  background: var(--bg2);
+}
+.preset-btn {
+  padding: 5px 10px; cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 0.1em;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-dim); transition: all 0.15s;
+}
+.preset-btn:hover { border-color: var(--gold-dim); color: var(--gold); background: rgba(201,168,76,0.06); }
+.preset-btn.preset-reset { color: var(--text-sub); }
+.preset-btn.preset-reset:hover { border-color: var(--text-sub); color: var(--text); background: rgba(255,255,255,0.02); }
+.preset-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
 .sec-head {
   padding: 11px 22px 9px;
   font-size: 9px; letter-spacing: 0.28em; color: var(--gold-dim); text-transform: uppercase;
@@ -298,7 +317,23 @@ button.cs-trigger { text-align: left; font: inherit; }
 .err-box { margin: 0 22px 12px; padding: 8px 12px; background: rgba(184,80,80,0.06); border: 1px solid var(--red); color: var(--red); font-size: 10px; line-height: 1.6; display: none; animation: fadeUp 0.2s ease both; }
 
 /* ═══════ RIGHT PANEL ═══════ */
-.panel-right { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+/* Scroll fix (2026-07-12): the panel was overflow:hidden while every block
+ * above the tabs row is flex-shrink:0, so on any effectively short viewport
+ * (Windows display scaling at 125–150 % is the common trigger) the tabs row
+ * and table panes were pushed below the fold with NO way to reach them.
+ * The panel now scrolls vertically whenever its content doesn't fit, and
+ * the table panes keep a minimum height so the tabs always have visible
+ * content beneath them. */
+.panel-right { display: flex; flex-direction: column; background: var(--bg); overflow-y: auto; overflow-x: hidden; }
+.table-pane { min-height: 260px; }
+
+/* On short viewports also give the chart back some room. */
+@media (max-height: 900px) {
+  :root { --chart-h: 240px; }
+}
+@media (max-height: 760px) {
+  :root { --chart-h: 200px; }
+}
 
 /* ── chart zone ── */
 .chart-zone { padding: 22px 28px 10px; flex-shrink: 0; border-bottom: 1px solid var(--border); overflow: hidden; }

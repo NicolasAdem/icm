@@ -96,9 +96,14 @@ export function payload() {
     birthDate: s('birthDate') || (() => {
       const txt = document.getElementById('calDisplayText')?.textContent?.trim();
       if (!txt) return null;
-      // calDisplayText format: "01 Jul 1985" — convert to ISO
+      // calDisplayText format: "01 Jul 1985" — convert to ISO using LOCAL date
+      // parts. toISOString() renders in UTC, so in any timezone ahead of UTC
+      // (Belgium included) a date parsed at local midnight would come back as
+      // the PREVIOUS day — a silent off-by-one on the client's date of birth.
       const d = new Date(txt);
-      return isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+      if (isNaN(d.getTime())) return null;
+      const pad = x => String(x).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     })(),
     gender:              s('gender'),
     country:             s('country') || 'BE',

@@ -52,3 +52,22 @@ _TAX          = _ENGINES  / "tax"                        # icm/backend/engines/t
 for _p in (_PROJECT_ROOT, _ICM_ROOT, _BACKEND, _SIMULATORS, _ENGINES, _TAX):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+
+# ── Golden-clock pin (added 2026-07-12) ──────────────────────────────────────
+# The simulators compute month-precise age from Utils.get_date_of_today().
+# The golden fixtures (output1/output2.json) therefore encode the date they
+# were generated on.  Without a pin, the golden comparisons break on any day
+# of the month >= a fixture DOB's day-of-month (first observed 2026-07-12,
+# fixture 2, DOB day 12 — 134 subtest failures from pure calendar drift).
+#
+# tests/fixtures/golden_reference_date.txt holds the goldens' reference date;
+# regenerate_golden.py rewrites it whenever goldens are regenerated.  An
+# explicitly pre-set ICM_TODAY_OVERRIDE in the environment wins, so a
+# developer can still test other dates deliberately.
+import os as _os
+
+_PIN_FILE = _TESTS_DIR / "fixtures" / "golden_reference_date.txt"
+if "ICM_TODAY_OVERRIDE" not in _os.environ and _PIN_FILE.is_file():
+    _pin = _PIN_FILE.read_text(encoding="utf-8").strip()
+    if _pin:
+        _os.environ["ICM_TODAY_OVERRIDE"] = _pin

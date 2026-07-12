@@ -12,6 +12,7 @@ Adjust the name sets if your parameters.json uses different names.
 from __future__ import annotations
 import logging
 import math
+import os
 import re
 from datetime import date, datetime
 from typing import Optional
@@ -231,6 +232,23 @@ class Utils:
 
     @staticmethod
     def get_date_of_today() -> date:
+        """Return today's date, or a pinned date if ICM_TODAY_OVERRIDE is set.
+
+        ICM_TODAY_OVERRIDE (format: YYYY-MM-DD) exists solely so the test
+        suite and regenerate_golden.py can freeze the simulation clock to
+        the golden fixtures' reference date (tests/fixtures/
+        golden_reference_date.txt).  Month-precise ages are computed from
+        "today", so without the pin the golden comparisons silently break
+        on any day-of-month >= a fixture DOB's day after a regeneration
+        (first observed 2026-07-12: fixture 2, DOB day 12).  The variable
+        is never set in production; an unparseable value is ignored.
+        """
+        override = os.environ.get("ICM_TODAY_OVERRIDE")
+        if override:
+            try:
+                return date.fromisoformat(override.strip())
+            except ValueError:
+                pass
         return date.today()
 
     @staticmethod

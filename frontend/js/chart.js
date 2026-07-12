@@ -21,6 +21,18 @@ const C = {
   bg:     '#0c0e11',
 };
 
+/* Hover model for the chart tooltip.
+ * renderFrame() rebuilds this on every draw so the tooltip always reflects
+ * what is actually plotted. Before this existed, the tooltip mapped the
+ * mouse x linearly onto the FULL timeline regardless of view — correct for
+ * the Assets/Score views (which plot the timeline sequentially) but wrong
+ * for the default Net Worth view, which plots wealthBefore/wealthAfter on
+ * an overlaid milestone axis. Hovering there surfaced values from
+ * unrelated timeline entries.
+ * Each entry: { x, label, series, assets, liabilities, net, score } —
+ * fields not meaningful for the active view are null and rendered as "—". */
+let _hoverPts = [];
+
 /* ─────────────────────────────────────────────────────────────
    MAIN WEALTH CHART
 ───────────────────────────────────────────────────────────── */
@@ -91,10 +103,25 @@ function renderFrame(data, progress) {
 
   /* ── In "Net Worth" view use wealthBefore/wealthAfter for dual-series ── */
   let before, after, usingSeparateSeries = false;
+  /* Milestone-key x-axis for the dual-series view.
+   * wealthBefore has one extra leading point (Acquired) that wealthAfter
+   * lacks, so stretching each series independently across the full width
+   * horizontally misaligned every shared milestone (Retirement, Death, …).
+   * Instead: the before-series' label suffixes define the axis, and each
+   * after point is positioned at the axis index of its own suffix, so
+   * identical milestones sit at identical x and the vertical gap between
+   * the two curves is the true before/after delta at that milestone.    */
+  let axisKeys = null, afterAxisIdx = null;
+  const _keyOf = lbl => (lbl || '').replace(/^(Before|After)/, '');
   if (state.view === 'net' && data.wealthBefore && data.wealthBefore.length) {
     before = (data.wealthBefore || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
     after  = (data.wealthAfter  || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
     usingSeparateSeries = true;
+    axisKeys     = before.map(e => _keyOf(e.label));
+    afterAxisIdx = after.map(e => {
+      const idx = axisKeys.indexOf(_keyOf(e.label));
+      return idx >= 0 ? idx : null;                 // unknown milestone → skip
+    });
   } else {
     before = tl.filter(t => (t.label || '').startsWith('Before') || (t.label || '').startsWith('Acquired'));
     after  = tl.filter(t => (t.label || '').startsWith('After'));
@@ -103,12 +130,20 @@ function renderFrame(data, progress) {
   const allPts  = [...before, ...after];
   const allVals = usingSeparateSeries ? allPts.map(t => t.assets) : allPts.map(t => getVal(t, scoreRescaleDivisor));
   const minV    = Math.min(0, ...allVals);
-  const maxV    = (Math.max(...allVals) * 1.12) || 1;
+  // Include 0 in the max as well: when every value is negative,
+  // max*1.12 would sit BELOW the data and clip the whole chart above
+  // the top edge. Anchoring the top at >= 0 keeps everything visible.
+  const maxV    = (Math.max(0, ...allVals) * 1.12) || 1;
 
-  const bLen = before.length;
-  const aLen = after.length;
-  const xOfB = i => P.l + (i / Math.max(1, bLen - 1)) * W;
-  const xOfA = i => P.l + (i / Math.max(1, aLen - 1)) * W;
+  const nAxis = axisKeys ? axisKeys.length : 0;
+  const xOfB  = i => P.l + (i / Math.max(1, (axisKeys ? nAxis : before.length) - 1)) * W;
+  const xOfA  = i => {
+    if (afterAxisIdx) {
+      const ai = afterAxisIdx[i];
+      return ai == null ? null : P.l + (ai / Math.max(1, nAxis - 1)) * W;
+    }
+    return P.l + (i / Math.max(1, after.length - 1)) * W;
+  };
   const xOf  = i => P.l + (i / (tl.length - 1)) * W;
   const yOf  = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
 
@@ -138,30 +173,33 @@ function renderFrame(data, progress) {
   function drawSeriesWealth(pts, color, xFn) {
     if (pts.length < 2) return;
     const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
-    const getX = (_, i) => xFn(i);
-    const getY = pt => yOf(pt.assets);
+    // Points whose milestone key is absent from the axis get a null x — skip
+    // them without breaking the polyline.
+    const coords = [];
+    for (let i = 0; i <= maxI; i++) {
+      const x = xFn(i);
+      if (x != null) coords.push({ x, y: yOf(pts[i].assets) });
+    }
+    if (coords.length < 2) return;
 
     const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
     grad.addColorStop(0, color + '22');
     grad.addColorStop(1, color + '04');
     ctx.beginPath();
-    ctx.moveTo(getX(null, 0), yOf(0));
-    for (let i = 0; i <= maxI; i++) ctx.lineTo(getX(null, i), getY(pts[i]));
-    ctx.lineTo(getX(null, maxI), yOf(0));
+    ctx.moveTo(coords[0].x, yOf(0));
+    coords.forEach(c => ctx.lineTo(c.x, c.y));
+    ctx.lineTo(coords[coords.length - 1].x, yOf(0));
     ctx.closePath();
     ctx.fillStyle = grad; ctx.fill();
 
     ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
-    for (let i = 0; i <= maxI; i++) {
-      if (i === 0) ctx.moveTo(getX(null, 0), getY(pts[0]));
-      else         ctx.lineTo(getX(null, i), getY(pts[i]));
-    }
+    coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
     ctx.stroke();
 
-    for (let i = 0; i <= maxI; i++) {
-      ctx.beginPath(); ctx.arc(getX(null, i), getY(pts[i]), 2.5, 0, Math.PI * 2);
+    coords.forEach(c => {
+      ctx.beginPath(); ctx.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
       ctx.fillStyle = color; ctx.fill();
-    }
+    });
   }
 
   function drawSeriesTimeline(pts, color) {
@@ -194,9 +232,22 @@ function renderFrame(data, progress) {
   }
 
   /* ── Draw series ── */
+  _hoverPts = [];
   if (usingSeparateSeries) {
     drawSeriesWealth(before, C.blue,   xOfB);
     if (after.length) drawSeriesWealth(after, C.orange, xOfA);
+
+    before.forEach((t, i) => _hoverPts.push({
+      x: xOfB(i), label: t.label, series: 'Before',
+      assets: null, liabilities: null, net: t.assets, score: null,
+    }));
+    after.forEach((t, i) => {
+      const x = xOfA(i);
+      if (x != null) _hoverPts.push({
+        x, label: t.label, series: 'After',
+        assets: null, liabilities: null, net: t.assets, score: null,
+      });
+    });
 
     ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
     const step = Math.max(1, Math.floor(before.length / 8));
@@ -213,6 +264,14 @@ function renderFrame(data, progress) {
   } else {
     drawSeriesTimeline(before, C.gold);
     if (after.length) drawSeriesTimeline(after, C.blue);
+
+    tl.forEach((t, i) => _hoverPts.push({
+      x: xOf(i), label: t.label,
+      series: (t.label || '').startsWith('After') ? 'After'
+            : (t.label || '').startsWith('Acquired') ? 'Acquired' : 'Before',
+      assets: t.assets, liabilities: t.liabilities,
+      net: (t.assets || 0) + (t.liabilities || 0), score: t.score,
+    }));
 
     ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
     const step = Math.max(1, Math.floor(tl.length / 9));
@@ -286,7 +345,9 @@ export function drawScenarioChart(data) {
   const n      = baseKeys.length;
   const allV   = [...bVals, ...oVals, ...pVals];
   const minV   = Math.min(0, ...allV);
-  const maxV   = (Math.max(...allV) * 1.12) || 1;
+  // Anchor the top at >= 0 so an all-negative pessimistic band cannot push
+  // maxV below the data and clip the chart (same fix as the main chart).
+  const maxV   = (Math.max(0, ...allV) * 1.12) || 1;
 
   const xOf = i => P.l + (i / Math.max(1, n - 1)) * W;
   const yOf = v => P.t + H - ((v - minV) / (maxV - minV)) * H;
@@ -382,28 +443,35 @@ import { fmtEuro, fmtScore } from './format.js';
 /**
  * Wire up the chart canvas mousemove/mouseleave tooltip handlers.
  * Must be called after the DOM is ready.
+ *
+ * Uses the _hoverPts model rebuilt by renderFrame(), so the tooltip shows
+ * the nearest point that is ACTUALLY plotted in the current view. Fields
+ * that don't exist for a view (e.g. the asset split in the milestone-based
+ * Net Worth view) render as "—" rather than borrowing values from
+ * unrelated timeline entries.
  */
 export function initChartTooltip() {
   const canvas = document.getElementById('chart');
   if (!canvas) return;
 
   canvas.addEventListener('mousemove', e => {
-    if (!state.result?.timeline) return;
+    const tt = document.getElementById('tt');
+    if (!state.result || !_hoverPts.length) { tt.style.display = 'none'; return; }
     const rect = e.currentTarget.getBoundingClientRect();
-    const P_L  = 72, P_R = 14;
-    const W    = rect.width - P_L - P_R;
-    const mx   = e.clientX - rect.left - P_L;
-    const tt   = document.getElementById('tt');
-    if (mx < 0 || mx > W) { tt.style.display = 'none'; return; }
-    const tl  = state.result.timeline;
-    const idx = Math.min(Math.round((mx / W) * (tl.length - 1)), tl.length - 1);
-    const pt  = tl[idx];
-    const net = (pt.assets || 0) + (pt.liabilities || 0);
+    const mx   = e.clientX - rect.left;
+
+    let pt = null, best = Infinity;
+    for (const p of _hoverPts) {
+      const d = Math.abs(p.x - mx);
+      if (d < best) { best = d; pt = p; }
+    }
+    if (!pt || best > 48) { tt.style.display = 'none'; return; }
+
     document.getElementById('ttHead').textContent   = pt.label || '';
-    document.getElementById('ttAssets').textContent = fmtEuro(pt.assets);
-    document.getElementById('ttLiab').textContent   = fmtEuro(pt.liabilities);
-    document.getElementById('ttNet').textContent    = fmtEuro(net);
-    document.getElementById('ttScore').textContent  = fmtScore(pt.score);
+    document.getElementById('ttAssets').textContent = pt.assets      != null ? fmtEuro(pt.assets)      : '—';
+    document.getElementById('ttLiab').textContent   = pt.liabilities != null ? fmtEuro(pt.liabilities) : '—';
+    document.getElementById('ttNet').textContent    = pt.net         != null ? fmtEuro(pt.net)         : '—';
+    document.getElementById('ttScore').textContent  = pt.score       != null ? fmtScore(pt.score)      : '—';
     tt.style.display = 'block';
     tt.style.left    = (e.clientX + 14) + 'px';
     tt.style.top     = (e.clientY - 50) + 'px';

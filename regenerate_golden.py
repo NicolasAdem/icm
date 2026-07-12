@@ -184,6 +184,21 @@ def _write(output_path: Path, rows: list[dict]) -> None:
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
+    # ── Golden-clock pin (added 2026-07-12) ──────────────────────────────
+    # Age is month-precise relative to Utils.get_date_of_today(), so goldens
+    # encode their generation date.  Pin the clock for this regeneration and
+    # record the date in tests/fixtures/golden_reference_date.txt; conftest
+    # reads that file and pins the test suite to the same date.  This keeps
+    # goldens valid on every calendar day instead of silently breaking when
+    # a fixture DOB's day-of-month passes (observed 2026-07-12).
+    import os
+    from datetime import date as _date
+
+    _pin_path = _FIXTURES / "golden_reference_date.txt"
+    _pin = os.environ.get("ICM_TODAY_OVERRIDE") or _date.today().isoformat()
+    os.environ["ICM_TODAY_OVERRIDE"] = _pin
+    print(f"Simulation clock pinned to {_pin} for this regeneration.")
+
     print("Loading parameters ...")
     parameters = _load_parameters()
 
@@ -210,7 +225,11 @@ def main() -> None:
         _write(output_path, new_rows)
         print(f"  Written: {output_path}")
 
-    print("\nDone. Run pytest to confirm all regression tests pass.")
+    # Record the reference date only after every golden wrote successfully,
+    # so a crash mid-regeneration never leaves the pin ahead of the goldens.
+    _pin_path.write_text(_pin + "\n", encoding="utf-8")
+    print(f"\nReference date {_pin} written to {_pin_path.name}.")
+    print("Done. Run pytest to confirm all regression tests pass.")
 
 
 if __name__ == "__main__":

@@ -377,6 +377,24 @@ export function calGoToday() {
 }
 
 /**
+ * Programmatically set the selected date from an ISO "YYYY-MM-DD" string.
+ * Keeps the calendar's internal state, the hidden #birthDate input, and the
+ * visible display text in sync. Used by the example-client presets.
+ * Dispatches no events — callers decide when to trigger a run.
+ */
+export function calSetDate(iso) {
+  const parts = (iso || '').split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return;
+  _calSelected = new Date(parts[0], parts[1] - 1, parts[2]);
+  _calDate     = new Date(parts[0], parts[1] - 1, 1);
+  const inp = document.getElementById('birthDate');
+  if (inp) inp.value = iso;
+  const txt = document.getElementById('calDisplayText');
+  if (txt) txt.textContent = _displayStr(_calSelected);
+  renderCal();
+}
+
+/**
  * Initialise the calendar widget.
  * @param {Function} onChangeCb  Called after a date is selected (for auto-run)
  */

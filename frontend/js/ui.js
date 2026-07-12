@@ -199,8 +199,22 @@ export function renderAll(data) {
   document.getElementById('pane-scenarios').style.display= 'none';
 
   /* ── Net Worth Today (header) ── */
-  // liabilities are already negative in the API response, so this is assets + (−liabilities) = net worth.
-  const netWorth = (b.assets || 0) + (b.liabilities || 0);
+  // "Today" must mean the client's DECLARED position — the balances the user
+  // just typed — so the header instantly reconciles with the form.
+  // Neither API summary block qualifies: data.before is the END-OF-LIFE
+  // discounted summary (the CLV terminal state; it showed a debt-free client
+  // with €7.5k as "−€201K" whenever lifetime consumption exceeded income),
+  // and the Acquired snapshot is the model's back-cast of accumulated wealth,
+  // which excludes declared liabilities. Declared assets minus declared
+  // credit balances is the one number that means what the label says.
+  const _bal = id => {
+    const v = parseFloat(document.getElementById(id)?.value);
+    return isNaN(v) ? 0 : v;
+  };
+  const netWorth =
+      _bal('primaryCurrentBal') + _bal('primarySavingsBal') + _bal('primaryInvestBal')
+    + _bal('elsSavingsBal')     + _bal('elsInvestmentBal')
+    - _bal('primaryCreditBal')  - _bal('elsCreditBal');
   const nwEl = v => {
     if (!v) return;
     v.textContent = (netWorth < 0 ? '−' : '') + '€\u202f' + fmtK(Math.abs(netWorth));
