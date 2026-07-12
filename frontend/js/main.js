@@ -153,13 +153,18 @@ function addDependantEvent(opts = {}) {
 
 const PRESETS = {
   default: {
+    // Neutral baseline (2026-07-12): 41, average private-sector employee,
+    // debt-free, modest diversified savings. Trajectory rises to ~€281k at
+    // retirement then draws down to roughly zero at death — deliberately
+    // undramatic so the first thing anyone sees is a life that simply works.
+    // Must stay in sync with the value="" defaults in icm_frontend.html.
     birthDate: '1985-07-01', gender: 'Male', dependants: 0,
-    income: { type: 'EmployeeSalary', profession: 'Employee Private Sector (aggregate)', amount: 2500, fractionOfTime: 1.0 },
+    income: { type: 'EmployeeSalary', profession: 'Employee Private Sector (aggregate)', amount: 3200, fractionOfTime: 1.0 },
     fields: {
-      primaryCurrentBal: 2000, primarySavingsBal: 0, primaryInvestBal: 0,
-      primaryCreditBal: 215268, primaryCreditRate: 3.0, primaryCreditHolders: 2, primaryCreditMonths: 87,
-      elsSavingsBal: 12000, elsInvestmentBal: 0, elsCreditBal: 3485, elsCreditRate: 5.0, elsCreditMonths: 99999,
-      projectCredit: 200000, projectOwnFunds: 30000, projectRate: 2.5, projectMonths: 240,
+      primaryCurrentBal: 5000, primarySavingsBal: 35000, primaryInvestBal: 60000,
+      primaryCreditBal: 0, primaryCreditRate: 3.0, primaryCreditHolders: 1, primaryCreditMonths: 240,
+      elsSavingsBal: 0, elsInvestmentBal: 0, elsCreditBal: 0, elsCreditRate: 5.0, elsCreditMonths: 99999,
+      projectCredit: 200000, projectOwnFunds: 30000, projectRate: 3.1, projectMonths: 240,
       projectRentFuture: 0, currentMonthlyRent: 0,
     },
     borrowerType: '', projectOn: false,
@@ -464,7 +469,7 @@ window.addEventListener('resize', () => {
 
   /* Income rows */
   addIncomeRow(
-    { type: 'EmployeeSalary', profession: 'EMPLOYEE PRIVATE SECTOR', amount: 2500, fractionOfTime: 1.0 },
+    { type: 'EmployeeSalary', profession: 'Employee Private Sector (aggregate)', amount: 3200, fractionOfTime: 1.0 },
     maybeAutoRun
   );
   document.getElementById('incomeAddBtn').addEventListener('click', () => {

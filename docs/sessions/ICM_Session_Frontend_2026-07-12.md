@@ -30,6 +30,7 @@ The uploaded repo's suite showed **134 failures** in this sandbox before any cha
 | `frontend/css/icm.css` | Right panel scrolls when content exceeds the viewport (was `overflow: hidden` — with Windows display scaling the results tabs were pushed below the fold, unreachable); chart height shrinks at ≤900px/≤760px viewport heights. Preset-bar styling. |
 | `frontend/js/main.js` (2nd pass) | One-click example-client presets (John/Patrick/Marie/Karim/Reset) that fill the form, sync all widgets, and run immediately — profiles mirror `FRONTEND_GUIDE.md` §4 exactly (deltas re-verified to the euro against the live server). Project toggle refactored into a `setProjectOn()` setter. |
 | `frontend/js/widgets.js` | New `calSetDate(iso)` export so presets keep the calendar widget's internal state in sync. |
+| `frontend/icm_frontend.html` + `frontend/js/main.js` (3rd pass) | Default profile replaced with a neutral baseline (41, average employee €3,200/mo, debt-free, €100k diversified) — the old default mirrored the heavily indebted fixture-1 client and greeted every first-time viewer with a plunging curve. Trajectory verified live: ~€281k at retirement, ~€19k at death. Boot income row now uses the server's real aggregate profession name (closes the "Accountant €2,600" surprise, item 1b). |
 
 ## 4. Integration verification (live server, exact browser payloads)
 

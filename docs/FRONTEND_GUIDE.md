@@ -81,7 +81,7 @@ Verified this session, no change needed: every form field reaches the API under 
 ## 6. Ten-minute demo script
 
 1. Start the server (`python app.py` from `C:\dev\icm`, `.env` in place), open `http://localhost:5000`.
-2. The default client loads and simulates automatically — point at the two curves, explain blue/orange. (The default is a REAL, heavily indebted Belgian file — €215k outstanding credit on a modest salary — so its curve honestly heads down. If anyone asks why: that's the model refusing to flatter a stressed client.)
+2. The default client loads and simulates automatically — a neutral 41-year-old average employee, debt-free with modest diversified savings. His curve rises gently to ~€281k at retirement, then draws down to roughly zero at death: a life that simply works, and the calm baseline every story starts from. (Toggle the project on to see how a mortgage bends even a neutral life.)
 3. Click **John · 26**. Watch the delta and the 1.10% optimal rate. Tell his story.
 4. Click **Patrick · 58**. The same screen now tells the opposite story — the After curve dives at retirement. This one-click flip is the strongest 30 seconds of the demo.
 5. Marie for the whole-relationship pitch; Karim if the audience includes anyone who'll ask about BTL.
