@@ -2033,7 +2033,6 @@ def serve_static(filename):
 
     Drop files here:
       frontend/static/nicolas.jpeg
-      frontend/static/jan.jpeg
       frontend/static/Intertemporal_Capital_Model.mp4
       frontend/static/Pricing_mortgages_by_simulating_your_entire_life.m4a
     """

@@ -20,7 +20,7 @@
   </div>
   <div class="header-links">
   <div class="badge">v 1.7 · Post Bug-Sweep · July 2026</div>
-    <div class="badge" style="color:var(--green);border-color:var(--green)">2,100+ tests passing</div>
+    <div class="badge" style="color:var(--green);border-color:var(--green)">2,118 tests passing</div>
     <div class="badge" style="color:var(--green);border-color:var(--green)">EN 301 549 · WCAG 2.1 AA</div>
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()">← Back to Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)">
@@ -99,7 +99,7 @@
     <h2 class="nav-group-label" id="navgrp-authors">Authors</h2>
     <a class="nav-link" href="#about">About</a>
     <a class="nav-link sub" href="#about-nicolas">Nicolas Adem</a>
-    <a class="nav-link sub" href="#about-jan">Jan Adem</a>
+    <a class="nav-link sub" href="#provenance">Model provenance</a>
   </div>
 </nav>
 
@@ -120,8 +120,8 @@
     </div>
     <div class="card">
       <div class="card-label">Test Coverage</div>
-      <div class="card-val">2,100+</div>
-      <div class="card-sub">Passing tests · 8 skipped (documented / environment) · 0 failed</div>
+      <div class="card-val">2,118</div>
+      <div class="card-sub">Passing tests · 0 failed · 804 subtests · 4 skipped (documented / environment)</div>
     </div>
     <div class="card">
       <div class="card-label">Validation Status</div>
@@ -131,7 +131,7 @@
     <div class="card">
       <div class="card-label">Stack</div>
       <div class="card-val" style="font-size:14px;font-family:'JetBrains Mono',monospace;color:var(--text);">Python 3.12</div>
-      <div class="card-sub">Flask · Modular ES module frontend · 16-country API roster / 11 dedicated engines</div>
+      <div class="card-sub">Flask · Modular ES module frontend · 31 dedicated tax engines / 11 full country packs</div>
     </div>
   </div>
 
@@ -208,10 +208,10 @@ python app.py</pre>
       <tr><td>Algorithm Logic</td><td class="td-mono" style="color:var(--gold2)">7.8 / 10</td><td>Core simulation correct; tax engine accurate; all known defects resolved</td></tr>
       <tr><td>API &amp; Integration</td><td class="td-mono" style="color:var(--gold2)">8.5 / 10</td><td>Five endpoints implemented; validation, CORS, auth</td></tr>
       <tr><td>Frontend &amp; UX</td><td class="td-mono" style="color:var(--gold2)">8.0 / 10</td><td>Modular ES modules, real-time charts, scenario bands, pricing and scenario tools</td></tr>
-      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">7.5 / 10</td><td>2,100+ passing tests, 8 documented/environment skips; integration, regression, guard suites, tax golden values for all 31 engines</td></tr>
+      <tr><td>Test Coverage</td><td class="td-mono" style="color:var(--gold2)">7.5 / 10</td><td>2,118 passing tests, 0 failed, 804 subtests; integration, regression, guard suites, tax golden values for all 31 engines</td></tr>
       <tr><td>Data &amp; Calibration</td><td class="td-mono" style="color:var(--gold2)">6.5 / 10</td><td>Back-test pipeline built and verified; parameters calibrated against Belgian benchmarks (HBS-2024 consumption refit shipped); seeking bank data partner</td></tr>
       <tr><td>Commercial Potential</td><td class="td-mono" style="color:var(--gold2)">9.0 / 10</td><td>Genuinely rare in European retail banking; strong case if validated</td></tr>
-      <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.5 / 10</td><td><strong>July 2026 — 2,100+ tests green, back-test pipeline verified, parameters calibrated; empirical validation pending real partner data</strong></td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Overall</strong></td><td class="td-mono" style="color:var(--gold2);font-size:16px;font-family:'Cormorant Garamond',serif;font-weight:300">8.5 / 10</td><td><strong>September 2026 — 2,118 tests green, back-test pipeline verified, parameters calibrated; empirical validation still pending real partner data</strong></td></tr>
     </tbody>
   </table>
 
@@ -388,7 +388,7 @@ python app.py</pre>
       <tr><td class="td-code">simulator_finances_of_person.py</td><td>The most complex module. Maintains the full monthly financial state: all product balances, accumulated NPV score, total assets, total liabilities. Implements the monthly scoring loop.</td></tr>
       <tr><td class="td-code">simulator_life_of_person.py</td><td>Age tracking, retirement date, death event, and client-specified dependant lifecycle events.</td></tr>
       <tr><td class="td-code">simulator_income.py</td><td>Age-indexed income trajectories via <code>ProfessionCurveEngine</code> with piecewise-linear interpolation, or flat-rate fallback; gross-to-net via country-aware tax engine; retirement income transition; group insurance accumulation.</td></tr>
-      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a sigmoid curve parameterised by age and income. Structural replacement in development.</td></tr>
+      <tr><td class="td-code">simulator_cost_to_live.py</td><td>Monthly living expense calculation via a savings-fraction curve fitted on Statbel HBS 2024 cash consumption by income quartile (C13 refit, shipped July 2026).</td></tr>
       <tr><td class="td-code">simulator_product.py</td><td>Individual financial product balance tracking. Handles all four liability types: Constant (annuity), Degressive, Bullet, and Perpetual (revolving credit cards).</td></tr>
     </tbody>
   </table>
@@ -490,14 +490,14 @@ lowest_not_ok = None    <span class="cm"># lowest rate where ROE > target</span>
   <div class="section-eyebrow">Algorithms</div>
   <h2>Cost-to-Live Sigmoid</h2>
 
-  <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to both age and income. The current implementation uses a sigmoid curve <code>f(age, income)</code> that is <strong>architecturally correct</strong> but currently fitted to only 6 manually estimated data points - the single largest source of score uncertainty in the model (+/-15-20%). Age is now fed into that curve at month resolution, but the empirical calibration itself remains the main open model-risk item.</p>
+  <p>Monthly household spending as a fraction of income is empirically S-shaped with respect to income. The implementation uses a savings-fraction curve <code>f(y) = 0.67&#183;(1 &minus; exp(&minus;0.000175&#183;(y &minus; 1840)))</code> on net monthly income, <strong>fitted on Statbel HBS 2024 cash consumption by income quartile</strong> (C13 refit, shipped 2026-07-06: rmse &euro;103/month, all-households holdout 5.6%, anchor f = 0 at &euro;1,840 net). The legacy age modulation was dropped for lack of empirical support in HBS TAB08. The previously documented 1.6&ndash;2.5&times; level inflation from the hand-fitted six-point curve is resolved. Full record: <code>docs/ICM_CoL_Sigmoid_Audit.md</code> &sect;8; guard tests in <code>tests/test_col_sigmoid_calibration_facts.py</code>.</p>
 </section>
 
 <!-- ────────────────────────────────────── TAX ENGINE ────── -->
 <section id="tax-engine">
   <div class="section-eyebrow">Algorithms</div>
   <h2>Tax Engine Registry</h2>
-  <p>The current registry in <code>backend/engines/tax/tax_engine_registry.py</code> accepts 16 country codes. Eleven countries have dedicated tax engines and country curve packs (BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, SE); the remaining five proxy countries (ES, IT, PL, IE, US) currently fall back to Belgian reference logic.</p>
+  <p>The current registry in <code>backend/engines/tax/tax_engine_registry.py</code> holds <strong>31 dedicated country tax engines</strong> (AT, AU, BD, BE, BR, CH, CN, DE, DK, ES, FI, FR, GB, HR, ID, IE, IN, IT, JP, LU, MX, NG, NL, NO, NZ, PK, PL, RU, SE, TR, US), each with a matching profession-curve pack under <code>backend/data/profession_curves/</code>. Separately, <strong>11 countries</strong> (BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, SE) have a full <code>config/countries/XX.json</code> parameter pack with a calibrated cost-of-living anchor; the API rejects requests for countries without one rather than serving partial data.</p>
 
   <div class="method-sig"><span class="fn">get_tax_engine</span>(<span class="arg">country_code</span>) → <span class="ret">module</span></div>
   <div class="method-sig"><span class="fn">has_dedicated_engine</span>(<span class="arg">country_code</span>) → <span class="ret">bool</span></div>
@@ -797,7 +797,7 @@ set ICM_API_KEY=your-secret-here</pre>
 <section id="testing">
   <div class="section-eyebrow">Operations</div>
   <h2>Test Suite</h2>
-  <p><strong>Current status: 2,100 passed · 8 skipped (2 documented known issues, 6 environment-dependent) · 0 failed · 798 subtests</strong> (July 2026)</p>
+  <p><strong>Current status: 2,118 passed · 0 failed · 804 subtests · 4 skipped</strong> (measured 2026-09-18). The skip count is environment-dependent — 2 are the documented known issues below, the rest depend on optional packages such as <code>hypothesis</code> being installed.</p>
   <pre><span class="cm"># Full suite — run from inside icm/ (where pytest.ini lives)</span>
 cd icm
 pytest tests/ -v
@@ -808,7 +808,7 @@ pytest tests/test_icm_regression.py -v  <span class="cm"># 39 golden file regres
 pytest tests/test_icm_extended.py   -v  <span class="cm"># 23 edge cases (2 documented skips)</span>
 
 <span class="cm"># Tax engine golden values</span>
-pytest tests/tax/ -v  <span class="cm"># All 31 country engines (1,713 tests)</span>
+pytest tests/tax/ -v  <span class="cm"># All 31 country engines (1,712 passed + 1 skipped)</span>
 pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference — 34 tests</span></pre>
 
   <table>
@@ -828,7 +828,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       <tr><td class="td-code">tax/test_tax_engine_gb.py</td><td class="td-mono">—</td><td>United Kingdom — income tax + National Insurance (2025/26)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_no.py</td><td class="td-mono">—</td><td>Norway — PIT + trygdeavgift + trinnskatt (2025)</td></tr>
       <tr><td class="td-code">tax/test_tax_engine_se.py</td><td class="td-mono">—</td><td>Sweden — kommunalskatt + statlig inkomstskatt (2025)</td></tr>
-      <tr style="border-top:1px solid var(--border)"><td><strong>Suite status (all files)</strong></td><td class="td-mono"><strong>2,108</strong></td><td>2,100 passing · 8 skipped · 0 failed · 798 subtests — table above shows core files only; guard suites (rent/segment passthrough, calibration facts, conservation invariants, cross-sell, currency, intake) account for the remainder</td></tr>
+      <tr style="border-top:1px solid var(--border)"><td><strong>Suite status (all files)</strong></td><td class="td-mono"><strong>2,122</strong></td><td>2,118 passing · 4 skipped · 0 failed · 804 subtests — table above shows core files only; guard suites (rent/segment passthrough, calibration facts, conservation invariants, cross-sell, currency, intake) account for the remainder</td></tr>
     </tbody>
   </table>
 
@@ -892,7 +892,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <thead><tr><th>Limitation</th><th>Score Impact</th><th>Fix Path</th></tr></thead>
     <tbody>
       <tr><td><strong>Back-test against historical outcomes</strong></td><td>Scores are sophisticated estimates, not validated predictions. A Pearson r &gt; 0.5 between predicted CLV and realised bank revenue transforms the ICM into a product a risk team will approve.</td><td>Back-test pipeline built and verified. Seeking one bank/broker data partner for a historical cohort (200–500 mortgage originations, 2016–2019). <strong>This remains the single most important remaining step.</strong></td></tr>
-      <tr><td>Cost-to-live sigmoid fitted to 6 hand-estimated points — not defensible to a model validation team</td><td>±15–20% score uncertainty</td><td>Replace with Statbel HBS microdata (Belgian Household Budget Survey — household expenditure by age bracket, income decile, household composition, and spending category). Structural replacement in development, not a recalibration.</td></tr>
+      <tr><td><s>Cost-to-live sigmoid fitted to 6 hand-estimated points</s> — <strong>RESOLVED (C13, 2026-07-06)</strong></td><td>Level inflation of 1.6–2.5× removed; CLV delta sign pattern and client ordering survived the refit unchanged (aggregate moved 0.0003)</td><td>Refit on Statbel HBS 2024 cash consumption by income quartile (rmse €103/month, holdout 5.6%) is <strong>shipped</strong>. EUR levels remain unclaimable for a separate reason: <code>ScoreRescaleDivisor</code> is still a placeholder pending partner data.</td></tr>
       <tr><td>Proxy countries beyond the eleven dedicated country packs (ES, IT, PL, IE, US) still use Belgian reference data</td><td>BE, NL, DE, FR, LU, DK, AT, CH, GB, NO, and SE all have dedicated tax engines and profession curve packs; remaining markets fall back to the BE proxy</td><td>Add dedicated country files, profession curves, and tax engines per market; the request plumbing and registry are already in place.</td></tr>
       <tr><td><code>test_assets_non_negative</code> skipped</td><td>Tax engine / product merge rate interaction — negative assets for young clients in Acquired stage</td><td>Fix after cost-of-life simulator upgrade</td></tr>
       <tr><td><code>test_pricing_loop_converges</code> skipped</td><td>High-value client profiles do not converge in 50 bisection iterations</td><td>Documented correct behaviour — <code>/price</code> returns <code>converged: false</code> with best rate found. Iteration budget tunable per institution.</td></tr>
@@ -939,7 +939,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       <ul class="sprint-items">
         <li class="sprint-item"><span class="sprint-item-text">Acquire Belgian profession income curve data — <code>backend/data/profession_curves/professions_be.json</code> (~5,000 lines)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Integrate profession income curves into <code>backend/simulators/simulator_income.py</code> via <code>ProfessionCurveEngine</code></span><span class="sprint-item-status done">✓ COMPLETE</span></li>
-        <li class="sprint-item"><span class="sprint-item-text">Implement advanced cost-of-life simulator — replace simplified sigmoid</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Implement advanced cost-of-life simulator — replace simplified sigmoid</span><span class="sprint-item-status">DONE (C13, 2026-07-06)</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Back-test on 200–500 historical mortgage clients (2016–2019) — compute Pearson r. Pipeline built; seeking one bank/broker data partner; cohort pending.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
       </ul>
     </div>
@@ -959,11 +959,11 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <div class="sprint-card">
       <div class="sprint-card-head"><span class="sprint-label done">Raichu</span><span class="sprint-pill done">✓ Complete</span></div>
       <ul class="sprint-items">
-        <li class="sprint-item"><span class="sprint-item-text">16-country API roster in <code>backend/engines/tax/</code> — dedicated engines for BE · NL · DE · FR · LU · DK · AT · CH · GB · NO · SE, Belgian proxy fallback for ES · IT · PL · IE · US</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
+        <li class="sprint-item"><span class="sprint-item-text">Country roster in <code>backend/engines/tax/</code> — 31 dedicated tax engines with matching profession-curve packs; 11 of them (BE · NL · DE · FR · LU · DK · AT · CH · GB · NO · SE) also have a full <code>config/countries/</code> parameter pack</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Per-country tax golden-value test suites — 5 new files in <code>tests/tax/</code> (NL 54, DE 54, FR 48, LU 47, DK 42)</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text">Frontend refactored from single-file monolith to modular ES modules — <code>frontend/js/</code> (10 modules), <code>frontend/css/</code> (2 stylesheets), HTML shells contain structure only</span><span class="sprint-item-status done">✓ COMPLETE</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Back-test — highest priority remaining item.</strong> Pipeline built and verified across three modes: synthetic monotonicity, real-data scoring, and Pearson r correlation. Seeking one bank/broker data partner for a historical cohort: 200–500 Belgian mortgage originations 2016–2019 with 5-year realised revenue. Target: Pearson r &gt; 0.5. Everything else in the roadmap is secondary to this milestone.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
-        <li class="sprint-item"><span class="sprint-item-text"><strong>Cost-of-living replacement.</strong> Replace the hand-fitted sigmoid (6 estimated data points — not defensible to a model validation team) with a structural model integrating Statbel HBS microdata: household expenditure by age bracket, income decile, household composition, and spending category. This reduces the single largest source of score uncertainty (±15–20%) and is a structural replacement, not a recalibration.</span><span class="sprint-item-status active">IN PROGRESS</span></li>
+        <li class="sprint-item"><span class="sprint-item-text"><strong>Cost-of-living replacement — shipped.</strong> The hand-fitted six-point sigmoid was replaced by a curve fitted on Statbel HBS 2024 cash consumption by income quartile (rmse €103/month, all-households holdout 5.6%; anchor f = 0 at €1,840 net; age modulation dropped). The diagnosed 1.6–2.5× consumption understatement is corrected, and the headline CLV result survived the recalibration — aggregate delta moved 0.0003, same 9/10 sign pattern, ordering intact.</span><span class="sprint-item-status">DONE (C13, 2026-07-06)</span></li>
         <li class="sprint-item"><span class="sprint-item-text"><strong>Profession curves for NL, DE, FR, LU, DK.</strong> Belgium has 54 age-indexed profession curves. Every other Phase 1 country currently falls back to a flat growth rate. EU Labour Force Survey (LFS) data covers all five countries — curves can be generated the same way as the Belgian ones and dropped into <code>backend/data/profession_curves/professions_XX.json</code>.</span><span class="sprint-item-status active">NOT STARTED</span></li>
       </ul>
     </div>
@@ -1068,7 +1068,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │           ├── Norway_Profession_Income_Curves.md
     │           └── Sweden_Profession_Income_Curves.md
     │
-    ├── tests/                           ← 2,100 passing tests · 8 skipped · 0 failed
+    ├── tests/                           ← 2,118 passing tests · 4 skipped · 0 failed
     │   ├── conftest.py                  ← sys.path insertion for backend/ imports
     │   ├── test_icm_api.py              ← 32 Flask integration tests
     │   ├── test_icm_regression.py       ← 25 golden file regression tests
@@ -1111,7 +1111,6 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     │   │
     │   └── static/                      ← Served at /static/&lt;filename&gt;
     │       ├── nicolas.jpeg
-    │       ├── jan.jpeg
     │       ├── Intertemporal_Capital_Model.mp4
     │       └── Pricing_mortgages_by_simulating_your_entire_life.m4a
     │
@@ -1153,7 +1152,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
     <div class="evo-node current">
       <div class="evo-name">Pikachu-pre</div>
       <div class="evo-ver">v1.7 · April 2026</div>
-      <div class="evo-desc">2,100+ tests green. C13 consumption refit shipped. Counterfactual rent audited, fixed end-to-end. Full bug sweep clean. Seeking a bank data partner.</div>
+      <div class="evo-desc">2,118 tests green. C13 consumption refit shipped. Counterfactual rent audited, fixed end-to-end. Full bug sweep clean. Seeking a bank data partner.</div>
       <span class="evo-status live">Current</span>
     </div>
     <div class="evo-arrow">→</div>
@@ -1218,7 +1217,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
   <div class="section-eyebrow">Authors</div>
   <h2>About</h2>
 
-  <p>ICM is a father-and-son project. Jan spent 25 years building the mathematical infrastructure that prices European retail credit. Nicolas looked at that infrastructure, saw a product, and decided to ship it. The model is what happens when a PhD quant and his Gen-Z son agree, for once, that the banks are leaving money on the table.</p>
+  <p>ICM is built and run by Nicolas Adem. Its scoring core derives from an earlier Java implementation by an experienced quantitative analyst in Belgian retail credit, who contributes on a technical basis only and is not named here at their own request. See <a href="#provenance">Model provenance</a> for what came from where.</p>
 
   <div class="about-grid">
 
@@ -1249,8 +1248,8 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
         </div>
       </div>
       <div class="about-body">
-        <p>Nicolas is still in high school — specifically Belgium's notoriously demanding Greek-mathematics track with 8 hours of mathematics per week — while simultaneously running Web-G, his own website development and digital marketing agency. He manages a sales and development team, handles client acquisition, and finds time to build quantitative fintech tools. The fact that ICM exists at all is essentially a weekend project from someone with too much energy and a very inconvenient interest in financial mathematics.</p>
-        <p>He built the entire ICM stack from scratch: the Python translation of his father's Java prototype, the Flask REST API, the modular ES module frontend with live canvas charts, the Belgian tax engine, the bisection pricing loop, and the architectural refactoring that split a 3,600-line monolith into a clean backend/frontend separation. His contribution to the project is the conviction that a 25-year body of institutional knowledge deserves to be a product, not a spreadsheet.</p>
+        <p>Nicolas is an undergraduate at Columbia College, Columbia University (Class of 2030), reading toward business, computer science and financial economics. He built most of ICM during Belgium's notoriously demanding classical-humanities track — Latin, Ancient Greek and 8 hours of mathematics per week — while running Web-G, the five-person web development and digital marketing studio he founded and wound down before leaving for New York. The fact that ICM exists at all is essentially a weekend project from someone with too much energy and a very inconvenient interest in financial mathematics.</p>
+        <p>He built the ICM stack around the inherited scoring core: the Python port itself, the Flask REST API, the modular ES module frontend with live canvas charts, the 31-country tax engine layer, the profession income curves, the bisection pricing loop, the back-test pipeline, the parameter calibration, and the architectural refactoring that split a 3,600-line monolith into a clean backend/frontend separation. His contribution to the project is the conviction that a long-accumulated body of institutional pricing knowledge deserves to be a product, not a spreadsheet.</p>
       </div>
       <div class="about-contact">
         <a href="https://www.linkedin.com/in/nicolas-adem/" target="_blank" rel="noopener noreferrer" aria-label="Nicolas Adem LinkedIn profile (opens in new tab)">
@@ -1264,51 +1263,15 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
       </div>
     </div>
 
-    <div class="about-card" id="about-jan">
-      <div class="about-card-top">
-        <div class="about-avatar">
-          <img src="/static/jan.jpeg" onerror="this.style.display='none'"
-               alt="Jan Adem — co-author of the ICM, domain expert and quant finance specialist" width="80" height="80" />
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="80" height="80" fill="#11141a"/>
-            <line x1="0" y1="80" x2="80" y2="0" stroke="#252b34" stroke-width="1"/>
-            <line x1="0" y1="40" x2="80" y2="40" stroke="#1a1f27" stroke-width="1"/>
-            <line x1="40" y1="0" x2="40" y2="80" stroke="#1a1f27" stroke-width="1"/>
-            <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="300" letter-spacing="3" fill="#c9a84c">JA</text>
-            <polyline points="5,5 5,16 16,5" stroke="#7a5f24" stroke-width="1" fill="none"/>
-            <polyline points="75,75 75,64 64,75" stroke="#7a5f24" stroke-width="1" fill="none"/>
-          </svg>
-        </div>
-        <div>
-          <div class="about-name">Jan Adem</div>
-          <div class="about-role">Theoretical Foundation · Domain Expert · Belgian Banking</div>
-          <div class="about-tags">
-            <span class="about-tag">PhD Applied Economics</span>
-            <span class="about-tag">KU Leuven</span>
-            <span class="about-tag">22 yrs Belgian Banking</span>
-            <span class="about-tag">Quant Finance</span>
-          </div>
-        </div>
-      </div>
-      <div class="about-body">
-        <p>Jan holds a PhD in Applied Economics and Operations Research from KU Leuven, where he spent five years teaching probability theory and statistics while researching mathematical programming approaches to classification problems. He then joined a major Belgian retail bank in 2004 and spent the next two years writing C++ pricing algorithms for CDS, CDO, and credit portfolio optimisation models.</p>
-        <p>After 2008, Jan shifted his quantitative firepower to retail credit. For a decade he built VBA pricing engines for every Belgian retail credit product the bank offers — mortgages, personal loans, revolving credit — including the APRC calculation logic and early repayment cost models legally required under Belgian banking regulation. Then, from 2018 onward, he built online mortgage calculators, microservices, and Java and .NET REST APIs for the bank's frontend mortgage flows.</p>
-        <p>At some point along the way he taught himself Python. The Java prototype of the ICM came first; his son rewrote it in Python and turned it into an API. Jan still reviews every financial assumption in the model and is, characteristically, the one most likely to raise a concern about a sigmoid parameter at 11pm on a Tuesday.</p>
-      </div>
-      <div class="about-contact">
-        <a href="https://www.linkedin.com/in/ademjan/" target="_blank" rel="noopener noreferrer" aria-label="Jan Adem LinkedIn profile (opens in new tab)">
-          <span class="about-contact-icon"><svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
-          linkedin.com/in/ademjan — 22 yrs Belgian Banking
-        </a>
-      </div>
-    </div>
-
   </div>
 
   <div class="about-divider"></div>
 
+  <h3 id="provenance">Model provenance</h3>
+  <p>The scoring core &mdash; the lifecycle NPV framework and the bisection pricing loop &mdash; originates in an earlier Java implementation written by an experienced quantitative analyst in Belgian retail credit. That contributor works on the model in a technical capacity only and has asked not to be identified publicly; nothing here should be read as their endorsement of any commercial claim.</p>
+  <p>Everything built around that core is Nicolas Adem's own work: the Python port, the Flask API, the modular frontend, the 31-country tax engine layer and profession income curves, the country and institution configuration stack, the cost-of-living calibration against Statbel HBS 2024, the back-test pipeline, the test suite, and the architecture. Commercial decisions, outreach and positioning are his alone.</p>
   <div class="callout info">
-    <strong>On the complementarity.</strong> Jan's instinct is to ask <em>is this mathematically correct?</em> Nicolas's is to ask <em>will anyone actually pay for this?</em> The ICM lives at the intersection of those two questions. The theoretical foundation — the lifecycle NPV framework, the bisection pricing loop, the three-stage simulation pipeline — is twenty-five years of Jan's accumulated understanding of how banks price risk over time. The decision to turn it into a Flask API with a modular frontend and a clean backend/frontend directory split is entirely Nicolas. Neither would have shipped the model alone. That is, in the end, the point.
+    <strong>Why this is stated explicitly.</strong> A pricing model is only as trustworthy as its audit trail, and that includes the audit trail of who wrote what. The separation above is recorded here so that a reviewer, a validator or a counterparty never has to guess.
   </div>
 </section>
 
@@ -1316,7 +1279,7 @@ pytest tests/tax/test_tax_engine_be.py -v  <span class="cm"># Belgian reference 
 </div>
 
 <footer>
-  <span>Intertemporal Capital Model — Nicolas Adem &amp; Jan Adem · April 2026</span>
+  <span>Intertemporal Capital Model — Nicolas Adem</span>
   <span style="display:flex;gap:20px">
     <button type="button" class="close-tab-btn" aria-label="Close this tab and return to the simulator" onclick="closeTab()" style="color:var(--text-sub)">← Simulator <span class="close-hint">(closes tab)</span></button>
     <a href="https://github.com/NicolasAdem/icm" target="_blank" rel="noopener noreferrer" aria-label="ICM GitHub repository (opens in new tab)" style="color:var(--text-sub);text-decoration:none;transition:color .15s">GitHub ↗</a>

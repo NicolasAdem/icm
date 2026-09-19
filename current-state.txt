@@ -1,14 +1,33 @@
-ICM — Current State (updated 2026-07-09)
+ICM — Current State (updated 2026-09-18)
 =========================================
 
 THE GATE
 --------
-Back-test against a real origination cohort. Status: seeking one bank/broker
-data partner (broker contact established; Teams meeting agreed;
-not yet a signed data delivery). Required: 200-500 mortgage
-originations 2016-2019 with client profile + 5-year realised revenue.
-Target: Pearson r > 0.5 between predicted CLV score and realised revenue.
-Everything below is secondary to this.
+Back-test against a real origination cohort. STILL OPEN — no partner data has
+been received, so no Pearson r exists. Required: 200-500 mortgage originations
+2016-2019 with client profile + 5-year realised revenue. Target: Pearson r > 0.5
+between predicted CLV score and realised revenue. Everything below is secondary
+to this.
+
+Outreach status (source: docs/internal/ICM_Delta_Outreach_Tracker.xlsx,
+last updated 2026-08-11):
+- Hypotheekwinkel (broker) is NO LONGER a back-test candidate. The beta export
+  carries no realised revenue, no date of birth and no income (ε-zero finding 2),
+  so it cannot produce the dependent variable. Repositioned to panel-intro ally
+  2026-07-20. The earlier "Teams meeting agreed / data partner" framing is
+  retired — do not repeat it anywhere.
+- KBC (Barak Chizi, Chief Data & Analytics Officer): POSITIVE LinkedIn reply
+  2026-07-20, materials sent same day. Best live thread. No reply logged since.
+- KU Leuven (Prof. Hans Degryse): replied 2026-07-27, positive but routed on.
+- NBB Research (Olivier De Jonghe): answered 2026-07-27, negative. CLOSED.
+- NBB MiRDH / ICR: CLOSED, no data. Dead as a back-test route.
+- Belfius: address format wrong, email bounced. Do not resend blind.
+- Argenta, BNP Paribas Fortis, vdk (Van den Neste): sent 2026-07-20, silent.
+- OPEN ACTION, unsent since 2026-08-11: warm referral from Charis Casier to
+  Koen Van Vynckt (vdk bank). This is the only warm, unworked lead on the board.
+
+No repository commits since 2026-07-20; the tracker is the only artifact touched
+since (2026-08-11).
 
 Honest positioning (agreed 2026-07-06): unvalidated single-country prototype.
 Sign and ordering claims only — no EUR levels (ScoreRescaleDivisor is a
@@ -24,8 +43,10 @@ MODEL STATUS
   age modulation dropped. Headline result survived: aggregate delta moved
   0.0003, same 9/10 sign pattern, ordering intact.
 - Item 14 (2026-07-06): OwnerOccupiedImputedRentEnabled ships TRUE.
-- Suite: 2,100 passed / 8 skipped (2 documented known issues,
-  6 environment-dependent) / 798 subtests. Synthetic validation 5/5.
+- Suite: 2,118 passed / 0 failed / 804 subtests / 4 skipped (measured
+  2026-09-18 on Windows/Python 3.13). Skip count is environment-dependent:
+  2 are the documented known issues, the rest need optional packages
+  (e.g. hypothesis). Synthetic validation 5/5.
 
 REMAINING ISSUES
 ----------------
@@ -76,3 +97,14 @@ FIXED 2026-07-09 (this session)
   claims; flag-default docstrings; valuation table replaced with the
   agreed honest positioning.
 - Guards: tests/test_api_rent_segment_passthrough.py (13 tests).
+
+ADDED SINCE (2026-07-20, uncommitted in the working tree)
+---------------------------------------------------------
+- docs/DRAWDOWN_VERIFICATION_2026-07-20.md (ε1): retirement drawdown magnitude
+  verified against 2025-26 Belgian statutory anchors. F1 (AgeOfRetirement 65 vs
+  66) investigated and RESOLVED — be.json's 66 wins on all three load paths.
+- config/FREEZE_MANIFEST.md + config/FREEZE_SHA256.txt: pre-holdout parameter
+  freeze. Re-verified 2026-09-18 — all three SHA-256 hashes still match
+  be.json, parameters.json and ezero_pilot_params.json.
+- tests/test_age_of_retirement_precedence.py (guard for F1).
+These are untracked/modified and have never been committed.

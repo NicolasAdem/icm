@@ -7,7 +7,7 @@
 **Version:** v1.9 · Post-C13 recalibration · July 2026  
 **Stack:** Python 3.12 · Flask REST API · Modular ES module frontend  
 **Status:** Unvalidated single-country prototype seeking one bank data partner · Model work complete (B8/C13 closed) · Back-test pipeline built and verified · Awaiting partner data  
-**Tests:** 2,098 passing · 8 skipped (2 documented known issues, 6 environment-dependent) · 0 failed
+**Tests:** 2,118 passing · 0 failed · 804 subtests · 4 skipped in this environment (2 documented known issues, 2 optional-dependency) — measured 2026-09-18
 
 ---
 
@@ -480,7 +480,6 @@ Run pessimistic, base, and optimistic projections in three sequential passes.
     │   │
     │   └───static
     │           Intertemporal_Capital_Model.mp4
-    │           jan.jpeg
     │           nicolas.jpeg
     │           Pricing_mortgages_by_simulating_your_entire_life.m4a
     │
@@ -539,7 +538,7 @@ pytest tests/test_icm_api.py -v
 # Regression suite only
 pytest tests/test_icm_regression.py -v
 
-# All tax engine tests (6 countries)
+# All tax engine tests (31 countries, 1,713 tests)
 pytest tests/tax/ -v
 
 # Belgian tax engine only
@@ -549,10 +548,10 @@ pytest tests/tax/test_tax_engine_be.py -v
 pytest tests/test_icm_extended.py -v
 ```
 
-**Current status: 2,098 passed · 8 skipped (2 documented known issues, 6 environment-dependent) · 0 failed** (July 2026)
+**Current status: 2,118 passed · 0 failed · 804 subtests · 4 skipped** (measured 2026-09-18). Skip count is environment-dependent: 2 are the documented known issues below, the rest depend on optional packages (e.g. `hypothesis`) being installed.
 
 The passing tests cover the five API endpoints via the Flask test client, API key
-authentication, input validation, all eleven dedicated country tax engines across all three income
+authentication, input validation, all 31 dedicated country tax engines across all three income
 types with government-sourced golden values, fixture schema checks, regression checks against
 golden output files, and live simulation tests importing `model/` and `simulators/` directly.
 

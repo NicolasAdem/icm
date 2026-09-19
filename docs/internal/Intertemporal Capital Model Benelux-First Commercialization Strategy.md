@@ -3,6 +3,13 @@
 
 **Prepared:** May 2026 | **Last updated:** 5 May 2026 | **Audience:** Founder | **Tone:** Candid, decision-oriented
 
+> **STATUS NOTE — 2026-09-18. Two load-bearing premises of this document are now falsified; the rest still stands.**
+>
+> 1. **"Hypotheekwinkel as tier-zero paid pilot / back-test partner" (TL;DR §2, §4 tier-zero, §10 Week 1) is dead.** The broker's own export contains no realised revenue, no date of birth and no income (`docs/sessions/ICM_EpsilonZero_Findings_2026-07-11.md`, finding 2), so it cannot produce the back-test's dependent variable. The relationship was repositioned to panel-intro ally on 2026-07-20 and has since produced one warm referral (Koen Van Vynckt, vdk bank, 2026-08-11 — still unsent).
+> 2. **The NBB data routes are closed.** MiRDH/ICR returned no data; NBB Research (De Jonghe) answered negative on 2026-07-27. The academic co-sign route via KU Leuven (Degryse) routed to NBB and ended there.
+>
+> **What is live instead:** the KBC thread (Barak Chizi, Chief Data & Analytics Officer) replied positively to a LinkedIn DM on 2026-07-20 and received materials the same day — a Tier-1 first contact, which this document's sequencing explicitly did not plan for. Everything downstream of "back-tested r > 0.5" in this document (deal bands, exit bands, OEM track) remains **unearned** — no partner data has been received and no Pearson r exists. Also note §3/§9's "17-year-old solo founder" framing: the founder turned 18 and matriculated at Columbia College on 8 September 2026.
+
 ---
 
 ## TL;DR (read this if nothing else)
