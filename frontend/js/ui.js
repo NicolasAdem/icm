@@ -12,7 +12,7 @@
  */
 
 import { state, COUNTRIES_WITH_ENGINE, COUNTRIES_WITH_CURVES, COUNTRY_NAMES } from './state.js';
-import { fmtK, fmtEuro, fmtScore } from './format.js';
+import { fmtK, fmtEuro, fmtEuroK, fmtScore } from './format.js';
 import { drawChart, drawScenarioChart } from './chart.js';
 
 /* ─────────────────────────────────────────────────────────────
@@ -217,7 +217,7 @@ export function renderAll(data) {
     - _bal('primaryCreditBal')  - _bal('elsCreditBal');
   const nwEl = v => {
     if (!v) return;
-    v.textContent = (netWorth < 0 ? '−' : '') + '€\u202f' + fmtK(Math.abs(netWorth));
+    v.textContent = fmtEuroK(netWorth);
     v.className   = v.className.replace(/\s*neg/, '') + (netWorth < 0 ? ' neg' : '');
   };
   nwEl(document.getElementById('hNetWorth'));
@@ -232,15 +232,15 @@ export function renderAll(data) {
 
   const hRetB = document.getElementById('hWealthRetBefore');
   const hRetA = document.getElementById('hWealthRetAfter');
-  if (hRetB) hRetB.textContent = wRetBefore != null ? fmtEuro(wRetBefore) : '—';
-  if (hRetA) hRetA.textContent = wRetAfter  != null ? fmtEuro(wRetAfter)  : '—';
+  if (hRetB) hRetB.textContent = fmtEuroK(wRetBefore);
+  if (hRetA) hRetA.textContent = fmtEuroK(wRetAfter);
 
   /* Lifetime wealth impact */
   const delta  = data.wealthDelta;
   const hDelta = document.getElementById('hWealthDelta');
   if (hDelta) {
     if (delta != null) {
-      hDelta.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      hDelta.textContent = fmtEuroK(delta, true);
       hDelta.className   = hDelta.className.replace(/\s*(pos-delta|neg-delta)/g, '')
         + (delta >= 0 ? ' pos-delta' : ' neg-delta');
     } else {
@@ -251,8 +251,8 @@ export function renderAll(data) {
   /* ── Stat strip ── */
   const sRetB = document.getElementById('sWealthRetBefore');
   const sRetA = document.getElementById('sWealthRetAfter');
-  if (sRetB) sRetB.textContent = wRetBefore != null ? fmtEuro(wRetBefore) : '—';
-  if (sRetA) sRetA.textContent = wRetAfter  != null ? fmtEuro(wRetAfter)  : '—';
+  if (sRetB) sRetB.textContent = fmtEuroK(wRetBefore);
+  if (sRetA) sRetA.textContent = fmtEuroK(wRetAfter);
 
   const retDelta = document.getElementById('retirementDelta');
   if (retDelta && wRetBefore != null && wRetAfter != null) {
@@ -266,7 +266,7 @@ export function renderAll(data) {
   const sDelta = document.getElementById('sWealthDelta');
   if (sDelta) {
     if (delta != null) {
-      sDelta.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      sDelta.textContent = fmtEuroK(delta, true);
       sDelta.className   = sDelta.className.replace(/\s*(pos-delta|neg-delta)/g, '')
         + (delta >= 0 ? ' pos-delta' : ' neg-delta');
     } else {
@@ -344,16 +344,16 @@ export function renderWealthPane(data, b, af, wb, wa) {
   const delta = data.wealthDelta;
 
   const wmRetB = document.getElementById('wmRetBefore');
-  if (wmRetB) wmRetB.textContent = wRetB != null ? fmtEuro(wRetB) : '—';
+  if (wmRetB) wmRetB.textContent = fmtEuroK(wRetB);
 
   const wmRetA = document.getElementById('wmRetAfter');
-  if (wmRetA) wmRetA.textContent = wRetA != null ? fmtEuro(wRetA) : '—';
+  if (wmRetA) wmRetA.textContent = fmtEuroK(wRetA);
 
   const wmD    = document.getElementById('wmDelta');
   const wmDSub = document.getElementById('wmDeltaSub');
   if (wmD) {
     if (delta != null) {
-      wmD.textContent = (delta >= 0 ? '+' : '−') + '€\u202f' + fmtK(Math.abs(delta));
+      wmD.textContent = fmtEuroK(delta, true);
       wmD.className   = wmD.className.replace(/\s*(pos|neg)/g, '') + (delta >= 0 ? ' pos' : ' neg');
       if (wmDSub) {
         wmDSub.textContent = delta >= 0

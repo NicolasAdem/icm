@@ -9,6 +9,27 @@
 import { state }   from './state.js';
 import { compact } from './format.js';
 
+/* Milestone key = the timeline label with its world prefix removed, so the
+ * Before and After worlds can be aligned on one shared axis. */
+const _keyOf = lbl => (lbl || '').replace(/^(Before|After)/, '');
+
+/* One axis-label formatter for every chart in this module, so the draw paths
+ * cannot drift apart again. 'Acquired' is the back-cast anchor (today); the
+ * terminal summary point's label strips to '' and must stay blank — printing
+ * the array index there is what put a stray "22" at the end of the axis.
+ * Month offsets read as years so they sit legibly next to ages. */
+const _axisLabel = lbl => {
+  const k = _keyOf(lbl);
+  if (k === 'Acquired') return 'Today';
+  if (k === '') return '';
+  const m = k.match(/^AtMonthsFromNow(\d+)$/);
+  if (m) return '+' + (Number(m[1]) / 12) + 'y';
+  return k.replace('AtAge', '')
+          .replace('AtEventRetirement', 'Retirement')
+          .replace('AtEvent', '')
+          .trim();
+};
+
 /* ── Brand colour palette for canvas drawing ── */
 const C = {
   gold:   '#c9a84c',
@@ -112,7 +133,6 @@ function renderFrame(data, progress) {
    * identical milestones sit at identical x and the vertical gap between
    * the two curves is the true before/after delta at that milestone.    */
   let axisKeys = null, afterAxisIdx = null;
-  const _keyOf = lbl => (lbl || '').replace(/^(Before|After)/, '');
   if (state.view === 'net' && data.wealthBefore && data.wealthBefore.length) {
     before = (data.wealthBefore || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
     after  = (data.wealthAfter  || []).map(e => ({ label: e.label, assets: e.net, liabilities: 0, score: 0 }));
@@ -125,6 +145,18 @@ function renderFrame(data, progress) {
   } else {
     before = tl.filter(t => (t.label || '').startsWith('Before') || (t.label || '').startsWith('Acquired'));
     after  = tl.filter(t => (t.label || '').startsWith('After'));
+    /* The Assets and CLV Score views used to position every point by its index
+     * in the CONCATENATED timeline, so the Before world occupied the left half
+     * of the chart and the After world the right half — two worlds shown side
+     * by side rather than overlaid, with an axis that ran
+     * "... Retirement | Death | 35 | 45 ...". Reuse the milestone-key axis the
+     * Net Worth view already had: identical milestones sit at identical x, so
+     * the vertical gap between the curves is the true before/after delta. */
+    axisKeys     = before.map(e => _keyOf(e.label));
+    afterAxisIdx = after.map(e => {
+      const idx = axisKeys.indexOf(_keyOf(e.label));
+      return idx >= 0 ? idx : null;               // unknown milestone -> skip
+    });
   }
 
   const allPts  = [...before, ...after];
@@ -202,33 +234,37 @@ function renderFrame(data, progress) {
     });
   }
 
-  function drawSeriesTimeline(pts, color) {
+  function drawSeriesTimeline(pts, color, xFn) {
     if (pts.length < 2) return;
     const maxI = Math.max(1, Math.floor((pts.length - 1) * progress));
-    const getX = pt => xOf(tl.indexOf(pt));
-    const getY = pt => yOf(getVal(pt, scoreRescaleDivisor));
+    // Mirrors drawSeriesWealth: the x function owns milestone alignment, and
+    // points whose milestone is absent from the axis get a null x and are
+    // skipped without breaking the polyline.
+    const coords = [];
+    for (let i = 0; i <= maxI; i++) {
+      const x = xFn(i);
+      if (x != null) coords.push({ x, y: yOf(getVal(pts[i], scoreRescaleDivisor)) });
+    }
+    if (coords.length < 2) return;
 
     const grad = ctx.createLinearGradient(0, P.t, 0, P.t + H);
     grad.addColorStop(0, color + '22');
     grad.addColorStop(1, color + '04');
     ctx.beginPath();
-    ctx.moveTo(getX(pts[0]), yOf(0));
-    for (let i = 0; i <= maxI; i++) ctx.lineTo(getX(pts[i]), getY(pts[i]));
-    ctx.lineTo(getX(pts[maxI]), yOf(0));
+    ctx.moveTo(coords[0].x, yOf(0));
+    coords.forEach(c => ctx.lineTo(c.x, c.y));
+    ctx.lineTo(coords[coords.length - 1].x, yOf(0));
     ctx.closePath();
     ctx.fillStyle = grad; ctx.fill();
 
     ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
-    for (let i = 0; i <= maxI; i++) {
-      if (i === 0) ctx.moveTo(getX(pts[0]), getY(pts[0]));
-      else         ctx.lineTo(getX(pts[i]), getY(pts[i]));
-    }
+    coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
     ctx.stroke();
 
-    for (let i = 0; i <= maxI; i++) {
-      ctx.beginPath(); ctx.arc(getX(pts[i]), getY(pts[i]), 2.5, 0, Math.PI * 2);
+    coords.forEach(c => {
+      ctx.beginPath(); ctx.arc(c.x, c.y, 2.5, 0, Math.PI * 2);
       ctx.fillStyle = color; ctx.fill();
-    }
+    });
   }
 
   /* ── Draw series ── */
@@ -253,36 +289,36 @@ function renderFrame(data, progress) {
     const step = Math.max(1, Math.floor(before.length / 8));
     before.forEach((t, i) => {
       if (i % step === 0) {
-        const lbl = (t.label || '')
-          .replace(/^Before/, '')
-          .replace('AtAge', '').replace('AtEventRetirement', 'Ret').replace('AtEvent', '')
-          .replace(/AtMonthsFromNow(\d+)/, '$1m')
-          .trim();
-        ctx.fillText(lbl || i, xOfB(i), P.t + H + 20);
+        ctx.fillText(_axisLabel(t.label), xOfB(i), P.t + H + 20);
       }
     });
   } else {
-    drawSeriesTimeline(before, C.gold);
-    if (after.length) drawSeriesTimeline(after, C.blue);
+    // Colours are fixed by the shared legend (.leg-line.before = --blue
+    // "NO PROJECT", .leg-line.after = --orange "WITH PROJECT"). These two views
+    // used to draw Before in gold and After in blue, i.e. the After curve wore
+    // the legend's Before colour.
+    drawSeriesTimeline(before, C.blue, xOfB);
+    if (after.length) drawSeriesTimeline(after, C.orange, xOfA);
 
-    tl.forEach((t, i) => _hoverPts.push({
-      x: xOf(i), label: t.label,
-      series: (t.label || '').startsWith('After') ? 'After'
-            : (t.label || '').startsWith('Acquired') ? 'Acquired' : 'Before',
+    before.forEach((t, i) => _hoverPts.push({
+      x: xOfB(i), label: t.label,
+      series: (t.label || '').startsWith('Acquired') ? 'Acquired' : 'Before',
       assets: t.assets, liabilities: t.liabilities,
       net: (t.assets || 0) + (t.liabilities || 0), score: t.score,
     }));
+    after.forEach((t, i) => {
+      const x = xOfA(i);
+      if (x != null) _hoverPts.push({
+        x, label: t.label, series: 'After',
+        assets: t.assets, liabilities: t.liabilities,
+        net: (t.assets || 0) + (t.liabilities || 0), score: t.score,
+      });
+    });
 
     ctx.fillStyle = C.axis; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
-    const step = Math.max(1, Math.floor(tl.length / 9));
-    tl.forEach((t, i) => {
-      if (i % step === 0) {
-        const lbl = (t.label || '')
-          .replace(/^(Before|After|Acquired)/, '')
-          .replace('AtAge', '').replace('AtEvent', '').replace('AtMonthsFromNow', '+')
-          .trim();
-        ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
-      }
+    const step = Math.max(1, Math.floor(before.length / 9));
+    before.forEach((t, i) => {
+      if (i % step === 0) ctx.fillText(_axisLabel(t.label), xOfB(i), P.t + H + 20);
     });
   }
 }
@@ -425,11 +461,7 @@ export function drawScenarioChart(data) {
   const step = Math.max(1, Math.floor(n / 8));
   baseKeys.forEach((k, i) => {
     if (i % step === 0) {
-      const lbl = k
-        .replace('AtAge', '').replace('AtEventRetirement', 'Ret')
-        .replace('AtEventDeath', 'Death').replace('AtEvent', '')
-        .replace(/AtMonthsFromNow(\d+)/, '$1m').trim();
-      ctx.fillText(lbl || i, xOf(i), P.t + H + 20);
+      ctx.fillText(_axisLabel(k), xOf(i), P.t + H + 20);
     }
   });
 }

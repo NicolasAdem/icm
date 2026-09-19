@@ -29,6 +29,22 @@ export const fmtEuro = n => {
 };
 
 /**
+ * Compact euro amount WITH the currency symbol, for headline KPI cards.
+ * e.g. 458896 -> "€ 458.9K"  |  -12000 -> "−€ 12.0K"
+ * `signed` prefixes a "+" on non-negative values, for delta cards.
+ *
+ * Headline cards must not use fmtEuro(): its nl-BE grouping renders 458896 as
+ * "458.896", which sits badly next to a neighbouring "19.0K" and reads as
+ * 458.9 to anyone outside a decimal-comma locale. Full-precision fmtEuro()
+ * stays the right choice for table cells and screen-reader text.
+ */
+export const fmtEuroK = (n, signed = false) => {
+  if (n == null || isNaN(n)) return '—';
+  const sign = n < 0 ? '−' : (signed ? '+' : '');
+  return sign + '€ ' + fmtK(Math.abs(n));
+};
+
+/**
  * CLV score to two decimal places, or dash for null/NaN.
  */
 export const fmtScore = n => (n == null || isNaN(n)) ? '—' : Number(n).toFixed(2);
