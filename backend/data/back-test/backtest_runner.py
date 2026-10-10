@@ -155,6 +155,16 @@ def load_parameters(params_path: Path, country: str = "BE") -> Parameters:
         country_raw = {k: v for k, v in raw.items()
                        if not k.startswith("_") and k != "README"}
         log.info("Country file loaded: %s", cf.name)
+    else:
+        log.warning(
+            "NO COUNTRY FILE for %s: expected %s. Running on the universal "
+            "scaffold only — country-specific values (AgeOfRetirement, "
+            "ProfessionList, pensions, cost-of-live anchors) are NOT applied. "
+            "Any score produced this way is NOT valid back-test evidence. "
+            "Fix: run make_pilot_params.py (it links countries/ next to the "
+            "output) or place the params file next to a countries/ directory.",
+            country, cf,
+        )
     merged = {**default_raw, **country_raw}
     Utils.load_from_parameters(default_raw)
     return Parameters.from_dict(merged)
