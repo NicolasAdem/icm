@@ -243,9 +243,12 @@ class TestClvEffectAndNetWorthSeparation(unittest.TestCase):
                     on.total_balance_of_assets or 0.0, delta=0.01,
                 )
 
-    def test_ftb_client_yields_higher_clv_than_btl(self):
+    def test_ftb_attach_yields_higher_clv_with_identical_household_cash(self):
         def run_with_segment(seg):
             params = Utils().retrieve_parameters(str(_PARAMS_PATH))
+            # B4: isolate attach fees. Segment-dependent rent relief otherwise
+            # changes overdraft exposure and can reverse total lender margin.
+            params.owner_occupied_imputed_rent_enabled = False
             with open(_INPUT_PATH, encoding="utf-8") as fh:
                 raw = json.load(fh)
             inp = Input.from_dict(raw)
@@ -268,7 +271,7 @@ class TestClvEffectAndNetWorthSeparation(unittest.TestCase):
 
         self.assertGreater(
             run_with_segment("FTB"), run_with_segment("BTL"),
-            "FTB After CLV must exceed BTL (higher attach on every ancillary).",
+            "With the same cash path, FTB ancillary fees must exceed BTL.",
         )
 
 

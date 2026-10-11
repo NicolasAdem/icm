@@ -30,8 +30,8 @@ Invariants guarded here:
   A. Segment stamping at the transformation choke point (incl. explicit-wins,
      BTL, and declared-credit → OTHER).
   B. Offset activation matrix: scenario, segment, flag, and rent source.
-  C. Pipeline separation: Before is invariant to the flag; FTB After CLV
-     strictly increases; BTL is untouched.
+  C. Pipeline separation: Before is invariant to the flag; rent relief
+     raises FTB After wealth; BTL is untouched.
   D. Default-off: the shipped config keeps the flag disabled so golden
      fixtures remain valid; Parameters round-trips the new keys.
 """
@@ -251,13 +251,22 @@ class TestPipelineSeparation(unittest.TestCase):
             self.r_off["clv_score_before"], self.r_on["clv_score_before"]
         )
 
-    def test_ftb_after_clv_strictly_increases_when_enabled(self):
-        self.assertGreater(
-            self.r_on["clv_score_after"], self.r_off["clv_score_after"]
-        )
-        self.assertGreater(
-            self.r_on["clv_score_delta"], self.r_off["clv_score_delta"]
-        )
+    def test_ftb_rent_relief_increases_after_wealth(self):
+        # Restored overdraft revenue means client welfare and lender margin
+        # need not move together. Capture the actual cash-side After result.
+        from unittest.mock import patch
+        from backtest_runner import Simulator
+        original = Simulator.get_client_potential_score
+        wealth = []
+        def capture(sim, inp, params, acquired, result, output, label):
+            original(sim, inp, params, acquired, result, output, label)
+            if label == 'After':
+                wealth.append(result.total_balance_of_assets)
+        with patch.object(Simulator, 'get_client_potential_score', capture):
+            run_simulation(_ftb_input(), self.p_off)
+            run_simulation(_ftb_input(), self.p_on)
+        self.assertEqual(len(wealth), 2)
+        self.assertGreater(wealth[1], wealth[0])
 
     def test_btl_client_is_untouched_by_the_flag(self):
         def _btl():

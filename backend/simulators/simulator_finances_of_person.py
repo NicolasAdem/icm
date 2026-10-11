@@ -351,24 +351,9 @@ class SimulatorFinancesOfPerson:
             name, parameters.search_product_at_primary_using_name
         )
 
-        # Apply cross-sell attach-rate weighting to revenue-side fields only.
-        # When the country file provides a CrossSellPriors{XX} block (Belgium does;
-        # other countries don't yet), the empirical attach rate scales the Primary
-        # Current Account's transfer_rate and fee.  Balance is intentionally NOT
-        # scaled — it represents the client's real money, not a probability.
-        # Countries without calibration data are unaffected.
-        # See _get_cross_sell_attach_rate docstring for the full rationale.
+        # Future unobserved products weight the complete margin once at scoring.
         ca_attach = _get_cross_sell_attach_rate(
-            parameters, country_code, "CurrentAccountAttachRate"
-        )
-        if ca_attach is not None:
-            transfer = transfer * ca_attach
-            fee = fee * ca_attach
-            log.debug(
-                "Applied CurrentAccount attach rate %.4f for country %s "
-                "(transfer and fee scaled).",
-                ca_attach, country_code,
-            )
+            parameters, country_code, "CurrentAccountAttachRate")
 
         p = SimulatorProduct(lender_ownership='lender')
         p.initialize_asset_and_liability(
@@ -378,6 +363,7 @@ class SimulatorFinancesOfPerson:
             max_time, max_event,
             "PERPETUAL", Utils.year_to_month(self.current_account_liability_rate_per_year), 99999,
         )
+        p.attach_probability = 1.0 if ca_attach is None else ca_attach
         self.product_list.append(p)
 
         # Primary Savings Account
@@ -385,22 +371,14 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_at_primary_using_name
         )
-        # Same broker-dataset calibration as in _initialize_products_at_primary.
-        # Defensive duplication: keeps dummy and merged product consistent so
-        # that any code path that ends up using the dummy (e.g. when no
-        # client-provided Primary Savings Account is present in the input)
-        # still uses the calibrated rates.
         sav_attach = _get_cross_sell_attach_rate(
-            parameters, country_code, "SalaryDomiciliationAttachRate"
-        )
-        if sav_attach is not None:
-            transfer = transfer * sav_attach
-            fee = fee * sav_attach
+            parameters, country_code, "SalaryDomiciliationAttachRate")
         p = SimulatorProduct(lender_ownership='lender')
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
                            Utils.to_euro_amount(fee / 12.0), 0,
                            Utils.year_to_month(rate), Utils.year_to_month(growth),
                            max_time, max_event)
+        p.attach_probability = 1.0 if sav_attach is None else sav_attach
         self.product_list.append(p)
 
         # Primary Investment
@@ -465,80 +443,15 @@ class SimulatorFinancesOfPerson:
                 max_growth_event = Utils.to_usable_string(pp.maximum_growth_event, "")
                 transfer_rate_per_year = Utils.to_usable_double(pp.transfer_rate_per_year, 0.0)
                 fee_per_year = Utils.to_usable_double(pp.fee_per_year, 0.0)
-                # ── Broker-dataset cross-sell calibration (Pass A) ──────
-                # Scale the bank's revenue-side fields (transfer rate and fee)
-                # by the empirical probability that this client actually holds
-                # this product at the primary bank.  Balance is NOT scaled —
-                # it represents real money that the client owns, not a
-                # probability of relationship.
-                #
-                # The dummy product created in _initialize_products_dummy is
-                # replaced by this client-provided product via _merge_products,
-                # so the weighting has to happen HERE to survive the merge.
-                #
-                # Attach-rate sources (CrossSellPriorsBE, derived from 3,930
-                # closed Belgian mortgage deals across 18 lenders, 2024-2026):
-                #
-                #   "Primary Current Account"  →  CurrentAccountAttachRate
-                #                                  (88.93%, measured directly)
-                #
-                #   "Primary Savings Account"  →  SalaryDomiciliationAttachRate
-                #                                  (88.47%, proxy: salary-
-                #                                  domiciliated clients hold
-                #                                  their main savings at the
-                #                                  same bank)
-                #
-                #   "Primary Credit"           →  FullBundleAttachRate
-                #                                  (79.77%, measured directly:
-                #                                  probability that the
-                #                                  ancillary product bundle is
-                #                                  fully attached.  The mortgage
-                #                                  margin in the simulator
-                #                                  implicitly assumes the
-                #                                  client takes the full
-                #                                  relationship; in reality
-                #                                  ~20% of mortgage clients do
-                #                                  not, so the expected bank
-                #                                  revenue per mortgage is
-                #                                  scaled down accordingly.
-                #                                  This is the empirically-
-                #                                  grounded replacement for
-                #                                  the prior implicit 100%
-                #                                  bundle assumption.)
-                # NOTE (2026-07): "Primary Credit" was removed from this map.
-                # Applying FullBundleAttachRate to the mortgage scaled its
-                # TransferRatePerYear (funding cost) DOWN, which INCREASED
-                # the mortgage margin by ~22bp — an attach probability is
-                # not a funding discount, and the anchor product being
-                # priced is certain in the After world.  Attach weighting
-                # belongs exclusively on ancillary products.  FullBundle
-                # is reserved for bundle-level products (Session C:
-                # mortgage life insurance, home insurance).
-                _attach_rate_map = {
-                    "Primary Current Account": "CurrentAccountAttachRate",
-                    "Primary Savings Account": "SalaryDomiciliationAttachRate",
-                }
-                attach_key = _attach_rate_map.get(name)
-                if attach_key is not None:
-                    country_code = getattr(input_data, "country", None) or "BE"
-                    attach_rate = _get_segmented_attach_rate(
-                        parameters, country_code, attach_key,
-                        _resolve_borrower_segment(input_data),
-                    )
-                    if attach_rate is not None:
-                        transfer_rate_per_year = transfer_rate_per_year * attach_rate
-                        fee_per_year = fee_per_year * attach_rate
-                        log.debug(
-                            "Applied %s attach rate %.4f to client product '%s' "
-                            "(country %s).",
-                            attach_key, attach_rate, name, country_code,
-                        )
+                # An observed client holding is certain; do not apply a prior.
             # Liability rate resolution order:
             #   1. Explicit client value (from the request).
             #   2. RatePerYear from parameters.json for this product.
             #   3. 0.0 as a safe default.
             if liability_rate_per_year_input is not None:
                 liability_rate_per_year = Utils.to_usable_double(liability_rate_per_year_input, 0.0)
+            elif Utils.is_current_account(name):
+                liability_rate_per_year = self.current_account_liability_rate_per_year
             elif pp is not None:
                 liability_rate_per_year = Utils.to_usable_double(
                     getattr(pp, "rate_per_year", 0.0), 0.0
@@ -548,7 +461,16 @@ class SimulatorFinancesOfPerson:
             sim_product = SimulatorProduct(lender_ownership='lender')
             sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
-            if Utils.is_asset(name):
+            if Utils.is_current_account(name):
+                sim_product.initialize_asset_and_liability(
+                    name, b, Utils.year_to_month(transfer_rate_per_year),
+                    Utils.to_euro_amount(fee_per_year / 12.0), 0,
+                    Utils.year_to_month(asset_rate_per_year), Utils.year_to_month(growth_per_year),
+                    max_growth_time, max_growth_event, "PERPETUAL",
+                    Utils.year_to_month(liability_rate_per_year), 99999,
+                )
+                self.product_list.append(sim_product)
+            elif Utils.is_asset(name):
                 sim_product.initialize_asset(
                     name, b, Utils.year_to_month(transfer_rate_per_year),
                     Utils.to_euro_amount(fee_per_year / 12.0), 0,
@@ -600,16 +522,21 @@ class SimulatorFinancesOfPerson:
             _country = getattr(input_data, "country", None) or "BE"
             _segment = _resolve_borrower_segment(input_data)
             _credit_maturities = [
-                getattr(p, "if_liability_remaining_maturity", 0) or 0
+                getattr(p, "if_liability_remaining_maturity_in_months", 0) or 0
                 for p in self.product_list
                 if p.is_liability() and "CREDIT" in (p.name or "").upper()
                 and "CARD" not in (p.name or "").upper()
             ]
-            _mli_months = max(_credit_maturities) if any(_credit_maturities) else 240
+            _mli_months = max(_credit_maturities)
             for _ins_name, _rate_key, _months in (
                 ("Mortgage Life Insurance", "MortgageLifeInsuranceAttachRate", _mli_months),
                 ("Home Insurance",          "HomeInsuranceAttachRate",          99999),
             ):
+                observed = next((p for p in self.product_list
+                                 if p.name == _ins_name and p.is_client_provided), None)
+                if observed is not None:
+                    observed.if_asset_maximum_growth_time_in_months = _months
+                    continue  # observed policy earns its full configured fee
                 _attach = _get_segmented_attach_rate(
                     parameters, _country, _rate_key, _segment
                 )
@@ -679,7 +606,16 @@ class SimulatorFinancesOfPerson:
             sim_product = SimulatorProduct(lender_ownership='external')
             sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
-            if Utils.is_asset(name):
+            if Utils.is_current_account(name):
+                sim_product.initialize_asset_and_liability(
+                    name, b, Utils.year_to_month(transfer_rate_per_year),
+                    Utils.to_euro_amount(fee_per_year / 12.0), 0,
+                    Utils.year_to_month(asset_rate_per_year), Utils.year_to_month(growth_per_year),
+                    max_growth_time, max_growth_event, "PERPETUAL",
+                    Utils.year_to_month(liability_rate_per_year), 99999,
+                )
+                self.product_list.append(sim_product)
+            elif Utils.is_asset(name):
                 sim_product.initialize_asset(
                     name, b, Utils.year_to_month(transfer_rate_per_year),
                     Utils.to_euro_amount(fee_per_year / 12.0), 0,
@@ -1019,6 +955,8 @@ class SimulatorFinancesOfPerson:
         do_income_update: bool,
         parameters,
     ) -> None:
+        for product in self.product_list:
+            product.begin_period()
         # step 1: update incomes
         if do_income_update:
             for income in self.income_list:
@@ -1121,7 +1059,8 @@ class SimulatorFinancesOfPerson:
 
         # step 5b: subtract from assets (do NOT go negative on current account)
         if reduction_to_do > 0.000001:
-            reduction_done = self._reduce_balance_of_assets(reduction_to_do, reduction_done, False)
+            reduction_done = self._reduce_balance_of_assets(
+                self.cost_of_liabilities_that_can_be_carried_over, reduction_done, False)
 
         # step 5c: adjust perpetual balances
         if reduction_done > 0.000001:
@@ -1173,7 +1112,7 @@ class SimulatorFinancesOfPerson:
             elif name_upper == "GROUP INSURANCE EMPLOYER":
                 product.move_to_next_month_asset(simulator_life_of_person, self.group_insurance_employer, True)
             else:
-                product.move_to_next_month_asset(simulator_life_of_person, 0.0, False)
+                product.move_to_next_month_asset(simulator_life_of_person, 0.0, product.is_current_account())
 
         # step 9: score
         self.score = self._calculate_present_value(self.score, index_of_month, definition_of_score)
@@ -1185,41 +1124,12 @@ class SimulatorFinancesOfPerson:
     def _calculate_present_value(
         self, score: float, index_of_month: int, definition_of_score: str
     ) -> float:
-        """
-        Accumulate discounted profit contribution of all products.
+        """Legacy discounted margin (or wealth snapshot for Potential).
 
-        SUMOFPOTENTIALPROFIT scoring
-        ----------------------------
-        Assets  : (transfer_rate - asset_rate) × balance  +  fee
-        Liabilities: (liability_rate - transfer_rate) × |balance|  +  fee
-
-        Fee counting for dual asset+liability products (Primary Current Account)
-        -------------------------------------------------------------------------
-        The Primary Current Account satisfies both is_asset() and is_liability()
-        because it can run negative.  Without a guard, fee_per_month would be
-        added once in the asset block and again in the liability block, doubling
-        the fee contribution to the CLV score.
-
-        Guard: in the liability block, fee_per_month is only added when the
-        product is NOT also classified as an asset.  For pure liabilities
-        (credit cards, credits) the fee is still counted exactly once.
-        For the current account (dual product) the fee is counted once — in
-        the asset block.
-
-        Scoring-mode whitelist (2026-07-09)
-        -----------------------------------
-        Historically any unrecognised definition_of_score silently fell
-        through to the balance branch — a typo (e.g.
-        "SumOfPotentialProfits") would silently score discounted balances
-        instead of bank profit, corrupting the CLV without any error.
-        The mode is now validated against the two modes the codebase
-        actually uses (both callers in simulator.py):
-          - "SumOfPotentialProfit" — forward CLV pass: discounted bank
-            profit stream (margins + fees);
-          - "Potential"            — acquired back-cast pass: discounted
-            total product balances (the branch previously reached only
-            by fallthrough).
-        Anything else raises ValueError.
+        Opening exposure determines deposit versus overdraft state. Actual
+        period loan interest and FTP include the final payment period. A fee
+        counts once; an unobserved attach probability weights the whole
+        contribution. This is not the Stage 3 nominal revenue score.
         """
         _KNOWN_MODES = ("SUMOFPOTENTIALPROFIT", "POTENTIAL")
         mode = (definition_of_score or "").upper()
@@ -1235,35 +1145,31 @@ class SimulatorFinancesOfPerson:
         total = 0.0
         discount_factor = 1.0 / ((1.0 + self.discount_rate_per_month) ** index_of_month)
         for product in self.product_list:
-            if mode == 'SUMOFPOTENTIALPROFIT' and product.lender_ownership == 'external':
+            if mode != "SUMOFPOTENTIALPROFIT":
+                if product.is_asset() or product.is_liability():
+                    total += product.balance * discount_factor
                 continue
-            if product.is_asset():
-                if mode == "SUMOFPOTENTIALPROFIT":
-                    margin = product.transfer_rate_per_month - product.if_asset_rate_per_month
-                    total += product.balance * margin * discount_factor
-                    # Fee-only ancillary insurance products expire with the
-                    # underlying contract: Mortgage Life Insurance stops at
-                    # mortgage maturity (max_growth_time carries the active
-                    # lifetime), Home Insurance runs while alive (99999).
-                    # All other assets keep the legacy behaviour: fee for life.
-                    _name_upper = (product.name or "").upper()
-                    if _name_upper in ("MORTGAGE LIFE INSURANCE", "HOME INSURANCE"):
-                        if product.time_in_months < product.if_asset_maximum_growth_time_in_months:
-                            total += product.fee_per_month * discount_factor
-                    else:
-                        total += product.fee_per_month * discount_factor
-                else:
-                    total += product.balance * discount_factor
-            if product.is_liability():
-                if mode == "SUMOFPOTENTIALPROFIT":
-                    margin = product.if_liability_rate_per_month - product.transfer_rate_per_month
-                    total += abs(product.balance) * margin * discount_factor
-                    # Only count the fee for pure liabilities.  Dual asset+liability products
-                    # (current account) already had their fee counted in the asset block above.
-                    if not product.is_asset():
-                        total += product.fee_per_month * discount_factor
-                else:
-                    total += product.balance * discount_factor
+            if product.lender_ownership == 'external':
+                continue
+            opening = (product.balance if product.period_opening_balance is None
+                       else product.period_opening_balance)
+            contribution = 0.0
+            # A current account is exactly one state per period. Its closing
+            # sign cannot retroactively change the opening exposure's accrual.
+            if opening < 0 and (product.is_current_account() or product.is_liability()):
+                interest = (abs(opening) * product.if_liability_rate_per_month
+                            if product.period_interest is None else product.period_interest)
+                contribution = interest - abs(opening) * product.transfer_rate_per_month
+            elif product.is_asset() and opening >= 0:
+                contribution = opening * (product.transfer_rate_per_month - product.if_asset_rate_per_month)
+            name = (product.name or "").upper()
+            if name in ("MORTGAGE LIFE INSURANCE", "HOME INSURANCE"):
+                fee_active = 1 <= product.time_in_months <= product.if_asset_maximum_growth_time_in_months
+            else:
+                fee_active = product.is_asset() or product.is_liability()
+            if fee_active:
+                contribution += product.fee_per_month
+            total += contribution * product.attach_probability * discount_factor
         if mode == "SUMOFPOTENTIALPROFIT":
             return score + Utils.to_euro_amount(total)
         else:
@@ -1494,67 +1400,41 @@ class SimulatorFinancesOfPerson:
     })
 
     def _merge_products(self) -> None:
+        """Merge compatible balances; observed contracts replace empty defaults.
+
+        Reject incompatible observed accounts before mutating any balance.
+        Credit contracts and different lender ownership always remain separate.
         """
-        Merge duplicate products (same name) by summing their balances.
-        Products whose upper-cased name is in _MERGE_EXCLUDED_PRODUCT_NAMES
-        (credit products) are skipped and keep their independent schedules.
-
-        Rate priority on merge
-        ----------------------
-        When a dummy placeholder (added by _initialize_products_dummy) and a
-        client-provided product (added by _initialize_products_at_primary or
-        _initialize_products_elsewhere) share the same name, the client-provided
-        product's rate fields take priority over the parameter defaults:
-          • if_asset_rate_per_month   — client rate wins
-          • if_asset_growth_per_month — client rate wins
-          • if_liability_rate_per_month — client rate wins
-
-        If neither product is client-provided (e.g. two dummies with the same
-        name), the legacy behaviour is preserved: the later product's asset rate
-        is copied into the earlier one.
-
-        The is_client_provided flag is set to True in:
-          • _initialize_products_at_primary()
-          • _initialize_products_elsewhere()
-        and remains False for all products created by _initialize_products_dummy().
-        """
-        index1 = len(self.product_list) - 1
-        while index1 > 0:
-            if (self.product_list[index1].name or "").upper() not in self._MERGE_EXCLUDED_PRODUCT_NAMES:
-                found = False
-                index2 = index1 - 1
-                while not found and index2 >= 0:
-                    if ((self.product_list[index1].name or "").upper() == (self.product_list[index2].name or "").upper()
-                            and self.product_list[index1].lender_ownership == self.product_list[index2].lender_ownership):
-                        found = True
-                    else:
-                        index2 -= 1
-                if found:
-                    p1 = self.product_list[index1]  # later-added product
-                    p2 = self.product_list[index2]  # earlier product (dummy or first seen)
-
-                    # Merge balances — always sum into p2
-                    p2.balance += p1.balance
-
-                    # Determine which product's rates take priority
-                    if p1.is_client_provided:
-                        # Client product (p1) overrides all rate fields on the dummy (p2)
-                        p2.if_asset_rate_per_month    = p1.if_asset_rate_per_month
-                        p2.if_asset_growth_per_month  = p1.if_asset_growth_per_month
-                        p2.if_liability_rate_per_month = p1.if_liability_rate_per_month
-                        # The surviving product inherits the client-provided flag
-                        p2.is_client_provided = True
-                    elif p2.is_client_provided:
-                        # p2 is already the client product — p1 is a late-added dummy;
-                        # keep p2's rates unchanged (no action needed).
-                        pass
-                    else:
-                        # Legacy behaviour: neither is flagged — copy p1's asset rate
-                        # into p2 (mirrors original Java behaviour for completeness).
-                        p2.if_asset_rate_per_month = p1.if_asset_rate_per_month
-
-                    del self.product_list[index1]
-            index1 -= 1
+        terms = (
+            'transfer_rate_per_month', 'fee_per_month', 'if_asset_rate_per_month',
+            'if_asset_growth_per_month', 'if_asset_maximum_growth_time_in_months',
+            'if_asset_maximum_growth_event', 'if_liability_type',
+            'if_liability_rate_per_month', 'if_liability_remaining_maturity_in_months',
+            'attach_probability', 'time_in_months',
+        )
+        observed = {}
+        for p in self.product_list:
+            key = ((p.name or '').upper(), p.lender_ownership)
+            if key[0] in self._MERGE_EXCLUDED_PRODUCT_NAMES or not p.is_client_provided:
+                continue
+            signature = tuple(getattr(p, field, None) for field in terms)
+            if key in observed and observed[key] != signature:
+                raise ValueError('incompatible same-name observed contracts; keep distinct contracts at intake')
+            observed[key] = signature
+        merged, positions = [], {}
+        for p in self.product_list:
+            key = ((p.name or '').upper(), p.lender_ownership)
+            if key[0] in self._MERGE_EXCLUDED_PRODUCT_NAMES or key not in positions:
+                positions[key] = len(merged)
+                merged.append(p)
+                continue
+            existing = merged[positions[key]]
+            if p.is_client_provided and not existing.is_client_provided:
+                p.balance += existing.balance
+                merged[positions[key]] = p
+            else:
+                existing.balance += p.balance
+        self.product_list = merged
 
     def does_product_exist(self, name: str) -> bool:
         return any((p.name or "").upper() == name.upper() for p in self.product_list)

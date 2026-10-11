@@ -57,6 +57,11 @@ class SimulatorProduct:
         # fields take priority when two same-named products are merged:
         # the client-provided product always wins over the dummy default.
         self.is_client_provided: bool = False
+        # Probability weights the whole lender contribution, never client cash.
+        self.attach_probability: float = 1.0
+        self.period_opening_balance: float | None = None
+        self.period_interest: float | None = None
+        self._period_started = False
         # ─────────────────────────────────────────────────────────────────────
 
     # ------------------------------------------------------------------ #
@@ -180,6 +185,12 @@ class SimulatorProduct:
     # Monthly update helpers
     # ------------------------------------------------------------------ #
 
+    def begin_period(self) -> None:
+        """Capture exposure before repayments, withdrawals or contributions."""
+        self.period_opening_balance = self.balance
+        self.period_interest = None
+        self._period_started = True
+
     def move_to_next_month_asset(
         self,
         situation_person,
@@ -187,6 +198,8 @@ class SimulatorProduct:
         can_balance_become_negative: bool,
     ) -> None:
         """Advance an asset product by one month."""
+        if not self._period_started:
+            self.begin_period()
         # step 1: update time in months
         self.time_in_months += 1
         # step 2: update balance
@@ -197,9 +210,11 @@ class SimulatorProduct:
                     self.balance * self.if_asset_growth_per_month
                 )
             self.balance += balance_to_add_due_to_growth
-            self.balance += balance_to_add
-            if not can_balance_become_negative:
-                self.balance = max(self.balance, 0.0)
+        # A growth horizon stops growth, not the booking of funded cash.
+        self.balance += balance_to_add
+        if self.is_asset() and not can_balance_become_negative:
+            self.balance = max(self.balance, 0.0)
+        self._period_started = False
 
     def move_to_next_month_liability(self, situation_person) -> HelpResultsLiability:
         """
@@ -207,6 +222,7 @@ class SimulatorProduct:
         Returns a HelpResultsLiability with the computed costs.
         """
         result = HelpResultsLiability()
+        self.begin_period()
         interest = 0.0
         capital = 0.0
 
@@ -275,6 +291,7 @@ class SimulatorProduct:
                     # ``min(-self.balance, -self.balance * fraction)``.
                     result.cost_of_liabilities_that_can_be_carried_over += -self.balance
 
+        self.period_interest = result.cost_of_interest
         return result
 
     # ------------------------------------------------------------------ #

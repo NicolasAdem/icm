@@ -165,3 +165,45 @@ instructions**; it is not an accrued account balance, realised payment ledger,
 revenue score or profit. B5 adds lender components/fees separately. No B3 output
 is labelled an After_60m revenue score.
 
+# B4 contract accrual
+
+`contract_accrual.build_contract_paths(features, assumptions, path_config,
+accrual_config)` consumes the validated B2/B3 path, returning immutable monthly
+personal opening/closing balances, deposit/overdraft/loan states, interest,
+FTP exposure, payments and cash transfers. `load_contract_paths` accepts the
+same four documents as file paths. It has no outcome argument and computes no
+After score; the nominal lender-only revenue/fee accumulator remains B5.
+
+`config/stage3/accrual_config.json` deliberately has four empty required slots.
+The bank must declare `asset_rate_convention`, `ftp_rate_convention` and
+`overdraft_rate_convention` (`nominal_divided_by_12` or `effective_annual`) and
+the supported `cash_routing` policy `lender_current_then_stable_id`. These
+conventions must be frozen with the existing assumptions. Monetary rates come
+only from observed contracts and required assumptions, never legacy parameters.
+
+The monthly convention uses opening exposure, then period-end cash settlement.
+An account that crosses zero accrues in exactly one state that period. The
+deterministic path capitalizes interest before a delayed first payment and
+uses the recorded payment thereafter, capped by what is owed; at contractual
+maturity the final payment settles remaining principal plus interest. Origin
+contracts whose payments would require a terminal balloon fail `E_REPAYMENT`;
+only the accumulated half-cent instalment-rounding bound is allowed as a final
+adjustment. The check uses only opening principal, rate, payment, term and dates.
+No prepayment/default forecast or outcome-dependent exclusion is introduced.
+
+Cash goes to the first held, open lender current account in stable account-ID
+order. Positive current/savings/investment holdings fund deficits in stable
+lender/type/ID order before that current account overdraws. Missing settlement
+accounts fail `C_CONFIG`; they are never fabricated. Negative paths remain.
+External overdrafts fail `E_OBLIGATION_TYPE` because their overdraft terms are
+not in the canonical contract. Same-kind accounts retain distinct IDs/rates;
+cross-kind duplicate IDs fail `C_DUPLICATE_ID`. Verified absence stays absent.
+
+The canonical B1/B3 path does not yet carry insurance holdings or resolved
+future attach schedules. B4 does not infer them or reuse legacy priors there.
+The shared lifecycle insurance engine now uses actual initial credit maturity
+and exactly fee periods 1..N, including observed-policy fee weight 1. B5 must
+connect explicitly sourced insurance terms/fees to its revenue contract if
+insurance is included; the current B4 cash path must not be labelled a complete
+lender revenue score.
+

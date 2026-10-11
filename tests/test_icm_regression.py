@@ -250,18 +250,15 @@ class TestFixtureSchema(unittest.TestCase):
                 self.assertEqual(missing, set(),
                     f"Result '{label}' is missing keys: {missing}")
 
-    def test_assets_non_negative_in_fixture(self):
-        """
-        TotalBalanceOfAssets should not fall below a catastrophic floor.
-        A small negative value is acceptable when the current account is in
-        overdraft — this is documented model behaviour. We mirror the same
-        −€500,000 floor used in test_assets_non_negative_in_output.
-        """
+    def test_fixture_assets_reconcile_with_signed_current(self):
+        """B4: a compounding overdraft has no arbitrary -500k cash floor."""
+        import math
         for label, row in _load_expected().items():
             with self.subTest(label=label):
-                self.assertGreater(row["TotalBalanceOfAssets"], -500_000.0,
-                    f"'{label}': TotalBalanceOfAssets is implausibly negative in fixture: "
-                    f"{row['TotalBalanceOfAssets']:.2f}")
+                amounts = [row['TotalBalanceOfCurrentAccounts'],
+                           row['TotalBalanceOfSavingsAccounts'], row['TotalBalanceOfInvestments']]
+                self.assertTrue(all(math.isfinite(x) for x in amounts))
+                self.assertAlmostEqual(row['TotalBalanceOfAssets'], sum(amounts), delta=.02)
 
     def test_liabilities_non_positive_in_fixture(self):
         """TotalBalanceOfLiabilities should be ≤ 0 wherever it is non-zero."""
@@ -284,7 +281,7 @@ class TestFixtureSchema(unittest.TestCase):
     def test_fixture_before_trajectory_shape(self):
         """
         The golden fixture itself must show the known-correct Before shape:
-        accumulation while working, strictly decreasing drawdown after
+        overdraft-driven working drawdown, strictly decreasing drawdown after
         retirement, and — C13 redefinition (2026-07-06) — ruin at death.
         Mirrors TestSimulationRegression.test_before_wealth_trajectory_
         after_retirement (see its docstring for the stressed-client
@@ -294,7 +291,7 @@ class TestFixtureSchema(unittest.TestCase):
         """
         expected = _load_expected()
         assets = lambda label: expected[label]["TotalBalanceOfAssets"]
-        self.assertLess(assets("BeforeAtAge60"), assets("BeforeAtEventRetirement"))
+        self.assertGreater(assets("BeforeAtAge60"), assets("BeforeAtEventRetirement"))
         seq = ["BeforeAtEventRetirement", "BeforeAtAge70",
                "BeforeAtAge80", "BeforeAtEventDeath"]
         for earlier, later in zip(seq, seq[1:]):
@@ -474,18 +471,18 @@ class TestSimulationRegression(unittest.TestCase):
                     f"[{label}] TotalBalanceOfLiabilities is positive: {row['TotalBalanceOfLiabilities']}"
                 )
 
-    def test_assets_non_negative_in_output(self):
-        """
-        TotalBalanceOfAssets can be negative when the current account is in
-        overdraft — this is an explicitly supported model behaviour
-        (see current_account_liability_rate_per_year in parameters.json).
-        We assert only that it does not fall below a catastrophic floor.
-        """
+    def test_assets_reconcile_even_with_large_overdrafts(self):
+        # B4: restored contractual interest can compound past the old arbitrary
+        # -500k floor. Require finite values and exact account reconciliation.
+        import math
         for label, row in self.actual.items():
             with self.subTest(label=label):
                 actual = row["TotalBalanceOfAssets"]
-                self.assertGreater(actual, -500_000.0,
-                    f"[{label}] TotalBalanceOfAssets is implausibly negative: {actual}")
+                components = [row["TotalBalanceOfCurrentAccounts"],
+                              row["TotalBalanceOfSavingsAccounts"],
+                              row["TotalBalanceOfInvestments"]]
+                self.assertTrue(all(math.isfinite(x) for x in [actual, *components]))
+                self.assertAlmostEqual(actual, sum(components), delta=.02)
 
     # ── Economic sanity checks ────────────────────────────────────────────────
 
@@ -498,48 +495,23 @@ class TestSimulationRegression(unittest.TestCase):
             "the mortgage is a cost, so CLV must fall")
 
     def test_before_wealth_trajectory_after_retirement(self):
-        """
-        Trajectory-shape invariant for the golden client.
+        """The stressed fixture draws down before and after retirement.
 
-        REPLACES the former test_before_wealth_grows_after_retirement, whose
-        premise ("no new liabilities, savings continue to compound, therefore
-        wealth grows") was wrong twice over:
-
-        1.  It contradicted this very suite.  test_total_balance_of_assets_all_snapshots
-            pins BeforeAtAge70 = 157,258.41 and BeforeAtAge80 = 95,676.59 to
-            within +/- 1 EUR -- the golden trajectory it enforces IS a drawdown.
-            With both tests present the suite could never be fully green.
-        2.  It ignored that the ICM simulates consumption.  The golden client
-            (Belgian private-sector employee, EUR 2,150 gross/month) has a
-            pension below his inflation-compounded (~2 %/yr) cost of living,
-            so post-retirement the model must show a steady, bounded drawdown
-            of savings (~EUR 440/month at 68 rising to ~EUR 510/month by 80)
-            while untouched investments keep compounding (15,767.36 -> 22,241.46
-            over age 70->80 matches pure 3.5 %/yr compounding to 4 cents).
-            A retiree whose wealth always grows regardless of pension adequacy
-            would be the actual model defect.
-
-        What we assert instead -- the known-correct shape for this client:
-          * Accumulation while working: Age60 < AtEventRetirement.
-          * Steady drawdown afterwards: Retirement > Age70 > Age80 > Death.
-          * No ruin: every Before* snapshot stays strictly positive (the
-            client dies with assets remaining).  A sign error in pension or
-            cost-to-live handling breaches this immediately.
-        Event snapshots (Retirement/Death) are skipped if absent -- see NOTE
-        S42 on conditional event-snapshot emission.
+        B4 restores overdraft interest; employment alone no longer implies
+        accumulation. Exact balances remain pinned by the regression goldens.
         """
         def assets(label):
             row = self.actual.get(label)
             return None if row is None else row.get("TotalBalanceOfAssets")
 
-        # Accumulation while still working (Age60 -> retirement event).
+        # The stressed working client also funds interest through overdraft.
         at_60, at_retirement = assets("BeforeAtAge60"), assets("BeforeAtEventRetirement")
         if at_60 is not None and at_retirement is not None:
-            with self.subTest(phase="accumulation", from_="BeforeAtAge60",
+            with self.subTest(phase="working_drawdown", from_="BeforeAtAge60",
                               to="BeforeAtEventRetirement"):
-                self.assertLess(
+                self.assertGreater(
                     at_60, at_retirement,
-                    "Wealth must grow while the client is still working: "
+                    "The stressed client's overdraft compounds while still working: "
                     f"Age60={at_60:.2f} -> Retirement={at_retirement:.2f}",
                 )
 
