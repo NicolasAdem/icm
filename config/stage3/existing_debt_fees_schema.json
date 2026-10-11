@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.1:existing-debt-fees",
+  "type": "object",
+  "properties": {
+    "source_reference": {"type": "string", "minLength": 1, "description": "Origin-time bank source for existing debt fee mappings"},
+    "schedules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "obligation_id": {"type": "string", "minLength": 1},
+          "fee_schedule_id": {"type": "string", "minLength": 1, "description": "B1 required fee schedule; zero must be explicitly supplied, never assumed"}
+        },
+        "required": ["obligation_id", "fee_schedule_id"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["source_reference", "schedules"],
+  "additionalProperties": false
+}

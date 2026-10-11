@@ -79,6 +79,14 @@
       "decision_time": "origination"
     },
     {
+      "code": "E_TERM_DEPOSIT",
+      "origin_fields": [
+        "opening_balances[].product_type"
+      ],
+      "predicate": "Term deposits unsupported until locked principal and availability are represented; count each affected origin record once before scoring",
+      "decision_time": "origination"
+    },
+    {
       "code": "E_OBLIGATIONS",
       "origin_fields": [
         "existing_obligations_complete",
@@ -237,7 +245,8 @@
     "C_NUMBER",
     "C_UNKNOWN",
     "C_JSON",
-    "C_IO"
+    "C_IO",
+    "C_RECONCILIATION"
   ],
   "forbidden_exclusions": [
     "future default",

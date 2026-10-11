@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.1:revenue-controls",
+  "type": "object",
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "data_kind": {"type": "string", "enum": ["SYNTHETIC", "EMPIRICAL"]},
+    "ledger_version": {"type": "string", "enum": ["1.1"]},
+    "ftp_mapping_version": {"type": "string", "minLength": 1},
+    "allocation_version": {"type": "string", "minLength": 1},
+    "source_ledger_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entry_id": {"type": "string", "minLength": 1, "description": "Stable unique bank posting ID (consolidated origin-fee ID at month zero)"},
+          "product_id": {"type": "string", "minLength": 1},
+          "institution_id": {"type": "string", "minLength": 1},
+          "lender_ownership": {"type": "string", "enum": ["lender", "external"]},
+          "product_type": {"type": "string", "enum": ["mortgage", "other_lending", "deposit", "investment"]},
+          "component": {"type": "string", "enum": ["mortgage_net_interest_after_ftp_eur", "other_lending_net_interest_after_ftp_eur", "deposit_margin_eur", "net_fees_commissions_eur"]},
+          "recognition_date": {"type": "string", "format": "date"},
+          "booking_kind": {"type": "string", "enum": ["origination_fee", "period_revenue"]},
+          "amount_total_eur": {"type": "number", "description": "Signed full-source net revenue after bank actual FTP; no principal, insurance, OPEX or loss expense"},
+          "reversal_of": {"type": ["string", "null"], "description": "Source fee ID for a signed negative reversal; may refer to a pre-window fee"},
+          "ftp_ledger_code": {"type": "string", "minLength": 1, "description": "Required B1 actual_ledger_code for this role; not_applicable for fees"},
+          "allocations": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "relationship_id": {"type": "string", "minLength": 1},
+                "client_id": {"type": "string", "minLength": 1},
+                "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Approved actual source-entry allocation; all holders sum to one"}
+              },
+              "required": ["relationship_id", "client_id", "share"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["entry_id", "product_id", "institution_id", "lender_ownership", "product_type", "component", "recognition_date", "booking_kind", "amount_total_eur", "reversal_of", "ftp_ledger_code", "allocations"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema_version", "data_kind", "ledger_version", "ftp_mapping_version", "allocation_version", "source_ledger_sha256", "entries"],
+  "additionalProperties": false
+}

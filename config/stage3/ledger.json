@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "unit": "nominal EUR, client-attributable, lender-only",
   "horizon_months": 60,
   "timing": "Nontransactional origin snapshot. Period m is (origin + m-1 calendar months, origin + m calendar months], anniversaries clamped to month end; retain original payment convention.",
@@ -8,10 +8,10 @@
     "mortgage_net_interest_after_ftp_eur": "Lender mortgage interest income minus funding charge; exclude principal and credit-loss expense",
     "other_lending_net_interest_after_ftp_eur": "Other lender lending/overdraft interest minus funding charge, no principal",
     "deposit_margin_eur": "Lender deployment/FTP credit minus depositor interest, no balance movements",
-    "net_fees_commissions_eur": "Lender fees and commissions minus reversals in this period, excluding already booked month-0 fees"
+    "net_fees_commissions_eur": "Lender fees and commissions minus reversals in this period, excluding already booked month-0 fees; insurance excluded in both forecast and actual"
   },
   "total_formula": "origination_net_fees_eur + sum(all four components for months 1..60)",
-  "origination_fees": "Agreed contractual lender origination fees counted once separately at month 0. No recurring month-0 payment; reversals in their actual monthly recognition period.",
+  "origination_fees": "Only the new index mortgage has a contractual lender origination net fee, allocated once at month 0; existing holdings are not originated again. Monthly actual reversals are signed source postings counted once at recognition. Consolidate any source fee lines for the index mortgage into one evidenced origin amount; never also include it in monthly revenue.",
   "ftp_roles": {
     "loan_funding_charge": "Client interest minus funding charge on contractual exposure, including final interest-bearing period",
     "deposit_deployment_credit": "Deployment credit minus client deposit interest",
@@ -26,10 +26,15 @@
     "tax",
     "capital charges",
     "Before/delta",
-    "lifetime profit"
+    "lifetime profit",
+    "insurance fees and commissions (forecast and actual)"
   ],
   "negative_revenue": "Allowed without clipping or exclusion",
   "coverage": "All components/products for the entire already-fixed eligible cohort; defaults/prepayments retained, deposits observed after payoff. Missing periods stop the primary run.",
   "attribution": "Bank approved personal allocation; each account has its own holders/share. Never divide household revenue by borrower count without evidence.",
-  "rounding": "Preserve source decimal precision, accumulate without per-period display rounding; reconciliation tolerance is bank-supplied in source controls, never invented by B1."
+  "rounding": "Preserve source decimal precision, accumulate without per-period display rounding; reconciliation tolerance is bank-supplied in source controls, never invented by B1.",
+  "forecast_recurring_fees": "Required B1 full-contract net fee schedules allocated once by product share, for held active accounts and loans through the final interest-bearing period. Existing lender debts require the sourced existing_debt_fees.json mapping to B1 schedules, including explicit bank-supplied zero. No origin fee on existing assets or debts. Net fee/commission revenue is not a retail cash-charge field and is not silently deducted from household cash. No unobserved attach priors.",
+  "insurance_policy": "Excluded from both After_60m and Realised_60m, because canonical inputs have no sourced holdings, terms or fee policy. Actual bank mappings must strip insurance before aggregation; the source-control schema rejects insurance. Report this target restriction, not full relationship revenue including insurance. No unresolved broker priors are consumed.",
+  "actual_controls": "B1 monthly outcomes are already personal and net of actual bank FTP. Reconcile against the B5 revenue_controls_schema: unique source postings, role-specific actual FTP codes, complete explicit source holder allocations summing to one, and signed fees/reversals. Bank-supplied version IDs and per-component EUR tolerance are required in revenue_config.json. Source metadata agreement does not establish authenticity: B6 owns source seals/access, the bank owns ledger completeness and mapping approval.",
+  "legacy_label": "Existing potential_score/CLV remains the legacy discounted lifetime diagnostic; not After_60m, not a five-year target, and not a Stage 3 ranking input."
 }

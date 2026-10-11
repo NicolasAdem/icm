@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.1:revenue-config",
+  "type": "object",
+  "properties": {
+    "ledger_version": {"type": "string", "enum": ["1.1"], "description": "B5 recognition perimeter, explicitly excludes insurance in forecast and actual"},
+    "ftp_mapping_version": {"type": "string", "minLength": 1, "description": "Bank actual funding/deployment mapping version"},
+    "allocation_version": {"type": "string", "minLength": 1, "description": "Bank approved actual personal attribution version"},
+    "reconciliation_tolerance_eur": {"type": "number", "minimum": 0, "description": "Required bank supplied absolute per-component source reconciliation tolerance; not used to round scores"},
+    "source_reference": {"type": "string", "minLength": 1, "description": "Bank approval/source reference for these controls"}
+  },
+  "required": ["ledger_version", "ftp_mapping_version", "allocation_version", "reconciliation_tolerance_eur", "source_reference"],
+  "additionalProperties": false
+}

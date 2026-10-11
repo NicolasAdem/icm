@@ -182,6 +182,15 @@ def validate_features(data, assumptions):
     fees = {item["id"] for item in assumptions["fee_schedule"]}
     unique(data["records"], "relationship_id", "$.records")
     unique(data["records"], "client_id", "$.records")
+    # B5 carried guard: no availability/locked-principal contract exists yet.
+    # Count affected origin records (not accounts) before B2 tries to drain them.
+    term_deposit_count = sum(any(a['product_type'] == 'term_deposit'
+        for a in r['opening_balances']) for r in data['records'])
+    if term_deposit_count:
+        error = ContractError('E_TERM_DEPOSIT at $.records.opening_balances: '
+                              'unsupported term deposits at origination')
+        error.exclusion_counts = {'E_TERM_DEPOSIT': term_deposit_count}
+        raise error
     for i, r in enumerate(data["records"]):
         path = f"$.records[{i}]"
         origin = date.fromisoformat(r["origination_date"])

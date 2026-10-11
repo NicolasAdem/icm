@@ -207,3 +207,92 @@ connect explicitly sourced insurance terms/fees to its revenue contract if
 insurance is included; the current B4 cash path must not be labelled a complete
 lender revenue score.
 
+# B5 matching forecast and actual revenue
+
+`revenue.build_after_60m(features, assumptions, path_config, accrual_config,
+existing_debt_fee_config=...)` builds the new **After_60m** contract. The four
+positional inputs are the validated B1/B3/B4 documents. No actual events or
+outcome argument can enter this path. Each result has `score_name`, `data_kind`,
+`ledger_version`, identities, `origination_net_fees_eur`, 60 `months`, four
+`components` and `total_eur`. Each forecast month also exposes its product-level
+components. Monetary amounts remain Decimal EUR with no display rounding.
+
+The score is **raw nominal undiscounted EUR, lender-only**, at the accepted
+contract rate, for periods 1–60 plus the index mortgage origin fee once. Mortgage
+and other lending earn opening-exposure client interest minus funding FTP;
+deposits earn deployment FTP minus depositor interest. An opening overdraft is
+other lending, not negative deposit margin. Investment wealth growth, loan
+principal, payments, transfers, closing wealth, capital, losses, tax and operating
+costs do not enter revenue. External products keep their cash effects but every
+lender revenue component is zero. Negative scores remain in the cohort.
+
+Full-contract net fees in the required B1 schedules are shared once, separately
+from already-personal interest/FTP. Only the index mortgage is newly originated:
+existing accounts and debts do not receive a new origin fee. Monthly fees apply
+to held active products, including a held zero current balance, through the
+final interest-bearing loan period or asset expiry period. Existing lender debt
+has no fee field in B1, so B5 requires a sourced obligation-ID-to-B1-fee-schedule
+mapping in `existing_debt_fee_config`; `config/stage3/existing_debt_fees.json`
+ships empty and fails `C_CONFIG` when needed. Explicit verified zero fees must
+be bank-supplied; there is no implicit zero, legacy value or broker prior. External
+debts need no lender fee mapping. The net fee/commission field is not a retail
+cash-charge field; B5 does not invent a corresponding household cash debit.
+
+**Insurance fees and commissions are excluded from both forecast and actual.**
+Canonical inputs lack sourced insurance holdings/terms/fee policies. Ledger
+version **1.1** and every B5 output state this restriction. The bank must strip
+insurance before monthly aggregation, and source controls reject insurance
+products. The target is therefore lender relationship net revenue **excluding
+insurance**, not a claim about the complete insurance-inclusive relationship.
+No future product acquisition or event probabilities are manufactured.
+
+`revenue.build_realised_60m(features, outcomes, assumptions, revenue_config,
+source_controls)` accepts the already-fixed eligible canonical cohort and the
+B1 monthly outcome schema. It validates the entire outcome file, requires an
+exact identity/group/origin/horizon match to every eligible relationship, and
+returns a complete tuple only after reconciliation. No filtering, partial
+iterator, event censoring, month filling or automatic closure inference occurs.
+The 60 explicit records remain required after default, prepayment or transfer.
+After a complete documented relationship closure, explicit zero rows require
+closure evidence and zero components. Later observed fee reversals remain signed
+observed rows even after closure. Mortgage payoff never ends deposit follow-up.
+
+`config/stage3/revenue_config.json` contains empty required bank slots: ledger
+version 1.1, actual FTP mapping version, allocation version, absolute EUR source
+reconciliation tolerance and approval/source reference. Empty slots fail clearly.
+Tolerance is only a reconciliation gate; it never rounds scores. Actual FTP is
+already in the bank's net component amounts. It is checked against the B1
+role-specific `actual_ledger_code`, never recalculated at forecast scenario rates.
+
+The mandatory `revenue_controls_schema.json` sidecar contains stable unique bank
+source posting IDs, products/institutions, recognition dates, signed total EUR,
+FTP codes, booking kind and complete actual holder allocations. All source holder
+shares sum to one, including holders outside this eligible cohort. The adapter
+allocates each source amount once to independently verify each already-personal
+B1 component and origin fee; it never divides the B1 outcome again. Monthly
+recognition follows the same clamped calendar intervals as the forecast. Controls
+cannot introduce principal or insurance. A consolidated index-mortgage origin
+fee has one source entry; its later signed negative reversals are recognised once
+in their actual month. A reversal can reference a bank-evidenced fee before the
+window without importing that old charge into the target.
+
+Controls and outcomes must agree on source hash and all mapping/version metadata.
+These checks cannot attest bank source authenticity or completeness; bank approval
+and complete product coverage remain pre-run prerequisites. B6 owns source seals,
+frozen cohort access and split/fit enforcement. B7/B8 own aggregate evaluation and
+report generation; they must carry `insurance_policy`, ledger version and the
+restricted population/target labels from B5. No row-level exports are generated.
+
+Term deposits now fail before own-funds drainage with **E_TERM_DEPOSIT**, based
+only on origin product type. The exception carries `exclusion_counts`, counting
+each affected origin record once even with multiple such accounts. The ordered
+eligibility register includes its source and reason for B8's complete exclusion
+report. Supporting locked principal/availability remains deferred.
+
+**Legacy `potential_score` / lifetime CLV remains an unchanged discounted
+lifetime diagnostic. It is not After_60m or a Stage 3 ranking input.** No lifetime
+goldens or parameter values are replaced. Independent B5 arithmetic lives in
+`tests/stage3/test_revenue.py` and `tests/fixtures/stage3/after_60m.golden.json`.
+The scheduled forecast remains an unvalidated scenario, with no profit, pricing,
+lifetime or empirical performance claim.
+
