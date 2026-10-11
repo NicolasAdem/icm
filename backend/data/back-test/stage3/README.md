@@ -296,3 +296,125 @@ goldens or parameter values are replaced. Independent B5 arithmetic lives in
 The scheduled forecast remains an unvalidated scenario, with no profit, pricing,
 lifetime or empirical performance claim.
 
+## B6: connected groups, sealed study and one fit
+
+`grouping.prepare_cohort(features, assumptions, links, protocol)` consumes the
+eligible origin candidates and the **complete origin identity graph**, including
+ineligible people who connect otherwise eligible borrowers. `links_schema.json`
+is the closed JSON boundary for person-to-relationship, loan and held-account
+links. Each link declares the observation and origination dates; performance
+fields and evidence after that origin fail. Every candidate's observed links
+must appear in this graph. B8 owns bank extraction, completeness attestations
+and the counted origin eligibility/exclusion report; B6 never infers links from
+outcomes or pretends that absent linking people can be recovered automatically.
+
+One canonical personal relationship ID per stable client ID is required; aliases
+must be resolved in the bank mapping. Identical origin copies collapse; conflicting
+copies fail. The earliest eligible origin in the frozen window is selected, with
+lexicographic loan ID breaking same-day ties. All candidates' identity links remain
+in the graph, including later origins. Index selection counts are returned; these
+are duplicate/later-index counts, not new eligibility exclusions. A later loan
+cannot add a second copy of the person's relationship revenue.
+
+Connected components include namespaced person, relationship, loan and account
+IDs. The stable group ID is `g-` plus SHA-256 of the canonical JSON of the sorted
+component nodes. Supplied group labels are ignored. Group vintage is the earliest
+**selected index** year, not the year of an excluded linking record. For each
+2016–2019 vintage, sort SHA-256 of UTF-8 `salt + ':' + group_id`, tie by group ID;
+assign the first floor(n/2) calibration, next floor(n/2) holdout, and the final
+odd group alternately calibration then holdout across odd vintages. Salt is the
+B1 constant; the API refuses another protocol/salt. Half the groups need not
+mean half the people. B7 uses these same groups and vintages for bootstrap.
+
+`frozen_study.build_manifest(repository_root, input_paths, code_commit=...,
+source_seals=...)` inventories all executable Stage 3 modules, every Stage 3 JSON
+contract/configuration, PROTOCOL.md, requirements.txt and the exact interpreter.
+This path uses only the Python standard library. Required effective input roles:
+
+- `features`, `links`, `assumptions`, `curves` (the B3 path snapshot);
+- `accrual_config`, `revenue_config`, `existing_debt_fees`, `study_config`;
+- `bank_mapping`, `source_manifest`, `origin_decisions`.
+
+All are explicit paths and SHA-256 hashes. The source manifest and origin decision
+evidence are sealed here; B8 must validate their bank-adapter/count/report content.
+Referenced provenance evidence must be included in that bank delivery. The
+effective curve bytes include all profession anchors, CoL coefficients and source
+dates; B3 also verifies their declared snapshot hashes. `study_config.json` ships
+with empty required funding-order/source slots. No empirical funding policy or
+economic value is selected. Existing-debt fee slots remain required when lender
+debts exist, as in B5. No scoring option silently falls back on a legacy setting.
+
+`source_seals` requires hashes for `source_ledger`, `outcomes` (the canonical
+monthly delivery), and `controls` (B5's independent postings), without their paths
+or labels. The custodian supplies these hashes before unblinding. A code commit
+is required provenance, and effective source hashes identify uncommitted bytes;
+this does **not** label the base commit as a repaired release. B8/owner must create
+and adopt the actual repaired release commit and manifest. Missing/null/changed
+hashes, code/schema inventory changes, different interpreter and blank required
+configuration fail before the scoring entry point.
+
+The library order is:
+
+```python
+# These digests must come from independently retained, approved receipts.
+study = FrozenStudy.freeze(study_dir, manifest, adopted_manifest_sha256)
+study_lock_sha256 = study.lock_hash
+predictions = study.score()                 # only origin data and frozen configs
+
+# CUSTODIAN process / OS identity, with protected source and vault access:
+attestation = prepare_outcomes(study, source_paths, protected_vault,
+                               custodian_ref=approved_custodian_reference)
+
+# Analyst receives only the attestation/receipt and calibration_released.json.
+study.accept_attestation(attestation, adopted_attestation_sha256)
+fit_lock = study.fit()                      # ICM once; naive once, same rows
+fit_sha256 = digest(fit_lock)               # independently retain this receipt
+replay = study.replay(fit_sha256)           # no outcome access or refitting
+
+# CUSTODIAN evaluation handoff, only after fit (B7 implements statistics):
+holdout = study.holdout(protected_holdout_file, adopted_fit_sha256)
+```
+
+The custodian verifies all three source hashes and B5 reconciliation/60-month
+coverage for the entire frozen cohort before releasing either partition. Only
+the group join key in the monthly delivery is rebound from the frozen origin
+graph; no identity, date, event or amount is altered. A missing outcome/month
+halts the whole preparation. Both partition hashes and counts are attested
+before calibration release. Holdout stays in the separate vault; the analyst
+study gets only `calibration_released.json`. `fit()` accepts only that fixed path
+and refuses another path before opening it. No holdout path is stored in the
+analyst manifest. The vault cannot be inside or contain the analyst study folder.
+
+Least squares uses `b=max(0, sum((S-meanS)*(Y-meanY))/sum((S-meanS)^2))` and
+`a=meanY-b*meanS`. Constant scores yield b=0 and the calibration mean intercept.
+The same equal-weight calibration rows receive the prespecified naive secondary
+fit. Negative intercepts are retained; raw scores are never reversed or replaced
+for the primary rank test. Fit locks record both partition seals, input/seal
+dependencies, exact calibration IDs, coefficients, zero-slope flags and the
+calibration mean for B7's predictive R² reference. Decimal arithmetic uses 50
+digits; no EUR rounding is applied to fits or replay predictions.
+
+Exclusive artifact creation and a persistent fit claim refuse duplicate scoring,
+refreeze and second ICM fits, including after reopening with
+`FrozenStudy.open(study_dir, adopted_study_lock_sha256)`. A failed pre-parse
+calibration hash check is logged and can be retried. Once calibration is parsed,
+the claim is consumed even on failure; there is no automatic fit retry/retuning.
+An interrupted exclusive artifact fails closed. Replay/evaluation verifies the
+independently adopted fit seal and dependencies. The access log contains only
+structural events and UTC times. B8 still owns CLI retry/report/evaluation state.
+
+**Deployment boundary:** hash checks establish integrity relative to trusted
+receipts, not source authenticity or OS authorization. Run outcome preparation and
+holdout evaluation under the bank custodian's separate OS identity and ACLs, keep
+holdout/source files inaccessible to the analyst, and protect the independent
+pre/post-fit receipts against analyst changes. A Python class, a directory check,
+an access log or a hash stored alongside mutable files cannot enforce these OS
+controls or defend against an administrator deleting/rewriting the whole study.
+Those bank access arrangements and B8's offline release/CLI rehearsal remain
+required; this library is not an empirical-readiness claim. Source construction,
+origin exclusions and bank mapping approval remain independent bank evidence.
+
+Synthetic tests are in `test_frozen_study.py`; the new
+`split_fit_replay.golden.json` has an independently constructed split and a hand
+calculated affine/replay example. No old model golden or economic value changes.
+
