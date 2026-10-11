@@ -371,7 +371,7 @@ fit_lock = study.fit()                      # ICM once; naive once, same rows
 fit_sha256 = digest(fit_lock)               # independently retain this receipt
 replay = study.replay(fit_sha256)           # no outcome access or refitting
 
-# CUSTODIAN evaluation handoff, only after fit (B7 implements statistics):
+# CUSTODIAN evaluation handoff, only after fit:
 holdout = study.holdout(protected_holdout_file, adopted_fit_sha256)
 ```
 
@@ -417,4 +417,94 @@ origin exclusions and bank mapping approval remain independent bank evidence.
 Synthetic tests are in `test_frozen_study.py`; the new
 `split_fit_replay.golden.json` has an independently constructed split and a hand
 calculated affine/replay example. No old model golden or economic value changes.
+
+## B7: paired holdout metrics and decision
+
+Under the custodian's protected execution identity, after the B6 fit receipt:
+
+```python
+from stage3.metrics import evaluate_study
+
+evaluation = evaluate_study(
+    study, protected_holdout_file, adopted_fit_sha256,
+    gates=report_gate_evidence,
+)
+```
+
+This verifies the B6 seals and exact holdout identity/group join. It computes
+`rho(raw After_60m, Y) - rho(client-share principal * accepted rate, Y)`;
+the affine predictions are used only for secondary amount diagnostics. Ranking
+uses average ranks, including fresh ranks after each resample. Empty/singleton
+or constant vectors give `None` (JSON null), with explicit reasons in aggregates;
+invalid numbers, duplicate relationships and incomplete joins fail the call.
+
+Exactly 10,000 paired draws use Python's local `random.Random(20261010)`. Within
+vintages 2016, 2017, 2018, 2019 in that order, group IDs sort lexicographically
+and `choice` draws the original number of groups with replacement. Rows sort by
+relationship ID. Each selected group contributes every member for every method;
+repeated groups retain their full multiplicity. Percentile 2.5/97.5 limits use
+linear interpolation at `(finite_count - 1) * p`. No replicate is redrawn and no
+fit is repeated. These intervals condition on the frozen score and fits.
+
+`bootstrap.counts` and `undefined_reasons` disclose finite/undefined draws for
+every statistic. The top-level bootstrap counts concern paired delta-rho (the
+union of undefined ICM/naive rhos). More than 100 undefined primary replicates,
+or an undefined primary point estimate, fails inference. Each interval uses its
+own finite replicates; secondary undefined R2 is disclosed without changing the
+primary sample or rescuing inference. Counts by vintage include empty vintages.
+
+The sealed **source_manifest** must carry a bank-supplied `precision_assessment`
+before freeze/label access. It has four required fields:
+
+```json
+{
+  "adequate": true,
+  "blinded_before_outcomes": true,
+  "evidence_ref": "independently retained blinded assessment reference",
+  "minimum_holdout_groups": null
+}
+```
+
+The null above is deliberately **not executable approval**: the bank must supply
+its assessed integer floor (at least two); no sample-size/power value is chosen
+here. Missing/blank evidence, inadequate/unblinded assessment or fewer groups
+fails `precision_passed` and the `valid_metrics` gate. Each represented vintage
+also needs at least two independent groups for within-vintage resampling to vary.
+That mathematical safeguard is not a power guarantee. A b=0 ICM calibration fit
+is reported and also fails the gate; raw scores are never reversed.
+
+`gates` uses all ten names and `{passed: boolean, evidence_ref: nonblank string}`
+objects from `report_schema.json`. Caller evidence is never upgraded from absent
+or failed to passing. B7 adds its computed metrics/precision/slope checks to
+`valid_metrics`. The returned evaluation is an aggregate **report component**,
+not the complete B1 report. B8 must supply the actual complete-report/external
+gate evidence, verify bank provenance and permissions, persist the evaluation
+receipt/state and implement CLI exit status. A passed flag or sealed assessment
+does not authenticate its substantive bank evidence.
+
+SYNTHETIC provenance always yields `SYNTHETIC_DIAGNOSTIC`. For empirical data,
+any failed/missing gate yields `INVALID`. With all gates passed, positive ranking
+evidence requires both the lower paired-delta bound and lower individual ICM-rho
+bound strictly above zero. Any interval crossing or touching zero is
+`INCONCLUSIVE`; otherwise a wholly negative bound pair yields `NEGATIVE_EVIDENCE`.
+There is no Pearson threshold or secondary-metric rescue.
+
+Secondary diagnostics report ICM, prespecified naive and calibration-mean
+constant predictions, plus paired ICM-minus-naive/constant differences, with
+intervals using the same draws: MAE/MAD in EUR, MSE in EUR squared, RMSE and bias
+in EUR (prediction minus outcome), and predictive R2 with the frozen calibration
+mean denominator. R2 is null at zero denominator and may be negative. Pearson
+is separately descriptive and is never relabelled predictive R2. Bank comparator
+availability is carried forward; its prespecified subset/adapter is B8 work and
+cannot shrink this primary cohort.
+
+The report preserves the restricted population and insurance exclusion on both
+forecast and actual revenue. No profit, pricing, lifetime, causal, deployment or
+transportability claim follows. The legacy runner shares corrected tie/null
+arithmetic and only emits `DESCRIPTIVE_ONLY`; it remains outside Stage 3.
+
+`test_metrics.py` includes an independent pairwise-count rank implementation,
+an independent 10,000-draw paired reference, whole-group/multiplicity checks,
+hand-computed amount diagnostics and gate/decision/handoff regressions. No engine
+golden, date pin or economic parameter value changes.
 

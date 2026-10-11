@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-backtest_runner.py — ICM Validation Harness (v2)
+backtest_runner.py — Legacy ICM diagnostic harness
 =================================================
-Measures what the ICM is actually designed to measure: the bank's discounted
-lifetime profit from a client relationship (CLV score), not client asset wealth.
+Describes legacy lifecycle CLV scores. These are not Stage 3 After_60m scores
+or validated profit predictions. Stage 3 evaluation lives in stage3.metrics.
 
 THREE MODES
 -----------
@@ -19,7 +19,7 @@ THREE MODES
     • Higher mortgage rate → higher score delta (more margin for the bank)
     • All profiles produce a positive Before score
 
-  If all five hold, the simulation logic is provably correct without real data.
+  These checks exercise synthetic scenarios; they establish no predictive evidence.
 
   Run:
     python backtest_runner.py --mode synthetic --params config/parameters.json
@@ -41,7 +41,7 @@ THREE MODES
   realised_revenue_5yr column filled in by the data partner — and computes
   Pearson r, Spearman r, and R².
 
-  Target: Pearson r > 0.5 = validated model status (ICM technical assessment).
+  Descriptive only. Stage 3 requires sealed paired holdout intervals and all gates.
 
   Run:
     python backtest_runner.py --mode correlate --csv scored_clients.csv
@@ -117,7 +117,7 @@ _ICM = next(
     _HERE,
 )
 _BACKEND = _ICM / "backend"
-for _p in [str(_ICM), str(_BACKEND)]:
+for _p in [str(_ICM), str(_BACKEND), str(_HERE)]:
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -771,36 +771,22 @@ def print_backtest_report(summary: dict) -> None:
 # MODE 3 — Correlation
 # ════════════════════════════════════════════════════════════════════════════
 
-def _pearson_spearman(x: list[float], y: list[float]) -> tuple[float, float]:
-    """Signed Pearson and Spearman correlation of two equal-length series."""
-    n = len(x)
-    mx, my = sum(x) / n, sum(y) / n
-    cov = sum((xi - mx) * (yi - my) for xi, yi in zip(x, y))
-    sdx = math.sqrt(sum((xi - mx) ** 2 for xi in x))
-    sdy = math.sqrt(sum((yi - my) ** 2 for yi in y))
-    pearson = cov / (sdx * sdy) if sdx * sdy > 1e-12 else 0.0
+def _pearson_spearman(x: list[float], y: list[float]) -> tuple[float | None, float | None]:
+    """Shared average-rank/null semantics; descriptive legacy use only."""
+    from stage3.metrics import pearson, spearman
+    return pearson(x, y), spearman(x, y)
 
-    def _ranks(lst: list[float]) -> list[float]:
-        order = sorted(range(len(lst)), key=lambda i: lst[i])
-        ranks = [0.0] * len(lst)
-        for rank, idx in enumerate(order, 1):
-            ranks[idx] = float(rank)
-        return ranks
 
-    rx, ry = _ranks(x), _ranks(y)
-    mrx, mry = sum(rx) / n, sum(ry) / n
-    cov_r = sum((a - mrx) * (b - mry) for a, b in zip(rx, ry))
-    sdrx = math.sqrt(sum((a - mrx) ** 2 for a in rx))
-    sdry = math.sqrt(sum((b - mry) ** 2 for b in ry))
-    spearman = cov_r / (sdrx * sdry) if sdrx * sdry > 1e-12 else 0.0
-    return pearson, spearman
+def _rounded_statistic(value):
+    return None if value is None else round(value, 4)
+
+
+def _display_statistic(value):
+    return 'undefined' if value is None else f'{value:>8.4f}'
 
 
 def run_correlation(csv_path: Path) -> dict[str, Any]:
-    # Collect all three candidate regressors so the analysis shows WHICH
-    # model quantity predicts partner revenue — the delta (mortgage NPV
-    # contribution, the primary claim), the Before CLV (relationship value),
-    # and the After CLV.
+    # Legacy descriptive regressors, with no holdout or Stage 3 inference claim.
     rows_ok: list[dict[str, float]] = []
     with open(csv_path, encoding="utf-8-sig", newline="") as fh:
         for row in csv.DictReader(fh):
@@ -832,40 +818,21 @@ def run_correlation(csv_path: Path) -> dict[str, Any]:
     for key in ("delta", "before", "after"):
         pr, sr = _pearson_spearman([r[key] for r in rows_ok], y)
         secondary[f"clv_score_{key}"] = {
-            "pearson_r": round(pr, 4), "spearman_r": round(sr, 4),
+            "pearson_r": _rounded_statistic(pr), "spearman_r": _rounded_statistic(sr),
         }
 
-    # PRIMARY metric: the delta (the model's headline claim).
+    # Retained legacy display field; not the Stage 3 primary statistic.
     pearson_r, spearman_r = _pearson_spearman([r["delta"] for r in rows_ok], y)
-
-    # SIGNED validation.  A strongly NEGATIVE correlation means the model
-    # ranks clients backwards — that is a FALSIFIED model, not a validated
-    # one.  The previous check used abs(pearson_r), which would have stamped
-    # "VALIDATED" on a perfectly inverted model (caught 2026-07 with a
-    # positive-by-construction dummy revenue column that produced r=-0.82
-    # and a VALIDATED banner).
-    if pearson_r > 0.7:
-        status = "VALIDATED  (r > 0.7)"
-    elif pearson_r > 0.5:
-        status = "PROMISING  (r > 0.5)"
-    elif pearson_r > 0.3:
-        status = "WEAK       (r > 0.3)"
-    elif pearson_r > -0.3:
-        status = "NOT VALIDATED (|r| ≤ 0.3 — no predictive signal)"
-    else:
-        status = (
-            "INVERTED   (r < -0.3 — model ranks clients BACKWARDS; "
-            "check score extraction and sign conventions before anything else)"
-        )
 
     return {
         "n":                 n,
-        "pearson_r":         round(pearson_r, 4),
-        "spearman_r":        round(spearman_r, 4),
-        "r_squared":         round(pearson_r ** 2, 4),
+        "pearson_r":         _rounded_statistic(pearson_r),
+        "spearman_r":        _rounded_statistic(spearman_r),
+        "r_squared":         _rounded_statistic(None if pearson_r is None else pearson_r ** 2),
         "per_regressor":     secondary,
-        "validation_status": status,
-        "target":            "Pearson r > 0.5 (ICM technical assessment §9.4)",
+        "validation_status": "DESCRIPTIVE_ONLY",
+        "target":            "Stage 3: paired raw After_60m rank improvement on sealed holdout; "
+                             "both lower 95% bounds positive and all gates pass.",
     }
 
 
@@ -877,15 +844,15 @@ def print_correlation_report(results: dict) -> None:
         print(f"\n  ERROR: {results['error']}")
     else:
         print(f"\n  Clients in analysis  : {results['n']}")
-        print(f"  Pearson r            : {results['pearson_r']:>8.4f}")
-        print(f"  Spearman r           : {results['spearman_r']:>8.4f}")
-        print(f"  R²                   : {results['r_squared']:>8.4f}")
+        print(f"  Pearson r            : {_display_statistic(results['pearson_r'])}")
+        print(f"  Spearman r           : {_display_statistic(results['spearman_r'])}")
+        print(f"  Pearson r² (descriptive, not predictive R²): {_display_statistic(results['r_squared'])}")
         per = results.get("per_regressor")
         if per:
             print("\n  Per-regressor breakdown (which model quantity predicts revenue):")
             for name, vals in per.items():
-                print(f"    {name:18s} pearson={vals['pearson_r']:>8.4f}  "
-                      f"spearman={vals['spearman_r']:>8.4f}")
+                print(f"    {name:18s} pearson={_display_statistic(vals['pearson_r'])}  "
+                      f"spearman={_display_statistic(vals['spearman_r'])}")
         print(f"\n  Status : {results['validation_status']}")
         print(f"  Target : {results['target']}")
     print("═" * 68 + "\n")
