@@ -1,3 +1,12 @@
+> **Stage 3 study superseded (B1, 10 October 2026):** the 70/30 split,
+> divisor/unspecified level fitting and Pearson threshold below are historical.
+> The authoritative restricted Belgian 60-month ranking contract is
+> [stage3/PROTOCOL.md](stage3/PROTOCOL.md), with [protocol.json](stage3/protocol.json).
+> It requires a vintage-balanced 50/50 connected-group split, one nonnegative-slope
+> affine ICM fit on calibration only and paired Spearman/bootstrap evidence.
+> B1 does not freeze a repaired candidate or authorize empirical execution;
+> B2–B8 and required bank mappings/configuration remain gates. Legacy parameter
+> hashes and numerical values below are preserved as historical evidence.
 # ICM ε1 — Parameter Freeze Manifest (e1-frozen-2026-07-20)
 
 **Freeze rule:** parameters are frozen AS-IS. No calibration-review proposal

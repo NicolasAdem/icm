@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "unit": "nominal EUR, client-attributable, lender-only",
+  "horizon_months": 60,
+  "timing": "Nontransactional origin snapshot. Period m is (origin + m-1 calendar months, origin + m calendar months], anniversaries clamped to month end; retain original payment convention.",
+  "recognition": "Bank reconciled monthly revenue recognition/accrual, identical component perimeter in forecast and actuals; no discount or divisor.",
+  "components": {
+    "mortgage_net_interest_after_ftp_eur": "Lender mortgage interest income minus funding charge; exclude principal and credit-loss expense",
+    "other_lending_net_interest_after_ftp_eur": "Other lender lending/overdraft interest minus funding charge, no principal",
+    "deposit_margin_eur": "Lender deployment/FTP credit minus depositor interest, no balance movements",
+    "net_fees_commissions_eur": "Lender fees and commissions minus reversals in this period, excluding already booked month-0 fees"
+  },
+  "total_formula": "origination_net_fees_eur + sum(all four components for months 1..60)",
+  "origination_fees": "Agreed contractual lender origination fees counted once separately at month 0. No recurring month-0 payment; reversals in their actual monthly recognition period.",
+  "ftp_roles": {
+    "loan_funding_charge": "Client interest minus funding charge on contractual exposure, including final interest-bearing period",
+    "deposit_deployment_credit": "Deployment credit minus client deposit interest",
+    "external": "Zero lender revenue, preserve household effects",
+    "overdraft": "Separate lending interest/funding state, never negative deposit margin algebra"
+  },
+  "excluded": [
+    "principal advances/repayments/recoveries",
+    "closing balances",
+    "credit-loss expense/write-offs",
+    "OPEX",
+    "tax",
+    "capital charges",
+    "Before/delta",
+    "lifetime profit"
+  ],
+  "negative_revenue": "Allowed without clipping or exclusion",
+  "coverage": "All components/products for the entire already-fixed eligible cohort; defaults/prepayments retained, deposits observed after payoff. Missing periods stop the primary run.",
+  "attribution": "Bank approved personal allocation; each account has its own holders/share. Never divide household revenue by borrower count without evidence.",
+  "rounding": "Preserve source decimal precision, accumulate without per-period display rounding; reconciliation tolerance is bank-supplied in source controls, never invented by B1."
+}

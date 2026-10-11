@@ -1,0 +1,667 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.0:assumptions",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Version",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "1.0"
+      ]
+    },
+    "data_kind": {
+      "type": "string",
+      "description": "Synthetic/empirical configuration",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "SYNTHETIC",
+        "EMPIRICAL"
+      ]
+    },
+    "bank_id": {
+      "type": "string",
+      "description": "Lender identity",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "ftp_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Unique funding/deployment key",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "description": "Distinct algebraic ledger role",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1,
+            "enum": [
+              "loan_funding_charge",
+              "deposit_deployment_credit"
+            ]
+          },
+          "annual_rate_decimal": {
+            "type": "number",
+            "description": "Required fixed forecast FTP scenario rate; never a legacy fallback",
+            "x-unit": "decimal annual rate",
+            "x-source": "Bank origination snapshot",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "actual_ledger_code": {
+            "type": "string",
+            "description": "Required bank actual FTP ledger mapping",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "description": "Immutable source/version or bank approval reference",
+                "x-unit": "identifier",
+                "x-source": "Required configuration",
+                "minLength": 1
+              },
+              "source_date": {
+                "type": "string",
+                "description": "Publication or bank source date",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              },
+              "sha256": {
+                "type": "string",
+                "description": "Consumed source SHA-256",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "type": "string",
+                "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "bank_supplied",
+                  "benchmark_unvalidated",
+                  "synthetic_only"
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "source_date",
+              "sha256",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "key",
+          "role",
+          "annual_rate_decimal",
+          "actual_ledger_code",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "fee_schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique fee schedule key",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "origination_net_fee_eur": {
+            "type": "number",
+            "description": "Required full-contract origination net fee",
+            "x-unit": "EUR",
+            "x-source": "Bank origination snapshot"
+          },
+          "monthly_net_fee_eur": {
+            "type": "number",
+            "description": "Required recurring net fee before client allocation",
+            "x-unit": "EUR",
+            "x-source": "Bank origination snapshot"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "description": "Immutable source/version or bank approval reference",
+                "x-unit": "identifier",
+                "x-source": "Required configuration",
+                "minLength": 1
+              },
+              "source_date": {
+                "type": "string",
+                "description": "Publication or bank source date",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              },
+              "sha256": {
+                "type": "string",
+                "description": "Consumed source SHA-256",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "type": "string",
+                "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "bank_supplied",
+                  "benchmark_unvalidated",
+                  "synthetic_only"
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "source_date",
+              "sha256",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "origination_net_fee_eur",
+          "monthly_net_fee_eur",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "profession_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable profession ID",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "curve_id": {
+            "type": "string",
+            "description": "Frozen matched salaried net scenario shape ID",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "description": "Immutable source/version or bank approval reference",
+                "x-unit": "identifier",
+                "x-source": "Required configuration",
+                "minLength": 1
+              },
+              "source_date": {
+                "type": "string",
+                "description": "Publication or bank source date",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              },
+              "sha256": {
+                "type": "string",
+                "description": "Consumed source SHA-256",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "type": "string",
+                "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "bank_supplied",
+                  "benchmark_unvalidated",
+                  "synthetic_only"
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "source_date",
+              "sha256",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "curve_id",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "net_income_scenario": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "string",
+          "description": "Declared forecast assumption, bypasses gross-to-net",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1,
+          "enum": [
+            "frozen_profession_shape_as_net"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Immutable source/version or bank approval reference",
+              "x-unit": "identifier",
+              "x-source": "Required configuration",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "description": "Publication or bank source date",
+              "x-unit": "ISO-8601 date",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "format": "date"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Consumed source SHA-256",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "enum": [
+                "bank_supplied",
+                "benchmark_unvalidated",
+                "synthetic_only"
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source_date",
+            "sha256",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policy",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "cost_of_living": {
+      "type": "object",
+      "properties": {
+        "household_curve_ref": {
+          "type": "string",
+          "description": "Frozen effective CoL coefficients; no values selected by B1",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Immutable source/version or bank approval reference",
+              "x-unit": "identifier",
+              "x-source": "Required configuration",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "description": "Publication or bank source date",
+              "x-unit": "ISO-8601 date",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "format": "date"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Consumed source SHA-256",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "enum": [
+                "bank_supplied",
+                "benchmark_unvalidated",
+                "synthetic_only"
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source_date",
+            "sha256",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "household_curve_ref",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "product_policy": {
+      "type": "object",
+      "properties": {
+        "attach_rates_ref": {
+          "type": "string",
+          "description": "Required frozen attach/observed holding policy",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "term_rules_ref": {
+          "type": "string",
+          "description": "Required duration and expiry rules",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "unresolved_prior_policy": {
+          "type": "string",
+          "description": "May 3930 prior is unreproducible",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1,
+          "enum": [
+            "excluded",
+            "labelled_unvalidated_outcome_independent_scenario"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Immutable source/version or bank approval reference",
+              "x-unit": "identifier",
+              "x-source": "Required configuration",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "description": "Publication or bank source date",
+              "x-unit": "ISO-8601 date",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "format": "date"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Consumed source SHA-256",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "enum": [
+                "bank_supplied",
+                "benchmark_unvalidated",
+                "synthetic_only"
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source_date",
+            "sha256",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "attach_rates_ref",
+        "term_rules_ref",
+        "unresolved_prior_policy",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "overdraft_terms": {
+      "type": "object",
+      "properties": {
+        "client_annual_rate_decimal": {
+          "type": "number",
+          "description": "Required borrower overdraft rate",
+          "x-unit": "decimal annual rate",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ftp_key": {
+          "type": "string",
+          "description": "Required funding-charge key",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "policy": {
+          "type": "string",
+          "description": "Deterministic forecast limitation, no forecast-negative exclusion",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1,
+          "enum": [
+            "scheduled_overdraft_funding"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Immutable source/version or bank approval reference",
+              "x-unit": "identifier",
+              "x-source": "Required configuration",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "description": "Publication or bank source date",
+              "x-unit": "ISO-8601 date",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "format": "date"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Consumed source SHA-256",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "enum": [
+                "bank_supplied",
+                "benchmark_unvalidated",
+                "synthetic_only"
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source_date",
+            "sha256",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "client_annual_rate_decimal",
+        "ftp_key",
+        "policy",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "allocation_policy": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "description": "Bank-approved personal ownership and outcome allocation agreement",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Immutable source/version or bank approval reference",
+              "x-unit": "identifier",
+              "x-source": "Required configuration",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "description": "Publication or bank source date",
+              "x-unit": "ISO-8601 date",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "format": "date"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Consumed source SHA-256",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "status": {
+              "type": "string",
+              "description": "Truthful provenance; unresolved priors cannot be presented as observed calibration",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1,
+              "enum": [
+                "bank_supplied",
+                "benchmark_unvalidated",
+                "synthetic_only"
+              ]
+            }
+          },
+          "required": [
+            "reference",
+            "source_date",
+            "sha256",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "reference",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_kind",
+    "bank_id",
+    "ftp_mapping",
+    "fee_schedule",
+    "profession_mapping",
+    "net_income_scenario",
+    "cost_of_living",
+    "product_policy",
+    "overdraft_terms",
+    "allocation_policy"
+  ],
+  "additionalProperties": false
+}

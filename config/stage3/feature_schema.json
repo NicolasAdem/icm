@@ -1,0 +1,903 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.0:features",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Contract version",
+      "x-unit": "identifier",
+      "x-source": "Versioned release contract",
+      "minLength": 1,
+      "enum": [
+        "1.0"
+      ]
+    },
+    "data_kind": {
+      "type": "string",
+      "description": "Data provenance label",
+      "x-unit": "identifier",
+      "x-source": "Source manifest",
+      "minLength": 1,
+      "enum": [
+        "SYNTHETIC",
+        "EMPIRICAL"
+      ]
+    },
+    "horizon_months": {
+      "type": "integer",
+      "description": "Common finite horizon",
+      "x-unit": "count",
+      "x-source": "Bank origination snapshot",
+      "const": 60,
+      "x-error-code": "C_HORIZON"
+    },
+    "country": {
+      "type": "string",
+      "description": "Belgian residence and mortgage jurisdiction",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "BE"
+      ],
+      "x-error-code": "E_COUNTRY"
+    },
+    "currency": {
+      "type": "string",
+      "description": "All monetary amounts have this currency",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "EUR"
+      ],
+      "x-error-code": "E_CURRENCY"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "horizon_months": {
+            "type": "integer",
+            "description": "Common finite horizon",
+            "x-unit": "count",
+            "x-source": "Bank origination snapshot",
+            "const": 60,
+            "x-error-code": "C_HORIZON"
+          },
+          "country": {
+            "type": "string",
+            "description": "Belgian residence and mortgage jurisdiction",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1,
+            "enum": [
+              "BE"
+            ],
+            "x-error-code": "E_COUNTRY"
+          },
+          "currency": {
+            "type": "string",
+            "description": "All monetary amounts have this currency",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1,
+            "enum": [
+              "EUR"
+            ],
+            "x-error-code": "E_CURRENCY"
+          },
+          "relationship_id": {
+            "type": "string",
+            "description": "Unique person/index-relationship key; exactly one earliest eligible index per client",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "client_id": {
+            "type": "string",
+            "description": "Stable bank person pseudonym",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "group_id": {
+            "type": "string",
+            "description": "Origin-only connected relationship group; B6 verifies construction",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "household_id": {
+            "type": "string",
+            "description": "Stable origin household ID",
+            "x-unit": "identifier",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "description": "Origin record system",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              },
+              "record_ref": {
+                "type": "string",
+                "description": "Bank-internal origin evidence reference",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              },
+              "as_of_date": {
+                "type": "string",
+                "description": "Information cutoff, at or before origination",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              }
+            },
+            "required": [
+              "system",
+              "record_ref",
+              "as_of_date"
+            ],
+            "additionalProperties": false
+          },
+          "origination_date": {
+            "type": "string",
+            "description": "Index mortgage contractual start date",
+            "x-unit": "ISO-8601 date",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1,
+            "format": "date"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "description": "Observed exact birth date; brackets cannot be converted",
+            "x-unit": "ISO-8601 date",
+            "x-source": "Bank origination snapshot",
+            "minLength": 1,
+            "format": "date"
+          },
+          "income": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Observed personal salary after tax and social charges; concurrent salaries already aggregated",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "observed_personal_net_salary"
+                ],
+                "x-error-code": "E_INCOME"
+              },
+              "regular_net_eur": {
+                "type": "number",
+                "description": "Observed personal regular salary on stated basis, no DTI reconstruction",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "pay_basis": {
+                "type": "string",
+                "description": "Monthly regular pay or annual regular total excluding separately recorded extras",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "monthly",
+                  "annual"
+                ],
+                "x-error-code": "E_PAY_BASIS"
+              },
+              "annual_extra_net_eur": {
+                "type": "number",
+                "description": "Known annual net extras excluded from regular amount; verified absence is zero",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "work_fraction": {
+                "type": "number",
+                "description": "Observed employment fraction; net salary already reflects it, do not apply again",
+                "x-unit": "fraction",
+                "x-source": "Bank origination snapshot",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "profession_id": {
+                "type": "string",
+                "description": "Stable matched ID in the frozen salaried profession mapping",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              },
+              "source_date": {
+                "type": "string",
+                "description": "Origin payslip/employment evidence date",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              }
+            },
+            "required": [
+              "type",
+              "regular_net_eur",
+              "pay_basis",
+              "annual_extra_net_eur",
+              "work_fraction",
+              "profession_id",
+              "source_date"
+            ],
+            "additionalProperties": false
+          },
+          "dependants_today": {
+            "type": "integer",
+            "description": "Personal dependant count at origination, no replay of actual future events",
+            "x-unit": "count",
+            "x-source": "Bank origination snapshot",
+            "minimum": 0
+          },
+          "planned_retirement_within_60_months": {
+            "type": "boolean",
+            "description": "Known origin plan; false required",
+            "x-unit": "boolean",
+            "x-source": "Bank origination snapshot",
+            "const": false,
+            "x-error-code": "E_RETIREMENT"
+          },
+          "opening_balances_complete": {
+            "type": "boolean",
+            "description": "Explicit attestation all lender/external opening holdings are observed, including verified absences",
+            "x-unit": "boolean",
+            "x-source": "Bank origination snapshot",
+            "const": true,
+            "x-error-code": "E_OPENINGS"
+          },
+          "existing_obligations_complete": {
+            "type": "boolean",
+            "description": "Explicit attestation all existing debts are observed; empty array means verified none",
+            "x-unit": "boolean",
+            "x-source": "Bank origination snapshot",
+            "const": true,
+            "x-error-code": "E_OBLIGATIONS"
+          },
+          "household": {
+            "type": "object",
+            "properties": {
+              "net_monthly_income_eur": {
+                "type": "number",
+                "description": "Observed combined household net monthly income including consistently annualised extras",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "adults": {
+                "type": "integer",
+                "description": "Adults in the origin household",
+                "x-unit": "count",
+                "x-source": "Bank origination snapshot",
+                "minimum": 1
+              },
+              "dependants_today": {
+                "type": "integer",
+                "description": "Household dependants at origin",
+                "x-unit": "count",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "expenditure_share": {
+                "type": "number",
+                "description": "Explicit personal fraction of household expenditure; independent of borrower count",
+                "x-unit": "fraction",
+                "x-source": "Bank origination snapshot",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "rent_before_eur": {
+                "type": "number",
+                "description": "Observed whole-household monthly rent removed once on purchase",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "owner_costs_monthly_eur": {
+                "type": "number",
+                "description": "Known whole-household recurring ownership costs added once, excluding mortgage service",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "source_date": {
+                "type": "string",
+                "description": "Origin household composition/income/spending evidence",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              }
+            },
+            "required": [
+              "net_monthly_income_eur",
+              "adults",
+              "dependants_today",
+              "expenditure_share",
+              "rent_before_eur",
+              "owner_costs_monthly_eur",
+              "source_date"
+            ],
+            "additionalProperties": false
+          },
+          "own_funds_total_eur": {
+            "type": "number",
+            "description": "Documented transaction own funds, not invented available wealth",
+            "x-unit": "EUR",
+            "x-source": "Bank origination snapshot",
+            "minimum": 0
+          },
+          "own_funds_share": {
+            "type": "number",
+            "description": "Explicit personal fraction of transaction own funds, allocated once",
+            "x-unit": "fraction",
+            "x-source": "Bank origination snapshot",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "loan": {
+            "type": "object",
+            "properties": {
+              "loan_id": {
+                "type": "string",
+                "description": "Stable index loan ID",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              },
+              "borrower_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "All stable borrower IDs, including linked people outside the eligible cohort",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "borrower_count": {
+                "type": "integer",
+                "description": "Loan-specific number of borrowers, not account holders",
+                "x-unit": "count",
+                "x-source": "Bank origination snapshot",
+                "minimum": 1
+              },
+              "client_share": {
+                "type": "number",
+                "description": "Explicit personal fraction of this loan; never inferred from borrower count",
+                "x-unit": "fraction",
+                "x-source": "Bank origination snapshot",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "original_principal_eur": {
+                "type": "number",
+                "description": "Full original accepted principal before client share",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "exclusiveMinimum": 0
+              },
+              "accepted_annual_rate": {
+                "type": "number",
+                "description": "Accepted annual rate as decimal, e.g. 0.035, never a percent string",
+                "x-unit": "decimal annual rate",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "original_term_months": {
+                "type": "integer",
+                "description": "Original contractual term in whole months",
+                "x-unit": "count",
+                "x-source": "Bank origination snapshot",
+                "minimum": 1
+              },
+              "rate_type": {
+                "type": "string",
+                "description": "Constant accepted fixed rate",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "fixed"
+                ],
+                "x-error-code": "E_RATE_TYPE"
+              },
+              "repayment_type": {
+                "type": "string",
+                "description": "Supported amortising mortgage only",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "amortising"
+                ],
+                "x-error-code": "E_REPAYMENT"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Restricted representable opening transaction",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "purchase"
+                ],
+                "x-error-code": "E_PURPOSE"
+              },
+              "occupancy": {
+                "type": "string",
+                "description": "Borrower's owner-occupied residence",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "owner_occupied"
+                ],
+                "x-error-code": "E_OCCUPANCY"
+              },
+              "mover_transaction": {
+                "type": "boolean",
+                "description": "Unsupported opening mover transaction",
+                "x-unit": "boolean",
+                "x-source": "Bank origination snapshot",
+                "const": false,
+                "x-error-code": "E_MOVER"
+              },
+              "annual_rate_convention": {
+                "type": "string",
+                "description": "Preserve the accepted contract's annual-to-monthly conversion",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "nominal_divided_by_12",
+                  "effective_annual"
+                ]
+              },
+              "payment_timing": {
+                "type": "string",
+                "description": "Monthly payment at end of contractual period",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "enum": [
+                  "monthly_in_arrears"
+                ]
+              },
+              "scheduled_payment_total_eur": {
+                "type": "number",
+                "description": "Full contractual monthly payment before client allocation",
+                "x-unit": "EUR",
+                "x-source": "Bank origination snapshot",
+                "minimum": 0
+              },
+              "first_payment_date": {
+                "type": "string",
+                "description": "First contractual payment date",
+                "x-unit": "ISO-8601 date",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1,
+                "format": "date"
+              },
+              "ftp_key": {
+                "type": "string",
+                "description": "Required mortgage funding mapping",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              },
+              "fee_schedule_id": {
+                "type": "string",
+                "description": "Required origination/ongoing net-fee schedule",
+                "x-unit": "identifier",
+                "x-source": "Bank origination snapshot",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "loan_id",
+              "borrower_ids",
+              "borrower_count",
+              "client_share",
+              "original_principal_eur",
+              "accepted_annual_rate",
+              "original_term_months",
+              "rate_type",
+              "repayment_type",
+              "purpose",
+              "occupancy",
+              "mover_transaction",
+              "annual_rate_convention",
+              "payment_timing",
+              "scheduled_payment_total_eur",
+              "first_payment_date",
+              "ftp_key",
+              "fee_schedule_id"
+            ],
+            "additionalProperties": false
+          },
+          "opening_balances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "account_id": {
+                  "type": "string",
+                  "description": "Unique stable account ID, never a product-name merge key",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "institution_id": {
+                  "type": "string",
+                  "description": "Stable institution pseudonym",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "lender_ownership": {
+                  "type": "string",
+                  "description": "Revenue perimeter; external holdings affect household only",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "lender",
+                    "external"
+                  ]
+                },
+                "product_type": {
+                  "type": "string",
+                  "description": "Supported observed asset category",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "current",
+                    "savings",
+                    "term_deposit",
+                    "investment"
+                  ]
+                },
+                "holding_status": {
+                  "type": "string",
+                  "description": "Verified presence or verified absence; unknown is forbidden",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "held",
+                    "verified_absent"
+                  ],
+                  "x-error-code": "E_OPENINGS"
+                },
+                "balance_total_eur": {
+                  "type": "number",
+                  "description": "Full signed opening account balance; negative permitted only on current account",
+                  "x-unit": "EUR",
+                  "x-source": "Bank origination snapshot"
+                },
+                "holder_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "All actual account holders; independent of mortgage borrowers",
+                    "x-unit": "identifier",
+                    "x-source": "Bank origination snapshot",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "holder_count": {
+                  "type": "integer",
+                  "description": "Account-specific holder count",
+                  "x-unit": "count",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 1
+                },
+                "client_share": {
+                  "type": "number",
+                  "description": "Explicit client's share of this account",
+                  "x-unit": "fraction",
+                  "x-source": "Bank origination snapshot",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "annual_rate_decimal": {
+                  "type": "number",
+                  "description": "Observed contractual asset rate, not FTP",
+                  "x-unit": "decimal annual rate",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contract_end_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Known term end; null explicitly means no fixed term",
+                  "x-unit": "ISO-8601 date or null",
+                  "x-source": "Bank origination snapshot",
+                  "format": "date"
+                },
+                "ftp_key": {
+                  "type": "string",
+                  "description": "Required deposit-deployment mapping; external uses household_only, lender investment uses not_applicable (fee-only)",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "fee_schedule_id": {
+                  "type": "string",
+                  "description": "Reference to required net-fee schedule",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "source_date": {
+                  "type": "string",
+                  "description": "Dated origin balance/holding evidence",
+                  "x-unit": "ISO-8601 date",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "format": "date"
+                }
+              },
+              "required": [
+                "account_id",
+                "institution_id",
+                "lender_ownership",
+                "product_type",
+                "holding_status",
+                "balance_total_eur",
+                "holder_ids",
+                "holder_count",
+                "client_share",
+                "annual_rate_decimal",
+                "contract_end_date",
+                "ftp_key",
+                "fee_schedule_id",
+                "source_date"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "existing_obligations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "obligation_id": {
+                  "type": "string",
+                  "description": "Stable existing debt ID",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "institution_id": {
+                  "type": "string",
+                  "description": "Stable institution pseudonym",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "lender_ownership": {
+                  "type": "string",
+                  "description": "Revenue perimeter; external holdings affect household only",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "lender",
+                    "external"
+                  ]
+                },
+                "borrower_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "All stable borrower IDs, including linked people outside the eligible cohort",
+                    "x-unit": "identifier",
+                    "x-source": "Bank origination snapshot",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "borrower_count": {
+                  "type": "integer",
+                  "description": "Loan-specific number of borrowers, not account holders",
+                  "x-unit": "count",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 1
+                },
+                "client_share": {
+                  "type": "number",
+                  "description": "Explicit personal fraction of this loan; never inferred from borrower count",
+                  "x-unit": "fraction",
+                  "x-source": "Bank origination snapshot",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "rate_type": {
+                  "type": "string",
+                  "description": "Only fixed-rate existing amortising debt is supported",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "fixed"
+                  ],
+                  "x-error-code": "E_OBLIGATION_TYPE"
+                },
+                "repayment_type": {
+                  "type": "string",
+                  "description": "Revolving, bullet and variable obligations are unsupported",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "amortising"
+                  ],
+                  "x-error-code": "E_OBLIGATION_TYPE"
+                },
+                "opening_principal_total_eur": {
+                  "type": "number",
+                  "description": "Observed full existing outstanding debt before personal allocation",
+                  "x-unit": "EUR",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 0
+                },
+                "annual_rate_decimal": {
+                  "type": "number",
+                  "description": "Existing accepted annual contract rate",
+                  "x-unit": "decimal annual rate",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "remaining_term_months": {
+                  "type": "integer",
+                  "description": "Remaining contractual monthly periods at index origin",
+                  "x-unit": "count",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 1
+                },
+                "annual_rate_convention": {
+                  "type": "string",
+                  "description": "Preserve the accepted contract's annual-to-monthly conversion",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "nominal_divided_by_12",
+                    "effective_annual"
+                  ]
+                },
+                "payment_timing": {
+                  "type": "string",
+                  "description": "Monthly payment at end of contractual period",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "enum": [
+                    "monthly_in_arrears"
+                  ]
+                },
+                "scheduled_payment_total_eur": {
+                  "type": "number",
+                  "description": "Full contractual monthly payment before client allocation",
+                  "x-unit": "EUR",
+                  "x-source": "Bank origination snapshot",
+                  "minimum": 0
+                },
+                "first_payment_date": {
+                  "type": "string",
+                  "description": "First contractual payment date",
+                  "x-unit": "ISO-8601 date",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "format": "date"
+                },
+                "ftp_key": {
+                  "type": "string",
+                  "description": "Mapping key; external debt uses household_only",
+                  "x-unit": "identifier",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1
+                },
+                "source_date": {
+                  "type": "string",
+                  "description": "Origin evidence date for existing obligation",
+                  "x-unit": "ISO-8601 date",
+                  "x-source": "Bank origination snapshot",
+                  "minLength": 1,
+                  "format": "date"
+                }
+              },
+              "required": [
+                "obligation_id",
+                "institution_id",
+                "lender_ownership",
+                "borrower_ids",
+                "borrower_count",
+                "client_share",
+                "rate_type",
+                "repayment_type",
+                "opening_principal_total_eur",
+                "annual_rate_decimal",
+                "remaining_term_months",
+                "annual_rate_convention",
+                "payment_timing",
+                "scheduled_payment_total_eur",
+                "first_payment_date",
+                "ftp_key",
+                "source_date"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "horizon_months",
+          "country",
+          "currency",
+          "relationship_id",
+          "client_id",
+          "group_id",
+          "household_id",
+          "source",
+          "origination_date",
+          "date_of_birth",
+          "income",
+          "dependants_today",
+          "planned_retirement_within_60_months",
+          "opening_balances_complete",
+          "existing_obligations_complete",
+          "household",
+          "own_funds_total_eur",
+          "own_funds_share",
+          "loan",
+          "opening_balances",
+          "existing_obligations"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_kind",
+    "horizon_months",
+    "country",
+    "currency",
+    "records"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.0:bank_mapping",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Version",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "1.0"
+      ]
+    },
+    "bank_id": {
+      "type": "string",
+      "description": "Supplying bank",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "mapping_version": {
+      "type": "string",
+      "description": "Frozen bank adapter version",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "feature_mapping_ref": {
+      "type": "string",
+      "description": "Every origin field's bank source and observation timestamp; identity mapping requires explicit bank canonical delivery agreement",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "product_mapping_ref": {
+      "type": "string",
+      "description": "Full holdings/debts and verified-absence extraction",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "borrower_links_ref": {
+      "type": "string",
+      "description": "Complete stable co-borrower/account/relationship links including ineligible people",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "outcome_component_mapping": {
+      "type": "object",
+      "properties": {
+        "mortgage_net_interest_after_ftp_eur": {
+          "type": "string",
+          "description": "Bank ledger accounts and netting/FTP rule for mortgage_net_interest_after_ftp_eur",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "other_lending_net_interest_after_ftp_eur": {
+          "type": "string",
+          "description": "Bank ledger accounts and netting/FTP rule for other_lending_net_interest_after_ftp_eur",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "deposit_margin_eur": {
+          "type": "string",
+          "description": "Bank ledger accounts and netting/FTP rule for deposit_margin_eur",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "net_fees_commissions_eur": {
+          "type": "string",
+          "description": "Bank ledger accounts and netting/FTP rule for net_fees_commissions_eur",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "mortgage_net_interest_after_ftp_eur",
+        "other_lending_net_interest_after_ftp_eur",
+        "deposit_margin_eur",
+        "net_fees_commissions_eur"
+      ],
+      "additionalProperties": false
+    },
+    "actual_ftp_mapping_ref": {
+      "type": "string",
+      "description": "Bank actual FTP reconciliation and exposure convention",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "allocation_ref": {
+      "type": "string",
+      "description": "Client attribution and no-double-count reconciliation",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "origination_fee_mapping_ref": {
+      "type": "string",
+      "description": "Month-0 fees once; subsequent reversals in recognition period",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "recovery_mapping_ref": {
+      "type": "string",
+      "description": "Recovered interest/fees treatment; recovered principal and write-offs excluded",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "closure_zero_rule_ref": {
+      "type": "string",
+      "description": "Evidence needed for verified whole-relationship closure zeros",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "coverage_rule_ref": {
+      "type": "string",
+      "description": "All eligible relationships, products and months 1-60; gaps halt primary study",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "extraction_date": {
+      "type": "string",
+      "description": "Bank extraction cutoff",
+      "x-unit": "ISO-8601 date",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "format": "date"
+    },
+    "execution_authority_ref": {
+      "type": "string",
+      "description": "Bank-approved owner, location, access and sharing permissions",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "sampling_rule_ref": {
+      "type": "string",
+      "description": "Whole eligible book or frozen random sampling frame/seed independent of outcomes",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "source_manifest_ref": {
+      "type": "string",
+      "description": "Extract, input, code, source and sealed ledger hashes and count reconciliation",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "bank_comparator_status": {
+      "type": "string",
+      "description": "Declare before labels; missing predictions never shrink primary cohort",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "unavailable",
+        "eur_forecast",
+        "ranking_score_prespecified_affine"
+      ]
+    },
+    "bank_comparator_ref": {
+      "type": "string",
+      "description": "Frozen version, training cutoff and comparable target or documented unavailable attestation",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "bank_id",
+    "mapping_version",
+    "feature_mapping_ref",
+    "product_mapping_ref",
+    "borrower_links_ref",
+    "outcome_component_mapping",
+    "actual_ftp_mapping_ref",
+    "allocation_ref",
+    "origination_fee_mapping_ref",
+    "recovery_mapping_ref",
+    "closure_zero_rule_ref",
+    "coverage_rule_ref",
+    "extraction_date",
+    "execution_authority_ref",
+    "sampling_rule_ref",
+    "source_manifest_ref",
+    "bank_comparator_status",
+    "bank_comparator_ref"
+  ],
+  "additionalProperties": false
+}

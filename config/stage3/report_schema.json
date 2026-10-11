@@ -1,0 +1,1046 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:icm:stage3:1.0:report",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Contract version",
+      "x-unit": "identifier",
+      "x-source": "Versioned release contract",
+      "minLength": 1,
+      "enum": [
+        "1.0"
+      ]
+    },
+    "data_kind": {
+      "type": "string",
+      "description": "Data provenance label",
+      "x-unit": "identifier",
+      "x-source": "Source manifest",
+      "minLength": 1,
+      "enum": [
+        "SYNTHETIC",
+        "EMPIRICAL"
+      ]
+    },
+    "horizon_months": {
+      "type": "integer",
+      "description": "Common finite horizon",
+      "x-unit": "count",
+      "x-source": "Bank origination snapshot",
+      "const": 60,
+      "x-error-code": "C_HORIZON"
+    },
+    "country": {
+      "type": "string",
+      "description": "Belgian residence and mortgage jurisdiction",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "BE"
+      ],
+      "x-error-code": "E_COUNTRY"
+    },
+    "currency": {
+      "type": "string",
+      "description": "All monetary amounts have this currency",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "EUR"
+      ],
+      "x-error-code": "E_CURRENCY"
+    },
+    "study_id": {
+      "type": "string",
+      "description": "Study ID",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Immutable run ID",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "description": "Restricted population title",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "protocol_hash": {
+          "type": "string",
+          "description": "protocol_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "candidate_commit": {
+          "type": "string",
+          "description": "candidate_commit",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "source_manifest_hash": {
+          "type": "string",
+          "description": "source_manifest_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "dependency_manifest_hash": {
+          "type": "string",
+          "description": "dependency_manifest_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "effective_parameters_hash": {
+          "type": "string",
+          "description": "effective_parameters_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "interpreter": {
+          "type": "string",
+          "description": "interpreter",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "dependencies_ref": {
+          "type": "string",
+          "description": "dependencies_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "clock_policy": {
+          "type": "string",
+          "description": "clock_policy",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "protocol_hash",
+        "candidate_commit",
+        "source_manifest_hash",
+        "dependency_manifest_hash",
+        "effective_parameters_hash",
+        "interpreter",
+        "dependencies_ref",
+        "clock_policy"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "extract_ref": {
+          "type": "string",
+          "description": "extract_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "cutoff_date": {
+          "type": "string",
+          "description": "cutoff_date",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "ledger_version": {
+          "type": "string",
+          "description": "ledger_version",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "coverage_ref": {
+          "type": "string",
+          "description": "coverage_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "feature_timestamp_audit_ref": {
+          "type": "string",
+          "description": "feature_timestamp_audit_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "assumption_source_dates_ref": {
+          "type": "string",
+          "description": "assumption_source_dates_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "retrospective_policy": {
+          "type": "string",
+          "description": "retrospective_policy",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "allocation_reconciliation_ref": {
+          "type": "string",
+          "description": "allocation_reconciliation_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "extract_ref",
+        "cutoff_date",
+        "ledger_version",
+        "coverage_ref",
+        "feature_timestamp_audit_ref",
+        "assumption_source_dates_ref",
+        "retrospective_policy",
+        "allocation_reconciliation_ref"
+      ],
+      "additionalProperties": false
+    },
+    "cohort": {
+      "type": "object",
+      "properties": {
+        "supplied": {
+          "type": "integer",
+          "description": "supplied",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "eligible": {
+          "type": "integer",
+          "description": "eligible",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "description": "excluded",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "scoring_errors": {
+          "type": "integer",
+          "description": "scoring_errors",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "missing_outcomes": {
+          "type": "integer",
+          "description": "missing_outcomes",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "defaults": {
+          "type": "integer",
+          "description": "defaults",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "prepayments": {
+          "type": "integer",
+          "description": "prepayments",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "closures": {
+          "type": "integer",
+          "description": "closures",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "transfers": {
+          "type": "integer",
+          "description": "transfers",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "groups": {
+          "type": "integer",
+          "description": "groups",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "reason_counts_by_vintage_and_sole_joint_ref": {
+          "type": "string",
+          "description": "reason_counts_by_vintage_and_sole_joint_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "split_counts_groups_relationships_loans_ref": {
+          "type": "string",
+          "description": "split_counts_groups_relationships_loans_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "blinded_precision_assessment_ref": {
+          "type": "string",
+          "description": "blinded_precision_assessment_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "supplied",
+        "eligible",
+        "excluded",
+        "scoring_errors",
+        "missing_outcomes",
+        "defaults",
+        "prepayments",
+        "closures",
+        "transfers",
+        "groups",
+        "reason_counts_by_vintage_and_sole_joint_ref",
+        "split_counts_groups_relationships_loans_ref",
+        "blinded_precision_assessment_ref"
+      ],
+      "additionalProperties": false
+    },
+    "freeze": {
+      "type": "object",
+      "properties": {
+        "split_hash": {
+          "type": "string",
+          "description": "split_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "access_log_ref": {
+          "type": "string",
+          "description": "access_log_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "sealed_source_ledger_hash": {
+          "type": "string",
+          "description": "sealed_source_ledger_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "calibration_partition_hash": {
+          "type": "string",
+          "description": "calibration_partition_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "holdout_partition_hash": {
+          "type": "string",
+          "description": "holdout_partition_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "custodian_attestation_ref": {
+          "type": "string",
+          "description": "custodian_attestation_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "fit_lock_hash": {
+          "type": "string",
+          "description": "fit_lock_hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "retained_predictions_ref": {
+          "type": "string",
+          "description": "retained_predictions_ref",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "split_hash",
+        "access_log_ref",
+        "sealed_source_ledger_hash",
+        "calibration_partition_hash",
+        "holdout_partition_hash",
+        "custodian_attestation_ref",
+        "fit_lock_hash",
+        "retained_predictions_ref"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "type": "string",
+          "description": "Primary score only",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1,
+          "enum": [
+            "predicted_after_relationship_net_revenue_60m_eur_raw"
+          ]
+        },
+        "component_reconciliation_ref": {
+          "type": "string",
+          "description": "Ledger component sum, ownership, timing and share checks",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "limitations_ref": {
+          "type": "string",
+          "description": "Scheduled-path and missing risk limitations",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "definition",
+        "component_reconciliation_ref",
+        "limitations_ref"
+      ],
+      "additionalProperties": false
+    },
+    "fits": {
+      "type": "object",
+      "properties": {
+        "icm_intercept": {
+          "type": "number",
+          "description": "Frozen ICM a",
+          "x-unit": "EUR",
+          "x-source": "Bank origination snapshot"
+        },
+        "icm_slope": {
+          "type": "number",
+          "description": "Frozen ICM b",
+          "x-unit": "coefficient",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "description": "Boundary/constant fit disclosure",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "naive_fit_ref": {
+          "type": "string",
+          "description": "Frozen same-family comparator fit",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "calibration_mean_eur": {
+          "type": "number",
+          "description": "Constant baseline and R2 reference",
+          "x-unit": "EUR",
+          "x-source": "Bank origination snapshot"
+        },
+        "calibration_hash": {
+          "type": "string",
+          "description": "Calibration-only fit data hash",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "icm_intercept",
+        "icm_slope",
+        "status",
+        "naive_fit_ref",
+        "calibration_mean_eur",
+        "calibration_hash"
+      ],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "icm_rho": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Finite statistic or null when undefined",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "undefined_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Reason when undefined, null otherwise",
+              "x-unit": "reason",
+              "x-source": "Bank origination snapshot"
+            },
+            "lower_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile lower interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "upper_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile upper interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            }
+          },
+          "required": [
+            "value",
+            "undefined_reason",
+            "lower_95",
+            "upper_95"
+          ],
+          "additionalProperties": false
+        },
+        "naive_rho": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Finite statistic or null when undefined",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "undefined_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Reason when undefined, null otherwise",
+              "x-unit": "reason",
+              "x-source": "Bank origination snapshot"
+            },
+            "lower_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile lower interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "upper_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile upper interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            }
+          },
+          "required": [
+            "value",
+            "undefined_reason",
+            "lower_95",
+            "upper_95"
+          ],
+          "additionalProperties": false
+        },
+        "paired_delta_rho": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Finite statistic or null when undefined",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "undefined_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Reason when undefined, null otherwise",
+              "x-unit": "reason",
+              "x-source": "Bank origination snapshot"
+            },
+            "lower_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile lower interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            },
+            "upper_95": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percentile upper interval",
+              "x-unit": "statistic",
+              "x-source": "Bank origination snapshot"
+            }
+          },
+          "required": [
+            "value",
+            "undefined_reason",
+            "lower_95",
+            "upper_95"
+          ],
+          "additionalProperties": false
+        },
+        "secondary_amount_metrics_ref": {
+          "type": "string",
+          "description": "MAE, MSE, RMSE, bias, predictive R2 for frozen ICM/naive/constant/bank predictions and differences, units and null reasons",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "pearson_ref": {
+          "type": "string",
+          "description": "Secondary Pearson diagnostics",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "bank_baseline_status": {
+          "type": "string",
+          "description": "Availability declared before outcomes",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1,
+          "enum": [
+            "unavailable",
+            "available",
+            "prespecified_subset"
+          ]
+        },
+        "bank_comparison_ref": {
+          "type": "string",
+          "description": "Comparable target/version and matched subset counts or unavailable reason",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "icm_rho",
+        "naive_rho",
+        "paired_delta_rho",
+        "secondary_amount_metrics_ref",
+        "pearson_ref",
+        "bank_baseline_status",
+        "bank_comparison_ref"
+      ],
+      "additionalProperties": false
+    },
+    "bootstrap": {
+      "type": "object",
+      "properties": {
+        "draws": {
+          "type": "integer",
+          "description": "Attempted draws",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "const": 10000
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Frozen seed",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "const": 20261010
+        },
+        "undefined_draws": {
+          "type": "integer",
+          "description": "Undefined draws, never replaced",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "finite_draws": {
+          "type": "integer",
+          "description": "Finite draws disclosed",
+          "x-unit": "count",
+          "x-source": "Bank origination snapshot",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "method": {
+          "type": "string",
+          "description": "Paired cluster/vintage multiplicity and percentile implementation",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        },
+        "groups_by_vintage_ref": {
+          "type": "string",
+          "description": "Independent group counts and precision limitations",
+          "x-unit": "identifier",
+          "x-source": "Bank origination snapshot",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "draws",
+        "seed",
+        "undefined_draws",
+        "finite_draws",
+        "method",
+        "groups_by_vintage_ref"
+      ],
+      "additionalProperties": false
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "complete_manifest": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "fixed_candidate_parameters": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "independent_sealed_outcomes": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "origin_features": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "finite_score_ledger": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "complete_observation": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "joins_and_group_split": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "one_fit": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "valid_metrics": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        "complete_report": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "boolean",
+              "description": "Actual gate result",
+              "x-unit": "boolean",
+              "x-source": "Bank origination snapshot"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "description": "Immutable gate evidence or failure explanation",
+              "x-unit": "identifier",
+              "x-source": "Bank origination snapshot",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "passed",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "complete_manifest",
+        "fixed_candidate_parameters",
+        "independent_sealed_outcomes",
+        "origin_features",
+        "finite_score_ledger",
+        "complete_observation",
+        "joins_and_group_split",
+        "one_fit",
+        "valid_metrics",
+        "complete_report"
+      ],
+      "additionalProperties": false
+    },
+    "decision": {
+      "type": "string",
+      "description": "No VALIDATED banner; synthetic runs never claim empirical evidence",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1,
+      "enum": [
+        "SYNTHETIC_DIAGNOSTIC",
+        "INVALID",
+        "POSITIVE_RANKING_EVIDENCE",
+        "INCONCLUSIVE",
+        "NO_POSITIVE_IMPROVEMENT",
+        "NEGATIVE_EVIDENCE"
+      ]
+    },
+    "claim_limits": {
+      "type": "string",
+      "description": "No profit/pricing/lifetime/causal claim; benchmark and sample limitations",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    },
+    "aggregate_export_ref": {
+      "type": "string",
+      "description": "Approved aggregate-only export, no raw partner records",
+      "x-unit": "identifier",
+      "x-source": "Bank origination snapshot",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_kind",
+    "horizon_months",
+    "country",
+    "currency",
+    "study_id",
+    "run_id",
+    "title",
+    "release",
+    "source",
+    "cohort",
+    "freeze",
+    "score",
+    "fits",
+    "metrics",
+    "bootstrap",
+    "gates",
+    "decision",
+    "claim_limits",
+    "aggregate_export_ref"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,225 @@
+{
+  "version": "1.0",
+  "decision_policy": "Freeze rules and all decisions before outcomes. B1 rejects invalid files; B8 intake counts every supplied origin record, all applicable reasons and one primary reason in this order, by vintage and sole/joint. No partial accepted file is returned.",
+  "rules": [
+    {
+      "code": "E_COUNTRY",
+      "origin_fields": [
+        "country"
+      ],
+      "predicate": "Country must be BE",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_CURRENCY",
+      "origin_fields": [
+        "currency"
+      ],
+      "predicate": "Currency must be EUR",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_VINTAGE",
+      "origin_fields": [
+        "origination_date"
+      ],
+      "predicate": "Index origin must be in 2016-2019 inclusive",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_AGE",
+      "origin_fields": [
+        "date_of_birth",
+        "origination_date"
+      ],
+      "predicate": "Age at origin 25 through 59 inclusive",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_RETIREMENT",
+      "origin_fields": [
+        "planned_retirement_within_60_months"
+      ],
+      "predicate": "No known planned retirement during horizon",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_INCOME",
+      "origin_fields": [
+        "income.type",
+        "income.regular_net_eur"
+      ],
+      "predicate": "Observed personal net salary only, no gross/pension/benefits/self-employed proxies",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_PAY_BASIS",
+      "origin_fields": [
+        "income.pay_basis",
+        "income.annual_extra_net_eur"
+      ],
+      "predicate": "Explicit monthly/annual regular pay and separate annual extras",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_PROFESSION",
+      "origin_fields": [
+        "income.profession_id"
+      ],
+      "predicate": "Stable ID matched to the frozen salaried shape",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_OPENINGS",
+      "origin_fields": [
+        "opening_balances_complete",
+        "opening_balances"
+      ],
+      "predicate": "Observed complete openings, explicit ownership/holding, zero only verified absence",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_OBLIGATIONS",
+      "origin_fields": [
+        "existing_obligations_complete",
+        "existing_obligations"
+      ],
+      "predicate": "Complete observed existing debt inventory",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_OBLIGATION_TYPE",
+      "origin_fields": [
+        "existing_obligations[].rate_type",
+        "existing_obligations[].repayment_type"
+      ],
+      "predicate": "Fixed amortising existing debts only; revolving/variable unsupported",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_RATE_TYPE",
+      "origin_fields": [
+        "loan.rate_type"
+      ],
+      "predicate": "Fixed accepted annual rate only",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_REPAYMENT",
+      "origin_fields": [
+        "loan.repayment_type"
+      ],
+      "predicate": "Amortising contractual mortgage only",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_PURPOSE",
+      "origin_fields": [
+        "loan.purpose"
+      ],
+      "predicate": "Purchase only, no refinance",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_OCCUPANCY",
+      "origin_fields": [
+        "loan.occupancy"
+      ],
+      "predicate": "Owner occupied, no BTL",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_MOVER",
+      "origin_fields": [
+        "loan.mover_transaction"
+      ],
+      "predicate": "No unsupported mover opening transaction",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_LINKS",
+      "origin_fields": [
+        "client_id",
+        "group_id",
+        "loan.borrower_ids",
+        "loan.borrower_count",
+        "loan.client_share",
+        "opening_balances[].holder_ids",
+        "opening_balances[].holder_count",
+        "opening_balances[].client_share"
+      ],
+      "predicate": "Complete explicit IDs and shares; account holders independent of borrowers",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_HOUSEHOLD",
+      "origin_fields": [
+        "household",
+        "dependants_today"
+      ],
+      "predicate": "Observed origin household budget/composition and explicit client expenditure fraction",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_ORIGIN_SOURCE",
+      "origin_fields": [
+        "source.as_of_date",
+        "income.source_date",
+        "household.source_date",
+        "opening_balances[].source_date",
+        "existing_obligations[].source_date"
+      ],
+      "predicate": "Evidence cannot postdate origin",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_REQUIRED",
+      "origin_fields": [
+        "*"
+      ],
+      "predicate": "Every declared required origin field must exist, including own funds; retain exact failing path",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_VALUE",
+      "origin_fields": [
+        "*"
+      ],
+      "predicate": "Exact schema types, units, dates and finite numbers; no brackets, percent strings, truncation or coercion",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_LATER_INDEX",
+      "origin_fields": [
+        "client_id",
+        "origination_date",
+        "loan.loan_id"
+      ],
+      "predicate": "Keep earliest eligible index per person; same-day ties by stable loan ID, B6 constructs index",
+      "decision_time": "origination"
+    }
+  ],
+  "run_errors_not_exclusions": [
+    "C_HORIZON",
+    "C_CONFIG",
+    "C_COVERAGE",
+    "C_DUPLICATE_ID",
+    "C_DUPLICATE_KEY",
+    "C_NUMBER",
+    "C_UNKNOWN",
+    "C_JSON",
+    "C_IO"
+  ],
+  "forbidden_exclusions": [
+    "future default",
+    "prepayment",
+    "unemployment",
+    "death",
+    "closure",
+    "transfer",
+    "missing follow-up",
+    "negative forecast",
+    "negative outcome",
+    "missing bank comparator"
+  ]
+}

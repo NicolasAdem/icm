@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "authority": "review/05_verdict.md; B1 owner instruction",
+  "status": "release_contract_only_empirical_execution_blocked_until_B2_B8_and_bank_gates",
+  "horizon_months": 60,
+  "title": "Retrospective Belgian EUR fixed-rate owner-occupied purchase mortgage net-revenue ranking: salaried borrowers aged 25-59, including joint clients, complete observed openings",
+  "vintages": [
+    2016,
+    2017,
+    2018,
+    2019
+  ],
+  "score": "predicted_after_relationship_net_revenue_60m_eur_raw",
+  "target": "realised_relationship_net_revenue_60m_eur",
+  "baseline": "original_principal_eur * loan.client_share * accepted_annual_rate",
+  "assumption_time_policy": "retrospective_dated_outcome_independent_sources",
+  "outcome_missingness_policy": "halt_whole_primary_study",
+  "split": {
+    "calibration_fraction": 0.5,
+    "unit": "connected_origin_relationship_group",
+    "salt": "ICM-STAGE3-BE60-20261010-v1",
+    "hash_encoding": "UTF-8(salt + ':' + stable_group_id), SHA-256 hex ascending; tie by group ID",
+    "stratum": "year of earliest member index origination",
+    "vintage_order": [
+      2016,
+      2017,
+      2018,
+      2019
+    ],
+    "allocation": "floor(n/2) calibration and floor(n/2) holdout in each stratum; last hash-ordered group when odd goes alternately calibration then holdout across fixed vintage order, starting calibration"
+  },
+  "fit": {
+    "family": "Yhat=a+b*S, least squares",
+    "minimum_slope": 0,
+    "icm_fits": 1,
+    "data": "calibration_only",
+    "constant_score_policy": "b=0 and a=calibration mean",
+    "naive_secondary_fit": "same constrained family, same calibration rows, once",
+    "bank_score_fit": "same family only if preregistered; EUR bank forecasts used directly",
+    "forbidden": [
+      "divisor tuning",
+      "economic parameter changes",
+      "residual retuning",
+      "score reversal",
+      "transformation search"
+    ]
+  },
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261010,
+    "method": "paired whole-group resampling with replacement within fixed vintage strata; retain multiplicity and recompute midranks",
+    "interval": "percentile 2.5 and 97.5, linear interpolation",
+    "conditioning": "frozen score and fits",
+    "undefined_policy": "never redraw; disclose finite counts; fraction > 0.01 fails inference",
+    "minimum_group_policy": "blinded precision assessment before labels required; inadequate independent groups cannot yield positive claim"
+  },
+  "decision": "All gates pass, lower 95% paired delta-rho limit >0 and lower ICM rho limit >0. No Pearson threshold or secondary-metric rescue.",
+  "secondary": [
+    "Pearson",
+    "MAE/MAD EUR",
+    "MSE EUR^2",
+    "RMSE EUR",
+    "mean signed prediction error EUR",
+    "predictive R2 = 1-SSE/sum((Y-mean_calibration_Y)^2); null at zero denominator"
+  ],
+  "supplementary_refit_bootstrap": "not enabled in this version",
+  "claims": "Within eligible held-out bank cohort ranking only; no profit, pricing, lifetime, causal, deployment or transportability claim"
+}
