@@ -185,7 +185,7 @@ class Simulator:
         equity_fraction = getattr(parameters, 'mortgage_equity_fraction', None)
         if equity_fraction is None:
             equity_fraction = 0.017
-        e = Utils.to_euro_amount(input_data.project.amount_credit * float(equity_fraction))
+        e = Utils.to_euro_amount(self._personal_credit(input_data) * float(equity_fraction))
         if abs(e) > 0.00000001:
             return r / e
         return 99999999.99
@@ -198,4 +198,11 @@ class Simulator:
         fraction = getattr(parameters, "mortgage_operational_expense_fraction", None)
         if fraction is None:
             fraction = 0.001
-        return Utils.to_euro_amount(input_data.project.amount_credit * float(fraction))
+        return Utils.to_euro_amount(self._personal_credit(input_data) * float(fraction))
+
+    @staticmethod
+    def _personal_credit(input_data) -> float:
+        """Legacy equal borrower allocation; Stage 3 uses explicit shares."""
+        borrowers = Utils.to_usable_integer(
+            getattr(input_data.project, 'number_of_credit_takers', None), 1)
+        return input_data.project.amount_credit / borrowers

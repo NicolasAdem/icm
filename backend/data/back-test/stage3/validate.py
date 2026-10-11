@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import calendar
 from datetime import date
+from decimal import Decimal
 import json
 import math
 from pathlib import Path
@@ -131,6 +132,48 @@ def validate_owner(item, bank_id, path):
         fail("E_LINKS", path, "institution and lender ownership disagree")
 
 
+def validate_allocations(records):
+    """Reconcile repeated origin snapshots without requiring excluded co-owners.
+
+    Explicit shares are authoritative, not reciprocal holder/borrower counts.
+    All represented owners must agree on the source total and contract. A full
+    set sums to one; a subset may not over-allocate or fabricate absent people.
+    Account snapshots at different origins are distinct observations.
+    """
+    groups = {}
+    def add(key, client, owners, share, terms):
+        group = groups.setdefault(key, {'owners': set(owners), 'terms': terms, 'shares': {}})
+        if group['owners'] != set(owners) or group['terms'] != terms or client in group['shares']:
+            fail('E_SHARES', '$.records', 'conflicting ownership totals or contract snapshots')
+        group['shares'][client] = Decimal(str(share))
+
+    for r in records:
+        client, origin, loan = r['client_id'], r['origination_date'], r['loan']
+        add(('loan', loan['loan_id'], origin), client, loan['borrower_ids'], loan['client_share'],
+            {k: v for k, v in loan.items() if k not in ('client_share', 'borrower_ids')})
+        add(('own_funds', loan['loan_id'], origin), client, loan['borrower_ids'], r['own_funds_share'],
+            r['own_funds_total_eur'])
+        for collection, id_key, owners_key in (
+                ('opening_balances', 'account_id', 'holder_ids'),
+                ('existing_obligations', 'obligation_id', 'borrower_ids')):
+            for item in r[collection]:
+                add((collection, item['institution_id'], item[id_key], origin), client,
+                    item[owners_key], item['client_share'],
+                    {k: v for k, v in item.items() if k not in ('client_share', owners_key)})
+    present_at_origin = {}
+    for record in records:
+        present_at_origin.setdefault(record['origination_date'], set()).add(record['client_id'])
+    for key, group in groups.items():
+        if key[0] in ('opening_balances', 'existing_obligations'):
+            required = group['owners'] & present_at_origin[key[-1]]
+            if not required.issubset(group['shares']):
+                fail('E_SHARES', '$.records', 'represented co-owner omitted an observed shared holding')
+        total = sum(group['shares'].values())
+        complete = set(group['shares']) == group['owners']
+        if total > 1 or (complete and total != 1):
+            fail('E_SHARES', '$.records', 'personal shares must reconcile to the observed total')
+
+
 def validate_features(data, assumptions):
     if data["data_kind"] != assumptions["data_kind"]:
         fail("C_CONFIG", "$.data_kind", "feature and assumption provenance must match")
@@ -192,6 +235,7 @@ def validate_features(data, assumptions):
                 valid_ftp = ftp.get(account["ftp_key"]) == "deposit_deployment_credit"
             if not valid_ftp or account["fee_schedule_id"] not in fees:
                 fail("C_CONFIG", ap, "missing or incompatible product FTP/fee mapping")
+    validate_allocations(data['records'])
 
 
 def validate_outcomes(data):

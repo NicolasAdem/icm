@@ -27,7 +27,12 @@ class SimulatorProduct:
     Represents a single financial product (asset or liability) held by the person.
     """
 
-    def __init__(self):
+    def __init__(self, *, lender_ownership: str = 'lender'):
+        # Legacy direct callers default to lender; production constructors stamp
+        # ownership explicitly. Canonical Stage 3 requires observed ownership.
+        if lender_ownership not in ('lender', 'external'):
+            raise ValueError('lender_ownership must be lender or external')
+        self.lender_ownership = lender_ownership
         # Fixed for the whole simulation
         self.name: str | None = None
         self.transfer_rate_per_month: float = 0.0

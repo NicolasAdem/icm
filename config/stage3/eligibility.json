@@ -173,6 +173,28 @@
       "decision_time": "origination"
     },
     {
+      "code": "E_SHARES",
+      "origin_fields": [
+        "loan.borrower_ids",
+        "loan.client_share",
+        "own_funds_share",
+        "opening_balances",
+        "existing_obligations"
+      ],
+      "predicate": "Explicit personal allocations and repeated origin snapshots must reconcile; represented co-owners cannot omit shared holdings",
+      "decision_time": "origination"
+    },
+    {
+      "code": "E_OWN_FUNDS_INSUFFICIENT",
+      "origin_fields": [
+        "own_funds_total_eur",
+        "own_funds_share",
+        "opening_balances"
+      ],
+      "predicate": "Positive observed personal available assets must cover personal own funds; no acquired wealth or own-funds top-up",
+      "decision_time": "origination"
+    },
+    {
       "code": "E_REQUIRED",
       "origin_fields": [
         "*"

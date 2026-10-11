@@ -91,26 +91,16 @@ class Input:
         already exist in the product lists.  If not, add the gap as a
         synthetic Savings Account in the elsewhere list.
 
-        Fix S8
-        ------
-        The original code divided own_funds by number_of_credit_takers and
-        then compared against _sum_assets() which divides each product's
-        balance by its number_of_holders.  This is only consistent when
-        number_of_holders == number_of_credit_takers for every product — a
-        coincidence that does not hold for joint savings accounts on a solo
-        mortgage.
-
-        Correct approach: own_funds is a project-level total, so it must be
-        compared against the project-level total of available assets (i.e.
-        without dividing by holders).  _sum_assets_total() does this.
-        The per-credit-taker split of own_funds is irrelevant for the
-        sufficiency check — we only care whether the household has enough.
+        Legacy demonstration only. Compare personal own funds with personal
+        assets: account holders and mortgage borrowers are independent.
+        Stage 3 uses observed_state instead and rejects a shortfall.
         """
         own_funds = Utils.to_usable_double(self.project.amount_own_funds, 0.0)
+        own_funds /= Utils.to_usable_integer(self.project.number_of_credit_takers, 1)
         if own_funds > Utils.EPSILON:
             own_funds = Utils.to_euro_amount(own_funds)
-            assets_at_primary = self._sum_assets_total(self.product_at_primary_list)
-            assets_elsewhere = self._sum_assets_total(self.product_elsewhere_list)
+            assets_at_primary = self._sum_assets(self.product_at_primary_list)
+            assets_elsewhere = self._sum_assets(self.product_elsewhere_list)
             assets_total = assets_at_primary + assets_elsewhere
             missing = -min(assets_total - own_funds, 0.0)
             if missing > Utils.EPSILON:
@@ -369,9 +359,8 @@ class Input:
         """
         Sum of asset balances without dividing by number_of_holders.
 
-        Used by check_if_own_funds_is_somewhere_and_if_not_add_it() (Fix S8)
-        where own_funds is a household-level total and must be compared against
-        the household's total assets, not a per-holder share.
+        Unallocated diagnostic only. Own-fund sufficiency uses _sum_assets()
+        and a personal requirement; unrelated accounts have distinct holders.
         """
         total = 0.0
         for product in product_list:
@@ -435,12 +424,12 @@ class Input:
             name = Utils.to_usable_string(product.name, "")
             if match_upper in name.upper():
                 balance = Utils.to_usable_double(product.balance, 0.0)
-                if balance >= amount_to_remove - Utils.EPSILON:
-                    balance -= amount_to_remove
-                    amount_to_remove = 0.0
-                else:
-                    amount_to_remove -= balance
-                    balance = 0.0
+                holders = Utils.to_usable_integer(product.number_of_holders, 1)
+                personal_used = min(max(0.0, balance / holders), amount_to_remove)
+                # The legacy DTO still stores account totals; the requested
+                # withdrawal is personal. The simulator divides totals once.
+                balance -= personal_used * holders
+                amount_to_remove -= personal_used
                 # Fix C4(1): only write back when the product was actually matched.
                 product.balance = balance
         return amount_to_remove

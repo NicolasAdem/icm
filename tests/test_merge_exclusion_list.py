@@ -110,6 +110,7 @@ def test_merge_behaviour_functional():
     """Same-named non-credit products merge; credit products never do."""
 
     class _P:
+        lender_ownership = 'lender'
         def __init__(self, name, balance):
             self.name = name
             self.balance = balance

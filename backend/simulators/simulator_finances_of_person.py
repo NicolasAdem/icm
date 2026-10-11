@@ -370,7 +370,7 @@ class SimulatorFinancesOfPerson:
                 ca_attach, country_code,
             )
 
-        p = SimulatorProduct()
+        p = SimulatorProduct(lender_ownership='lender')
         p.initialize_asset_and_liability(
             name, Utils.to_euro_amount(0.0),
             Utils.year_to_month(transfer), Utils.to_euro_amount(fee / 12.0),
@@ -396,7 +396,7 @@ class SimulatorFinancesOfPerson:
         if sav_attach is not None:
             transfer = transfer * sav_attach
             fee = fee * sav_attach
-        p = SimulatorProduct()
+        p = SimulatorProduct(lender_ownership='lender')
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
                            Utils.to_euro_amount(fee / 12.0), 0,
                            Utils.year_to_month(rate), Utils.year_to_month(growth),
@@ -408,7 +408,7 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_at_primary_using_name
         )
-        p = SimulatorProduct()
+        p = SimulatorProduct(lender_ownership='lender')
         p.initialize_asset(name, 0.0, Utils.year_to_month(transfer),
                            Utils.to_euro_amount(fee / 12.0), 0,
                            Utils.year_to_month(rate), Utils.year_to_month(growth),
@@ -425,7 +425,7 @@ class SimulatorFinancesOfPerson:
         rate, growth, max_time, max_event, transfer, fee = _get_params(
             name, parameters.search_product_elsewhere_using_name
         )
-        p = SimulatorProduct()
+        p = SimulatorProduct(lender_ownership='external')
         p.initialize_asset(name, Utils.to_euro_amount(balance),
                            Utils.year_to_month(transfer), Utils.to_euro_amount(fee / 12.0),
                            0, Utils.year_to_month(rate), Utils.year_to_month(growth),
@@ -545,7 +545,7 @@ class SimulatorFinancesOfPerson:
                 )
             else:
                 liability_rate_per_year = 0.0
-            sim_product = SimulatorProduct()
+            sim_product = SimulatorProduct(lender_ownership='lender')
             sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
@@ -625,7 +625,7 @@ class SimulatorFinancesOfPerson:
                         _ins_name, _attach,
                     )
                     continue
-                _ins = SimulatorProduct()
+                _ins = SimulatorProduct(lender_ownership='lender')
                 _ins.initialize_asset(
                     _ins_name, 0.0,
                     0.0,                                              # no transfer margin — fee-only
@@ -676,7 +676,7 @@ class SimulatorFinancesOfPerson:
                 )
             else:
                 liability_rate_per_year = 0.0
-            sim_product = SimulatorProduct()
+            sim_product = SimulatorProduct(lender_ownership='external')
             sim_product.is_client_provided = True   # marks as real client data for merge priority
             b = Utils.to_euro_amount(balance / number_of_holders)
             if Utils.is_asset(name):
@@ -1235,6 +1235,8 @@ class SimulatorFinancesOfPerson:
         total = 0.0
         discount_factor = 1.0 / ((1.0 + self.discount_rate_per_month) ** index_of_month)
         for product in self.product_list:
+            if mode == 'SUMOFPOTENTIALPROFIT' and product.lender_ownership == 'external':
+                continue
             if product.is_asset():
                 if mode == "SUMOFPOTENTIALPROFIT":
                     margin = product.transfer_rate_per_month - product.if_asset_rate_per_month
@@ -1522,7 +1524,8 @@ class SimulatorFinancesOfPerson:
                 found = False
                 index2 = index1 - 1
                 while not found and index2 >= 0:
-                    if (self.product_list[index1].name or "").upper() == (self.product_list[index2].name or "").upper():
+                    if ((self.product_list[index1].name or "").upper() == (self.product_list[index2].name or "").upper()
+                            and self.product_list[index1].lender_ownership == self.product_list[index2].lender_ownership):
                         found = True
                     else:
                         index2 -= 1

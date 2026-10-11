@@ -42,3 +42,43 @@ connected groups. The validator does not certify source truth or empirical readi
 
 The authoritative study and ledger definitions are in
 `config/stage3/PROTOCOL.md`, `protocol.json`, `eligibility.json` and `ledger.json`.
+# B2 observed state boundary
+
+Use `stage3.observed_state.load_observed_states(features_path, assumptions_path)`
+with `backend/data/back-test` on the Python import path, or call
+`prepare_observed_states(features, assumptions)` with the two canonical documents.
+Both validate the complete B1 contracts before returning immutable personal After
+opening states. They do not call the legacy Input/Acquired pipeline or run a score.
+B3 supplies the income/household timeline and consumes these opening products;
+B4 supplies contractual accrual; B5 supplies the 60-month revenue ledger.
+
+Every financial total is multiplied by its explicit share exactly once. Account
+holders are independent of mortgage borrowers; unequal recorded shares are kept.
+Totals/contract metadata for repeated same-origin holdings must agree. Complete
+owner sets sum to one; partial sets cannot over-allocate, and a co-owner present
+at that origin cannot omit a shared item from their complete inventory. Missing
+or excluded co-owners are never created. Decimal allocation preserves fractional
+cents; no display rounding is applied. Normalized states are rejected as canonical
+input, and repeated preparation of the source is deterministic and nonmutating.
+
+Own funds are debited from positive personal observed balances only. Default
+`funding_order='lender_first'` uses current, savings, then investment, then external
+accounts; `external_first` reverses institution priority. Within a type, institution
+and account ID give a stable order. No negative account or new mortgage funds the
+own-funds contribution. A shortfall raises `E_OWN_FUNDS_INSUFFICIENT` without a
+survivor subset or invented savings. `E_SHARES` identifies allocation conflicts.
+B8 must count these origin-only reasons when it implements intake.
+
+All products retain institution, ownership, holding status, rates and mappings.
+External products retain personal balances and scheduled payments; the product's
+`lender_revenue(personal_contribution_eur)` returns zero for external/verified-absent
+products and preserves signed already-personal lender contributions. It performs
+no accrual or second allocation. The existing simulator likewise excludes external
+products only from lender margin/fees, retaining their household cash/wealth effects.
+
+`state.diagnostics(config)` allocates capital and proportional costs using personal
+mortgage principal. `config/stage3/diagnostics.json` deliberately has empty required
+fractions and source; requesting diagnostics with it fails `C_CONFIG`. These are
+optional allocation diagnostics, not validated capital, pricing, profit or ranking
+inputs. No bank parameter values have been selected.
+
