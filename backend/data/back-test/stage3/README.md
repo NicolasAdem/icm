@@ -82,3 +82,86 @@ fractions and source; requesting diagnostics with it fails `C_CONFIG`. These are
 optional allocation diagnostics, not validated capital, pricing, profit or ranking
 inputs. No bank parameter values have been selected.
 
+# B3 finite household path
+
+Call `stage3.household_path.load_household_paths(features_path, assumptions_path,
+path_config_path)` or `build_household_paths(features, assumptions, path_config)`.
+All three documents are required. A runnable fabricated example uses
+`tests/fixtures/stage3/features.valid.json`, `path_assumptions.synthetic.json`
+and `path_config.synthetic.json`. `config/stage3/path_config.json` deliberately
+contains empty empirical snapshot slots; it fails `C_CONFIG`. No automatic load
+of legacy parameters, curve-name aliases, tax code or the current date occurs.
+
+Each B2 observed state now carries its immutable `OriginationContext` (origin
+and birth date). The opening snapshot is after the B2 own-funds debit and
+mortgage setup, with no recurring salary, expenditure or payment. Exactly 60
+periods follow: `(origin + m-1 months, origin + m months]`, with each anniversary
+calculated from the original date and clamped to month end. Independent and
+interleaved calls share no mutable clock or household cache. Legacy callers
+keep their existing clock and the golden reference date `2026-07-11`.
+
+There is one aggregated personal net receipt per period. Annual regular pay is
+divided by 12; separately observed annual net extras are spread evenly across
+12 months. Monthly regular pay is already monthly. Work fraction is descriptive
+and is never multiplied into observed pay again. Concurrent salaries must have
+been aggregated before canonical intake. Gross, pension, benefits and
+`OtherIncome` inputs are rejected. No gross-to-net conversion or tax allowance
+is calculated. The first receipt uses the observed origin salary. Later receipts
+apply the frozen piecewise-linear shape ratio at the period start versus origin,
+using ACT/ACT birthday age. This is an **assumed net-income scenario**, not a wage
+or tax forecast and not a repair of the legacy tax or pension engines.
+
+The path snapshot binds each stable `profession_id` via the assumptions mapping
+to an exact `curve_id`. Display labels and unknown IDs never select a fallback.
+Each curve must have positive values, strictly increasing ages and coverage of
+the entire horizon. Source dates remain explicit in the assumptions and returned
+path. `source.sha256` for each profession mapping must equal the SHA-256 of that
+curve's `anchor_points`; the CoL source hash must equal the hash of its exact
+`parameters` object. Hash UTF-8 JSON with sorted keys, compact `(',', ':')`
+separators and no NaN (`snapshot_hash`). Preserve source numbers and units in
+the source reference. These consumed snapshot hashes are part of, not a
+replacement for, the complete B6 dependency freeze. The entire path snapshot
+and assumptions hashes are retained on each returned path.
+
+Household snapshots sharing an ID and origin must agree on income, composition,
+rent, owner costs and source date. Personal dependant counts equal the observed
+household count at origin. Expenditure shares cannot over-allocate; a household
+whose adults are all represented sums to one. A partial household keeps only its
+observed share; absent adults' records, earnings or shares are never fabricated.
+Represented salaries cannot exceed the observed household total. All dependant
+event lists, past or future, and all actual outcome/event fields are rejected
+by closed intake. Composition is held at its origin value. Working ages 25-59,
+no planned retirement in 60 months, and existing fixed amortising obligations
+remain enforced; variable/revolving debt, BTL, refinancing and movers fail intake.
+
+The explicit B3 budget scenario holds the **observed total household income**
+constant for these 60 months. It does not invent a wage path for unrepresented
+adults or change the household budget when a co-borrower is excluded. This is a
+disclosed scenario limitation; personal salary receipts may follow their frozen
+profession shapes. The bounded-exponential equation and six coefficient values
+are supplied as a frozen snapshot. No values are selected by this implementation.
+The new synthetic fixture copies the six existing BE coefficients unchanged.
+The existing base floor applies once per household; the existing additional-person
+floor coefficient applies to each additional adult/dependant. That composition
+rule is explicit in the snapshot, not a new empirical calibration. The floor
+starts at the origin level in period 1 and grows at its declared rate thereafter.
+
+For each household/origin/period, compute the budget once, subtract observed rent
+once, add observed owner costs once, and multiply the result by each explicit
+expenditure share. Housing cash amounts stay at their observed monthly level;
+mortgage service is separate. Rent greater than the entire origin modelled budget
+fails `E_HOUSEHOLD`; it is not silently clipped. Negative scheduled surplus remains
+in the path. None of these checks uses future performance or income.
+
+Each accepted mortgage and existing debt supplies its personal scheduled payment
+and term from B2. Each instruction is emitted once on its due date, at most through
+the declared term. Origin-aligned schedules retain the original origin day after
+February; other schedules anchor on the supplied first date, including a delayed
+first payment. Dates at/before origin fail intake. B4 must use these instructions
+and the original rate/convention to accrue each contract, cap its final payment
+at remaining principal plus interest, and fund the cash account. Consequently
+`scheduled_surplus_eur` is income minus personal budget minus **contractual payment
+instructions**; it is not an accrued account balance, realised payment ledger,
+revenue score or profit. B5 adds lender components/fees separately. No B3 output
+is labelled an After_60m revenue score.
+

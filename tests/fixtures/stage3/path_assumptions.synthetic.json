@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "data_kind": "SYNTHETIC",
+  "bank_id": "SYN-BANK",
+  "ftp_mapping": [
+    {
+      "key": "loan",
+      "role": "loan_funding_charge",
+      "annual_rate_decimal": 0.01,
+      "actual_ledger_code": "SYN-FTP-LOAN",
+      "source": {
+        "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+        "source_date": "2026-10-10",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "synthetic_only"
+      }
+    },
+    {
+      "key": "deposit",
+      "role": "deposit_deployment_credit",
+      "annual_rate_decimal": 0.02,
+      "actual_ledger_code": "SYN-FTP-DEPOSIT",
+      "source": {
+        "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+        "source_date": "2026-10-10",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "synthetic_only"
+      }
+    }
+  ],
+  "fee_schedule": [
+    {
+      "id": "observed",
+      "origination_net_fee_eur": 100,
+      "monthly_net_fee_eur": 1,
+      "source": {
+        "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+        "source_date": "2026-10-10",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "synthetic_only"
+      }
+    }
+  ],
+  "profession_mapping": [
+    {
+      "id": "SYN-SALARIED",
+      "curve_id": "SYN-NET-SHAPE",
+      "source": {
+        "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+        "source_date": "2026-10-10",
+        "sha256": "bedfde9d8effe3b4c6bda24504d6464997f6c2a00674f64ee2a0436ebe7ad1e5",
+        "status": "synthetic_only"
+      }
+    }
+  ],
+  "net_income_scenario": {
+    "policy": "frozen_profession_shape_as_net",
+    "source": {
+      "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+      "source_date": "2026-10-10",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "synthetic_only"
+    }
+  },
+  "cost_of_living": {
+    "household_curve_ref": "SYN-COL",
+    "source": {
+      "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+      "source_date": "2026-10-10",
+      "sha256": "163d31fa88278d62168d75b923cc39b7c0a52bc6754125b770ccc70b0f69195c",
+      "status": "synthetic_only"
+    }
+  },
+  "product_policy": {
+    "attach_rates_ref": "SYN-ATTACH",
+    "term_rules_ref": "SYN-TERMS",
+    "unresolved_prior_policy": "excluded",
+    "source": {
+      "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+      "source_date": "2026-10-10",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "synthetic_only"
+    }
+  },
+  "overdraft_terms": {
+    "client_annual_rate_decimal": 0.08,
+    "ftp_key": "loan",
+    "policy": "scheduled_overdraft_funding",
+    "source": {
+      "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+      "source_date": "2026-10-10",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "synthetic_only"
+    }
+  },
+  "allocation_policy": {
+    "reference": "SYN-EXPLICIT-SHARES",
+    "source": {
+      "reference": "SYNTHETIC-NOT-A-BANK-FIGURE",
+      "source_date": "2026-10-10",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "synthetic_only"
+    }
+  }
+}

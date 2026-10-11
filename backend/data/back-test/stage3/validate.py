@@ -236,6 +236,41 @@ def validate_features(data, assumptions):
             if not valid_ftp or account["fee_schedule_id"] not in fees:
                 fail("C_CONFIG", ap, "missing or incompatible product FTP/fee mapping")
     validate_allocations(data['records'])
+    validate_households(data['records'])
+
+
+def monthly_net_salary(income):
+    """Already-personal net salary: annualise once, never tax or weight again."""
+    regular = Decimal(str(income['regular_net_eur']))
+    if income['pay_basis'] == 'annual':
+        regular /= 12
+    return regular + Decimal(str(income['annual_extra_net_eur'])) / 12
+
+
+def validate_households(records):
+    """One consistent observed budget per household/origin, allocated only once.
+
+    Some adults may be outside the cohort. Their expenditure is not reassigned
+    to represented clients; only a fully represented household must sum to one.
+    """
+    groups = {}
+    for r in records:
+        household = r['household']
+        if r['dependants_today'] != household['dependants_today']:
+            fail('E_HOUSEHOLD', '$.records', 'origin dependant counts disagree')
+        key = (r['household_id'], r['origination_date'])
+        terms = {k: v for k, v in household.items() if k != 'expenditure_share'}
+        group = groups.setdefault(key, {'terms': terms, 'shares': [], 'income': Decimal(0)})
+        if terms != group['terms']:
+            fail('E_HOUSEHOLD', '$.records', 'conflicting observed household snapshots')
+        group['shares'].append(Decimal(str(household['expenditure_share'])))
+        group['income'] += monthly_net_salary(r['income'])
+    for group in groups.values():
+        n, adults = len(group['shares']), group['terms']['adults']
+        share = sum(group['shares'])
+        if (n > adults or share > 1 or n == adults and share != 1
+                or group['income'] > Decimal(str(group['terms']['net_monthly_income_eur']))):
+            fail('E_HOUSEHOLD', '$.records', 'household composition, income or spending shares do not reconcile')
 
 
 def validate_outcomes(data):

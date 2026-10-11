@@ -1,0 +1,167 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "const": "1.0"
+    },
+    "data_kind": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "SYNTHETIC",
+        "EMPIRICAL"
+      ]
+    },
+    "country": {
+      "type": "string",
+      "minLength": 1,
+      "const": "BE"
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 1,
+      "const": "EUR"
+    },
+    "household_income_policy": {
+      "type": "string",
+      "minLength": 1,
+      "const": "constant_observed"
+    },
+    "extra_pay_policy": {
+      "type": "string",
+      "minLength": 1,
+      "const": "annualised_evenly"
+    },
+    "dependant_policy": {
+      "type": "string",
+      "minLength": 1,
+      "const": "constant_origin_count"
+    },
+    "profession_curves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "anchor_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "age_years": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 120
+                },
+                "shape_value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "age_years",
+                "shape_value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "id",
+          "anchor_points"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "cost_of_living": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "const": "bounded_exponential_household"
+        },
+        "floor_policy": {
+          "type": "string",
+          "minLength": 1,
+          "const": "base_plus_each_additional_member"
+        },
+        "housing_policy": {
+          "type": "string",
+          "minLength": 1,
+          "const": "subtract_observed_rent_add_owner_costs"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "CostToLiveIncomeReference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CostToLiveSavingsFractionMax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "CostToLiveSavingsSlopePerEuro": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CostToLiveInMonthMinimum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CostToLiveInMonthMinimumPerDependantPerson": {
+              "type": "number",
+              "minimum": 0
+            },
+            "CostToLiveInMonthMinimumGrowthPerYear": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "CostToLiveIncomeReference",
+            "CostToLiveSavingsFractionMax",
+            "CostToLiveSavingsSlopePerEuro",
+            "CostToLiveInMonthMinimum",
+            "CostToLiveInMonthMinimumPerDependantPerson",
+            "CostToLiveInMonthMinimumGrowthPerYear"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "model",
+        "floor_policy",
+        "housing_policy",
+        "parameters"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_kind",
+    "country",
+    "currency",
+    "household_income_policy",
+    "extra_pay_policy",
+    "dependant_policy",
+    "profession_curves",
+    "cost_of_living"
+  ],
+  "additionalProperties": false
+}

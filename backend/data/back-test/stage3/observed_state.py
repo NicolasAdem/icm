@@ -8,7 +8,9 @@ states and contractual terms; B5 supplies the period revenue ledger.
 """
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from datetime import date
 
+from .origin import OriginationContext
 from .validate import (CONTRACT_DIR, fail, load_json, validate_assumptions,
                        validate_features, validate_node)
 
@@ -65,6 +67,7 @@ class ObservedState:
     own_funds_eur: Decimal
     products: tuple[ObservedProduct, ...]
     funding_debits: tuple[FundingDebit, ...]
+    context: OriginationContext
 
     def diagnostics(self, config):
         """Optional allocation diagnostics, not validated capital or ranking inputs.
@@ -139,7 +142,8 @@ def _prepare_record(record, bank_id, funding_order, path):
     return ObservedState(record['client_id'], record['relationship_id'], record['group_id'],
                          record['origination_date'], record['loan']['loan_id'],
                          -mortgage.balance_eur, required, tuple(accounts + debts + [mortgage]),
-                         tuple(debits))
+                         tuple(debits), OriginationContext(date.fromisoformat(record['origination_date']),
+                                                          date.fromisoformat(record['date_of_birth'])))
 
 
 def prepare_observed_states(features, assumptions, *, funding_order='lender_first'):

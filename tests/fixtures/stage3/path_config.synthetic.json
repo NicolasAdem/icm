@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "data_kind": "SYNTHETIC",
+  "country": "BE",
+  "currency": "EUR",
+  "household_income_policy": "constant_observed",
+  "extra_pay_policy": "annualised_evenly",
+  "dependant_policy": "constant_origin_count",
+  "profession_curves": [
+    {
+      "id": "SYN-NET-SHAPE",
+      "anchor_points": [
+        {"age_years": 20, "shape_value": 1},
+        {"age_years": 70, "shape_value": 1}
+      ]
+    }
+  ],
+  "cost_of_living": {
+    "id": "SYN-COL",
+    "model": "bounded_exponential_household",
+    "floor_policy": "base_plus_each_additional_member",
+    "housing_policy": "subtract_observed_rent_add_owner_costs",
+    "parameters": {
+      "CostToLiveIncomeReference": 1840,
+      "CostToLiveSavingsFractionMax": 0.67,
+      "CostToLiveSavingsSlopePerEuro": 0.000175,
+      "CostToLiveInMonthMinimum": 1450,
+      "CostToLiveInMonthMinimumPerDependantPerson": 450,
+      "CostToLiveInMonthMinimumGrowthPerYear": 0.02
+    }
+  }
+}
